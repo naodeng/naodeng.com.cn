@@ -78,6 +78,8 @@ for (const { locale, heading } of homepages) {
     await expect(browser.locator(".task-card__links a")).toHaveCount(4);
     await expect(browser.locator(".task-card__cta").first())
       .toHaveAccessibleName(locale === "zh-cn" ? "开始任务：分析需求" : "Start task: Analyze requirements");
+    await expect(browser.locator("[data-home-task='requirements'] .task-card__cta"))
+      .toHaveAttribute("href", `/${locale}/qaskills/requirements-analysis/`);
     const multiTaskHrefs = await browser.evaluate(() =>
       Array.from(document.querySelectorAll("[data-home-task='test-cases'] .task-card__links a"), (link) => link.getAttribute("href")),
     );
@@ -85,6 +87,41 @@ for (const { locale, heading } of homepages) {
       `/${locale}/qaskills/test-case-writing/`,
       `/${locale}/qaskills/test-case-reviewer/`,
     ]);
+    const automationHrefs = await browser.evaluate(() =>
+      Array.from(document.querySelectorAll("[data-home-task='automation'] .task-card__links a"), (link) => link.getAttribute("href")),
+    );
+    expect(automationHrefs).toEqual([
+      `/${locale}/qaskills/api-testing/`,
+      `/${locale}/qaskills/automation-testing/`,
+    ]);
+
+    // 区块标题里的「查看全部」直达博客列表。
+    const latestAction = browser.locator(".home-latest-posts .home-section-heading__action");
+    await expect(latestAction).toHaveAttribute("href", `/${locale}/blog/`);
+    await expect(latestAction).toContainText(locale === "zh-cn" ? "查看全部" : "View all posts");
+
+    // 首屏徽标计数与内容区实际数量一致，避免硬编码漂移。
+    const counts = await browser.evaluate(() => {
+      const firstNumber = (selector: string) => {
+        const text = document.querySelector(selector)?.textContent ?? "";
+        const match = text.match(/\d+/);
+        return match ? Number(match[0]) : Number.NaN;
+      };
+      const badges = Array.from(document.querySelectorAll(".hero-bento__badge"), (badge) => {
+        const match = (badge.textContent ?? "").match(/\d+/);
+        return match ? Number(match[0]) : Number.NaN;
+      });
+      return {
+        taskCards: document.querySelectorAll("[data-home-task]").length,
+        heroTasks: badges[0],
+        heroAiWiki: badges[2],
+        exploreAiWiki: firstNumber(".home-explore-grid > li:nth-child(2) .home-card__meta"),
+        exploreWiki: firstNumber(".home-explore-grid > li:nth-child(1) .home-card__meta"),
+      };
+    });
+    expect(counts.heroTasks).toBe(counts.taskCards);
+    expect(counts.heroAiWiki).toBe(counts.exploreAiWiki);
+    expect(counts.exploreWiki).toBeGreaterThan(0);
     await expect(browser.locator(".home-primary-modes")).toHaveCount(0);
   });
 
@@ -125,6 +162,13 @@ for (const { locale, heading } of homepages) {
     expect(motion.guide).toBe("none");
     expect(motion.trace).toBe("none");
     expect(motion.indicator).toBe("0s");
+
+    // 减弱动效时卡片悬停不再上浮。
+    await browser.locator("[data-bento-item]").nth(1).hover();
+    const hoverTransform = await browser.evaluate(() =>
+      getComputedStyle(document.querySelector("[data-bento-item]:hover")!).transform,
+    );
+    expect(hoverTransform).toBe("none");
   });
 
   test(`${locale} homepage editorial hero and section headings keep clear visual hierarchy`, async ({ app, browser }) => {
@@ -310,9 +354,92 @@ for (const { locale, heading } of homepages) {
     ]);
     expect(learningCards.every(({ target, description }) => target === "_blank" && Boolean(description))).toBe(true);
   });
+
+  test(`${locale} homepage hero badge and spotlight adapt to viewport and pointer`, async ({ app, browser }) => {
+    await browser.setViewport({ width: 1440, height: 900 });
+    await app.open(`/${locale}/`);
+
+    await expect(browser.locator(".home-hero__badge-long")).toBeVisible();
+    await expect(browser.locator(".home-hero__badge-short")).toBeHidden();
+
+    // 指针在首屏移动时更新光晕位置；纯装饰，不改变内容。
+    await browser.mouse.move(720, 300);
+    await expect.poll(() =>
+      browser.evaluate(() => document.querySelector<HTMLElement>(".home-hero")?.style.getPropertyValue("--mx") ?? ""),
+    ).not.toBe("");
+
+    // 悬停同样推动信号条；键盘焦点路径由下一条用例覆盖。
+    const readIndicator = () => browser.evaluate(() =>
+      getComputedStyle(document.querySelector("[data-bento-indicator]")!).transform,
+    );
+    const beforeHover = await readIndicator();
+    await browser.locator("[data-bento-item]").nth(2).hover();
+    await expect.poll(readIndicator).not.toBe(beforeHover);
+
+    await browser.setViewport({ width: 390, height: 844 });
+    await app.open(`/${locale}/`);
+    await expect(browser.locator(".home-hero__badge-short")).toBeVisible();
+    await expect(browser.locator(".home-hero__badge-long")).toBeHidden();
+    await expect(browser.locator(".hero-bento__track")).toBeHidden();
+
+    await browser.emulateMedia({ reducedMotion: "reduce" });
+    await app.open(`/${locale}/`);
+    await browser.mouse.move(180, 260);
+    // 等两帧，确保任何 requestAnimationFrame 回调都已执行。
+    await browser.evaluate(() => new Promise<void>((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+    }));
+    const spotlight = await browser.evaluate(() =>
+      document.querySelector<HTMLElement>(".home-hero")?.style.getPropertyValue("--mx") ?? "",
+    );
+    expect(spotlight).toBe("");
+  });
+
+  test(`${locale} homepage keeps the canvas and surface hierarchy in light and dark themes`, async ({ app, browser }) => {
+    await app.open(`/${locale}/`);
+
+    const readSurfaces = () => browser.evaluate(() => {
+      const backgroundColor = (selector: string) =>
+        getComputedStyle(document.querySelector(selector)!).backgroundColor;
+      return {
+        theme: document.documentElement.dataset.theme,
+        hero: backgroundColor(".home-hero"),
+        latest: backgroundColor(".home-latest-posts"),
+        explore: backgroundColor(".home-explore-hub"),
+        product: backgroundColor(".home-product-sites"),
+        inkTile: backgroundColor('[data-product-tone="ink"] .home-product-link__icon'),
+        cardBorder: getComputedStyle(document.querySelector(".home-card")!).borderTopColor,
+      };
+    });
+
+    const light = await readSurfaces();
+    expect(light).toMatchObject({
+      theme: "light",
+      hero: "rgb(250, 249, 246)",
+      latest: "rgb(255, 255, 255)",
+      explore: "rgb(250, 249, 246)",
+      product: "rgb(255, 255, 255)",
+      inkTile: "rgb(32, 42, 48)",
+      cardBorder: "rgb(223, 228, 225)",
+    });
+
+    await browser.addInitScript(() => localStorage.setItem("themePreference", "dark"));
+    await app.open(`/${locale}/`);
+    await expect(browser.locator("html")).toHaveAttribute("data-theme", "dark");
+    const dark = await readSurfaces();
+    expect(dark).toMatchObject({
+      theme: "dark",
+      hero: "rgb(19, 25, 28)",
+      latest: "rgb(26, 34, 38)",
+      explore: "rgb(19, 25, 28)",
+      product: "rgb(26, 34, 38)",
+      inkTile: "rgb(231, 236, 235)",
+      cardBorder: "rgb(52, 66, 71)",
+    });
+  });
 }
 
-test("homepage hero paths and cards remain reachable by keyboard", async ({ app, browser }) => {
+test("homepage hero paths and task cards remain reachable by keyboard", async ({ app, browser }) => {
   await app.open("/zh-cn/");
 
   const firstBento = browser.locator("[data-bento-item]").first();
@@ -320,4 +447,11 @@ test("homepage hero paths and cards remain reachable by keyboard", async ({ app,
   await expect(firstBento).toBeFocused();
   await firstBento.press("Enter");
   await expect(browser).toHaveURL(/\/zh-cn\/qaskills\/?$/);
+
+  await app.open("/zh-cn/");
+  const startTask = browser.locator(".task-card__cta").first();
+  await startTask.focus();
+  await expect(startTask).toBeFocused();
+  await startTask.press("Enter");
+  await expect(browser).toHaveURL(/\/zh-cn\/qaskills\/requirements-analysis\/?$/);
 });

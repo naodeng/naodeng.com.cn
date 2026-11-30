@@ -12,7 +12,7 @@ const samples: Sample[] = [
   {
     name: "home",
     path: "/zh-cn/",
-    targets: [".pill-cta", ".home-card", ".home-explore-grid .home-card"],
+    targets: [".pill-cta", ".home-card", ".home-explore-grid .home-card", ".hero-bento__item", ".task-card__cta", ".home-product-link", ".home-section-heading__action"],
     text: [".home-hero__subtitle", ".home-card__desc", ".home-band__subtitle"],
   },
   {

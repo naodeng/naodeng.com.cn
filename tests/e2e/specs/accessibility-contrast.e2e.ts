@@ -12,6 +12,8 @@ type ContrastSample = {
 
 const samples: ContrastSample[] = [
   { name: "home-zh", path: "/zh-cn/", selectors: [".home-hero__subtitle", ".home-band__subtitle", ".home-card__title", ".home-card__desc"] },
+  { name: "home-small-text-light", path: "/zh-cn/", selectors: [".hero-bento__trail", ".hero-bento__badge", ".home-card__meta", ".home-post-item__date"] },
+  { name: "home-small-text-dark", path: "/zh-cn/", selectors: [".hero-bento__trail", ".hero-bento__badge", ".home-card__meta", ".home-post-item__date"], theme: "dark" },
   { name: "wiki-index-zh", path: "/zh-cn/wiki/", selectors: [".wiki-letter-title", ".wiki-letter-link", ".wiki-search-input"] },
   { name: "aiwiki-index-zh", path: "/zh-cn/AIWiki/", selectors: [".wiki-letter-title", ".wiki-letter-link", ".wiki-search-input"] },
   { name: "blog-detail-zh", path: "/zh-cn/blog/ai-testing/introduction_of_awesome_qa_prompt/", selectors: [".prose p", ".prose li", ".article-meta", ".blog-related-terms-pill"] },
