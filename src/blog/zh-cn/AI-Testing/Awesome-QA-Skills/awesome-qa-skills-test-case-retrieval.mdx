@@ -1,8 +1,7 @@
 ---
-title: "测试用例检索：找出可追溯的复用候选"
+title: "测试用例越来越多，如何快速找到值得复用的历史用例？"
 description: "用 test-case-retrieval 在可访问的测试资产中组合语义和精确标识检索，并保留来源、范围与匹配理由。"
 date: 2026-11-30T09:00:00.000Z
-draft: true
 author: "nao.deng"
 tags: ["AI 测试", "Agent Skills", "测试用例检索"]
 categories: ["AI 测试", "QA Skills"]
@@ -14,8 +13,6 @@ series: ["Awesome QA Skills 实战"]
 `test-case-retrieval` 用于在可访问的测试仓库、用例目录或用户提供的清单中查找候选。它把业务行为和精确标识组合起来，返回来源 ID、位置和匹配理由，同时说明检索范围与限制。候选排序不等于覆盖率、缺陷概率或执行优先级，这个 Skill 也不运行测试。
 
 下面以“查找与文件上传超时有关的已有用例”为例，说明怎样给出可复核的检索请求，并把结果交给后续的回归范围判断。
-
-Awesome QA Skills 按语言和测试阶段组织 Skill。项目结构与通用安装方式见系列总览：https://inaodeng.com/zh-cn/blog/ai-testing/introduction_of_awesome_qa_skills/。本文聚焦测试用例检索。
 
 ## 先确认有哪些来源可以查
 
