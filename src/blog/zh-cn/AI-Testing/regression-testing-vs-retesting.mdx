@@ -1,5 +1,5 @@
 ---
-title: "回归测试 vs 再测试：关键差异与最佳实践"
+title: "Bug 修复验证通过了，为什么还需要回归测试？从再测试到回归测试的最佳实践"
 description: "厘清回归测试与再测试的目标和范围，并结合折扣码案例、影响分析、指标与检查清单，规划变更后的质量验证。"
 date: 2026-11-27T09:00:00.000Z
 draft: true
@@ -9,13 +9,6 @@ categories: ["软件测试", "质量工程"]
 ---
 
 # 回归测试 vs 再测试：关键差异与最佳实践
-
-**来源**：ACCELQ 博客《Regression Testing vs Retesting: Key Differences and Best Practices》。**作者**：Prashanth Punnam；审阅：Geosley Andrades；更新于 2026 年 9 月 16 日。
-
-本文以原文内容和学习笔记为基础。原文观点与笔记中的实践补充会分别说明；文中的流程图是根据学习笔记整理的，并非原文配图。
-
-原文: https://www.accelq.com/blog/regression-testing-and-retesting/
-
 ## 核心概念
 
 **再测试（Retesting，也称确认测试）**：已知缺陷修复后，重新执行之前失败的测试，确认缺陷是否解决。验证时应尽量保留缺陷报告中的原始步骤、输入、配置和触发条件，并确认测试环境已经部署修复版本。

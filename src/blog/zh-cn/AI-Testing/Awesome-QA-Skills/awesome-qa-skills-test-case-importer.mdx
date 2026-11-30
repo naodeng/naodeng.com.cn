@@ -1,8 +1,7 @@
 ---
-title: "测试用例导入：先看映射预览，再迁移已有用例"
+title: "大量历史测试用例如何安全迁移？先验证字段映射，再执行导入"
 description: "用 test-case-importer 将表格、文档或工具导出的旧用例映射到目标结构；逐条预览、保留来源，并在写入前确认。"
 date: 2026-11-30T09:00:00.000Z
-draft: true
 author: "nao.deng"
 tags: ["AI 测试", "Agent Skills", "测试用例导入"]
 categories: ["AI 测试", "QA Skills"]
@@ -14,8 +13,6 @@ series: ["Awesome QA Skills 实战"]
 `test-case-importer` 面向已有用例的迁移。它把来源字段映射到目标结构，逐条保留记录预览和来源位置，并标出缺失、冲突、疑似重复及未映射内容。它不负责根据需求新编用例，也不会把准备好的清单说成已经导入。
 
 本文用一份表格迁移到测试管理平台的例子，说明如何准备输入、审阅预览，以及什么时候才能进入写入阶段。
-
-Awesome QA Skills 按语言和测试阶段组织 Skill。项目结构与通用安装方式见系列总览：https://inaodeng.com/zh-cn/blog/ai-testing/introduction_of_awesome_qa_skills/。本文聚焦测试用例导入。
 
 ## 先确认任务属于“迁移”
 
