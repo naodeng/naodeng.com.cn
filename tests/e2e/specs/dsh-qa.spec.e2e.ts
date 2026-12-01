@@ -2,7 +2,7 @@ import { test } from "@e2e-dev/web";
 import { expect } from "e2e";
 
 for (const locale of ["en", "zh-cn"] as const) {
-  const latestVersion = "v0.7.5";
+  const latestVersion = "v0.8.0";
   const copiedLabel = locale === "zh-cn" ? "已复制" : "Copied";
   const copyFailedLabel = locale === "zh-cn"
     ? "复制失败，请手动选择命令"
