@@ -7,9 +7,9 @@ describe("dsh-qa site data", () => {
 
     expect(site.hero.title.toLowerCase()).toContain("dsh-qa");
     expect(site.hero.latestRelease).toEqual({
-      version: "v0.7.5",
-      publishedAt: "2026-11-11",
-      url: "https://github.com/naodeng/dsh-qa/releases/tag/v0.7.5",
+      version: "v0.8.0",
+      publishedAt: "2026-12-01",
+      url: "https://github.com/naodeng/dsh-qa/releases/tag/v0.8.0",
     });
     expect(site.hero.actions).toHaveLength(3);
     expect(site.features).toHaveLength(4);
@@ -22,6 +22,9 @@ describe("dsh-qa site data", () => {
       "/images/projects/dsh-qa/test-mode.webp",
       "/images/projects/dsh-qa/skills.webp",
     ]);
+    expect(site.showcase.map(({ width, height }) => [width, height])).toEqual(
+      Array.from({ length: 6 }, () => [1472, 1000]),
+    );
     expect(site.deliveryFlow).toHaveLength(5);
     expect(site.installModes).toHaveLength(2);
     expect(site.ecosystemLinks.map((link) => link.href)).toEqual(expect.arrayContaining([
@@ -33,6 +36,8 @@ describe("dsh-qa site data", () => {
 
   it.each(["en", "zh-cn"] as const)("keeps verified release facts in newest-first order for %s", (lang) => {
     expect(DSH_QA_SITE[lang].releases.map((release) => [release.version, release.publishedAt, release.url])).toEqual([
+      ["v0.8.0", "2026-12-01", "https://github.com/naodeng/dsh-qa/releases/tag/v0.8.0"],
+      ["v0.7.6", "2026-11-26", "https://github.com/naodeng/dsh-qa/releases/tag/v0.7.6"],
       ["v0.7.5", "2026-11-11", "https://github.com/naodeng/dsh-qa/releases/tag/v0.7.5"],
       ["v0.7.3", "2026-10-20", "https://github.com/naodeng/dsh-qa/releases/tag/v0.7.3"],
       ["v0.7.2", "2026-09-30", "https://github.com/naodeng/dsh-qa/releases/tag/v0.7.2"],

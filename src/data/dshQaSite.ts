@@ -69,6 +69,8 @@ export interface DshQaSiteCopy {
 }
 
 export const DSH_QA_RELEASE_FACTS: DshQaReleaseFact[] = [
+  { version: "v0.8.0", publishedAt: "2026-12-01", url: "https://github.com/naodeng/dsh-qa/releases/tag/v0.8.0" },
+  { version: "v0.7.6", publishedAt: "2026-11-26", url: "https://github.com/naodeng/dsh-qa/releases/tag/v0.7.6" },
   { version: "v0.7.5", publishedAt: "2026-11-11", url: "https://github.com/naodeng/dsh-qa/releases/tag/v0.7.5" },
   { version: "v0.7.3", publishedAt: "2026-10-20", url: "https://github.com/naodeng/dsh-qa/releases/tag/v0.7.3" },
   { version: "v0.7.2", publishedAt: "2026-09-30", url: "https://github.com/naodeng/dsh-qa/releases/tag/v0.7.2" },
@@ -124,12 +126,12 @@ export const DSH_QA_SITE: Record<Lang, DshQaSiteCopy> = {
       { icon: "verified_user", title: "Quality control", description: "Review risks, controlled execution, evidence, regressions, and delivery gates with accountable human decisions." },
     ],
     showcase: [
-      { image: "/images/projects/dsh-qa/home.webp", width: 1472, height: 940, alt: "dsh-qa home dashboard", title: "Home dashboard", description: "See active projects, overdue work, schedules, and recent QA activity at a glance." },
-      { image: "/images/projects/dsh-qa/board.webp", width: 1472, height: 940, alt: "dsh-qa project board", title: "Project board", description: "Move projects through QA stages with a visual board that keeps risks and ownership visible." },
-      { image: "/images/projects/dsh-qa/project-detail.webp", width: 1472, height: 940, alt: "dsh-qa project detail", title: "Project detail", description: "Keep scope, stages, local files, team context, and the project timeline together." },
-      { image: "/images/projects/dsh-qa/calendar.webp", width: 1472, height: 940, alt: "dsh-qa work calendar", title: "Work calendar", description: "Plan reviews, releases, and milestones on a calendar that stays tied to QA work." },
-      { image: "/images/projects/dsh-qa/test-mode.webp", width: 1472, height: 940, alt: "dsh-qa test mode", title: "Test mode", description: "Work with native DSH sessions, project context, and installed capabilities in one testing surface." },
-      { image: "/images/projects/dsh-qa/skills.webp", width: 1472, height: 940, alt: "dsh-qa QA Skills catalog", title: "QA Skills", description: "Browse, install, and manage task-focused QA capabilities directly from the workbench." },
+      { image: "/images/projects/dsh-qa/home.webp", width: 1472, height: 1000, alt: "dsh-qa home dashboard", title: "Home dashboard", description: "See active projects, overdue work, schedules, and recent QA activity at a glance." },
+      { image: "/images/projects/dsh-qa/board.webp", width: 1472, height: 1000, alt: "dsh-qa project board", title: "Project board", description: "Move projects through QA stages with a visual board that keeps risks and ownership visible." },
+      { image: "/images/projects/dsh-qa/project-detail.webp", width: 1472, height: 1000, alt: "dsh-qa project detail", title: "Project detail", description: "Keep scope, stages, local files, team context, and the project timeline together." },
+      { image: "/images/projects/dsh-qa/calendar.webp", width: 1472, height: 1000, alt: "dsh-qa work calendar", title: "Work calendar", description: "Plan reviews, releases, and milestones on a calendar that stays tied to QA work." },
+      { image: "/images/projects/dsh-qa/test-mode.webp", width: 1472, height: 1000, alt: "dsh-qa test mode", title: "Test mode", description: "Work with native DSH sessions, project context, and installed capabilities in one testing surface." },
+      { image: "/images/projects/dsh-qa/skills.webp", width: 1472, height: 1000, alt: "dsh-qa QA Skills catalog", title: "QA Skills", description: "Browse, install, and manage task-focused QA capabilities directly from the workbench." },
     ],
     deliveryFlow: [
       { title: "Scope", description: "Capture requirements, risks, source snapshots, and acceptance criteria.", status: "NEUTRAL" },
@@ -149,6 +151,8 @@ export const DSH_QA_SITE: Record<Lang, DshQaSiteCopy> = {
       { label: "Compatibility postmortem", href: "/en/blog/ai-testing/dsh-qa-harness-api-compatibility-404/" },
     ],
     releases: releases([
+      { summary: "Redesigned the workbench for desktop, tablet, and mobile, with a command palette, unified creation, richer project context, and flexible calendar and Skills views.", changes: ["Redesigned the dashboard, board, calendar, Skills catalog, and project detail for desktop, tablet, and mobile interactions.", "Added a global command palette, unified creation flow, dashboard DSH chat rail and action drawer, and project risk inspector.", "Added month, week, and day calendar views plus Skills filtering and pagination; improved keyboard navigation, focus handling, empty states, and narrow-screen layouts.", "Fixed local-date handling for UTC-midnight API dates, gate-decision attribution, rejection behavior, and English accessibility labels.", "Verified 321 unit/API tests and 192 Chromium E2E tests; npm pack --dry-run and git diff --check passed."] },
+      { summary: "Reworked project detail into a full workspace with requirement-to-test coverage, project actions, and quality summaries.", changes: ["Brought project overview, requirement and test case traceability, quality tasks, defects and risks, evidence and delivery, activity, and scheduling into one workspace.", "Added project-level action items and quality summaries, plus an expandable requirement-to-test case matrix with acceptance criteria, validation points, and case steps.", "Improved project navigation and return flows across desktop and narrow screens while keeping project execution and analysis records accessible.", "Verified 264 unit/API tests and 132 Chromium E2E tests; npm pack --dry-run and git diff --check passed."] },
       { summary: "Integrated the QA Skills catalog, image attachments in native DSH conversations, and session recovery, while refining the workbench and expanding automation coverage.", changes: ["Integrated the QA Skills catalog with bilingual descriptions, installed-state detection, and install/uninstall actions.", "Added image attachment selection, preview, validation, and sending to native DSH conversations.", "Added DSH session recovery interactions and improved slash-command search and Markdown message rendering.", "Refined the workbench home, project sidebar, and conversation layout, typography, and visual consistency; expanded browser/API automation coverage and isolated E2E test data.", "Verified 303 unit/API tests and 71 Chromium E2E tests; npm pack --dry-run and git diff --check passed."] },
       { summary: "Added a fullscreen in-app overlay fallback for hosts that block popups, improved host and iframe layout, and added bilingual user guides.", changes: ["When the DeepSeek Harness desktop host blocks a separate popup, open the workbench in a fullscreen overlay on the current page; close it with the button or Escape.", "Adjusted the host panel and workbench iframe to fill the available area.", "Added Chinese and English user guides for installation, onboarding, daily use, and advanced workflows, and clarified the workbench's local, individual-use scope.", "Verified 268 unit/API tests and 41 Chromium E2E tests (E2E used isolated port 8913); npm pack --dry-run, node --check public/app.js, and git diff --check passed."] },
       { summary: "Restored historical DSH conversations in project workspaces and updated Host Smoke support for Harness 0.2.0-rc.2.", changes: ["Restored discovery, preservation, ordering, and rendering of historical DSH conversations so old chats remain visible after rebinding or creating a fresh session.", "Updated built-in version metadata and desktop settings copy, and prevented long project names from being truncated in the desktop calendar agenda.", "Added qa Host Smoke support for DeepSeek Harness dsh-v0.2.0-rc.2 and documented installation and updates through the official macOS client.", "Stopped pinning the Harness CLI version in installation commands so they use the current npm version.", "Verified 265 unit/API tests, 41 Chromium E2E tests, 6 dsh-v0.2.0-rc.2 qa Host Smoke tests, node --check public/app.js, npm pack --dry-run, and git diff --check."] },
@@ -199,12 +203,12 @@ export const DSH_QA_SITE: Record<Lang, DshQaSiteCopy> = {
       { icon: "verified_user", title: "质量控制", description: "围绕风险、受控执行、证据、回归与交付门禁开展可追责的人工决策。" },
     ],
     showcase: [
-      { image: "/images/projects/dsh-qa/home.webp", width: 1472, height: 940, alt: "dsh-qa 测试首页", title: "测试首页", description: "一眼查看在办项目、超期事项、日程与最近 QA 动态。" },
-      { image: "/images/projects/dsh-qa/board.webp", width: 1472, height: 940, alt: "dsh-qa 项目看板", title: "项目看板", description: "用可视化看板推进 QA 阶段，让风险和负责人始终清晰可见。" },
-      { image: "/images/projects/dsh-qa/project-detail.webp", width: 1472, height: 940, alt: "dsh-qa 项目详情", title: "项目详情", description: "在同一处维护范围、阶段、本地文件、团队上下文和项目时间线。" },
-      { image: "/images/projects/dsh-qa/calendar.webp", width: 1472, height: 940, alt: "dsh-qa 工作日历", title: "工作日历", description: "将评审、发布和里程碑安排在与 QA 工作直接关联的日历中。" },
-      { image: "/images/projects/dsh-qa/test-mode.webp", width: 1472, height: 940, alt: "dsh-qa 测试模式", title: "测试模式", description: "在一个测试界面中使用原生 DSH 会话、项目上下文和已安装能力。" },
-      { image: "/images/projects/dsh-qa/skills.webp", width: 1472, height: 940, alt: "dsh-qa QA Skills 目录", title: "QA Skills", description: "直接从工作台浏览、安装和管理面向任务的 QA 能力。" },
+      { image: "/images/projects/dsh-qa/home.webp", width: 1472, height: 1000, alt: "dsh-qa 测试首页", title: "测试首页", description: "一眼查看在办项目、超期事项、日程与最近 QA 动态。" },
+      { image: "/images/projects/dsh-qa/board.webp", width: 1472, height: 1000, alt: "dsh-qa 项目看板", title: "项目看板", description: "用可视化看板推进 QA 阶段，让风险和负责人始终清晰可见。" },
+      { image: "/images/projects/dsh-qa/project-detail.webp", width: 1472, height: 1000, alt: "dsh-qa 项目详情", title: "项目详情", description: "在同一处维护范围、阶段、本地文件、团队上下文和项目时间线。" },
+      { image: "/images/projects/dsh-qa/calendar.webp", width: 1472, height: 1000, alt: "dsh-qa 工作日历", title: "工作日历", description: "将评审、发布和里程碑安排在与 QA 工作直接关联的日历中。" },
+      { image: "/images/projects/dsh-qa/test-mode.webp", width: 1472, height: 1000, alt: "dsh-qa 测试模式", title: "测试模式", description: "在一个测试界面中使用原生 DSH 会话、项目上下文和已安装能力。" },
+      { image: "/images/projects/dsh-qa/skills.webp", width: 1472, height: 1000, alt: "dsh-qa QA Skills 目录", title: "QA Skills", description: "直接从工作台浏览、安装和管理面向任务的 QA 能力。" },
     ],
     deliveryFlow: [
       { title: "范围", description: "登记需求、风险、来源快照与验收标准。", status: "NEUTRAL" },
@@ -224,6 +228,8 @@ export const DSH_QA_SITE: Record<Lang, DshQaSiteCopy> = {
       { label: "兼容性复盘文章", href: "/zh-cn/blog/ai-testing/dsh-qa-harness-api-compatibility-404/" },
     ],
     releases: releases([
+      { summary: "全面改版工作台，适配桌面、平板与移动端，并新增命令面板、统一创建、项目上下文及灵活的日历和 Skills 视图。", changes: ["重新设计工作台首页、看板、日历、Skills 和项目详情，适配桌面、平板与移动端交互。", "新增全局命令面板、统一新建流程、首页 DSH 对话栏与行动抽屉，以及项目风险摘要检查器。", "日历新增月、周、日视图，Skills 目录新增筛选和分页；同时改进键盘操作、焦点管理、空状态和窄屏布局。", "修正 UTC 日期造成的本地截止日偏移、门禁审批归因、驳回行为说明及英文无障碍标签。", "验证通过 321 个单元/API 测试和 192 个 Chromium E2E 测试；npm pack --dry-run 与 git diff --check 通过。"] },
+      { summary: "将项目详情改为完整工作区，新增需求到用例追溯、项目待办和质量摘要。", changes: ["在一个工作区中集中呈现项目概况、需求与用例追溯、质量任务、缺陷与风险、证据与交付、动态及排期。", "新增项目级待处理事项和质量摘要，并提供可展开的需求—用例覆盖矩阵，展示验收标准、验证点及用例步骤。", "改进桌面和窄屏下的项目导航与返回体验，并保留项目执行和分析记录的访问入口。", "验证通过 264 个单元/API 测试和 132 个 Chromium E2E 测试；npm pack --dry-run 与 git diff --check 通过。"] },
       { summary: "接入 QA Skills 目录、原生 DSH 对话图片附件与会话恢复，并改进工作台界面和自动化覆盖。", changes: ["接入 QA Skills 仓库目录，展示中英文技能说明、识别安装状态，并支持安装和卸载。", "为 DSH 原生对话增加图片附件选择、预览、校验和发送能力。", "增加 DSH 会话恢复交互，并改进斜杠命令搜索和 Markdown 消息呈现。", "优化工作台首页、项目侧栏和对话区域的布局、字体层级与视觉一致性；扩充浏览器/API 自动化覆盖并隔离 E2E 测试数据。", "验证通过 303 个单元/API 测试和 71 个 Chromium E2E 测试；npm pack --dry-run 与 git diff --check 通过。"] },
       { summary: "新增桌面端弹窗拦截时的全屏内嵌回退，优化宿主面板与工作台布局，并补充中英文使用指南。", changes: ["当 DeepSeek Harness 桌面端拦截独立弹窗时，在当前页面以内嵌全屏浮层打开工作台；可点击关闭按钮或按 Esc 退出。", "调整宿主面板和工作台 iframe 布局，使其填满可用区域。", "新增中英文使用指南，涵盖安装、入门、日常操作和进阶使用，并说明工作台面向本地个人使用。", "验证通过 268 个单元/API 测试和 41 个 Chromium E2E 测试（E2E 使用隔离端口 8913）；npm pack --dry-run、node --check public/app.js 和 git diff --check 通过。"] },
       { summary: "恢复项目工作区中的历史 DSH 对话，并更新 Harness 0.2.0-rc.2 的 Host Smoke 支持。", changes: ["恢复同一项目工作区内历史 DSH 对话的发现、保留、排序和渲染，重新绑定或新建会话后旧对话仍可见。", "更新内置版本元数据与桌面端设置文案，并防止桌面日历议程截断过长项目名称。", "支持 DeepSeek Harness dsh-v0.2.0-rc.2 的 qa Host Smoke，并补充通过官方 macOS 客户端安装与更新的说明。", "安装命令不再锁定 Harness CLI 版本，改为使用当前 npm 版本。", "验证通过 265 个单元/API 测试、41 个 Chromium E2E 测试、6 个 dsh-v0.2.0-rc.2 qa Host Smoke 测试、node --check public/app.js、npm pack --dry-run 和 git diff --check。"] },
