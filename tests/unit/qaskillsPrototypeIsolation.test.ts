@@ -11,7 +11,7 @@ const discoveryPaths = [
   "src/utils/seoUrls.ts",
   "src/components/qaskills/RecommendedQASkills.astro",
   "src/pages/[lang]/qaskills/index.astro",
-  "src/components/home/HomeGlassHero.astro",
+  "src/components/home/HomeHero.astro",
   "src/components/home/HomeCapabilityGuide.astro",
   "src/components/home/HomeTaskNavigator.astro",
 ];

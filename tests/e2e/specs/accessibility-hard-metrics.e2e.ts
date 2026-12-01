@@ -12,8 +12,20 @@ const samples: Sample[] = [
   {
     name: "home",
     path: "/zh-cn/",
-    targets: [".pill-cta", ".home-card", ".home-explore-grid .home-card"],
+    targets: [".pill-cta", ".home-card", ".home-explore-grid .home-card", ".hero-bento__item", ".task-card__cta", ".home-product-link", ".home-section-heading__action"],
     text: [".home-hero__subtitle", ".home-card__desc", ".home-band__subtitle"],
+  },
+  {
+    name: "sponsor",
+    path: "/zh-cn/sponsor/",
+    targets: [".region-tab", ".tier-tab", ".sponsor-btn", ".supporter-name input"],
+    text: [".sponsor-intro", ".faq-card p", ".channel-card__copy p", ".sponsor-prose li"],
+  },
+  {
+    name: "about",
+    path: "/zh-cn/about/",
+    targets: [".about-cta", ".stat-tab", ".stack-filter", ".eco-cli", ".eco-link", ".about-section__action"],
+    text: [".about-intro", ".about-section__hint", ".principle-card p", ".eco-desc"],
   },
   {
     name: "wiki-index",

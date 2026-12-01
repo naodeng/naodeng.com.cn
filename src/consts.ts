@@ -429,6 +429,58 @@ export const HOME_CTA_SKILLS: Multilingual = {
   "zh-cn": "浏览 QA 技能",
 };
 
+/** 首屏状态徽标：桌面完整版与窄屏短版 */
+export const HOME_HERO_BADGE: Multilingual = {
+  en: "A knowledge workspace for QA and AI engineering",
+  "zh-cn": "面向软件测试与 AI 工程的知识工作台",
+};
+
+export const HOME_HERO_BADGE_SHORT: Multilingual = {
+  en: "QA & AI knowledge",
+  "zh-cn": "测试与 AI 知识台",
+};
+
+/** 首页区块小标签 */
+export const HOME_TASK_EYEBROW: Multilingual = {
+  en: "Workflow entry",
+  "zh-cn": "工作流入口",
+};
+
+export const HOME_CAPABILITY_EYEBROW: Multilingual = {
+  en: "Resource index",
+  "zh-cn": "资源索引",
+};
+
+export const HOME_LATEST_EYEBROW: Multilingual = {
+  en: "Editorial signal",
+  "zh-cn": "编辑部信号",
+};
+
+export const HOME_EXPLORE_EYEBROW: Multilingual = {
+  en: "Knowledge map",
+  "zh-cn": "知识体系",
+};
+
+export const HOME_PRODUCTS_EYEBROW: Multilingual = {
+  en: "In-house tools",
+  "zh-cn": "自研工具",
+};
+
+export const HOME_PRODUCTS_TITLE: Multilingual = {
+  en: "Product sites",
+  "zh-cn": "产品官网",
+};
+
+export const HOME_LEARNING_EYEBROW: Multilingual = {
+  en: "Continuous practice",
+  "zh-cn": "持续训练",
+};
+
+export const HOME_LEARNING_TITLE: Multilingual = {
+  en: "Choose a 30-day learning path and keep growing",
+  "zh-cn": "选择 30 天学习路径，持续进阶",
+};
+
 export const HOME_EXPLORE_TITLE: Multilingual = {
   en: "Explore",
   "zh-cn": "探索内容",
@@ -453,6 +505,7 @@ export const HOME_EXPLORE_CARDS: Record<
     title: string;
     desc: string;
     icon: string;
+    chip: string;
   }>
 > = {
   "zh-cn": [
@@ -462,6 +515,7 @@ export const HOME_EXPLORE_CARDS: Record<
       title: "测试百科",
       desc: "从测试基础到专项测试的系统化知识，按主题持续积累与更新。",
       icon: "menu_book",
+      chip: "百科词条",
     },
     {
       key: "aiwiki",
@@ -469,20 +523,23 @@ export const HOME_EXPLORE_CARDS: Record<
       title: "AI 百科",
       desc: "AI 测试与智能体工程的知识沉淀，紧跟技术演进持续更新。",
       icon: "smart_toy",
+      chip: "AI 专题",
     },
     {
       key: "guild",
       path: "/guild/",
       title: "自动化测试指南",
       desc: "测试流程与质量策略的框架化指南，可直接落地到项目。",
-      icon: "groups",
+      icon: "account_tree",
+      chip: "实践指南",
     },
     {
       key: "projects",
       path: "/projects/",
       title: "项目",
       desc: "开源项目与作品集，代码与文档一并公开。",
-      icon: "code",
+      icon: "terminal",
+      chip: "开源作品",
     },
   ],
   en: [
@@ -492,6 +549,7 @@ export const HOME_EXPLORE_CARDS: Record<
       title: "QA Wiki",
       desc: "A practical, growing encyclopedia of software testing concepts, from fundamentals through specialist topics.",
       icon: "menu_book",
+      chip: "Encyclopedia",
     },
     {
       key: "aiwiki",
@@ -499,20 +557,23 @@ export const HOME_EXPLORE_CARDS: Record<
       title: "AI Wiki",
       desc: "A living knowledge base for AI testing and agent engineering, updated as the field evolves.",
       icon: "smart_toy",
+      chip: "AI topics",
     },
     {
       key: "guild",
       path: "/guild/",
       title: "Guild",
       desc: "Frameworks and playbooks for test processes and quality strategy, ready to apply to real projects.",
-      icon: "groups",
+      icon: "account_tree",
+      chip: "Guides",
     },
     {
       key: "projects",
       path: "/projects/",
       title: "Projects",
       desc: "Open source projects and a portfolio, with code and docs in the open.",
-      icon: "code",
+      icon: "terminal",
+      chip: "Open source",
     },
   ],
 };
@@ -682,30 +743,6 @@ export const ABOUT_ME_BODY: Multilingual = {
 - 联系方式：**dengnao@gmail.com**
 - Twitter: [**@inaodeng**](https://twitter.com/inaodeng)
 - 支持我 [成为支持者](https://inaodeng.com/zh-cn/sponsor)`,
-};
-export const ABOUT_TECH_TITLE: Multilingual = {
-  en: "Tech Stack",
-  "zh-cn": "技术栈",
-};
-export const ABOUT_TECH_TESTING: Multilingual = {
-  en: "Testing Tools (UI / E2E / API)",
-  "zh-cn": "测试工具（UI / E2E / API）",
-};
-export const ABOUT_TECH_API_PERF: Multilingual = {
-  en: "API & Performance",
-  "zh-cn": "API 与性能",
-};
-export const ABOUT_TECH_LANGUAGES: Multilingual = {
-  en: "Languages",
-  "zh-cn": "编程语言",
-};
-export const ABOUT_TECH_DEVOPS: Multilingual = {
-  en: "DevOps",
-  "zh-cn": "DevOps",
-};
-export const ABOUT_PROJECTS_TITLE: Multilingual = {
-  en: "Featured Projects",
-  "zh-cn": "精选项目",
 };
 export const ABOUT_SUPPORT_TITLE: Multilingual = {
   en: "Support",

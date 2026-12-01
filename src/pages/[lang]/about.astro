@@ -14,12 +14,6 @@ import {
   ABOUT_STAT_TOPICS,
   ABOUT_ME_TITLE,
   ABOUT_ME_BODY,
-  ABOUT_TECH_TITLE,
-  ABOUT_TECH_TESTING,
-  ABOUT_TECH_API_PERF,
-  ABOUT_TECH_LANGUAGES,
-  ABOUT_TECH_DEVOPS,
-  ABOUT_PROJECTS_TITLE,
   ABOUT_SUPPORT_TITLE,
   ABOUT_SUPPORT_BODY,
   ABOUT_CONNECT_TITLE,
@@ -40,19 +34,14 @@ const breadcrumbs = [
   { name: title, url: `/${locale}/about/` },
 ];
 
-// 真实数据：当前语言的文章数、精选项目数、内容栏目数
+// 真实数据：当前语言的文章数、精选项目数、内容栏目数、提示词数量与领域数
 const allPosts = filterPublishedBlogPosts(await getCollection("blog"));
 const articleCount = allPosts.filter((p) => p.id.split("/")[0] === locale).length;
 const projectCount = FEATURED_PROJECTS.length;
 const topicCount = 8; // Blog / Docs / Wiki / AI Wiki / Guild / Prompts / Workflows / QA Skills
-
-// 技术栈（原生 chip，替代外链 shields 徽章）
-const techGroups = [
-  { icon: "devices", title: ABOUT_TECH_TESTING, items: ["Playwright", "Selenium", "Cypress", "Postman", "K6"] },
-  { icon: "speed", title: ABOUT_TECH_API_PERF, items: ["RestAssured", "SuperTest", "Gatling", "Pytest"] },
-  { icon: "code", title: ABOUT_TECH_LANGUAGES, items: ["Python", "JavaScript", "TypeScript", "Java", "Scala"] },
-  { icon: "build", title: ABOUT_TECH_DEVOPS, items: ["GitHub Actions", "Docker"] },
-];
+const promptEntries = (await getCollection("prompts")).filter((entry) => entry.data.lang === locale);
+const promptCount = promptEntries.length;
+const promptDomainCount = new Set(promptEntries.map((entry) => entry.data.category)).size;
 
 const localizedHomePath = getRelativeLocaleUrl(locale, "/");
 const aboutMeRaw = (t(ABOUT_ME_BODY) as string).replace(
@@ -65,6 +54,193 @@ const sponsorPath = getRelativeLocaleUrl(locale, "/sponsor");
 const supportRaw = (t(ABOUT_SUPPORT_BODY) as string).replace(/\/sponsor/g, sponsorPath);
 const supportHtml = marked(supportRaw, { gfm: true }) as string;
 const connectHtml = marked(t(ABOUT_CONNECT_BODY), { gfm: true }) as string;
+const projectsPath = getRelativeLocaleUrl(locale, "/projects/");
+const qaskillsPath = getRelativeLocaleUrl(locale, "/qaskills/");
+const promptsPath = getRelativeLocaleUrl(locale, "/prompts/");
+
+const COPY = {
+  "zh-cn": {
+    dossier: "AUTHOR DOSSIER",
+    role: "软件测试同学 主理人 · QA 工具与 AI 测试实践者",
+    intro:
+      "你好，我是 naodeng。围绕 awesome-qa-skills、dsh-qa 与 awesome-qa-prompt，致力于把一线测试经验沉淀为可复用、可核验的工程资产。",
+    telemetryTitle: "AUTHOR TELEMETRY",
+    telemetryStatus: "ACTIVE · 2026",
+    telemetryGroup: "作者数据切换",
+    statDetails: {
+      articles: {
+        title: "原创工程笔记与实战复盘",
+        desc: `已发布 ${articleCount} 篇文章，覆盖测试策略、AI 工程化与自动化实践。`,
+      },
+      projects: {
+        title: "三大开源 QA 生态项目",
+        desc: "dsh-qa 本地质量工作台、Awesome QA Skills 双语技能库与 Awesome QA Prompt 提示词库。",
+      },
+      columns: {
+        title: "8 个持续更新的内容栏目",
+        desc: "博客、QA 技能库、提示词库、测试百科、AI 百科、自动化指南、周刊与学习路径。",
+      },
+    },
+    copyEmail: "复制邮箱 dengnao@gmail.com",
+    copyEmailDone: "已复制邮箱",
+    copyEmailFailed: "复制失败，请手动复制",
+    copyCliDone: "已复制",
+    copyCliFailed: "复制失败",
+    viewProjects: "查看开源项目",
+    becomeSupporter: "成为支持者",
+    principlesTitle: "工程信念与写作原则",
+    principlesHint: "每篇文章、技能与工具都遵循同一套质量标准。",
+    principles: [
+      {
+        label: "01 · EVIDENCE FIRST",
+        title: "证据优先，拒绝空谈",
+        desc: "所有结论都建立在可观测的日志、源码、契约或真实测试信号上，不凭感觉下判断。",
+      },
+      {
+        label: "02 · LOCAL-FIRST TOOLING",
+        title: "本地优先与可审计",
+        desc: "工具坚持本地运行、源码透明、数据可控，不引入黑盒依赖。",
+      },
+      {
+        label: "03 · HUMAN-IN-THE-LOOP",
+        title: "AI 辅助而非替代判断",
+        desc: "用结构化 Prompt 与 Skill 提升效率，同时标出假设与缺口，关键结论由人复核。",
+      },
+    ],
+    techTitle: "技术栈与常用工具",
+    techHint: "与 GitHub 主页及本站项目、博客内容保持一致。",
+    techLink: "GitHub @naodeng",
+    filterGroup: "筛选技术栈类别",
+    filterAll: "全部",
+    filterE2e: "UI / E2E",
+    filterApi: "API 与性能",
+    filterLang: "语言与 DevOps",
+    filterStatus: "显示 {count} 个技术分类",
+    techItems: "项",
+    techGroups: [
+      { key: "e2e", icon: "devices", title: "测试工具（UI / E2E）", items: ["Playwright", "Cypress", "Selenium", "Airtest", "Postman"] },
+      { key: "api", icon: "speed", title: "API 与性能压测", items: ["Pytest", "RestAssured", "SuperTest", "K6", "Gatling"] },
+      { key: "lang", icon: "code", title: "编程语言", items: ["Python", "TypeScript", "JavaScript", "Java", "Scala"] },
+      { key: "lang", icon: "build", title: "工程化与 DevOps", items: ["GitHub Actions", "Docker", "Cloudflare"] },
+    ],
+    ecosystemTitle: "开源生态精选",
+    viewAllProjects: "查看全部项目",
+    ecoBadges: ["工作台", "技能库", "提示词"],
+    ecoActions: ["详情", "浏览", "使用"],
+    promptMeta: `${promptCount} 个提示词 · ${promptDomainCount} 个领域`,
+  },
+  en: {
+    dossier: "AUTHOR DOSSIER",
+    role: "Maintainer of Software Testing Students · QA tooling and AI testing practitioner",
+    intro:
+      "Hi, I'm naodeng. Around awesome-qa-skills, dsh-qa, and awesome-qa-prompt, I turn hands-on testing experience into reusable, verifiable engineering assets.",
+    telemetryTitle: "AUTHOR TELEMETRY",
+    telemetryStatus: "ACTIVE · 2026",
+    telemetryGroup: "Author stats",
+    statDetails: {
+      articles: {
+        title: "Original engineering notes and retros",
+        desc: `Published ${articleCount} articles on test strategy, AI engineering, and automation practice.`,
+      },
+      projects: {
+        title: "Three open-source QA projects",
+        desc: "The dsh-qa local workbench, the bilingual Awesome QA Skills library, and the Awesome QA Prompt collection.",
+      },
+      columns: {
+        title: "Eight content pillars",
+        desc: "Blog, QA skills, prompts, testing wiki, AI wiki, automation guides, the weekly digest, and learning paths.",
+      },
+    },
+    copyEmail: "Copy email dengnao@gmail.com",
+    copyEmailDone: "Email copied",
+    copyEmailFailed: "Copy failed, copy manually",
+    copyCliDone: "Copied",
+    copyCliFailed: "Copy failed",
+    viewProjects: "View open-source projects",
+    becomeSupporter: "Become a supporter",
+    principlesTitle: "Engineering beliefs and writing principles",
+    principlesHint: "Every article, skill, and tool follows the same quality standard.",
+    principles: [
+      {
+        label: "01 · EVIDENCE FIRST",
+        title: "Evidence first, no hand-waving",
+        desc: "Every conclusion rests on observable logs, source, contracts, or real test signals, not on a hunch.",
+      },
+      {
+        label: "02 · LOCAL-FIRST TOOLING",
+        title: "Local-first and auditable",
+        desc: "Tools run locally with transparent source and controllable data, without black-box dependencies.",
+      },
+      {
+        label: "03 · HUMAN-IN-THE-LOOP",
+        title: "AI assists, people decide",
+        desc: "Structured prompts and skills speed up analysis, while assumptions and gaps stay explicit and key calls stay human.",
+      },
+    ],
+    techTitle: "Tech stack and everyday tools",
+    techHint: "Aligned with my GitHub profile and the projects and writing on this site.",
+    techLink: "GitHub @naodeng",
+    filterGroup: "Filter tech stack categories",
+    filterAll: "All",
+    filterE2e: "UI / E2E",
+    filterApi: "API & performance",
+    filterLang: "Languages & DevOps",
+    filterStatus: "Showing {count} of 4 categories",
+    techItems: "items",
+    techGroups: [
+      { key: "e2e", icon: "devices", title: "Testing tools (UI / E2E)", items: ["Playwright", "Cypress", "Selenium", "Airtest", "Postman"] },
+      { key: "api", icon: "speed", title: "API and performance testing", items: ["Pytest", "RestAssured", "SuperTest", "K6", "Gatling"] },
+      { key: "lang", icon: "code", title: "Languages", items: ["Python", "TypeScript", "JavaScript", "Java", "Scala"] },
+      { key: "lang", icon: "build", title: "Engineering and DevOps", items: ["GitHub Actions", "Docker", "Cloudflare"] },
+    ],
+    ecosystemTitle: "Open-source ecosystem",
+    viewAllProjects: "View all projects",
+    ecoBadges: ["Workbench", "Skills library", "Prompt library"],
+    ecoActions: ["Details", "Browse", "Use"],
+    promptMeta: `${promptCount} prompts · ${promptDomainCount} domains`,
+  },
+} as const;
+
+const copy = COPY[locale === "en" ? "en" : "zh-cn"];
+
+const stats = [
+  { key: "articles", label: t(ABOUT_STAT_ARTICLES), value: articleCount },
+  { key: "projects", label: t(ABOUT_STAT_PROJECTS), value: projectCount },
+  { key: "columns", label: t(ABOUT_STAT_TOPICS), value: topicCount },
+] as const;
+
+const ecosystem = [
+  {
+    title: t(FEATURED_PROJECTS[0].title),
+    desc: t(FEATURED_PROJECTS[0].description),
+    badge: copy.ecoBadges[0],
+    action: copy.ecoActions[0],
+    href: getRelativeLocaleUrl(locale, "/dsh-qa/"),
+    cli: "npx dsh-qa init",
+    cliLabel: "npx dsh-qa init",
+    meta: "",
+  },
+  {
+    title: t(FEATURED_PROJECTS[1].title),
+    desc: t(FEATURED_PROJECTS[1].description),
+    badge: copy.ecoBadges[1],
+    action: copy.ecoActions[1],
+    href: qaskillsPath,
+    cli: "npx skills add naodeng/awesome-qa-skills",
+    cliLabel: "npx skills add",
+    meta: "",
+  },
+  {
+    title: t(FEATURED_PROJECTS[2].title),
+    desc: t(FEATURED_PROJECTS[2].description),
+    badge: copy.ecoBadges[2],
+    action: copy.ecoActions[2],
+    href: promptsPath,
+    cli: "",
+    cliLabel: "",
+    meta: copy.promptMeta,
+  },
+];
 
 export const getStaticPaths = () =>
   Object.keys(LOCALES).map((lang) => ({
@@ -73,405 +249,1197 @@ export const getStaticPaths = () =>
 ---
 
 <Layout {title} description={description} breadcrumbs={breadcrumbs}>
-  <section class="about-hero">
-    <div class="about-hero__mark" aria-hidden="true">N</div>
-    <h1 class="about-hero__name">{t(ABOUT_HERO_NAME)}</h1>
-    <p class="about-hero__tagline">{t(ABOUT_HERO_TAGLINE)}</p>
-    <ul class="about-hero__stats" role="list">
-      <li class="about-stat">
-        <strong>{articleCount}</strong>
-        <span>{t(ABOUT_STAT_ARTICLES)}</span>
-      </li>
-      <li class="about-stat">
-        <strong>{projectCount}</strong>
-        <span>{t(ABOUT_STAT_PROJECTS)}</span>
-      </li>
-      <li class="about-stat">
-        <strong>{topicCount}</strong>
-        <span>{t(ABOUT_STAT_TOPICS)}</span>
-      </li>
-    </ul>
-  </section>
+  <div class="about-page">
+    <section class="about-hero" aria-labelledby="about-title">
+      <div class="about-inner about-hero__grid">
+        <div class="about-hero__lead">
+          <p class="about-eyebrow">
+            <span class="about-eyebrow__rule" aria-hidden="true"></span>
+            <span>{copy.dossier}</span>
+          </p>
 
-  <section class="about-section">
-    <h2 class="section-title">{t(ABOUT_ME_TITLE)}</h2>
-    <div class="about-me-grid">
-      <div class="about-me-lead">
-        <p class="about-me-lead__title">{t(ABOUT_HERO_TAGLINE)}</p>
-        <span class="about-me-lead__mark" aria-hidden="true">N</span>
-      </div>
-      <div class="about-me-copy prose" set:html={aboutMeHtml} />
-    </div>
-  </section>
-
-  <section class="about-section">
-    <h2 class="section-title">{t(ABOUT_TECH_TITLE)}</h2>
-    <p class="tech-intro">
-      {locale === "zh-cn"
-        ? "与 GitHub 主页及本站项目、博客内容保持一致，涵盖 UI/E2E、API、性能测试及常用语言与 DevOps 工具。"
-        : "Aligned with GitHub profile and site projects & blog: UI/E2E, API, performance testing, languages, and DevOps."}
-      <a href="https://github.com/naodeng" target="_blank" rel="noopener noreferrer" class="tech-github-link">GitHub @naodeng</a>
-    </p>
-    <div class="tech-grid">
-      {techGroups.map((g) => (
-        <article class="tech-card">
-          <div class="tech-card__head">
-            <span class="tech-card__icon material-icons-sharp" aria-hidden="true">{g.icon}</span>
-            <h3 class="tech-card__title">{t(g.title)}</h3>
+          <div class="about-identity">
+            <span class="about-avatar" aria-hidden="true">N</span>
+            <div class="about-identity__copy">
+              <h1 id="about-title">{t(ABOUT_HERO_NAME)}</h1>
+              <p class="about-role">{copy.role}</p>
+            </div>
           </div>
-          <ul class="tech-chips" role="list">
-            {g.items.map((item) => (
-              <li class="tech-chip">{item}</li>
+
+          <blockquote class="about-quote">{t(ABOUT_HERO_TAGLINE)}</blockquote>
+          <p class="about-intro">{copy.intro}</p>
+
+          <div class="about-actions">
+            <button
+              type="button"
+              class="about-cta about-cta--primary"
+              data-copy="dengnao@gmail.com"
+              data-copy-idle={copy.copyEmail}
+              data-copy-done={copy.copyEmailDone}
+              data-copy-failed={copy.copyEmailFailed}
+            >
+              <span class="material-icons-sharp" aria-hidden="true">mail</span>
+              <span data-copy-label>{copy.copyEmail}</span>
+            </button>
+            <a class="about-cta about-cta--secondary" href={projectsPath}>
+              <span>{copy.viewProjects}</span>
+              <span class="material-icons-sharp" aria-hidden="true">arrow_forward</span>
+            </a>
+            <a class="about-cta about-cta--soft" href={sponsorPath}>{copy.becomeSupporter}</a>
+          </div>
+          <p class="sr-only" role="status" data-copy-status></p>
+        </div>
+
+        <aside class="about-telemetry" aria-labelledby="about-telemetry-title">
+          <div class="about-telemetry__head">
+            <p class="about-telemetry__label" id="about-telemetry-title">{copy.telemetryTitle}</p>
+            <span class="about-telemetry__status">{copy.telemetryStatus}</span>
+          </div>
+
+          <div class="about-telemetry__stats" role="group" aria-label={copy.telemetryGroup}>
+            {stats.map((stat, index) => (
+              <button
+                type="button"
+                class="stat-tab"
+                data-stat-tab
+                data-stat-value={stat.key}
+                data-stat-title={copy.statDetails[stat.key].title}
+                data-stat-desc={copy.statDetails[stat.key].desc}
+                aria-pressed={index === 0 ? "true" : "false"}
+                aria-controls="about-stat-detail"
+              >
+                <span class="stat-tab__value">{stat.value}</span>
+                <span class="stat-tab__label">{stat.label}</span>
+              </button>
             ))}
-          </ul>
-        </article>
-      ))}
-    </div>
-  </section>
+          </div>
 
-  <section class="about-section">
-    <h2 class="section-title">{t(ABOUT_PROJECTS_TITLE)}</h2>
-    <ul class="project-grid" role="list">
-      {FEATURED_PROJECTS.map((proj) => (
-        <li>
-          <a href={proj.url} target="_blank" rel="noopener noreferrer" class="project-card">
-            <span class="project-card__title-row">
-              <strong class="project-card__title">{t(proj.title)}</strong>
-              <span class="material-icons-sharp dir" aria-hidden="true">open_in_new</span>
-            </span>
-            <span class="project-desc">{t(proj.description)}</span>
+          <div class="about-telemetry__detail" id="about-stat-detail" aria-live="polite">
+            <p class="about-telemetry__detail-title" data-stat-heading>{copy.statDetails.articles.title}</p>
+            <p class="about-telemetry__detail-desc" data-stat-summary>{copy.statDetails.articles.desc}</p>
+          </div>
+
+          <p class="about-telemetry__socials">
+            <span>X: <a href="https://x.com/inaodeng" target="_blank" rel="noopener noreferrer">@inaodeng</a></span>
+            <span>GitHub: <a href="https://github.com/naodeng" target="_blank" rel="noopener noreferrer">naodeng</a></span>
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <div class="about-inner about-body">
+      <section class="about-section about-me" aria-labelledby="about-me-title">
+        <div class="about-section__head">
+          <h2 id="about-me-title">{t(ABOUT_ME_TITLE)}</h2>
+        </div>
+        <div class="about-surface about-prose-panel">
+          <div class="prose about-prose" set:html={aboutMeHtml} />
+        </div>
+      </section>
+
+      <section class="about-section about-principles" aria-labelledby="about-principles-title">
+        <div class="about-section__head">
+          <h2 id="about-principles-title">{copy.principlesTitle}</h2>
+          <p class="about-section__hint">{copy.principlesHint}</p>
+        </div>
+        <ul class="principles-grid" role="list">
+          {copy.principles.map((principle) => (
+            <li class="about-surface principle-card">
+              <span class="principle-card__label">{principle.label}</span>
+              <h3>{principle.title}</h3>
+              <p>{principle.desc}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="about-section about-tech" aria-labelledby="about-tech-title">
+        <div class="about-section__head">
+          <div class="about-section__title-group">
+            <h2 id="about-tech-title">{copy.techTitle}</h2>
+            <p class="about-section__hint">
+              {copy.techHint}
+              <a class="about-inline-link" href="https://github.com/naodeng" target="_blank" rel="noopener noreferrer">{copy.techLink}</a>
+            </p>
+          </div>
+          <div class="stack-filters" role="group" aria-label={copy.filterGroup}>
+            <button type="button" class="stack-filter" data-stack-filter="all" aria-pressed="true" data-visible-template={copy.filterStatus}>{copy.filterAll}</button>
+            <button type="button" class="stack-filter" data-stack-filter="e2e" aria-pressed="false" data-visible-template={copy.filterStatus}>{copy.filterE2e}</button>
+            <button type="button" class="stack-filter" data-stack-filter="api" aria-pressed="false" data-visible-template={copy.filterStatus}>{copy.filterApi}</button>
+            <button type="button" class="stack-filter" data-stack-filter="lang" aria-pressed="false" data-visible-template={copy.filterStatus}>{copy.filterLang}</button>
+          </div>
+        </div>
+        <p class="sr-only" role="status" data-stack-status></p>
+        <ul class="tech-grid" role="list">
+          {copy.techGroups.map((group) => (
+            <li class="about-surface tech-card" data-stack-group={group.key}>
+              <div class="tech-card__head">
+                <span class="tech-card__icon material-icons-sharp" aria-hidden="true">{group.icon}</span>
+                <h3>{group.title}</h3>
+                <span class="tech-card__count">{group.items.length} {copy.techItems}</span>
+              </div>
+              <ul class="tech-chips" role="list">
+                {group.items.map((item) => <li class="tech-chip">{item}</li>)}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="about-section about-ecosystem" aria-labelledby="about-ecosystem-title">
+        <div class="about-section__head">
+          <h2 id="about-ecosystem-title">{copy.ecosystemTitle}</h2>
+          <a class="about-section__action" href={projectsPath}>
+            <span>{copy.viewAllProjects}</span>
+            <span class="material-icons-sharp" aria-hidden="true">arrow_forward</span>
           </a>
-        </li>
-      ))}
-    </ul>
-  </section>
+        </div>
+        <ul class="eco-grid" role="list">
+          {ecosystem.map((item) => (
+            <li class="about-surface eco-card">
+              <div class="eco-card__body">
+                <div class="eco-card__head">
+                  <h3>{item.title}</h3>
+                  <span class="eco-badge">{item.badge}</span>
+                </div>
+                <p class="eco-desc">{item.desc}</p>
+              </div>
+              <div class="eco-card__footer">
+                {item.cli ? (
+                  <button
+                    type="button"
+                    class="eco-cli"
+                    data-copy={item.cli}
+                    data-copy-idle={item.cli}
+                    data-copy-done={copy.copyCliDone}
+                    data-copy-failed={copy.copyCliFailed}
+                    aria-label={locale === "zh-cn" ? `复制命令 ${item.cli}` : `Copy command ${item.cli}`}
+                  >{item.cliLabel}</button>
+                ) : (
+                  <span class="eco-meta">{item.meta}</span>
+                )}
+                <a class="eco-link" href={item.href}>
+                  <span>{item.action}</span>
+                  <span class="material-icons-sharp" aria-hidden="true">arrow_forward</span>
+                </a>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-  <section class="about-section">
-    <div class="about-two-col">
-      <div class="about-panel">
-        <span class="about-panel__icon material-icons-sharp" aria-hidden="true">favorite</span>
-        <h2 class="section-title">{t(ABOUT_SUPPORT_TITLE)}</h2>
-        <div class="prose" set:html={supportHtml} />
-      </div>
-      <div class="about-panel">
-        <span class="about-panel__icon material-icons-sharp" aria-hidden="true">alternate_email</span>
-        <h2 class="section-title">{t(ABOUT_CONNECT_TITLE)}</h2>
-        <div class="prose" set:html={connectHtml} />
-      </div>
+      <section class="about-section about-contact" aria-label={locale === "zh-cn" ? "支持与联系" : "Support and contact"}>
+        <div class="contact-grid">
+          <div class="about-surface contact-card">
+            <span class="contact-card__icon material-icons-sharp" aria-hidden="true">favorite</span>
+            <h2>{t(ABOUT_SUPPORT_TITLE)}</h2>
+            <div class="prose contact-prose" set:html={supportHtml} />
+          </div>
+          <div class="about-surface contact-card">
+            <span class="contact-card__icon material-icons-sharp" aria-hidden="true">alternate_email</span>
+            <h2>{t(ABOUT_CONNECT_TITLE)}</h2>
+            <div class="prose contact-prose" set:html={connectHtml} />
+          </div>
+        </div>
+      </section>
     </div>
-  </section>
+  </div>
 </Layout>
 
+<script>
+  (() => {
+    const root = document.querySelector<HTMLElement>(".about-page");
+    if (!root) return;
+
+    const status = root.querySelector<HTMLElement>("[data-copy-status]");
+    const announce = (text: string) => {
+      if (status) status.textContent = text;
+    };
+
+    const copyText = async (text: string): Promise<boolean> => {
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch {
+        // Fall through to the legacy path when the Clipboard API is unavailable or denied.
+      }
+      try {
+        if (typeof document.execCommand !== "function") return false;
+        const area = document.createElement("textarea");
+        area.value = text;
+        area.setAttribute("readonly", "");
+        area.style.position = "fixed";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.select();
+        const copied = document.execCommand("copy");
+        area.remove();
+        return copied;
+      } catch {
+        return false;
+      }
+    };
+
+    for (const button of root.querySelectorAll<HTMLElement>("[data-copy]")) {
+      const label = button.querySelector<HTMLElement>("[data-copy-label]") ?? button;
+      const idle = button.dataset.copyIdle ?? label.textContent ?? "";
+      button.addEventListener("click", async () => {
+        const copied = await copyText(button.dataset.copy ?? "");
+        const feedback = copied ? button.dataset.copyDone ?? idle : button.dataset.copyFailed ?? idle;
+        label.textContent = feedback;
+        announce(feedback);
+        window.setTimeout(() => {
+          label.textContent = idle;
+        }, 1800);
+      });
+    }
+
+    const statTabs = root.querySelectorAll<HTMLButtonElement>("[data-stat-tab]");
+    const statHeading = root.querySelector<HTMLElement>("[data-stat-heading]");
+    const statSummary = root.querySelector<HTMLElement>("[data-stat-summary]");
+    for (const tab of statTabs) {
+      tab.addEventListener("click", () => {
+        for (const other of statTabs) {
+          other.setAttribute("aria-pressed", String(other === tab));
+        }
+        if (statHeading) statHeading.textContent = tab.dataset.statTitle ?? "";
+        if (statSummary) statSummary.textContent = tab.dataset.statDesc ?? "";
+      });
+    }
+
+    const filters = root.querySelectorAll<HTMLButtonElement>("[data-stack-filter]");
+    const techCards = root.querySelectorAll<HTMLElement>("[data-stack-group]");
+    const filterStatus = root.querySelector<HTMLElement>("[data-stack-status]");
+    for (const filter of filters) {
+      filter.addEventListener("click", () => {
+        const key = filter.dataset.stackFilter ?? "all";
+        for (const other of filters) {
+          other.setAttribute("aria-pressed", String(other === filter));
+        }
+        let visible = 0;
+        for (const card of techCards) {
+          const show = key === "all" || card.dataset.stackGroup === key;
+          card.hidden = !show;
+          if (show) visible += 1;
+        }
+        if (filterStatus) {
+          const template = filter.dataset.visibleTemplate ?? "{count}";
+          filterStatus.textContent = template.replace("{count}", String(visible));
+        }
+      });
+    }
+  })();
+</script>
+
 <style>
+  /* 首页式全宽色带：关于页自带版心，避免 Layout 窄栏二次收窄。 */
+  :global(main.l-main:has(.about-page)) {
+    inline-size: 100%;
+    max-inline-size: none;
+    padding-inline: 0;
+    margin-block-start: 0;
+    padding-block-end: 0;
+  }
+
+  .about-page {
+    background: var(--color-base);
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .about-inner {
+    width: min(var(--layout-max), calc(100% - (2 * var(--layout-gutter))));
+    margin-inline: auto;
+  }
+
   /* ── Hero ── */
   .about-hero {
+    position: relative;
+    overflow: hidden;
+    border-block-end: 1px solid var(--color-border);
+    background: var(--color-base);
+  }
+
+  .about-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--color-theme) 12%, transparent) 1px,
+      transparent 1px
+    );
+    background-size: 24px 24px;
+    pointer-events: none;
+  }
+
+  .about-hero__grid {
+    position: relative;
+    z-index: 1;
     display: grid;
-    justify-items: center;
-    text-align: center;
-    gap: var(--sp-s);
-    padding-block: var(--sp-l) var(--sp-m);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    align-items: center;
+    padding-block: clamp(2.5rem, 5vw, 4rem);
   }
-  .about-hero__mark {
-    display: grid;
-    place-items: center;
-    width: 72px;
-    height: 72px;
-    border-radius: 50%;
-    background: var(--color-theme);
-    color: #fff;
-    font-family: var(--font-heading);
-    font-size: 2rem;
-    font-weight: 800;
-    box-shadow: var(--shadow-product);
-  }
-  .about-hero__name {
-    margin: 0;
-    font-family: var(--font-heading);
-    font-size: clamp(2rem, 5vw, 2.75rem);
-    font-weight: 800;
-    letter-spacing: 0;
-    line-height: 1.1;
-    color: var(--color-main);
-  }
-  .about-hero__tagline {
-    margin: 0;
-    max-width: 36em;
-    font-size: var(--text-base);
-    line-height: 1.6;
-    color: var(--color-text-secondary);
-  }
-  .about-hero__stats {
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: var(--sp-s);
-    margin: var(--sp-m) 0 0;
-    padding: 0;
-  }
-  .about-stat {
+
+  .about-hero__lead {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 0.15em;
-    min-width: 120px;
-    padding: var(--sp-s) var(--sp-m);
-    border-radius: var(--radius-md);
-    background: var(--color-surface-muted);
-    border: 1px solid rgba(148, 163, 184, 0.22);
-    box-shadow: var(--shadow-sm);
-    backdrop-filter: none;
+    align-items: flex-start;
+    gap: 1rem;
+    min-width: 0;
   }
-  .about-stat strong {
+
+  .about-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0;
+    color: var(--color-theme);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    line-height: 1.5;
+  }
+
+  .about-eyebrow__rule {
+    display: inline-block;
+    width: 3rem;
+    height: 0.25rem;
+    border-radius: var(--radius-xl);
+    background: var(--color-theme);
+    transform: scaleX(1);
+    transform-origin: left center;
+    animation: about-guide 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  @keyframes about-guide {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  .about-identity {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  .about-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    background: var(--color-theme);
+    color: var(--color-theme-on-dark);
     font-family: var(--font-heading);
     font-size: 1.5rem;
     font-weight: 800;
-    line-height: 1;
+  }
+
+  .about-identity h1 {
+    margin: 0;
+    color: var(--color-main);
+    font-family: var(--font-heading);
+    font-size: clamp(2rem, 2.4vw + 1.2rem, 2.5rem);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.012em;
+  }
+
+  .about-role {
+    margin: 0.35rem 0 0;
+    color: var(--color-text-secondary);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+  }
+
+  .about-quote {
+    margin: 0.25rem 0 0;
+    padding-inline-start: 1rem;
+    border-inline-start: 2px solid var(--color-theme);
+    color: var(--color-main);
+    font-family: var(--font-heading);
+    font-size: clamp(1.15rem, 1.4vw + 0.7rem, 1.5rem);
+    font-weight: 700;
+    line-height: 1.45;
+    text-wrap: balance;
+  }
+
+  .about-intro {
+    max-width: 44rem;
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: 1.0625rem;
+    line-height: 1.75;
+    text-wrap: pretty;
+  }
+
+  .about-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    padding-block-start: 0.35rem;
+  }
+
+  .about-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    padding: 0.55rem 0.9rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.4;
+    text-decoration: none;
+    transition:
+      background-color var(--transition-fast),
+      border-color var(--transition-fast),
+      color var(--transition-fast);
+  }
+
+  .about-cta:focus-visible,
+  .stat-tab:focus-visible,
+  .stack-filter:focus-visible,
+  .eco-cli:focus-visible,
+  .eco-link:focus-visible,
+  .about-section__action:focus-visible,
+  .about-inline-link:focus-visible,
+  .about-telemetry__socials a:focus-visible {
+    outline: 2px solid var(--color-theme);
+    outline-offset: 2px;
+  }
+
+  .about-cta .material-icons-sharp {
+    font-size: 16px;
+  }
+
+  .about-cta--primary {
+    border: 1px solid var(--color-theme);
+    background: var(--color-theme);
+    color: var(--color-theme-on-dark);
+    cursor: pointer;
+  }
+
+  .about-cta--secondary {
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-main);
+  }
+
+  .about-cta--soft {
+    border: 1px solid transparent;
+    background: var(--color-theme-soft);
     color: var(--color-theme);
   }
-  .about-stat span {
-    font-size: 0.8125rem;
-    color: var(--color-text-secondary);
+
+  .about-cta--primary:hover,
+  .about-cta--primary:focus-visible {
+    background: var(--color-theme-focus);
+    border-color: var(--color-theme-focus);
   }
 
-  /* ── Sections ── */
-  .about-section {
-    margin-block-start: var(--sp-l);
-    padding-block-start: var(--sp-m);
-    border-block-start: 1px solid rgba(148, 163, 184, 0.22);
-  }
-  .section-title {
-    margin: 0 0 var(--sp-m);
-    font-family: var(--font-heading);
-    font-size: 1.25rem;
-    font-weight: 800;
-    letter-spacing: 0;
-    color: var(--color-main);
+  .about-cta--secondary:hover,
+  .about-cta--secondary:focus-visible {
+    border-color: var(--color-border-strong);
   }
 
-  /* ── Prose ── */
-  .about-me-grid {
-    display: grid;
-    max-inline-size: min(var(--layout-max), 80rem);
-    margin-inline: auto;
-    grid-template-columns: minmax(13rem, 0.72fr) minmax(0, 1.28fr);
-    gap: var(--sp-s);
+  .about-cta--soft:hover,
+  .about-cta--soft:focus-visible {
+    background: var(--color-theme-soft-hover);
   }
-  .about-me-lead,
-  .about-me-copy {
-    border: 1px solid var(--color-glass-border);
-    border-radius: var(--radius-lg);
-    background: var(--color-surface-elevated);
-    box-shadow: var(--shadow-glass-sm);
-    backdrop-filter: none;
-  }
-  .about-me-lead {
-    position: relative;
+
+  /* ── Telemetry card ── */
+  .about-telemetry {
     display: flex;
-    min-height: 15rem;
     flex-direction: column;
+    gap: 1rem;
+    padding: 1.5rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+  }
+
+  .about-telemetry__head {
+    display: flex;
+    align-items: center;
     justify-content: space-between;
-    overflow: hidden;
-    padding: var(--sp-m);
+    gap: 0.5rem;
+    padding-block-end: 0.75rem;
+    border-block-end: 1px solid var(--color-border);
   }
-  .about-me-lead::after {
-    position: absolute;
-    right: -2rem;
-    bottom: -3rem;
-    width: 10rem;
-    height: 10rem;
-    border: 1px solid color-mix(in srgb, var(--color-theme) 22%, transparent);
-    border-radius: 50%;
-    content: "";
+
+  .about-telemetry__label {
+    margin: 0;
+    color: var(--color-theme);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
   }
-  .about-me-lead__title {
-    max-width: 18rem;
-    margin: var(--sp-s) 0 0;
+
+  .about-telemetry__status {
+    padding: 0.2rem 0.5rem;
+    border-radius: var(--radius-xl);
+    background: var(--color-theme-soft);
+    color: var(--color-theme);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.6875rem;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+
+  .about-telemetry__stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .stat-tab {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-height: 4.5rem;
+    padding: 0.55rem 0.65rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-base);
+    color: var(--color-main);
+    text-align: start;
+    cursor: pointer;
+    transition:
+      background-color var(--transition-fast),
+      border-color var(--transition-fast);
+  }
+
+  .stat-tab[aria-pressed="true"] {
+    border-color: var(--color-theme);
+    background: var(--color-theme-soft);
+  }
+
+  .stat-tab:hover {
+    border-color: var(--color-border-strong);
+  }
+
+  .stat-tab__value {
+    font-family: var(--font-heading);
+    font-size: 1.4rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+
+  .stat-tab__label {
+    color: var(--color-text-secondary);
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+
+  .stat-tab[aria-pressed="true"] .stat-tab__label {
+    color: var(--color-theme);
+  }
+
+  .about-telemetry__detail {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    min-height: 6.5rem;
+    padding: 0.85rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-code-surface);
+  }
+
+  .about-telemetry__detail-title {
+    margin: 0;
     color: var(--color-main);
     font-family: var(--font-heading);
-    font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+
+  .about-telemetry__detail-desc {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: 0.875rem;
+    line-height: 1.65;
+  }
+
+  .about-telemetry__socials {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem 1rem;
+    margin: 0;
+    padding-block-start: 0.65rem;
+    border-block-start: 1px solid var(--color-border);
+    color: var(--color-text-tertiary);
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+
+  .about-telemetry__socials a {
+    color: var(--color-theme);
+    text-decoration: none;
+  }
+
+  .about-telemetry__socials a:hover {
+    text-decoration: underline;
+  }
+
+  /* ── Body sections ── */
+  .about-body {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(2.5rem, 4vw, 3.5rem);
+    padding-block: clamp(2.75rem, 5vw, 4rem);
+  }
+
+  .about-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    min-width: 0;
+  }
+
+  .about-section__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+  }
+
+  .about-section__title-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .about-section__head h2 {
+    margin: 0;
+    color: var(--color-main);
+    font-family: var(--font-heading);
+    font-size: clamp(1.35rem, 1.5vw + 0.9rem, 1.55rem);
     font-weight: 800;
     line-height: 1.25;
+    text-wrap: balance;
   }
-  .about-me-lead__mark {
-    align-self: flex-end;
+
+  .about-section__hint {
+    max-width: 42rem;
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: 0.9375rem;
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  .about-inline-link {
+    display: inline-block;
+    margin-inline-start: 0.35rem;
     color: var(--color-theme);
-    font-family: var(--font-heading);
-    font-size: 4rem;
-    font-weight: 800;
-    line-height: 0.8;
-    opacity: 0.3;
+    font-weight: 600;
+    text-decoration: none;
+    border-block-end: 1px dashed var(--color-theme);
   }
-  .about-me-copy {
-    padding: var(--sp-m);
+
+  .about-inline-link:hover {
+    border-block-end-style: solid;
   }
+
+  .about-section__action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 44px;
+    color: var(--color-theme);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .about-section__action .material-icons-sharp {
+    font-size: 16px;
+    transition: transform var(--transition-fast);
+  }
+
+  .about-section__action:hover .material-icons-sharp,
+  .about-section__action:focus-visible .material-icons-sharp {
+    transform: translateX(2px);
+  }
+
+  .about-surface {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+  }
+
+  /* 关于我：保留完整介绍与链接，阅读列不超过 48rem。 */
+  .about-prose-panel {
+    padding: clamp(1.25rem, 2.5vw, 1.75rem);
+  }
+
+  .about-prose {
+    max-inline-size: 48rem;
+  }
+
+  .prose :global(p) {
+    margin-block: 0 0.9em;
+    color: var(--color-text-secondary);
+    line-height: 1.8;
+  }
+
+  .prose :global(p:last-child) {
+    margin-block-end: 0;
+  }
+
   .prose :global(ul) {
+    margin-block: 0;
     padding-inline-start: 1.2em;
+    list-style: disc;
   }
+
+  .prose :global(li)::marker {
+    color: var(--color-theme);
+  }
+
   .prose :global(li) {
-    margin-block: 0.25em;
+    margin-block: 0.35em;
+    color: var(--color-text-secondary);
+    line-height: 1.8;
   }
+
   .prose :global(a) {
     color: var(--color-theme);
     text-decoration: underline;
   }
+
   .prose :global(strong) {
     font-weight: 800;
+    color: var(--color-main);
+  }
+
+  /* ── Principles ── */
+  .principles-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .principle-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.25rem 1.5rem;
+  }
+
+  .principle-card__label {
+    color: var(--color-theme);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.03em;
+  }
+
+  .principle-card h3 {
+    margin: 0;
+    color: var(--color-main);
+    font-family: var(--font-heading);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .principle-card p {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: 0.9375rem;
+    line-height: 1.7;
+    text-wrap: pretty;
   }
 
   /* ── Tech stack ── */
-  .tech-intro {
-    margin: 0 0 var(--sp-m);
-    font-size: 0.95rem;
-    line-height: 1.6;
-    color: var(--color-text-secondary);
+  .stack-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
   }
-  .tech-github-link {
-    display: inline-block;
-    margin-block-start: 0.35em;
-    color: var(--color-theme);
+
+  .stack-filter {
+    min-height: 44px;
+    padding: 0.4rem 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    background: var(--color-surface);
+    color: var(--color-main);
+    font-size: 0.75rem;
     font-weight: 600;
-    text-decoration: none;
-    border-bottom: 1px dashed var(--color-theme);
-    transition: border-color 0.2s ease;
+    line-height: 1.4;
+    cursor: pointer;
+    transition:
+      background-color var(--transition-fast),
+      border-color var(--transition-fast),
+      color var(--transition-fast);
   }
-  .tech-github-link:hover {
-    border-bottom-style: solid;
+
+  .stack-filter[aria-pressed="true"] {
+    border-color: var(--color-theme);
+    background: var(--color-theme);
+    color: var(--color-theme-on-dark);
   }
+
+  .stack-filter:not([aria-pressed="true"]):hover {
+    border-color: var(--color-border-strong);
+  }
+
   .tech-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--sp-s);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
+
   .tech-card {
-    padding: var(--sp-m);
-    border-radius: var(--radius-lg);
-    background: var(--color-surface-elevated);
-    border: 1px solid rgba(148, 163, 184, 0.22);
-    box-shadow: var(--shadow-sm);
-    backdrop-filter: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    padding: 1.25rem 1.5rem;
   }
+
+  .tech-card[hidden] {
+    display: none;
+  }
+
   .tech-card__head {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--sp-s);
-    margin-block-end: var(--sp-s);
+    gap: 0.6rem;
   }
+
   .tech-card__icon {
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 2.25rem;
+    height: 2.25rem;
     border-radius: var(--radius-sm);
     background: var(--color-theme-soft);
     color: var(--color-theme);
-    font-size: 22px;
-  }
-  .tech-card__title {
-    margin: 0;
-    font-size: 1rem;
-    font-weight: 800;
-    color: var(--color-main);
-  }
-  .tech-chips {
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-8);
-    margin: 0;
-    padding: 0;
-  }
-  .tech-chip {
-    padding: 0.3rem 0.75rem;
-    border-radius: 999px;
-    background: var(--color-theme-soft);
-    color: var(--color-theme);
-    font-size: 0.875rem;
-    font-weight: 600;
-    line-height: 1.3;
+    font-size: 18px;
   }
 
-  /* ── Projects ── */
-  .project-grid {
-    list-style: none;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--sp-s);
+  .tech-card h3 {
+    flex: 1;
+    min-width: 8rem;
+    margin: 0;
+    color: var(--color-main);
+    font-family: var(--font-heading);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .tech-card__count {
+    color: var(--color-theme);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+
+  .tech-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
     margin: 0;
     padding: 0;
+    list-style: none;
   }
-  .project-card {
+
+  .tech-chip {
+    padding: 0.25rem 0.6rem;
+    border-radius: var(--radius-xl);
+    background: var(--color-theme-soft);
+    color: var(--color-theme);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  /* ── Ecosystem ── */
+  .eco-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .eco-card {
     display: flex;
     flex-direction: column;
-    gap: var(--space-8);
-    height: 100%;
-    padding: var(--sp-m);
-    border-radius: var(--radius-md);
-    background: var(--color-theme-soft);
-    border: 1px solid transparent;
-    color: inherit;
-    text-decoration: none;
-    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
   }
-  .project-card:hover,
-  .project-card:focus-visible {
-    transform: translateY(-2px);
-    border-color: var(--color-theme);
-    box-shadow: var(--shadow-sm);
+
+  .eco-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
   }
-  .project-card__title-row {
+
+  .eco-card__head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-8);
-  }
-  .project-card__title {
-    font-family: var(--font-heading);
-    font-weight: 800;
-    color: var(--color-main);
-  }
-  .project-card .material-icons-sharp {
-    color: var(--color-theme);
-    opacity: 0.7;
-  }
-  .project-desc {
-    font-size: 0.875rem;
-    line-height: 1.5;
-    color: var(--color-text-secondary);
+    gap: 0.5rem;
   }
 
-  /* ── Support & Connect ── */
-  .about-two-col {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--sp-s);
+  .eco-card__head h3 {
+    margin: 0;
+    color: var(--color-main);
+    font-family: var(--font-heading);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.4;
   }
-  .about-panel {
-    padding: var(--sp-m);
-    border-radius: var(--radius-lg);
-    background: var(--color-surface-elevated);
-    border: 1px solid rgba(148, 163, 184, 0.22);
-    box-shadow: var(--shadow-sm);
-    backdrop-filter: none;
+
+  .eco-badge {
+    flex: none;
+    padding: 0.2rem 0.5rem;
+    border-radius: var(--radius-xl);
+    background: var(--color-theme-soft);
+    color: var(--color-theme);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: nowrap;
   }
-  .about-panel__icon {
+
+  .eco-desc {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: 0.9375rem;
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  .eco-card__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    padding-block-start: 0.85rem;
+    border-block-start: 1px solid var(--color-border);
+  }
+
+  .eco-cli {
+    min-height: 44px;
+    max-width: 100%;
+    padding: 0.35rem 0.55rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-code-surface);
+    color: var(--color-theme);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    text-align: start;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    transition:
+      border-color var(--transition-fast),
+      background-color var(--transition-fast);
+  }
+
+  .eco-cli:hover {
+    border-color: var(--color-border-strong);
+    background: var(--color-theme-soft);
+  }
+
+  .eco-meta {
+    color: var(--color-text-tertiary);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .eco-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    min-height: 44px;
+    color: var(--color-theme);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .eco-link .material-icons-sharp {
+    font-size: 15px;
+    transition: transform var(--transition-fast);
+  }
+
+  .eco-link:hover .material-icons-sharp,
+  .eco-link:focus-visible .material-icons-sharp {
+    transform: translateX(2px);
+  }
+
+  /* ── Support & connect ── */
+  .contact-grid {
     display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .contact-card {
+    padding: clamp(1.25rem, 2.5vw, 1.75rem);
+  }
+
+  .contact-card__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
     border-radius: var(--radius-sm);
     background: var(--color-theme-soft);
     color: var(--color-theme);
-    font-size: 22px;
-    margin-block-end: var(--sp-s);
+    font-size: 18px;
   }
 
-  @media (max-width: 700px) {
-    .about-me-grid,
-    .tech-grid,
-    .project-grid,
-    .about-two-col {
-      grid-template-columns: 1fr;
+  .contact-card h2 {
+    margin: 0.8rem 0 0;
+    color: var(--color-main);
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .contact-prose {
+    margin-block-start: 0.5rem;
+  }
+
+  .contact-prose :global(p) {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: 0.9375rem;
+    line-height: 1.75;
+  }
+
+  /* ── Responsive ── */
+  @media (min-width: 768px) {
+    .principles-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .tech-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .eco-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .contact-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .about-hero__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 2.5rem;
+    }
+
+    .about-hero__lead {
+      grid-column: span 7;
+    }
+
+    .about-telemetry {
+      grid-column: span 5;
+    }
+
+    .eco-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 767px) {
+    .about-hero__grid {
+      gap: 1.5rem;
+      padding-block: 2.5rem;
+    }
+
+    .about-identity {
+      align-items: flex-start;
+    }
+
+    .about-actions {
+      width: 100%;
+    }
+
+    .about-cta--primary {
+      width: 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .about-eyebrow__rule {
+      animation: none;
+      transform: scaleX(1);
+    }
+
+    .about-cta,
+    .stat-tab,
+    .stack-filter,
+    .eco-cli,
+    .eco-link .material-icons-sharp,
+    .about-section__action .material-icons-sharp {
+      transition: none;
+    }
+
+    .about-section__action:hover .material-icons-sharp,
+    .about-section__action:focus-visible .material-icons-sharp,
+    .eco-link:hover .material-icons-sharp,
+    .eco-link:focus-visible .material-icons-sharp {
+      transform: none;
     }
   }
 </style>

@@ -4,52 +4,120 @@ interface Props {
   eyebrow?: string;
   title: string;
   subtitle?: string;
+  actionHref?: string;
+  actionLabel?: string;
 }
 
-const { id, eyebrow, title, subtitle } = Astro.props;
+const { id, eyebrow, title, subtitle, actionHref, actionLabel } = Astro.props;
 ---
 
-<header class="home-section-heading">
-  {eyebrow && <span class="home-section-heading__eyebrow" aria-hidden="true">{eyebrow}</span>}
-  <h2 id={id} class="home-band__title">{title}</h2>
-  {subtitle && <p class="home-band__subtitle">{subtitle}</p>}
+<header class:list={["home-section-heading", actionHref && "home-section-heading--with-action"]}>
+  {eyebrow && <span class="home-section-heading__eyebrow">{eyebrow}</span>}
+  <div class="home-section-heading__row">
+    <div class="home-section-heading__copy">
+      <h2 id={id} class="home-band__title">{title}</h2>
+      {subtitle && <p class="home-band__subtitle">{subtitle}</p>}
+    </div>
+    {actionHref && actionLabel && (
+      <a class="home-section-heading__action" href={actionHref}>
+        <span>{actionLabel}</span>
+        <span class="material-icons-sharp" aria-hidden="true">arrow_forward</span>
+      </a>
+    )}
+  </div>
 </header>
 
 <style>
   .home-section-heading {
-    position: relative;
-    z-index: 0;
     display: flex;
     flex-direction: column;
-    align-items: center;
+    gap: 0.65rem;
     width: 100%;
-    box-sizing: border-box;
-    text-align: center;
+    text-align: start;
   }
 
   .home-section-heading__eyebrow {
-    margin-bottom: .5rem;
     color: var(--color-theme);
     font-family: var(--font-heading);
-    font-size: .8125rem;
+    font-size: 0.75rem;
     font-weight: 700;
-    letter-spacing: .04em;
-    line-height: 1.3;
+    letter-spacing: 0.06em;
+    line-height: 1.4;
+  }
+
+  .home-section-heading__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .home-section-heading__copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    min-width: 0;
+    max-width: 42rem;
   }
 
   .home-band__title {
-    position: relative;
-    z-index: 1;
     margin: 0;
     text-wrap: balance;
   }
 
   .home-band__subtitle {
-    position: relative;
-    z-index: 1;
-    margin: 10px auto 0;
+    margin: 0;
     max-width: 62ch;
     text-wrap: pretty;
   }
 
+  .home-section-heading__action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    padding: 0.55rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-base);
+    color: var(--color-main);
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      border-color var(--transition-fast),
+      color var(--transition-fast),
+      background-color var(--transition-fast);
+  }
+
+  .home-section-heading__action .material-icons-sharp {
+    font-size: 16px;
+    transition: transform var(--transition-fast);
+  }
+
+  .home-section-heading__action:hover,
+  .home-section-heading__action:focus-visible {
+    border-color: var(--color-border-strong);
+    color: var(--color-theme);
+  }
+
+  .home-section-heading__action:hover .material-icons-sharp,
+  .home-section-heading__action:focus-visible .material-icons-sharp {
+    transform: translateX(2px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .home-section-heading__action,
+    .home-section-heading__action .material-icons-sharp {
+      transition: none;
+    }
+
+    .home-section-heading__action:hover .material-icons-sharp,
+    .home-section-heading__action:focus-visible .material-icons-sharp {
+      transform: none;
+    }
+  }
 </style>

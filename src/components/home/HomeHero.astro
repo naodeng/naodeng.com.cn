@@ -1,0 +1,639 @@
+---
+import { useTranslations, type Lang } from "@/i18n";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import {
+  HOME_CTA_SKILLS,
+  HOME_CTA_TASK,
+  HOME_HERO_BADGE,
+  HOME_HERO_BADGE_SHORT,
+  HOME_HERO_SUBTITLE,
+  HOME_HERO_TITLE,
+} from "@/consts";
+
+interface Props {
+  locale: Lang;
+  aiWikiCount: number;
+  taskCount: number;
+}
+
+const { locale, aiWikiCount, taskCount } = Astro.props;
+const t = useTranslations(locale);
+const isZh = locale === "zh-cn";
+
+// 首屏底部入口：与原型一致，对应技能、提示词、AI 百科三条主线。
+const topics = [
+  {
+    label: isZh ? "QA 技能" : "QA Skills",
+    meta: isZh ? "完整测试任务的可复用能力包" : "Reusable packages for complete QA tasks",
+    icon: "assignment",
+    badge: isZh ? `${taskCount} 类任务` : `${taskCount} tasks`,
+    tone: "signal",
+    trail: "SKILL // WORKFLOW",
+    href: getRelativeLocaleUrl(locale, "/qaskills"),
+  },
+  {
+    label: isZh ? "提示词" : "Prompts",
+    meta: isZh ? "可复制、可调整的测试输入模板" : "Copy-ready inputs for testing work",
+    icon: "chat_bubble",
+    badge: isZh ? "即复制即用" : "Copy-ready",
+    tone: "neutral",
+    trail: "PROMPT // TEMPLATE",
+    href: getRelativeLocaleUrl(locale, "/prompts"),
+  },
+  {
+    label: isZh ? "AI 百科" : "AI Wiki",
+    meta: isZh ? "AI 测试与智能体知识库" : "AI testing and agent knowledge",
+    icon: "menu_book",
+    badge: isZh ? `${aiWikiCount} 篇` : `${aiWikiCount} entries`,
+    tone: "neutral",
+    trail: "WIKI // KNOWLEDGE",
+    href: getRelativeLocaleUrl(locale, "/AIWiki"),
+  },
+];
+---
+
+<section class="home-hero" id="home-hero" data-home-hero aria-labelledby="home-hero-title">
+  <div class="home-hero__spotlight" aria-hidden="true"></div>
+  <svg
+    class="home-hero__trace"
+    viewBox="0 0 1280 560"
+    preserveAspectRatio="xMidYMid slice"
+    fill="none"
+    aria-hidden="true"
+  >
+    <g stroke="currentColor" stroke-opacity="0.14" stroke-width="1">
+      <path d="M0 96 H320 L368 144 H912 L960 96 H1280"></path>
+      <path d="M0 448 H240 L288 400 H992 L1040 448 H1280"></path>
+      <path d="M160 0 V560" stroke-dasharray="3 6"></path>
+      <path d="M1120 0 V560" stroke-dasharray="3 6"></path>
+    </g>
+    <g stroke="currentColor" stroke-opacity="0.24" stroke-width="1.25">
+      <path d="M154 96 H166 M160 90 V102"></path>
+      <path d="M1114 96 H1126 M1120 90 V102"></path>
+      <path d="M154 448 H166 M160 442 V454"></path>
+      <path d="M1114 448 H1126 M1120 442 V454"></path>
+    </g>
+    <path
+      class="home-hero__trace-run"
+      d="M0 96 H320 L368 144 H912 L960 96 H1280"
+      stroke="currentColor"
+      stroke-opacity="0.45"
+      stroke-width="1.5"></path>
+    <path
+      class="home-hero__trace-run home-hero__trace-run--delayed"
+      d="M1280 448 H1040 L992 400 H288 L240 448 H0"
+      stroke="currentColor"
+      stroke-opacity="0.35"
+      stroke-width="1.5"></path>
+  </svg>
+
+  <div class="home-hero__inner">
+    <div class="home-hero__statement">
+      <p class="home-hero__badge">
+        <span class="home-hero__badge-dot" aria-hidden="true"></span>
+        <span class="home-hero__badge-long">{t(HOME_HERO_BADGE)}</span>
+        <span class="home-hero__badge-short">{t(HOME_HERO_BADGE_SHORT)}</span>
+      </p>
+
+      <span class="home-hero__guide" aria-hidden="true"></span>
+
+      <h1 id="home-hero-title">{t(HOME_HERO_TITLE)}</h1>
+
+      <p class="home-hero__subtitle">{t(HOME_HERO_SUBTITLE)}</p>
+
+      <div class="home-hero__ctas">
+        <a class="pill-cta pill-cta--primary" href="#home-task-navigator">
+          {t(HOME_CTA_TASK)}
+          <span class="material-icons-sharp" aria-hidden="true">arrow_forward</span>
+        </a>
+        <a class="pill-cta pill-cta--ghost" href={getRelativeLocaleUrl(locale, "/qaskills")}>
+          {t(HOME_CTA_SKILLS)}
+          <span class="material-icons-sharp" aria-hidden="true">north_east</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="hero-bento">
+      <nav class="hero-bento__panel" aria-label={isZh ? "首页内容入口" : "Homepage content paths"}>
+        <ul class="hero-bento__list" role="list">
+          {topics.map((topic, index) => (
+            <li>
+              <a class="hero-bento__item" href={topic.href} data-bento-item data-index={index}>
+                <span class="hero-bento__top">
+                  <span class="hero-bento__icon material-icons-sharp" aria-hidden="true">{topic.icon}</span>
+                  <span class:list={["hero-bento__badge", topic.tone === "signal" && "hero-bento__badge--signal"]}>
+                    {topic.badge}
+                  </span>
+                </span>
+                <span class="hero-bento__copy">
+                  <strong>{topic.label}</strong>
+                  <small>{topic.meta}</small>
+                </span>
+                <span class="hero-bento__footer">
+                  <span class="hero-bento__trail">{topic.trail}</span>
+                  <span class="hero-bento__arrow material-icons-sharp" aria-hidden="true">arrow_forward</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <div class="hero-bento__track" aria-hidden="true">
+          <span class="hero-bento__indicator" data-bento-indicator></span>
+        </div>
+      </nav>
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const hero = document.querySelector<HTMLElement>("[data-home-hero]");
+    if (!hero) return;
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const finePointer = window.matchMedia("(pointer: fine)");
+
+    if (finePointer.matches && !reduceMotion.matches) {
+      let frame = 0;
+      hero.addEventListener(
+        "pointermove",
+        (event) => {
+          if (frame) return;
+          frame = window.requestAnimationFrame(() => {
+            frame = 0;
+            const rect = hero.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            hero.style.setProperty("--mx", `${(((event.clientX - rect.left) / rect.width) * 100).toFixed(2)}%`);
+            hero.style.setProperty("--my", `${(((event.clientY - rect.top) / rect.height) * 100).toFixed(2)}%`);
+          });
+        },
+        { passive: true },
+      );
+    }
+
+    const indicator = hero.querySelector<HTMLElement>("[data-bento-indicator]");
+    if (!indicator) return;
+    for (const item of hero.querySelectorAll<HTMLElement>("[data-bento-item]")) {
+      const index = Number(item.dataset.index ?? 0);
+      const move = () => {
+        indicator.style.transform = `translateX(${index * 100}%)`;
+      };
+      item.addEventListener("mouseenter", move);
+      item.addEventListener("focus", move);
+    }
+  })();
+</script>
+
+<style>
+  .home-hero {
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-base);
+  }
+
+  .home-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--color-theme) 14%, transparent) 1px,
+      transparent 1px
+    );
+    background-size: 24px 24px;
+    pointer-events: none;
+  }
+
+  .home-hero__spotlight {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      420px circle at var(--mx, 50%) var(--my, 35%),
+      color-mix(in srgb, var(--color-theme) 9%, transparent),
+      transparent 70%
+    );
+    pointer-events: none;
+  }
+
+  .home-hero__trace,
+  .home-hero__trace path {
+    fill: none;
+  }
+
+  .home-hero__trace {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    color: var(--color-theme);
+    pointer-events: none;
+  }
+
+  .home-hero__trace-run {
+    stroke-dasharray: 96 224;
+    animation: home-hero-trace 6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+
+  .home-hero__trace-run--delayed {
+    stroke-dasharray: 72 248;
+    animation: home-hero-trace 7.5s cubic-bezier(0.4, 0, 0.2, 1) 2.2s infinite;
+  }
+
+  @keyframes home-hero-trace {
+    0% {
+      stroke-dashoffset: 320;
+      opacity: 0;
+    }
+    15% {
+      opacity: 0.7;
+    }
+    85% {
+      opacity: 0.7;
+    }
+    100% {
+      stroke-dashoffset: -320;
+      opacity: 0;
+    }
+  }
+
+  .home-hero__inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1.5rem, 3vw, 2.25rem);
+    width: min(var(--layout-max), calc(100% - (2 * var(--layout-gutter))));
+    margin-inline: auto;
+    padding-block: clamp(2.75rem, 5vw, 4.25rem);
+  }
+
+  .home-hero__statement {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    max-width: 48rem;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .home-hero__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    background: var(--color-surface);
+    color: var(--color-text-secondary);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .home-hero__badge-dot {
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--color-theme);
+  }
+
+  .home-hero__badge-short {
+    display: none;
+  }
+
+  .home-hero__guide {
+    width: 4rem;
+    height: 0.25rem;
+    border-radius: var(--radius-xl);
+    background: var(--color-theme);
+    transform: scaleX(1);
+    transform-origin: left center;
+    animation: home-hero-guide 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  @keyframes home-hero-guide {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  .home-hero h1 {
+    margin: 0;
+    color: var(--color-main);
+    font-family: var(--font-heading);
+    font-size: clamp(1.875rem, 1.6vw + 1.4rem, 2.5rem);
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+
+  .home-hero__subtitle {
+    max-width: 42rem;
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  .home-hero__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding-top: 0.5rem;
+  }
+
+  .home-hero__ctas .pill-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.65rem 1.15rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition:
+      background-color var(--transition-fast),
+      border-color var(--transition-fast),
+      color var(--transition-fast);
+  }
+
+  .home-hero__ctas .pill-cta .material-icons-sharp {
+    font-size: 18px;
+  }
+
+  .home-hero__ctas .pill-cta--primary {
+    border: 1px solid var(--color-theme);
+    background: var(--color-theme);
+    color: var(--color-theme-on-dark);
+  }
+
+  .home-hero__ctas .pill-cta--ghost {
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-main);
+  }
+
+  .home-hero__ctas .pill-cta--ghost .material-icons-sharp {
+    color: var(--color-text-secondary);
+  }
+
+  .home-hero__ctas .pill-cta--primary:hover,
+  .home-hero__ctas .pill-cta--primary:focus-visible {
+    background: var(--color-theme-focus);
+    border-color: var(--color-theme-focus);
+  }
+
+  .home-hero__ctas .pill-cta--ghost:hover,
+  .home-hero__ctas .pill-cta--ghost:focus-visible {
+    border-color: var(--color-border-strong);
+    background: var(--color-theme-soft);
+  }
+
+  /* 三列入口：面板 + 每张卡片独立底框 + 底部信号轨道 */
+  .hero-bento__panel {
+    padding: 0.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+  }
+
+  .hero-bento__list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .hero-bento__item {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.85rem;
+    height: 100%;
+    padding: 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-base);
+    color: inherit;
+    text-decoration: none;
+    transition:
+      border-color var(--transition-fast),
+      transform var(--transition-fast);
+  }
+
+  .hero-bento__item:hover,
+  .hero-bento__item:focus-visible {
+    border-color: var(--color-border-strong);
+    transform: translateY(-2px);
+  }
+
+  .hero-bento__item:focus-visible {
+    outline: 2px solid var(--color-theme);
+    outline-offset: 2px;
+  }
+
+  .hero-bento__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .hero-bento__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-theme-soft);
+    color: var(--color-theme);
+    font-size: 20px;
+  }
+
+  .hero-bento__badge {
+    padding: 0.2rem 0.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    background: var(--color-surface);
+    color: var(--color-text-secondary);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  .hero-bento__badge--signal {
+    border-color: transparent;
+    background: var(--color-theme-soft);
+    color: var(--color-theme);
+  }
+
+  .hero-bento__copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .hero-bento__copy strong {
+    color: var(--color-main);
+    font-family: var(--font-heading);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.4;
+    transition: color var(--transition-fast);
+  }
+
+  .hero-bento__copy small {
+    color: var(--color-text-secondary);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  .hero-bento__item:hover .hero-bento__copy strong,
+  .hero-bento__item:focus-visible .hero-bento__copy strong {
+    color: var(--color-theme);
+  }
+
+  .hero-bento__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .hero-bento__trail {
+    color: var(--color-text-tertiary);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+  }
+
+  .hero-bento__arrow {
+    font-size: 18px;
+    color: var(--color-text-tertiary);
+    transition:
+      color var(--transition-fast),
+      transform var(--transition-fast);
+  }
+
+  .hero-bento__item:hover .hero-bento__arrow,
+  .hero-bento__item:focus-visible .hero-bento__arrow {
+    color: var(--color-theme);
+    transform: translateX(2px);
+  }
+
+  .hero-bento__track {
+    display: none;
+    height: 0.25rem;
+    margin-top: 0.5rem;
+    border-radius: var(--radius-xl);
+    background: var(--color-code-surface);
+    overflow: hidden;
+  }
+
+  .hero-bento__indicator {
+    display: block;
+    width: 33.3333%;
+    height: 100%;
+    border-radius: var(--radius-xl);
+    background: var(--color-theme);
+    transform: translateX(0%);
+    transition: transform var(--transition-fast);
+  }
+
+  @media (min-width: 768px) {
+    .hero-bento__track {
+      display: block;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .hero-bento__list {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .hero-bento__item {
+      gap: 0.75rem;
+    }
+
+    .hero-bento__copy {
+      gap: 0.2rem;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .home-hero__badge-long {
+      display: none;
+    }
+
+    .home-hero__badge-short {
+      display: inline;
+    }
+
+    .home-hero__ctas {
+      gap: 0.65rem;
+    }
+
+    .home-hero__ctas .pill-cta {
+      padding-inline: 0.9rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .home-hero__trace-run,
+    .home-hero__trace-run--delayed,
+    .home-hero__guide {
+      animation: none;
+    }
+
+    .home-hero__trace-run,
+    .home-hero__trace-run--delayed {
+      opacity: 0.25;
+    }
+
+    .home-hero__guide {
+      transform: scaleX(1);
+    }
+
+    .hero-bento__item,
+    .hero-bento__badge,
+    .hero-bento__arrow,
+    .hero-bento__indicator,
+    .home-hero__ctas .pill-cta {
+      transition: none;
+    }
+
+    .hero-bento__item:hover,
+    .hero-bento__item:focus-visible {
+      transform: none;
+    }
+
+    .hero-bento__item:hover .hero-bento__arrow,
+    .hero-bento__item:focus-visible .hero-bento__arrow {
+      transform: none;
+    }
+  }
+</style>

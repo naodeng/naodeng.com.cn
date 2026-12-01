@@ -1,37 +1,46 @@
 ---
-import type { Lang } from "@/i18n";
+import { useTranslations, type Lang } from "@/i18n";
 import HomeSectionHeading from "@/components/home/HomeSectionHeading.astro";
+import { HOME_EXPLORE_EYEBROW, HOME_PRODUCTS_EYEBROW, HOME_PRODUCTS_TITLE } from "@/consts";
 interface Props {
   locale: Lang;
   title: string;
   subtitle: string;
   moreLabel: string;
-  cards: Array<{ key: string; href: string; title: string; desc: string; icon: string; meta?: string }>;
-  productLinks?: Array<{ href: string; title: string; desc: string; logo?: string }>;
+  cards: Array<{ key: string; href: string; title: string; desc: string; icon: string; chip: string; meta?: string }>;
+  productLinks?: Array<{ href: string; title: string; desc: string; icon: string }>;
 }
 const { locale, title, subtitle, moreLabel, cards, productLinks = [] } = Astro.props;
-const isZh = locale === "zh-cn";
+const t = useTranslations(locale);
 
 ---
-<section class="home-band home-band--white home-explore-hub" aria-labelledby="home-explore-title">
+<section class="home-band home-band--canvas home-explore-hub" aria-labelledby="home-explore-title">
   <div class="home-inner">
     <HomeSectionHeading
       id="home-explore-title"
+      eyebrow={t(HOME_EXPLORE_EYEBROW)}
       title={title}
       subtitle={subtitle}
     />
     <ul class="home-grid home-explore-grid" role="list">
       {cards.map((card) => (
         <li>
-          <a class="home-card" href={card.href}>
-            <span class="home-card__signal" aria-hidden="true">{card.icon}</span>
-            <span class="home-card__icon material-icons-sharp" aria-hidden="true">{card.icon}</span>
-            <span class="home-card__topline">
-              <h3 class="home-card__title">{card.title}</h3>
+          <a class="home-card" href={card.href} data-home-explore={card.key}>
+            <span class="home-card__top">
+              <span class="home-card__chip">
+                <span class="material-icons-sharp" aria-hidden="true">{card.icon}</span>
+                <span>{card.chip}</span>
+              </span>
               {card.meta && <span class="home-card__meta">{card.meta}</span>}
             </span>
-            <p class="home-card__desc">{card.desc}</p>
-            <span class="home-card__more">{moreLabel}</span>
+            <div class="home-card__copy">
+              <h3 class="home-card__title">{card.title}</h3>
+              <p class="home-card__desc">{card.desc}</p>
+            </div>
+            <span class="home-card__footer">
+              <span class="home-card__more">{moreLabel}</span>
+              <span class="home-card__arrow material-icons-sharp" aria-hidden="true">arrow_forward</span>
+            </span>
           </a>
         </li>
       ))}
@@ -40,21 +49,22 @@ const isZh = locale === "zh-cn";
 </section>
 
 {productLinks.length > 0 && (
-  <section class="home-band home-band--muted home-product-sites" aria-labelledby="home-product-links-title">
+  <section class="home-band home-band--surface home-product-sites" aria-labelledby="home-product-links-title">
     <div class="home-inner">
       <HomeSectionHeading
         id="home-product-links-title"
-        title={isZh ? "产品官网" : "Product sites"}
+        eyebrow={t(HOME_PRODUCTS_EYEBROW)}
+        title={t(HOME_PRODUCTS_TITLE)}
       />
       <div class="home-product-links__list">
-        {productLinks.map((link) => (
-          <a class="home-product-link" href={link.href}>
-            {link.logo && <img class="home-product-link__logo" src={link.logo} alt="" width="48" height="48" loading="lazy" decoding="async" />}
+        {productLinks.map((link, index) => (
+          <a class="home-product-link" href={link.href} data-product-tone={index === 0 ? "theme" : "ink"}>
+            <span class="home-product-link__icon material-icons-sharp" aria-hidden="true">{link.icon}</span>
             <span class="home-product-link__copy">
               <strong>{link.title}</strong>
               <small>{link.desc}</small>
             </span>
-            <span class="home-product-link__arrow" aria-hidden="true">→</span>
+            <span class="home-product-link__arrow material-icons-sharp" aria-hidden="true">arrow_forward</span>
           </a>
         ))}
       </div>
@@ -64,17 +74,12 @@ const isZh = locale === "zh-cn";
 <style>
   .home-grid {
     list-style: none;
-    margin: 28px 0 0;
+    margin: 2rem 0 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
     text-align: start;
-  }
-
-  .home-explore-grid {
-    width: min(100%, 90rem);
-    margin-inline: auto;
   }
 
   .home-grid > li {
@@ -84,234 +89,272 @@ const isZh = locale === "zh-cn";
   }
 
   .home-card {
-    position: relative;
-    overflow: hidden;
     display: flex;
     flex-direction: column;
-    gap: 0;
-    min-height: clamp(14rem, 18vw, 18rem);
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 11.5rem;
     height: 100%;
-    padding: 1.25rem;
+    padding: 1.25rem 1.5rem;
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-md);
     background: var(--color-surface);
     color: inherit;
     text-decoration: none;
     transition:
       border-color var(--transition-fast),
-      background-color var(--transition-fast),
       transform var(--transition-fast);
   }
 
-
-  .home-band--white .home-card { background: var(--color-surface); }
-
   .home-card:hover,
   .home-card:focus-visible {
-    border-color: var(--color-theme);
-    background: var(--color-theme-soft);
-    transform: translateY(-1px);
+    border-color: var(--color-border-strong);
+    transform: translateY(-2px);
   }
 
-  .home-card__icon {
+  .home-card:focus-visible {
+    outline: 2px solid var(--color-theme);
+    outline-offset: 2px;
+  }
+
+  .home-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+  }
+
+  .home-card__chip {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    margin-bottom: 14px;
-    border-radius: var(--radius-md);
-    background: var(--color-surface-muted);
+    gap: .35rem;
+    padding: .25rem .5rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-code-surface);
     color: var(--color-text-secondary);
-    font-size: 22px;
+    font-size: .75rem;
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: nowrap;
   }
 
-  .home-card__topline {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
-  .home-card__title {
-    margin: 0 0 10px;
-    font-family: var(--font-heading);
-    font-size: 1.25rem;
-    font-weight: 750;
-    letter-spacing: 0;
-    line-height: 1.3;
-    color: var(--color-main);
+  .home-card__chip .material-icons-sharp {
+    font-size: 14px;
+    color: var(--color-theme);
   }
 
   .home-card__meta {
     flex: none;
-    padding: 0.3rem 0.7rem;
+    padding: .2rem .55rem;
+    border: 1px solid var(--color-border);
     border-radius: var(--radius-xl);
-    background: var(--color-surface-muted);
-    color: var(--color-text-secondary);
-    font-size: 0.8125rem;
-    font-weight: 700;
+    background: var(--color-code-surface);
+    color: var(--color-main);
+    font-size: .75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.5;
     white-space: nowrap;
+  }
+
+  .home-card__copy {
+    display: flex;
+    flex-direction: column;
+    gap: .4rem;
+    flex: 1;
+  }
+
+  .home-card__title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--color-main);
+    transition: color var(--transition-fast);
+  }
+
+  .home-card:hover .home-card__title,
+  .home-card:focus-visible .home-card__title {
+    color: var(--color-theme);
   }
 
   .home-card__desc {
     margin: 0;
-    flex: 1;
-    font-size: 15px;
-    line-height: 1.55;
+    font-size: .9375rem;
+    line-height: 1.65;
     color: var(--color-text-secondary);
-    display: -webkit-box;
-    -webkit-line-clamp: 4;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+    text-wrap: pretty;
   }
 
-  .home-card__signal {
-    position: absolute;
-    inset: 50% 1.1rem auto auto;
-    transform: translateY(-50%);
-    color: var(--color-text-tertiary);
-    font-family: "Material Icons Sharp";
-    font-style: normal;
-    font-weight: normal;
-    line-height: 1;
-    font-size: clamp(3.4rem, 5vw, 5.4rem);
-    opacity: 0.11;
-    pointer-events: none;
+  .home-card__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    padding-top: .6rem;
+    border-top: 1px solid var(--color-border);
   }
 
   .home-card__more {
-    margin-top: 18px;
-    font-size: 15px;
     color: var(--color-theme);
-    font-weight: 800;
+    font-size: .875rem;
+    font-weight: 700;
   }
 
-  @media (width < 900px) {
-    .home-grid { margin-top: 20px; gap: 0.75rem; }
-    .home-grid > li { width: 100%; }
-    .home-card { min-height: 14rem; padding: 1.1rem; }
-    .home-card__signal { font-size: 3.4rem; opacity: 0.09; }
+  .home-card__arrow {
+    font-size: 18px;
+    color: var(--color-theme);
+    transition: transform var(--transition-fast);
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .home-card:hover,
-    .home-card:focus-visible {
-      transform: none;
-    }
+  .home-card:hover .home-card__arrow,
+  .home-card:focus-visible .home-card__arrow {
+    transform: translateX(2px);
   }
 
-  @media (max-width: 640px) {
-    .home-grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .home-card {
-      padding: 1rem;
-    }
+  @media (min-width: 768px) {
+    .home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (min-width: 1920px) {
+    .home-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 767px) {
+    .home-grid { margin-top: 1.5rem; gap: .75rem; }
+    .home-card { min-height: 0; padding: 1.1rem 1.15rem; }
   }
 
   .home-product-links__list {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.5rem;
-    width: min(100%, 90rem);
-    margin-inline: auto;
-    margin-block-start: 1.75rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    margin-block-start: 2rem;
   }
 
   .home-product-link {
     display: grid;
-    grid-template-columns: 48px minmax(0, 1fr) 24px;
+    grid-template-columns: 2.75rem minmax(0, 1fr) 1.5rem;
     align-items: start;
     gap: 1rem;
-    min-height: 190px;
-    padding: 1.3rem;
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-lg);
-    background: var(--color-surface);
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-base);
     color: inherit;
     text-decoration: none;
     text-align: start;
-    transition: border-color var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast);
+    transition:
+      border-color var(--transition-fast),
+      transform var(--transition-fast);
   }
 
   .home-product-link:hover,
   .home-product-link:focus-visible {
-    border-color: var(--color-theme);
-    background: var(--color-theme-soft);
-    transform: translateY(-1px);
+    border-color: var(--color-border-strong);
+    transform: translateY(-2px);
   }
 
   .home-product-link:focus-visible {
     outline: 2px solid var(--color-theme);
-    outline-offset: 3px;
+    outline-offset: 2px;
   }
 
-  .home-product-link strong,
-  .home-product-link small {
-    display: block;
+  .home-product-link__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-theme);
+    color: var(--color-theme-on-dark);
+    font-size: 22px;
   }
 
-  .home-product-link__logo {
-    width: 48px;
-    height: 48px;
-    object-fit: contain;
+  .home-product-link[data-product-tone="ink"] .home-product-link__icon {
+    background: var(--color-main);
+    color: var(--color-base);
   }
 
   .home-product-link__copy {
     display: grid;
-    gap: .55rem;
+    gap: .5rem;
     min-width: 0;
   }
 
   .home-product-link strong {
     color: var(--color-main);
-    font-size: 1.15rem;
+    font-family: var(--font-heading);
+    font-size: 1.125rem;
+    font-weight: 700;
     line-height: 1.4;
+    transition: color var(--transition-fast);
+  }
+
+  .home-product-link:hover strong,
+  .home-product-link:focus-visible strong {
+    color: var(--color-theme);
   }
 
   .home-product-link small {
     color: var(--color-text-secondary);
-    font-size: .92rem;
+    font-size: .9375rem;
     line-height: 1.65;
+    text-wrap: pretty;
   }
 
   .home-product-link__arrow {
     align-self: center;
-    color: var(--color-theme);
-    font-size: 1.2rem;
-    transition: transform var(--transition-fast);
+    font-size: 18px;
+    color: var(--color-text-tertiary);
+    transition:
+      color var(--transition-fast),
+      transform var(--transition-fast);
   }
 
   .home-product-link:hover .home-product-link__arrow,
   .home-product-link:focus-visible .home-product-link__arrow {
-    transform: translateX(3px);
+    color: var(--color-theme);
+    transform: translateX(2px);
   }
 
-  @media (max-width: 640px) {
-    .home-product-links__list {
-      grid-template-columns: 1fr;
-    }
+  @media (min-width: 768px) {
+    .home-product-links__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (min-width: 1920px) {
+    .home-product-links__list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 767px) {
+    .home-product-links__list { margin-block-start: 1.5rem; gap: .75rem; }
     .home-product-link {
-      grid-template-columns: 40px minmax(0, 1fr) 18px;
+      grid-template-columns: 2.5rem minmax(0, 1fr) 1.25rem;
       gap: .75rem;
-      min-height: 0;
-      padding: 1rem;
+      padding: 1rem 1.1rem;
     }
-    .home-product-link__logo {
-      width: 40px;
-      height: 40px;
+    .home-product-link__icon {
+      width: 2.5rem;
+      height: 2.5rem;
+      font-size: 20px;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .home-card,
+    .home-card__title,
+    .home-card__arrow,
     .home-product-link,
+    .home-product-link strong,
     .home-product-link__arrow { transition: none; }
     .home-card:hover,
     .home-card:focus-visible,
     .home-product-link:hover,
-    .home-product-link:focus-visible,
+    .home-product-link:focus-visible { transform: none; }
+    .home-card:hover .home-card__arrow,
+    .home-card:focus-visible .home-card__arrow,
     .home-product-link:hover .home-product-link__arrow,
     .home-product-link:focus-visible .home-product-link__arrow { transform: none; }
   }
