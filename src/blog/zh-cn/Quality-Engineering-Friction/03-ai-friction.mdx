@@ -1,0 +1,175 @@
+---
+title: "AI 让开发更快，为什么软件交付的阻力却没有减少？"
+description: "结合调查边界、隐性验证成本和系统瓶颈，判断 AI 是否真正改善了软件交付。"
+date: 2026-12-17T09:00:00.000Z
+draft: true
+categories: ["质量工程"]
+tags: ["质量工程", "AI测试", "交付效能"]
+series: ["质量工程中的阻力"]
+---
+
+# AI 让开发更快，为什么软件交付的阻力却没有减少？
+
+> 质量工程中的阻力系列
+
+AI 可以快速生成代码和测试，但生成结束不等于任务完成。团队仍要理解、评审、执行并维护这些产物。如果生成能力增长得比验证能力更快，工作量可能从创建阶段转移到下游环节。
+
+## 目录
+
+- [研究与证据边界](#研究与证据边界)
+- [局部提效与系统瓶颈](#局部提效与系统瓶颈)
+- [AI 可以降低哪些阻力](#ai-可以降低哪些阻力)
+- [八类新型阻力](#八类新型阻力)
+- [隐性验证成本](#隐性验证成本)
+- [复杂 E2E 回归](#复杂-e2e-回归)
+- [落地实践](#落地实践)
+- [FAQ](#faq)
+- [总结](#总结)
+
+## 研究与证据边界
+
+Atlassian 2026 年开发者体验报告调查了 1,500 多名软件从业者。87% 的受访者认为 AI 帮助他们更快交付，80% 认为无需延长工时就能完成更多工作，只有 28% 表示日常工作流中的阻力明显减少。其余 72% 表示阻力相同或更多的受访者，是由 28% 计算出的补数，不是独立测量结果。以上都是自报体验，不能直接代表 QA 专项统计或实际交付速度。
+
+报告还显示，49% 的开发者每周花至少四小时处理 AI 相关工作，例如审查 AI 输出和修正提示词。这个数字涵盖多种活动，不能当作纯测试验证时间，也不能把这些时间全部视为浪费。
+
+来源：Atlassian State of Developer Experience Report 2026: https://www.atlassian.com/teams/software-development/state-of-developer-experience-2026
+
+<figure>
+  <img src="/images/blog/quality-engineering-friction/03-survey.png" alt="Atlassian 2026 调查中的三项自报结果：87% 认为 AI 帮助更快交付，80% 认为无需延长工时可完成更多工作，28% 感到日常阻力明显减少" width="1400" height="640" loading="lazy" decoding="async" />
+  <figcaption>调查来自软件从业者自报，不是 QA 专项统计。</figcaption>
+</figure>
+
+DORA 关于 AI 在软件开发生命周期中应用的研究指出，生成阶段节省的时间可能重新投入审查与验证，这种成本被称为隐性验证成本（Hidden Verification Tax）。DORA 同时观察到 AI 使用程度与交付吞吐、交付不稳定性之间存在关联；相关性本身不能证明因果关系。开发者自报的效率、实际交付效能和 QA 验证能力也不是同一个指标。
+
+DORA: Balancing AI tensions: https://dora.dev/insights/balancing-ai-tensions/
+
+## 局部提效与系统瓶颈
+
+下面是一个简化的处理能力示例。假设需求持续充足、工作规模相近、各环节串行，且没有额外返工：
+
+| 环节 | AI 前处理能力（项/天） | AI 后处理能力（项/天） |
+|---|---:|---:|
+| 开发 | 10 | 20 |
+| 评审 | 12 | 12 |
+| 测试 | 8 | 8 |
+| 发布 | 10 | 10 |
+
+<figure>
+  <img src="/images/blog/quality-engineering-friction/03-capacity.png" alt="教学示例对比开发、评审、测试和发布的每日处理能力：开发从 10 项升至 20 项，其他环节分别为 12、8 和 10 项" width="1208" height="351" loading="lazy" decoding="async" />
+  <figcaption>虚构的处理能力示例。假设各环节串行时，系统吞吐上限仍是每天 8 项。</figcaption>
+</figure>
+
+在这些假设下，系统理论吞吐上限仍为每天 8 项。如果上游不控制提交节奏，积压可能继续增长。该例使用虚构教学数据，不代表任何企业的真实产能。实际情况还会受到任务复杂度、并行处理、优先级和返工影响。
+
+## AI 可以降低哪些阻力
+
+| 场景 | 可尝试的 AI 能力 | 验证要求 |
+|---|---|---|
+| 需求理解 | 提取规则、识别歧义 | 对照已确认的需求 |
+| 测试设计 | 生成候选、分析覆盖 | 映射风险并去重 |
+| 知识获取 | 检索增强生成（RAG） | 核对来源与时效 |
+| 自动化开发 | 编写和维护脚本 | 检查执行结果、断言和稳定性 |
+| 缺陷调查 | 摘要日志、聚类失败 | 用证据支持根因判断 |
+| 质量报告 | 汇总执行结果 | 对照原始记录 |
+| 变更影响 | 辅助识别受影响的测试义务 | 检查遗漏和误判 |
+
+## 八类新型阻力
+
+| 类别 | 常见问题 | 改进方向 |
+|---|---|---|
+| 上下文 | 反复解释业务 | 结构化上下文和知识检索 |
+| 输出验证 | 事实错误、幻觉 | 核对证据，按风险分级评审 |
+| 虚假质量信心 | 测试很多却漏掉风险 | 映射测试义务并验证有效性 |
+| 自动化维护 | 断言无效、脚本脆弱 | 分层测试和工程质量门禁 |
+| Agent 协作 | 重复执行、交接丢失 | 明确输入输出约定和恢复方式 |
+| Skills 治理 | 版本漂移、行为回归 | 固定版本、评估并做回归验证 |
+| 安全权限 | 授权不足或过度 | 最小权限和高风险操作审批 |
+| 人员能力 | 难以独立判断结果 | 结对训练并保留专业判断 |
+
+模型费用、重试、工具集成和任务可观测性会跨越多个类别，应一并纳入成本分析。这八类是本文的扩展整理，不是行业标准分类。
+
+## 隐性验证成本
+
+以下用同一范围和质量标准的测试设计任务比较人工方式与 AI 辅助方式：
+
+| 阶段 | 人工方式（分钟） | AI 辅助（分钟） |
+|---|---:|---:|
+| 理解或准备上下文 | 25 | 15 |
+| 设计或生成 | 70 | 5 |
+| 评审 | 25（含修改） | 35 |
+| 额外整改 | 已计入评审 | 20 |
+| 合计 | 120 | 75 |
+
+<figure>
+  <img src="/images/blog/quality-engineering-friction/03-cost.png" alt="虚构教学数据中的测试设计耗时对比：人工方式 120 分钟，AI 辅助方式 75 分钟，分项包括上下文准备、设计或生成、评审和额外整改" width="1400" height="430" loading="lazy" decoding="async" />
+  <figcaption>虚构示例。AI 辅助方式把评审和整改耗时也计入总量。</figcaption>
+</figure>
+
+净节约是 45 分钟，相对人工基线减少 37.5%。不能拿人工方式的 120 分钟直接与 AI 的 5 分钟生成时间相比。
+
+<figure>
+  <img src="/images/blog/quality-engineering-friction/03-verification.png" alt="AI 输出验证流程：准备上下文、生成候选、按验收标准评审，通过后执行和维护，不通过则整改或回退人工" width="804" height="1009" loading="lazy" decoding="async" />
+  <figcaption>每次比较都应明确输入、验收标准、核查工作和整改成本。</figcaption>
+</figure>
+
+对于不重叠的串行工作，任务总耗时可按“上下文准备 + 生成 + 核查 + 整改与恢复 + 其他操作”计算，净节约则是人工基线减去 AI 方式的总耗时。并行任务要记录实际经过时间；人工工时、模型费用和长期维护成本应分开统计。如果比较双方的质量不等价，只能比较耗时，不能宣称质量提效。
+
+## 复杂 E2E 回归
+
+一个电商订单流程可能涉及库存、优惠、支付、订单、退款和异步通知。AI 可以帮助生成步骤，但生成结果本身不能证明跨服务状态一致，也不能代替可靠的测试数据和断言依据。
+
+假设一次串行回归需要：环境准备 30 分钟、脚本执行 180 分钟、失败调查 90 分钟、重试 40 分钟、清理 20 分钟，总计 360 分钟。脚本执行占一半。如果只优化脚本运行时间，仍有大量成本来自环境准备和失败调查。
+
+优先检查测试分层、契约测试、数据隔离、可观测性、异步状态验证和不稳定测试。AI 可以帮助聚类失败，但根因结论仍要有证据。
+
+## 落地实践
+
+从规则清晰、容易核查的低风险任务开始。记录人工基线，为 AI 输出设定验收标准；试点期间记录评审、失败和整改成本；再用相同范围和质量标准比较效率与质量。只有证据支持的场景才适合扩大自动化程度。高风险权限和发布决策仍按组织授权执行。
+
+| 指标 | 用途 |
+|---|---|
+| 首次通过率、最终接受率 | 区分初始输出质量与整改后接受情况 |
+| 验证工时、端到端耗时 | 观察隐性成本 |
+| 关键测试义务有效覆盖 | 检查是否出现虚假质量信心 |
+| 不稳定测试率、维护工时 | 检查长期负担 |
+| 积压年龄、变更失败率 | 观察系统性影响 |
+
+## FAQ
+
+**AI 用得越多越好吗？** 不一定。要看验收后的质量和完整成本。
+
+**每个 AI 输出都必须由人检查吗？** 不必一概而论。对规则明确且能可靠自动验证的任务，可以自动检查；重大风险仍需要相应的人工判断和授权。
+
+**AI 能单独解决复杂 E2E 回归吗？** 不能。环境、数据、业务状态和验证依据都需要另外处理。
+
+## 总结
+
+评估 AI 原生质量工程（AI Native Quality Engineering）时，不要只看生成速度。还要观察需求、风险、测试设计、验证、执行、证据和决策能否形成可信的工作流。
+
+## 系列导航
+
+- 为什么测试团队总是很忙？影响软件交付的七大质量阻力: https://inaodeng.com/zh-cn/blog/quality-engineering-friction/01-seven-frictions/
+- 质量门禁拖慢了交付？不是所有阻力都应该被消除: https://inaodeng.com/zh-cn/blog/quality-engineering-friction/02-constructive-friction/
+- 如何找到真正拖慢测试的原因？质量工程阻力分析与治理指南: https://inaodeng.com/zh-cn/blog/quality-engineering-friction/04-management-guide/
+
+## 参考资料
+
+- Atlassian: State of Developer Experience Report 2026: https://www.atlassian.com/teams/software-development/state-of-developer-experience-2026
+- Atlassian: AI is making developers faster. It is also exposing what is broken in software delivery: https://www.atlassian.com/blog/development/developer-experience-report-2026
+- Atlassian: AI SDLC Index: https://www.atlassian.com/blog/company-news/introducing-the-atlassian-ai-sdlc-index
+- DORA: Balancing AI tensions: https://dora.dev/insights/balancing-ai-tensions/
+- DORA: AI Capabilities Model: https://dora.dev/ai/capabilities-model/
+
+## 更多参考
+
+- 网站首页: https://inaodeng.com/zh-cn/
+- 微信公众号“软件测试同学”：扫描下方二维码关注
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA 工作台: https://github.com/naodeng/dsh-qa
+- QA Skills: https://inaodeng.com/zh-cn/qaskills/
+- 测试百科: https://inaodeng.com/zh-cn/wiki/
+- AI 百科: https://inaodeng.com/zh-cn/AIWiki/
+
+<figure>
+  <img src="/brand/software-testing-students-wechat-qr.jpg" alt="微信公众号“软件测试同学”的二维码" width="258" height="258" loading="lazy" decoding="async" />
+</figure>

@@ -1,0 +1,170 @@
+---
+title: "AI Makes Coding Faster. Why Has Delivery Friction Not Disappeared?"
+description: "Use survey limits, hidden verification costs, and system bottlenecks to assess whether AI is improving software delivery."
+date: 2026-12-17T09:00:00.000Z
+draft: true
+categories: ["Quality Engineering"]
+tags: ["Quality Engineering", "AI Testing", "Delivery Performance"]
+series: ["Quality Engineering Friction"]
+---
+
+# AI Makes Coding Faster. Why Has Delivery Friction Not Disappeared?
+
+> Quality Engineering Friction series
+
+AI can generate code and tests quickly, but generation does not complete the task. People still need to understand, review, run, and maintain the output. When generation capacity grows faster than verification capacity, work may shift downstream.
+
+## Table of Contents
+
+- [Research and evidence limits](#research-and-evidence-limits)
+- [Local speed and system bottlenecks](#local-speed-and-system-bottlenecks)
+- [Where AI may reduce friction](#where-ai-may-reduce-friction)
+- [Eight new sources of friction](#eight-new-sources-of-friction)
+- [The hidden verification cost](#the-hidden-verification-cost)
+- [Complex end-to-end regression](#complex-end-to-end-regression)
+- [A practical starting point](#a-practical-starting-point)
+- [FAQ](#faq)
+- [Summary](#summary)
+
+## Research and evidence limits
+
+Atlassian's 2026 State of Developer Experience report surveyed more than 1,500 software practitioners. 87% said AI helps them ship work faster, 80% said it helps them deliver more without longer hours, and only 28% said they experienced noticeably less friction in their day-to-day workflow. The remaining 72% represents respondents who reported the same or more friction; it is the complement of 28%, not a separate measured result. These are self-reported experiences, not QA-specific statistics or direct measures of delivery speed.
+
+The report also says 49% of developers spend four or more hours per week on AI-related work, including reviewing AI output and correcting prompts. The figure covers multiple activities. It is not a measure of testing or verification alone, and it does not mean all of that time is wasted.
+
+Source: Atlassian State of Developer Experience Report 2026: https://www.atlassian.com/teams/software-development/state-of-developer-experience-2026
+
+<figure>
+  <img src="/images/blog/quality-engineering-friction/03-survey-en.svg" alt="Three self-reported findings from Atlassian's 2026 survey: 87% say AI helps them ship faster, 80% say it helps them deliver more without longer hours, and 28% report noticeably less day-to-day friction" width="1200" height="680" loading="lazy" decoding="async" />
+  <figcaption>The survey covers software practitioners and self-reported experience, not QA-specific measurement.</figcaption>
+</figure>
+
+DORA's research on AI in the software development life cycle says time saved during generation may be spent auditing and verifying the output. DORA calls this a hidden verification tax. It also reports an association between AI use and both delivery throughput and delivery instability. An association alone does not establish causation. Self-reported developer efficiency, delivery performance, and QA verification capacity are different measures.
+
+DORA: Balancing AI tensions: https://dora.dev/insights/balancing-ai-tensions/
+
+## Local speed and system bottlenecks
+
+The table below is a simplified capacity example. Assume a steady supply of similarly sized work, serial stages, and no additional rework:
+
+| Stage | Capacity before AI (items/day) | Capacity after AI (items/day) |
+|---|---:|---:|
+| Development | 10 | 20 |
+| Review | 12 | 12 |
+| Testing | 8 | 8 |
+| Release | 10 | 10 |
+
+<figure>
+  <img src="/images/blog/quality-engineering-friction/03-capacity-en.svg" alt="Illustrative daily processing capacity before and after AI: development rises from 10 to 20 items, while review, testing, and release remain at 12, 8, and 10 items" width="1200" height="780" loading="lazy" decoding="async" />
+  <figcaption>Illustrative capacity only. Under the serial-flow assumption, the system limit remains eight items per day.</figcaption>
+</figure>
+
+Under these assumptions, the theoretical system throughput remains eight items a day. If upstream teams do not manage submission rates, the queue may grow. These are fictional teaching figures, not the measured capacity of a real organization. Task complexity, parallel work, priorities, and rework also affect actual throughput.
+
+## Where AI may reduce friction
+
+| Area | AI capability to try | Verification needed |
+|---|---|---|
+| Requirement understanding | Extract rules and identify ambiguity | Compare with confirmed requirements |
+| Test design | Generate candidates and inspect coverage | Map to risks and remove duplicates |
+| Knowledge access | Retrieval-augmented generation (RAG) | Check source and freshness |
+| Automation development | Write and maintain scripts | Check execution, assertions, and stability |
+| Defect investigation | Summarize logs and cluster failures | Support root-cause judgments with evidence |
+| Quality reporting | Summarize execution results | Check against original records |
+| Change impact | Identify affected test obligations | Check for omissions and false positives |
+
+## Eight new sources of friction
+
+| Area | Common issue | Possible response |
+|---|---|---|
+| Context | Repeated business explanations | Structured context and knowledge retrieval |
+| Output verification | Factual errors and hallucinations | Check evidence and review by risk |
+| False quality confidence | Many tests, missed risks | Map test obligations and verify effectiveness |
+| Automation maintenance | Weak assertions and brittle scripts | Test layers and engineering quality gates |
+| Agent collaboration | Duplicate work and lost handoffs | Define input, output, and recovery contracts |
+| Skills governance | Version drift and behavior regressions | Pin versions, evaluate, and run regression checks |
+| Security and permissions | Too little or too much access | Least privilege and approval for high-risk actions |
+| Human capability | Difficulty judging results independently | Pair and train while retaining professional judgment |
+
+Model fees, retries, tool integration, and task observability can span several areas and belong in the cost analysis. This eight-part grouping is an editorial expansion, not an industry standard.
+
+## The hidden verification cost
+
+The following comparison uses a test-design task with the same scope and quality standard in both approaches:
+
+| Stage | Manual (minutes) | AI-assisted (minutes) |
+|---|---:|---:|
+| Understanding or context preparation | 25 | 15 |
+| Design or generation | 70 | 5 |
+| Review | 25, including corrections | 35 |
+| Additional remediation | Included above | 20 |
+| Total | 120 | 75 |
+
+<figure>
+  <img src="/images/blog/quality-engineering-friction/03-cost-en.svg" alt="Fictional test-design time comparison: 120 minutes manually and 75 minutes with AI assistance, including context preparation, design or generation, review, and extra remediation" width="1200" height="680" loading="lazy" decoding="async" />
+  <figcaption>Fictional teaching example. The AI-assisted total includes review and remediation time.</figcaption>
+</figure>
+
+The net saving is 45 minutes, or 37.5% of the manual baseline. Comparing 120 minutes of manual work with only the five-minute generation step would miss the rest of the work.
+
+<figure>
+  <img src="/images/blog/quality-engineering-friction/03-verification-en.svg" alt="AI output verification flow: prepare context, generate a candidate, review it against acceptance criteria, then execute and maintain it if accepted or revise it or fall back to manual work" width="900" height="790" loading="lazy" decoding="async" />
+  <figcaption>Compare approaches using the same inputs, acceptance criteria, review work, and remediation costs.</figcaption>
+</figure>
+
+For non-overlapping serial work, total task time can be counted as context preparation, generation, checking, remediation and recovery, plus other operations. Net savings equal the manual baseline minus the AI-assisted total. For parallel work, record elapsed time. Track labor, model cost, and long-term maintenance separately. If the two approaches do not meet equivalent quality standards, compare time only and do not claim a quality improvement.
+
+## Complex end-to-end regression
+
+An e-commerce order flow may involve inventory, discounts, payment, orders, refunds, and asynchronous notifications. AI can help draft steps, but generated steps do not prove cross-service state consistency or replace reliable test data and assertions.
+
+Suppose one serial regression run takes 30 minutes to prepare the environment, 180 minutes to execute scripts, 90 minutes to investigate failures, 40 minutes to retry, and 20 minutes to clean up. The total is 360 minutes, with script execution accounting for half. Optimizing only script runtime leaves substantial cost in environment setup and failure investigation.
+
+Start by checking test layers, contract tests, data isolation, observability, asynchronous state verification, and flaky tests. AI can help cluster failures, but evidence is still needed to establish a root cause.
+
+## A practical starting point
+
+Start with a low-risk task that has clear rules and is easy to verify. Record a manual baseline and set acceptance criteria for AI output. During a trial, record review, failure, and remediation costs. Then compare quality and efficiency for equivalent scope. Expand automation only where the evidence supports it. Keep high-risk permissions and release decisions within organizational authorization.
+
+| Measure | Purpose |
+|---|---|
+| First-pass and final acceptance rates | Separate initial output quality from acceptance after remediation |
+| Verification effort and end-to-end time | Observe hidden costs |
+| Effective coverage of critical test obligations | Check for false quality confidence |
+| Flaky-test rate and maintenance effort | Check longer-term burden |
+| Backlog age and change failure rate | Observe system effects |
+
+## FAQ
+
+**Is more AI always better?** No. Look at accepted quality and total cost.
+
+**Does every AI output need human review?** Not necessarily. Tasks with clear rules and reliable automated checks can be checked automatically. Material risks still require appropriate judgment and authorization.
+
+**Can AI solve complex end-to-end regression on its own?** No. Environment, data, business state, and verification evidence need separate attention.
+
+## Summary
+
+To assess AI-native quality engineering, look beyond generation speed. Check whether requirements, risks, test design, verification, execution, evidence, and decisions form a trustworthy workflow.
+
+## Series navigation
+
+- Why Is the Test Team Always Busy? Seven Sources of Quality Friction: https://inaodeng.com/en/blog/quality-engineering-friction/01-seven-frictions/
+- Do Quality Gates Slow Delivery? Some Friction Is Worth Keeping: https://inaodeng.com/en/blog/quality-engineering-friction/02-constructive-friction/
+- How to Find What Is Really Slowing Testing: A Quality Friction Analysis and Governance Guide: https://inaodeng.com/en/blog/quality-engineering-friction/04-management-guide/
+
+## References
+
+- Atlassian: State of Developer Experience Report 2026: https://www.atlassian.com/teams/software-development/state-of-developer-experience-2026
+- Atlassian: AI is making developers faster. It is also exposing what is broken in software delivery: https://www.atlassian.com/blog/development/developer-experience-report-2026
+- Atlassian: AI SDLC Index: https://www.atlassian.com/blog/company-news/introducing-the-atlassian-ai-sdlc-index
+- DORA: Balancing AI tensions: https://dora.dev/insights/balancing-ai-tensions/
+- DORA: AI Capabilities Model: https://dora.dev/ai/capabilities-model/
+
+## More Resources
+
+- Website: https://inaodeng.com/en/
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- QA Skills: https://inaodeng.com/en/qaskills/
+- Software Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/

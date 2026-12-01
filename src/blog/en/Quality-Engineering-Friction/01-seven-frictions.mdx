@@ -1,0 +1,153 @@
+---
+title: "Why Is the Test Team Always Busy? Seven Sources of Quality Friction"
+description: "Trace delivery slowdowns across requirements, process, culture, resourcing, architecture, tooling, and environments, then choose a measurable place to start."
+date: 2026-12-15T09:00:00.000Z
+draft: true
+categories: ["Quality Engineering"]
+tags: ["Quality Engineering", "Software Testing", "Delivery Performance"]
+series: ["Quality Engineering Friction"]
+---
+
+# Why Is the Test Team Always Busy? Seven Sources of Quality Friction
+
+> Quality Engineering Friction series
+
+The test team is busy every day, yet the queue of work to verify keeps growing. Automation coverage rises, but regression cycles do not get shorter. The team talks about shifting quality left, while testing still piles up in the final days of an iteration. More people or AI may help, but first find the work, waiting, or rework that is slowing delivery.
+
+## Table of Contents
+
+- [What quality engineering friction means](#what-quality-engineering-friction-means)
+- [Seven sources of friction](#seven-sources-of-friction)
+- [Use developer experience to frame the problem](#use-developer-experience-to-frame-the-problem)
+- [How friction can compound](#how-friction-can-compound)
+- [Where to start](#where-to-start)
+- [FAQ](#faq)
+- [Summary](#summary)
+
+## What quality engineering friction means
+
+Here, friction refers to factors that add workflow, cognitive, coordination, verification, or rework costs to software delivery. It can mean unproductive waiting or a review deliberately added to control risk. This first article focuses on unnecessary friction; the second covers constructive friction that may be worth keeping. The Chinese translation “阻力” is an editorial term choice, not an industry standard.
+
+| Concept | Meaning | Example |
+|---|---|---|
+| Friction | A factor that adds work cost | Repeated requirement clarification |
+| Bottleneck | A constraint on overall system throughput | Verification capacity remains too low |
+| Waste | Effort that delivers no corresponding value | Entering the same report twice |
+| Conflict | A disagreement between goals or views | Priorities do not match |
+| Quality debt | Risk and future cost accumulated by delaying quality work | Critical business flows lack regression tests |
+
+An environment failure can create friction. If it constrains overall throughput, it may also become a bottleneck. If the team leaves it unresolved, quality debt may build up. These concepts are related, but they are not interchangeable.
+
+## Seven sources of friction
+
+Jesper Ottosen and Neil Taylor published a quality engineering friction map at Ministry of Testing on November 26, 2026. The categories below come from that source; the examples and practices are editorial additions.
+
+Ministry of Testing: Friction Impacting Quality Engineering: https://www.ministryoftesting.com/moments/friction-impacting-quality-engineering
+
+<figure>
+  <img src="/images/blog/quality-engineering-friction/01-categories-en.svg" alt="Seven sources of quality engineering friction: requirements, process, people and culture, resourcing, technology and architecture, tooling, and environments" width="900" height="930" loading="lazy" decoding="async" />
+  <figcaption>Overview of the seven categories in the Ministry of Testing map.</figcaption>
+</figure>
+
+### Requirements: rework can start before testing
+
+Vague acceptance criteria, late scope changes, and missing testability input can leave people working from different assumptions. For example, “complete payment quickly” says nothing about timeouts, duplicate charges, or the order state after a failure. Product, development, and test may then verify different rules.
+
+Bring product, development, and test together to discuss concrete examples with Three Amigos. Turn important business rules into verifiable acceptance criteria, and record open questions and change impacts. Requirement-related rework is more informative than the number of review meetings.
+
+### Process: waiting time is not test execution time
+
+Batched test handoffs, role transitions, over-the-wall delivery, and heavyweight approvals can lengthen a delivery cycle. Testing may execute quickly and still face a queue when work arrives in a late-iteration batch.
+
+Break work into smaller pieces that can be accepted independently, limit work in progress, and measure waiting time between states. Adjust approvals for risk. First locate the waiting, then decide which parts can be reduced.
+
+### People and culture: quality cannot belong to one role alone
+
+The Ministry of Testing map also includes company culture, testing being seen as a bottleneck, information silos, role misunderstandings, mentoring gaps, slow decisions, and past negative experiences. A longer list does not show that this category has the highest industry frequency or severity.
+
+Teams can share quality goals and name the people responsible for risk decisions. Pairing and knowledge sharing can reduce communication costs. In a retrospective, examine system conditions instead of assigning blame to a role.
+
+### Resourcing: being busy does not mean capacity is well used
+
+Key-person dependencies, limited testing capacity, competing priorities, excessive workload, skill gaps, and budget constraints can all affect delivery. Hiring may address a real capacity shortage, but it may not remove unproductive waiting.
+
+Look at backlog age, skill distribution, dependencies on individuals, and the rate at which work arrives. Separate insufficient processing capacity from capacity consumed by duplicate work or waiting.
+
+### Technology and architecture: the system may be hard to verify
+
+Historical decisions, technical debt, and legacy systems can make a small change require a large regression effort. Failures also take longer to investigate when systems lack isolatable interfaces or useful observability.
+
+Review testability during technical design. Component tests, contract tests, dependency isolation, and traceable logs can reduce verification complexity.
+
+### Tooling: automation can add work too
+
+Flaky tests, slow feedback, and poor integration between tools lead to repeated runs and manual investigation. More tests do not automatically give a team more confidence in quality.
+
+Record the evidence used to classify a test as flaky. Improve test layers and failure diagnostics, and check how tools pass results to one another. Unconditional retries can hide real failures.
+
+### Environments: testers are not testing all the time
+
+Unstable environments, slow setup and teardown, and differences from production can increase blocked time. Test-data pollution and third-party dependencies are also worth investigating.
+
+Add environment health checks, isolate test data, and verify configuration consistency. For external dependencies that are hard to stabilize, consider service virtualization or contract verification.
+
+## Use developer experience to frame the problem
+
+Developer experience research often looks at feedback loops, cognitive load, and the ability to stay in a flow state. It is not a QA-specific taxonomy, but it can help a team ask more precise questions.
+
+| Dimension | Question | Example |
+|---|---|---|
+| Feedback loop | How long until a result is available? | CI queueing or delayed defect feedback |
+| Cognitive load | How much extra information must people understand? | Complex business rules or knowledge silos |
+| Flow state | Can work continue without interruption? | Interruptions, environment failures, task switching |
+
+There is no need to force a score onto each dimension. Interview findings paired with real workflow events usually explain more than a single satisfaction score.
+
+DevEx: What Actually Drives Productivity: https://getdx.com/research/devex-what-actually-drives-productivity/
+
+## How friction can compound
+
+<figure>
+  <img src="/images/blog/quality-engineering-friction/01-cycle-en.svg" alt="One possible friction path: ambiguous requirements cause different interpretations, rework and delayed handoffs, compressed test time, weaker checks of critical risks, and production issues" width="900" height="940" loading="lazy" decoding="async" />
+  <figcaption>A possible propagation path, not a proven causal chain.</figcaption>
+</figure>
+
+This sequence is a diagnostic hypothesis, not an inevitable cause-and-effect chain. Test design, automation maintenance, and execution strategy may themselves be the source of a problem. The stage where a problem is discovered may not be the stage where it began.
+
+## Where to start
+
+Choose one iteration and record actual waiting, blocked work, extra rework, and critical risks. Organize the observations with the seven categories, then ask product, engineering, and platform teams to check the causes. Pick one high-impact issue that can be measured and run a small experiment. The fourth article provides a fuller analysis and governance process.
+
+## FAQ
+
+**Is less friction always better?** No. A useful risk review can be constructive friction.
+
+**Do we need a quality platform before starting?** No. Work-item records and a friction register are enough to begin observing.
+
+**How can we tell whether testing is the bottleneck?** Check arrival rate, processing capacity, backlog age, and dependency waits. Do not rely only on how busy the testers look.
+
+## Summary
+
+Quality engineering teams improve the system that delivers software as well as find product defects. Start by locating actual waiting, rework, and verification difficulties in the workflow. The next article looks at friction worth keeping.
+
+## Series navigation
+
+- Do Quality Gates Slow Delivery? Some Friction Is Worth Keeping: https://inaodeng.com/en/blog/quality-engineering-friction/02-constructive-friction/
+- AI Makes Coding Faster. Why Has Delivery Friction Not Disappeared?: https://inaodeng.com/en/blog/quality-engineering-friction/03-ai-friction/
+- How to Find What Is Really Slowing Testing: A Quality Friction Analysis and Governance Guide: https://inaodeng.com/en/blog/quality-engineering-friction/04-management-guide/
+
+## References
+
+- Ministry of Testing: Friction Impacting Quality Engineering: https://www.ministryoftesting.com/moments/friction-impacting-quality-engineering
+- Ministry of Testing: Friction in Quality Engineering collection: https://www.ministryoftesting.com/collections/friction-in-quality-engineering-collection
+- DevEx: What Actually Drives Productivity: https://getdx.com/research/devex-what-actually-drives-productivity/
+- DORA: Visibility of work in the value stream: https://dora.dev/capabilities/work-visibility-in-value-stream/
+
+## More Resources
+
+- Website: https://inaodeng.com/en/
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- QA Skills: https://inaodeng.com/en/qaskills/
+- Software Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/
