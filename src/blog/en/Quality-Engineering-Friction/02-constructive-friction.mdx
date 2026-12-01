@@ -1,0 +1,125 @@
+---
+title: "Do Quality Gates Slow Delivery? Some Friction Is Worth Keeping"
+description: "Separate unproductive effort from constructive friction, then review quality controls against risk, evidence, and accountable ownership."
+date: 2026-12-16T09:00:00.000Z
+draft: true
+categories: ["Quality Engineering"]
+tags: ["Quality Engineering", "Quality Gates", "Risk Management"]
+series: ["Quality Engineering Friction"]
+---
+
+# Do Quality Gates Slow Delivery? Some Friction Is Worth Keeping
+
+> Quality Engineering Friction series
+
+Code review takes time, release approval creates waiting, and security testing adds work. If every activity that extends delivery time is treated as an obstacle, removing a database migration review might speed up today's release while making a future recovery harder. The question is whether a control addresses a real risk and whether its cost is proportionate.
+
+## Table of Contents
+
+- [Two kinds of friction](#two-kinds-of-friction)
+- [Five kinds of constructive friction](#five-kinds-of-constructive-friction)
+- [Reviewing control effectiveness](#reviewing-control-effectiveness)
+- [Designing risk-based gates](#designing-risk-based-gates)
+- [An example](#an-example)
+- [FAQ](#faq)
+- [Summary](#summary)
+
+## Two kinds of friction
+
+Unnecessary friction adds cost without comparable value. Constructive friction is a constraint introduced to manage risk, support learning, or meet an obligation. One activity can contain both. Code review can be useful, while duplicate reviews and long queues may not be.
+
+| Dimension | Unnecessary friction | Constructive friction |
+|---|---|---|
+| Purpose | No clear value | Reduce risk or improve a decision |
+| Example | Re-entering data, meetings without an outcome | Risk review, security verification |
+| Response | Reduce or remove it | Keep, improve, and keep checking it |
+
+## Five kinds of constructive friction
+
+Ministry of Testing's companion map, “Friction to Improve Quality Engineering,” describes five areas where deliberate constraints can support quality. The specific practices in the table are editorial examples.
+
+Ministry of Testing: Friction to Improve Quality Engineering: https://www.ministryoftesting.com/moments/friction-to-improve-quality-engineering
+
+| Area | Example practices | Possible value |
+|---|---|---|
+| Collaboration | Three Amigos, pair testing, peer review | Reduce misunderstandings |
+| Accessibility | Keyboard and screen-reader checks, inclusive design review | Find users who might otherwise be excluded |
+| Governance | Change control, evidence traceability, production-readiness checks | Support risk decisions |
+| Learning | Retrospectives, root-cause analysis, mentoring | Reduce repeated mistakes |
+| AI and intelligent systems | Output checks, data permissions, safety guardrails | Support trustworthy and safe use |
+
+For example, a team may repeatedly find polluted test data. Manually restoring the data gets testing moving again. Investigating the cause and isolating the data may reduce the repeated work over time.
+
+## Reviewing control effectiveness
+
+A control can become redundant as technology and business conditions change. Naming an owner, scope, and review date for each control gives the team a way to decide whether it is still needed.
+
+| Review dimension | Question | Evidence to inspect |
+|---|---|---|
+| Necessity | Which risk or obligation does it address? | Risk register, policy |
+| Effectiveness | Can it detect, prevent, or reduce the risk? | Results, control tests |
+| Economics | Is the effort proportionate? | Staff time, waiting, maintenance cost |
+| Duplication | Is an equivalent control already in place? | Risk-to-control mapping |
+| Operability | Is the control reliable? | Exceptions and false alarms |
+| Traceability | Can the decision be reviewed later? | Logs, evidence, authorization |
+
+<figure>
+  <img src="/images/blog/quality-engineering-friction/02-control-en.svg" alt="Quality control review flow: identify the control, check for a necessary risk or obligation, assess whether cost is proportionate, then keep and monitor, optimize or replace, or gather evidence for an accountable owner" width="1000" height="720" loading="lazy" decoding="async" />
+  <figcaption>A control review should gather evidence before an owner decides to retain, change, or retire a control.</figcaption>
+</figure>
+
+Finding no defects does not prove a control has no value; it may be preventing risk. A team also should not remove security, regulatory, or contractual controls only because incidents are rare or maintenance is expensive. Before using a replacement, establish equivalent coverage and obtain the required authorization.
+
+## Designing risk-based gates
+
+| Control | Low-risk change | Medium-risk change | High-risk change |
+|---|---|---|---|
+| Basic automated checks | Required | Required | Required |
+| Impact analysis | Lightweight | Standard | Thorough |
+| Critical business verification | As needed | Targeted | Thorough |
+| Specialist verification | As needed | Risk-based | As required for material risk |
+| Release authorization | Per policy | Per policy | Per policy, with escalation when needed |
+
+Risk levels should reflect business impact, change scope, reversibility, data sensitivity, and organizational policy. A documentation change can involve legal obligations or sensitive information, so it should not automatically be classified as low risk.
+
+## An example
+
+The following hypothetical release-approval scenario shows how the steps could work. One team required four manual confirmations for each release: code checks, a test report, business risk, and final release authorization. After mapping the controls, the team chose to collect static-check and test evidence automatically while retaining the business risk decision and policy-required authorization.
+
+Before the trial, record approval handling and waiting time, then confirm that automated evidence is complete. Start with low-risk changes. During the trial, look for missed issues, exceptional releases, and approval work shifting to other roles. The control owner decides whether to expand the change or roll it back.
+
+This changes how the controls are implemented; it does not show that all manual approvals should be removed. DORA's change-approval guidance is a reference. Legal, regulatory, contractual, and organizational requirements still apply.
+
+DORA: Streamlining change approval: https://dora.dev/capabilities/streamlining-change-approval/
+
+## FAQ
+
+**Should a control be retired if it has never found a defect?** Not automatically. Check its preventive effect, coverage, and required obligations.
+
+**Can AI review replace human approval?** That depends on change risk, reliability evidence, and organizational authorization. Model output alone is not enough.
+
+**How can governance avoid becoming a burden?** Make the control's purpose and review date clear, automate collection of existing evidence, and merge or retire duplicate controls only after an authorized review.
+
+## Summary
+
+Quality engineering should reduce effort with no practical value while keeping effective controls at a cost proportionate to the risks they address. The next article looks at how AI changes the cost distribution between generation, review, and verification.
+
+## Series navigation
+
+- Why Is the Test Team Always Busy? Seven Sources of Quality Friction: https://inaodeng.com/en/blog/quality-engineering-friction/01-seven-frictions/
+- AI Makes Coding Faster. Why Has Delivery Friction Not Disappeared?: https://inaodeng.com/en/blog/quality-engineering-friction/03-ai-friction/
+- How to Find What Is Really Slowing Testing: A Quality Friction Analysis and Governance Guide: https://inaodeng.com/en/blog/quality-engineering-friction/04-management-guide/
+
+## References
+
+- Ministry of Testing: Friction to Improve Quality Engineering: https://www.ministryoftesting.com/moments/friction-to-improve-quality-engineering
+- DORA: Streamlining change approval: https://dora.dev/capabilities/streamlining-change-approval/
+
+## More Resources
+
+- Website: https://inaodeng.com/en/
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- QA Skills: https://inaodeng.com/en/qaskills/
+- Software Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/

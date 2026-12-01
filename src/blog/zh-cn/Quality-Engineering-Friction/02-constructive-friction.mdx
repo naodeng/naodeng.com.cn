@@ -1,0 +1,130 @@
+---
+title: "质量门禁拖慢了交付？不是所有阻力都应该被消除"
+description: "区分无效消耗和建设性阻力，用风险、证据与责任人评估质量控制是否值得保留。"
+date: 2026-12-16T09:00:00.000Z
+draft: true
+categories: ["质量工程"]
+tags: ["质量工程", "质量门禁", "风险治理"]
+series: ["质量工程中的阻力"]
+---
+
+# 质量门禁拖慢了交付？不是所有阻力都应该被消除
+
+> 质量工程中的阻力系列
+
+代码评审需要时间，发布审批会产生等待，安全测试也会增加工作量。如果所有增加交付时间的活动都被视为障碍，取消数据库迁移评审也许能让今天的发布更快，却可能让未来的数据恢复更困难。关键是判断控制是否解决真实风险，以及成本是否相称。
+
+## 目录
+
+- [两类阻力](#两类阻力)
+- [五类建设性阻力](#五类建设性阻力)
+- [质量控制有效性评审](#质量控制有效性评审)
+- [基于风险设计门禁](#基于风险设计门禁)
+- [实践案例](#实践案例)
+- [FAQ](#faq)
+- [总结](#总结)
+
+## 两类阻力
+
+不必要的阻力增加了成本，却没有带来相称的价值。建设性阻力则是为了控制风险、促进学习或满足必要义务而加入的约束。同一项活动可能同时包含两者：代码评审有其价值，但重复评审和长时间排队未必值得保留。
+
+| 维度 | 不必要的阻力 | 建设性阻力 |
+|---|---|---|
+| 目标 | 缺少明确价值 | 降低风险或改善决策 |
+| 示例 | 重复录入、无效会议 | 风险评审、安全验证 |
+| 处理方式 | 减少或消除 | 保留、优化并持续验证 |
+
+## 五类建设性阻力
+
+Ministry of Testing 的《Friction to Improve Quality Engineering》列出了以下有价值的约束方向。表中的具体实践由本文整理。
+
+Ministry of Testing: Friction to Improve Quality Engineering: https://www.ministryoftesting.com/moments/friction-to-improve-quality-engineering
+
+| 类别 | 实践示例 | 可能带来的价值 |
+|---|---|---|
+| 协作 | 三方协作、结对测试、同行评审 | 减少理解偏差 |
+| 无障碍 | 键盘操作、屏幕阅读器、包容性设计评审 | 发现可能被排除的用户 |
+| 治理 | 变更控制、证据追踪、生产就绪检查 | 支持风险决策 |
+| 学习 | 复盘、根因分析、导师指导 | 减少重复错误 |
+| AI 与智能系统 | 输出核查、数据权限、安全护栏 | 支持可信与安全的使用 |
+
+例如，团队经常遇到测试数据污染。每次手工恢复数据可以让测试继续，但花时间查清污染机制并建立隔离能力，更可能减少反复处理同一问题的工作。
+
+## 质量控制有效性评审
+
+控制措施可能随着技术和业务变化变得冗余。为每项控制指定责任人、适用范围和复核日期，有助于团队判断它是否仍然必要。
+
+| 评审维度 | 核心问题 | 可查看的证据 |
+|---|---|---|
+| 必要性 | 控制哪项风险或义务？ | 风险登记、政策要求 |
+| 有效性 | 能否发现、预防或降低风险？ | 检查结果、控制测试 |
+| 经济性 | 投入是否与风险相称？ | 工时、等待、维护成本 |
+| 重复性 | 是否已有等效控制？ | 风险与控制映射 |
+| 可执行性 | 控制是否稳定可靠？ | 异常和误报记录 |
+| 可追溯性 | 决策能否复核？ | 日志、证据和授权记录 |
+
+<figure>
+  <img src="/images/blog/quality-engineering-friction/02-control.png" alt="质量控制评审流程：识别控制，核对必要风险或义务，评估成本是否相称，再保留监测、优化替代或补充证据后由责任人决定" width="1489" height="874" loading="lazy" decoding="async" />
+  <figcaption>质量控制有效性评审示意图。证据不清时应先补充核查，再由责任人决定。</figcaption>
+</figure>
+
+没有发现缺陷，不等于控制没有价值；它可能在预防风险。也不能仅因为历史事故少或维护成本高，就取消安全、监管和合同要求。采用替代措施前，应证明覆盖范围等效，并取得必要授权。
+
+## 基于风险设计门禁
+
+| 控制项 | 低风险变更 | 中风险变更 | 高风险变更 |
+|---|---|---|---|
+| 基础自动化检查 | 必要 | 必要 | 必要 |
+| 影响分析 | 简化 | 常规 | 深入 |
+| 关键业务验证 | 按需 | 针对性验证 | 深入验证 |
+| 专项验证 | 按需 | 按风险选择 | 按重大风险要求 |
+| 发布授权 | 按政策 | 按政策 | 按政策并在需要时升级 |
+
+风险等级应结合业务影响、变更范围、可逆性、数据敏感度和组织政策。文档变更也可能带来法律义务或暴露敏感信息，因此不能机械地把它归为低风险。
+
+## 实践案例
+
+以下是一个假设的发布审批情境，用来说明这些步骤如何应用。某团队每次发布都要经过四次人工确认：代码检查、测试报告、业务风险和最终发布授权。团队映射这些控制后，决定自动收集静态检查与测试证据，同时保留业务风险判断和政策要求的授权。
+
+试点前，记录审批处理时间和等待时间，核对自动收集的证据是否完整，再从低风险变更开始。试点期间检查漏检、异常放行和审批负担是否转移给了其他角色，最后由控制责任人决定推广或回退。
+
+这个方案改变的是控制的实现方式，不能据此推断所有人工审批都应取消。DORA 的变更审批实践可作为参考；法律、监管、合同和组织政策要求仍需满足。
+
+DORA: Streamlining change approval: https://dora.dev/capabilities/streamlining-change-approval/
+
+## FAQ
+
+**没有发现缺陷的控制是否应该退役？** 不一定。还要检查它的预防效果、覆盖范围和必要义务。
+
+**AI 自动评审可以代替人工批准吗？** 要看变更风险、可靠性证据和组织授权。不能只凭模型输出决定。
+
+**怎样避免治理本身变成负担？** 明确控制目标和复核日期，优先自动收集已有证据，并在授权确认后合并或退役重复措施。
+
+## 总结
+
+质量工程应减少没有实际价值的消耗，同时以与风险相称的成本保留有效控制。下一篇会讨论 AI 如何改变生成、评审与验证之间的成本分布。
+
+## 系列导航
+
+- 为什么测试团队总是很忙？影响软件交付的七大质量阻力: https://inaodeng.com/zh-cn/blog/quality-engineering-friction/01-seven-frictions/
+- AI 让开发更快，为什么软件交付的阻力却没有减少？: https://inaodeng.com/zh-cn/blog/quality-engineering-friction/03-ai-friction/
+- 如何找到真正拖慢测试的原因？质量工程阻力分析与治理指南: https://inaodeng.com/zh-cn/blog/quality-engineering-friction/04-management-guide/
+
+## 参考资料
+
+- Ministry of Testing: Friction to Improve Quality Engineering: https://www.ministryoftesting.com/moments/friction-to-improve-quality-engineering
+- DORA: Streamlining change approval: https://dora.dev/capabilities/streamlining-change-approval/
+
+## 更多参考
+
+- 网站首页: https://inaodeng.com/zh-cn/
+- 微信公众号“软件测试同学”：扫描下方二维码关注
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA 工作台: https://github.com/naodeng/dsh-qa
+- QA Skills: https://inaodeng.com/zh-cn/qaskills/
+- 测试百科: https://inaodeng.com/zh-cn/wiki/
+- AI 百科: https://inaodeng.com/zh-cn/AIWiki/
+
+<figure>
+  <img src="/brand/software-testing-students-wechat-qr.jpg" alt="微信公众号“软件测试同学”的二维码" width="258" height="258" loading="lazy" decoding="async" />
+</figure>

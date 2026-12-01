@@ -1,0 +1,185 @@
+---
+title: "How to Find What Is Really Slowing Testing: A Quality Friction Analysis and Governance Guide"
+description: "Use a six-step cycle to gather evidence, identify causes, and verify improvements without judging quality work by elapsed time alone."
+date: 2026-12-18T09:00:00.000Z
+draft: true
+categories: ["Quality Engineering"]
+tags: ["Quality Engineering", "Continuous Improvement", "Value Stream Analysis"]
+series: ["Quality Engineering Friction"]
+---
+
+# How to Find What Is Really Slowing Testing: A Quality Friction Analysis and Governance Guide
+
+> Quality Engineering Friction series
+
+Test queues, blocked environments, and defect rework do not always mean a team needs more people. This article proposes a cycle for a small trial, drawing on lean software development, theory of constraints, value-stream analysis, DevEx, SPACE, and DORA. The cycle is a lightweight model proposed here, not one jointly published or validated by those organizations.
+
+## Table of Contents
+
+- [A six-step governance cycle](#a-six-step-governance-cycle)
+- [Identify issues and gather evidence](#identify-issues-and-gather-evidence)
+- [Measure and map the value stream](#measure-and-map-the-value-stream)
+- [Investigate causes and priorities](#investigate-causes-and-priorities)
+- [Run and validate an improvement experiment](#run-and-validate-an-improvement-experiment)
+- [Illustrative scenarios](#illustrative-scenarios)
+- [A 30-day plan](#a-30-day-plan)
+- [Skills and governance](#skills-and-governance)
+- [FAQ](#faq)
+- [Summary](#summary)
+
+## A six-step governance cycle
+
+<figure>
+  <img src="/images/blog/quality-engineering-friction/04-loop-en.svg" alt="Quality engineering friction governance cycle: identify, measure, analyze, improve, validate, monitor, then return to identification" width="1200" height="620" loading="lazy" decoding="async" />
+  <figcaption>A lightweight cycle proposed in this article; it has not been validated at an industry scale.</figcaption>
+</figure>
+
+| Stage | Main output |
+|---|---|
+| Identify | Friction register |
+| Measure | Baseline and measurement definitions |
+| Analyze | Root-cause hypotheses and supporting or contradicting evidence |
+| Improve | Experiment plan and quality constraints |
+| Validate | Changes in efficiency, quality, and workload |
+| Monitor | Review date and ongoing governance |
+
+## Identify issues and gather evidence
+
+Group observations across requirements, process, people and culture, resourcing, technology and architecture, tooling, environments, and AI. AI is an extension to the original seven categories and may overlap with other areas. State its scope so the same issue is not counted twice.
+
+Evidence can come from Jira states, CI logs, test reports, defect records, environment events, and interviews with different roles. For each item, record the work-item ID, observation time, evidence source, impact, owner, and evidence status, such as observed, hypothesized, verified, or unknown. A complaint is a reason to investigate, not a confirmed root cause by itself.
+
+## Measure and map the value stream
+
+The table below is a fictional serial example for one work item. It assumes processing and waiting intervals do not overlap:
+
+| Stage | Processing (hours) | Waiting (hours) |
+|---|---:|---:|
+| Requirements | 4 | 8 |
+| Development | 16 | 4 |
+| Review | 2 | 8 |
+| Verification | 8 | 16 |
+| Fix and retest | 4 | 8 |
+| Release | 1 | 8 |
+| Total | 35 | 52 |
+
+<figure>
+  <img src="/images/blog/quality-engineering-friction/04-value-stream-en.svg" alt="Fictional single-work-item value-stream example: processing and waiting times total 87 hours, including 52 hours of waiting" width="1200" height="780" loading="lazy" decoding="async" />
+  <figcaption>Fictional serial example for one work item. Blue indicates processing; orange indicates waiting.</figcaption>
+</figure>
+
+Total elapsed time is 87 hours, of which 59.8% is waiting. Processing time already includes necessary review and rework, so do not add fix time a second time. If test execution fell from eight hours to four and all other conditions stayed the same, this example would take four hours less. That is an arithmetic result under the stated assumptions, not a forecast of an improvement.
+
+| Measure | Definition | Source |
+|---|---|---|
+| Waiting share | Non-overlapping waiting intervals ÷ total elapsed time | State events |
+| Rework share | Additional rework labor ÷ total labor | Work records |
+| Test backlog | Items awaiting verification and their age | Board |
+| Feedback time | Trigger to usable result; observe P50 and P90 | CI |
+| Flaky-test rate | Confirmed unstable tests ÷ valid observed tests | Execution logs |
+| Environment blockage | Union of blocked intervals per work item | Environment events |
+| AI acceptance rate | Outputs meeting the standard ÷ outputs assessed | Review records |
+| Risk coverage | Critical obligations effectively verified ÷ critical obligations identified | Risk mapping |
+
+Labor hours and elapsed time cannot be added together. For parallel people, overlapping states, and cross-work-item summaries, define the measurement unit first. If the denominator is zero or evidence is missing, report N/A rather than zero.
+
+DORA's current software delivery performance guide lists five measures: deployment frequency, lead time for changes, failed deployment recovery time, change fail rate, and deployment rework rate. Definitions can change with the guide. Measure at the application or service level, and consider user experience and critical-risk coverage so the team does not optimize speed alone.
+
+DORA: DORA’s software delivery performance metrics: https://dora.dev/guides/dora-metrics/
+
+## Investigate causes and priorities
+
+Value-stream analysis can locate waiting. The 5 Whys or a cause-and-effect diagram can help form a hypothesis. For example, “test backlog grows → testing arrives in batches → stories are too large → independent acceptance was not designed early” is a hypothesis to check. Review actual work-item timing, story decomposition, and interviews. Also test other explanations, such as insufficient test capacity.
+
+| Impact | Lower improvement cost | Higher improvement cost |
+|---|---|---|
+| High | Trial first | Dedicated remediation |
+| Low | Improve when practical | Defer and set a review date |
+
+Do not rank serious security risks or mandatory obligations using this matrix alone. When evidence is weak, investigate before implementing a change.
+
+## Run and validate an improvement experiment
+
+For each experiment, record the hypothesis, baseline, change, owner, target, observation window, quality constraints, and rollback condition. Change as few factors at once as practical. Compare work with similar size, risk, and sampling.
+
+For example, a team could trial environment health checks. Set a baseline of 20 hours of cumulative environment blockage for one run, with an example target of a 50% reduction. Do not reduce test coverage or relax environment security. Track false alarms, waiting, recurring failures, and extra platform-team effort. Stop or roll back if quality seriously degrades. Extend the observation window if evidence is inconclusive.
+
+## Illustrative scenarios
+
+These scenarios explain an analysis approach. They are not reported project case studies from the source package.
+
+**Agile team.** Repeated requirement clarification, batched test handoffs, and waits for defect fixes. Check acceptance-criteria changes and state timing, then trial Three Amigos, smaller batches, and work-in-progress limits.
+
+**Complex end-to-end testing.** Environment setup, failure investigation, and retries add to test runtime. Analyze failure types and test layers, then trial data isolation and flaky-test remediation.
+
+**AI-driven team.** AI-generated test candidates create a review queue. Add risk mapping, deduplication, tiered checks, and handoff agreements. Track first-pass rate, final acceptance, verification effort, and critical-risk coverage.
+
+The before-and-after data below is also a fictional serial example for one work item. Time is elapsed hours, not combined labor across multiple people:
+
+| Work type | Before | After |
+|---|---:|---:|
+| Normal processing, including necessary controls | 48 | 46 |
+| Waiting | 32 | 16 |
+| Additional rework | 20 | 10 |
+| Total | 100 | 72 |
+
+<figure>
+  <img src="/images/blog/quality-engineering-friction/04-before-after-en.svg" alt="Fictional single-work-item improvement example: total elapsed time falls from 100 hours to 72, with processing, waiting, and extra rework changing from 48, 32, and 20 hours to 46, 16, and 10 hours" width="1200" height="660" loading="lazy" decoding="async" />
+  <figcaption>Several measures changed at once, so the reduction cannot be attributed to any single one. Quality results and effects on other teams are not provided.</figcaption>
+</figure>
+
+Elapsed time falls by 28%, and waiting plus rework fall by 26 hours. Since several measures changed together, the example cannot show how much any one measure contributed. It also provides no quality outcome or workload data for other teams, so it cannot establish that governance succeeded.
+
+## A 30-day plan
+
+| Time | Activity | Output |
+|---|---|---|
+| Week 1, days 1–7 | Gather events, interview people, and set a baseline | Register and value-stream map |
+| Week 2, days 8–14 | Check causes and select one to three issues | Evidence and experiment design |
+| Week 3, days 15–21 | Run a small trial | Execution and exception records |
+| Week 4, days 22–30 | Compare results and decide to continue or roll back | Validation report and next steps |
+
+Thirty days is a start-up plan, not a guarantee of long-term quality improvement.
+
+## Skills and governance
+
+The source package proposes evaluating a combined workflow named quality-friction-analysis in Awesome QA Skills. It would connect friction classification, constructive-control reviews, AI verification cost, and analysis of friction shifts, while reusing existing capabilities for test bottlenecks, quality debt, metrics, gates, and maturity.
+
+The package's November 30, 2026 status note still lists the Skill as a candidate. It does not report completed repository-wide capability-contract checks, evaluation, dependency validation, installation, or merge. Check the repository again before publication.
+
+Awesome QA Skills: https://github.com/naodeng/awesome-qa-skills
+
+## FAQ
+
+**Can we start without existing data?** Yes. Record observations and hypotheses, then add evidence over time.
+
+**Is friction governance QA's job alone?** No. QA can drive analysis and verification; owners of the risks and system make decisions together.
+
+**How can governance avoid adding work?** Limit register size, set review dates, automate collection of existing evidence, and retire ineffective controls after authorized review.
+
+## Summary
+
+Find the real problem, keep effective controls, and use experiments to check both efficiency and quality. Reduced elapsed time is one observation, not proof that governance succeeded.
+
+## Series navigation
+
+- Why Is the Test Team Always Busy? Seven Sources of Quality Friction: https://inaodeng.com/en/blog/quality-engineering-friction/01-seven-frictions/
+- Do Quality Gates Slow Delivery? Some Friction Is Worth Keeping: https://inaodeng.com/en/blog/quality-engineering-friction/02-constructive-friction/
+- AI Makes Coding Faster. Why Has Delivery Friction Not Disappeared?: https://inaodeng.com/en/blog/quality-engineering-friction/03-ai-friction/
+
+## References
+
+- Ministry of Testing: Friction Impacting Quality Engineering: https://www.ministryoftesting.com/moments/friction-impacting-quality-engineering
+- DORA: Visibility of work in the value stream: https://dora.dev/capabilities/work-visibility-in-value-stream/
+- DORA: DORA’s software delivery performance metrics: https://dora.dev/guides/dora-metrics/
+- Microsoft Research: The SPACE of Developer Productivity: https://www.microsoft.com/en-us/research/publication/the-space-of-developer-productivity-theres-more-to-it-than-you-think/
+- Awesome QA Skills: https://github.com/naodeng/awesome-qa-skills
+
+## More Resources
+
+- Website: https://inaodeng.com/en/
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- QA Skills: https://inaodeng.com/en/qaskills/
+- Software Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/
