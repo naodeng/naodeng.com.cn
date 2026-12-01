@@ -47,7 +47,12 @@ for (const locale of ["en", "zh-cn"] as const) {
     test(`${locale}${path} presents its compact editorial headline`, async ({ app, browser, screen }) => {
       await app.open(`/${locale}${path}`);
       await expect(screen.getByRole("main")).toBeVisible();
-      await expect(browser.locator("main > header.compact")).toBeVisible();
+      // 支持页改用首屏自有标题结构，其余紧凑页面继续使用共享 PageHeadline。
+      if (path === "/sponsor/") {
+        await expect(browser.locator("main .sponsor-hero h1")).toBeVisible();
+      } else {
+        await expect(browser.locator("main > header.compact")).toBeVisible();
+      }
       await expect(screen.getByRole("heading", { level: 1 })).toBeVisible();
       const pageWidth = await browser.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
       expect(pageWidth).toBe(true);

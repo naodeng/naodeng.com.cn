@@ -1,7 +1,6 @@
 ---
 import { LOCALES, useTranslations, type Lang } from "@/i18n";
 import Layout from "@/layouts/Base.astro";
-import PageHeadline from "@/components/PageHeadline.astro";
 import { marked } from "marked";
 import {
   SPONSOR_PAGE_TITLE,
@@ -23,6 +22,147 @@ const description = locale === "zh-cn"
 const whyBodyHtml = marked(t(SPONSOR_WHY_BODY), { gfm: true }) as string;
 const benefitsBodyHtml = marked(t(SPONSOR_BENEFITS_BODY), { gfm: true }) as string;
 
+const COPY = {
+  "zh-cn": {
+    eyebrow: "INDEPENDENT · AD-FREE · OPEN SOURCE",
+    headline: "支持软件测试同学持续写作与开源",
+    intro:
+      "您的每一份赞助都将直接投入高质量 QA 原创内容、开源测试工具维护与无广告阅读体验。",
+    pills: ["无广告与付费墙", "双语 QA 开源仓库", "持续迭代网站检索"],
+    allocationTitle: "SUPPORT ALLOCATION",
+    allocationHint: "投入去向透明",
+    allocation: [
+      { label: "原创技术写作与实战案例", percent: 45 },
+      { label: "开源 QA 工具与技能库维护", percent: 30 },
+      { label: "站点体验与全文检索优化", percent: 15 },
+      { label: "域名、CDN 与基础云服务", percent: 10 },
+    ],
+    methodsTitle: "选择支持方式",
+    regionGroup: "切换国内或国际支持渠道",
+    regionCn: "国内渠道",
+    regionIntl: "国际渠道",
+    wechatTitle: "微信支付",
+    wechatAlt: "微信支付二维码",
+    wechatCaption: "微信扫码赞赏",
+    alipayTitle: "支付宝",
+    alipayAlt: "支付宝二维码",
+    alipayCaption: "支付宝扫码赞赏",
+    afdianTitle: "爱发电 · Afdian",
+    afdianDesc: "支持按月会员赞助与留言互动。",
+    afdianAction: "前往爱发电",
+    bmcDesc: "适合海外读者使用信用卡或 Apple Pay 单次赞助。",
+    bmcAction: "Buy Me A Coffee",
+    kofiDesc: "支持零手续费的一次性或按月定期赞助。",
+    kofiAction: "前往 Ko-fi",
+    tierTitle: "致谢档位与留言卡",
+    tierLive: "LIVE",
+    tierGroup: "选择支持档位",
+    tiers: [
+      { value: "¥18 · 一杯咖啡", label: "¥18 咖啡" },
+      { value: "¥38 · 持续更新", label: "¥38 更新" },
+      { value: "¥68 · 深度支持", label: "¥68 深度" },
+    ],
+    nameLabel: "您的称呼 / 昵称（可选）",
+    namePlaceholder: "例如：测试同学小李",
+    nameFallback: "[您的称呼]",
+    noteTemplate: "支持档位：{tier} | 昵称：{name} | 留言：继续加油！",
+    copyNote: "复制致谢留言",
+    copyNoteDone: "已复制致谢留言",
+    copyNoteFailed: "复制失败，请手动复制",
+    faqTitle: "常见问答",
+    faq: [
+      {
+        label: "FAQ · 01",
+        question: "赞助后如何使用致谢留言？",
+        answer: "在微信、支付宝或爱发电附言栏粘贴上方生成的留言模板，或邮件发送至 dengnao@gmail.com 即可加入致谢名单。",
+      },
+      {
+        label: "FAQ · 02",
+        question: "团队或企业可以赞助吗？",
+        answer: "欢迎研发与 QA 团队联系赞助或交流工程实践，可在页面致谢区展示团队名称与链接。",
+      },
+      {
+        label: "FAQ · 03",
+        question: "免费支持的方式有哪些？",
+        answer: "在 GitHub 为开源项目点亮 Star，或把实用文章分享给团队同事，同样是对我最大的鼓励。",
+      },
+    ],
+    thanks: "感谢你支持这个博客，一起把测试做得更好。",
+  },
+  en: {
+    eyebrow: "INDEPENDENT · AD-FREE · OPEN SOURCE",
+    headline: "Support independent QA writing and open source",
+    intro:
+      "Every contribution goes directly into original QA writing, open-source testing tool maintenance, and an ad-free reading experience.",
+    pills: ["No ads or paywalls", "Bilingual QA repositories", "Continuous site and search work"],
+    allocationTitle: "SUPPORT ALLOCATION",
+    allocationHint: "Transparent allocation",
+    allocation: [
+      { label: "Original writing and field cases", percent: 45 },
+      { label: "Open-source QA tools and skills", percent: 30 },
+      { label: "Site experience and search", percent: 15 },
+      { label: "Domain, CDN and cloud costs", percent: 10 },
+    ],
+    methodsTitle: "Choose a support method",
+    regionGroup: "Switch between domestic and international channels",
+    regionCn: "CN channels",
+    regionIntl: "International",
+    wechatTitle: "WeChat Pay",
+    wechatAlt: "WeChat Pay QR code",
+    wechatCaption: "Scan with WeChat to tip",
+    alipayTitle: "Alipay",
+    alipayAlt: "Alipay QR code",
+    alipayCaption: "Scan with Alipay to tip",
+    afdianTitle: "Afdian",
+    afdianDesc: "Monthly membership support with a public message.",
+    afdianAction: "Support on Afdian",
+    bmcDesc: "One-time support by card or Apple Pay for international readers.",
+    bmcAction: "Buy Me A Coffee",
+    kofiDesc: "One-time or monthly support with no platform fee.",
+    kofiAction: "Go to Ko-fi",
+    tierTitle: "Thank-you tier and note",
+    tierLive: "LIVE",
+    tierGroup: "Choose a support tier",
+    tiers: [
+      { value: "¥18 · Coffee", label: "¥18 Coffee" },
+      { value: "¥38 · Updates", label: "¥38 Updates" },
+      { value: "¥68 · Deep support", label: "¥68 Deep" },
+    ],
+    nameLabel: "Your name or handle (optional)",
+    namePlaceholder: "e.g. Alex from QA",
+    nameFallback: "[your name]",
+    noteTemplate: "Tier: {tier} | Name: {name} | Note: Keep going!",
+    copyNote: "Copy thank-you note",
+    copyNoteDone: "Thank-you note copied",
+    copyNoteFailed: "Copy failed, copy manually",
+    faqTitle: "FAQ",
+    faq: [
+      {
+        label: "FAQ · 01",
+        question: "How do I use the thank-you note?",
+        answer: "Paste the generated note into the message field on WeChat Pay, Alipay, or Afdian, or email dengnao@gmail.com to join the supporter list.",
+      },
+      {
+        label: "FAQ · 02",
+        question: "Can a team or company sponsor?",
+        answer: "R&D and QA teams are welcome to reach out about sponsorship or engineering exchange; your team name and link can be listed in the supporter section.",
+      },
+      {
+        label: "FAQ · 03",
+        question: "How can I support for free?",
+        answer: "Star an open-source project on GitHub or share a useful article with your team. That already helps a lot.",
+      },
+    ],
+    thanks: "Thanks for supporting this blog. Let's make testing better together.",
+  },
+} as const;
+
+const copy = COPY[locale === "en" ? "en" : "zh-cn"];
+
+const initialNote = copy.noteTemplate
+  .replace("{tier}", copy.tiers[0].value)
+  .replace("{name}", copy.nameFallback);
+
 export const getStaticPaths = () =>
   Object.keys(LOCALES).map((lang) => ({
     params: { lang },
@@ -30,136 +170,985 @@ export const getStaticPaths = () =>
 ---
 
 <Layout {title} {description}>
-  <PageHeadline {title} compact />
+  <div class="sponsor-page">
+    <section class="sponsor-hero" aria-labelledby="sponsor-title">
+      <div class="sponsor-inner sponsor-hero__grid">
+        <div class="sponsor-hero__lead">
+          <p class="sponsor-eyebrow">
+            <span class="sponsor-eyebrow__rule" aria-hidden="true"></span>
+            <span>{copy.eyebrow}</span>
+          </p>
+          <h1 id="sponsor-title">{copy.headline}</h1>
+          <p class="sponsor-intro">{copy.intro}</p>
+          <ul class="sponsor-pills" role="list">
+            {copy.pills.map((pill) => <li class="sponsor-pill">{pill}</li>)}
+          </ul>
+        </div>
 
-  <section class="sponsor-section">
-    <h2 class="section-title">{t(SPONSOR_WHY_TITLE)}</h2>
-    <div class="prose" set:html={whyBodyHtml} />
-  </section>
-
-  <section class="sponsor-section">
-    <h2 class="section-title">{t(SPONSOR_METHODS_TITLE)}</h2>
-    
-    <div class="methods-grid">
-      <div class="method-card">
-        <h3>爱发电 · Afdian</h3>
-        <p>{locale === 'zh-cn' ? '连接创作者与粉丝的会员制平台，支持按月赞助' : 'Membership platform connecting creators and fans; supports monthly support'}</p>
-        <a href="https://afdian.com/a/inaodeng" target="_blank" rel="noopener noreferrer" class="btn">
-          {locale === 'zh-cn' ? '去爱发电支持' : 'Support on Afdian'}
-        </a>
+        <aside class="sponsor-allocation" aria-labelledby="sponsor-allocation-title">
+          <div class="sponsor-allocation__head">
+            <p class="sponsor-mono" id="sponsor-allocation-title">{copy.allocationTitle}</p>
+            <span class="sponsor-allocation__hint">{copy.allocationHint}</span>
+          </div>
+          <ul class="sponsor-allocation__list" role="list">
+            {copy.allocation.map((item) => (
+              <li class="allocation-item">
+                <div class="allocation-item__row">
+                  <span class="allocation-item__label">{item.label}</span>
+                  <span class="allocation-item__percent">{item.percent}%</span>
+                </div>
+                <div class="allocation-item__track" aria-hidden="true">
+                  <span class="allocation-item__bar" style={`width: ${item.percent}%`}></span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </aside>
       </div>
+    </section>
 
-      <div class="method-card">
-        <h3>Buy Me A Coffee</h3>
-        <p>{locale === 'zh-cn' ? '推荐国际用户使用' : 'Recommended for international users'}</p>
-        <a href="https://www.buymeacoffee.com/naodeng" target="_blank" rel="noopener noreferrer" class="btn">
-          Buy Me A Coffee
-        </a>
-      </div>
+    <div class="sponsor-inner sponsor-body">
+      <section class="sponsor-workbench" aria-label={t(SPONSOR_METHODS_TITLE)}>
+        <div class="sponsor-surface sponsor-channels">
+          <div class="sponsor-card-head">
+            <h2>{copy.methodsTitle}</h2>
+            <div class="region-tabs" role="group" aria-label={copy.regionGroup}>
+              <button
+                type="button"
+                class="region-tab"
+                data-region-tab="cn"
+                aria-pressed="true"
+                aria-controls="sponsor-panel-cn"
+              >{copy.regionCn}</button>
+              <button
+                type="button"
+                class="region-tab"
+                data-region-tab="intl"
+                aria-pressed="false"
+                aria-controls="sponsor-panel-intl"
+              >{copy.regionIntl}</button>
+            </div>
+          </div>
 
-      <div class="method-card">
-        <h3>Ko-fi</h3>
-        <p>{locale === 'zh-cn' ? '支持一次性或定期赞助' : 'Support one-time or recurring sponsorships'}</p>
-        <a href="https://ko-fi.com/naodeng" target="_blank" rel="noopener noreferrer" class="btn">
-          Ko-fi
-        </a>
-      </div>
+          <div class="channel-panel" id="sponsor-panel-cn" data-region-panel="cn">
+            <article class="qr-card channel-qr">
+              <h3>{copy.wechatTitle}</h3>
+              <img
+                src="/images/wechat-qr-code.png"
+                alt={copy.wechatAlt}
+                width="828"
+                height="1124"
+                loading="lazy"
+                decoding="async"
+              />
+              <span class="channel-caption">{copy.wechatCaption}</span>
+            </article>
+            <article class="qr-card channel-qr">
+              <h3>{copy.alipayTitle}</h3>
+              <img
+                src="/images/alipay-qr-code.png"
+                alt={copy.alipayAlt}
+                width="1200"
+                height="1800"
+                loading="lazy"
+                decoding="async"
+              />
+              <span class="channel-caption">{copy.alipayCaption}</span>
+            </article>
+            <article class="channel-card">
+              <div class="channel-card__copy">
+                <h3>{copy.afdianTitle}</h3>
+                <p>{copy.afdianDesc}</p>
+              </div>
+              <a
+                class="sponsor-btn sponsor-btn--primary"
+                href="https://afdian.com/a/inaodeng"
+                target="_blank"
+                rel="noopener noreferrer"
+              >{copy.afdianAction}<span class="material-icons-sharp" aria-hidden="true">arrow_forward</span></a>
+            </article>
+          </div>
 
-      <div class="method-card qr-card">
-        <h3>{locale === 'zh-cn' ? '微信支付' : 'WeChat Pay'}</h3>
-        <img src="/images/wechat-qr-code.png" alt="WeChat Pay QR Code" width="828" height="1124" loading="lazy" decoding="async" />
-      </div>
+          <div class="channel-panel channel-panel--intl" id="sponsor-panel-intl" data-region-panel="intl" hidden>
+            <article class="channel-card">
+              <div class="channel-card__copy">
+                <h3>Buy Me A Coffee</h3>
+                <p>{copy.bmcDesc}</p>
+              </div>
+              <a
+                class="sponsor-btn sponsor-btn--primary"
+                href="https://www.buymeacoffee.com/naodeng"
+                target="_blank"
+                rel="noopener noreferrer"
+              >{copy.bmcAction}<span class="material-icons-sharp" aria-hidden="true">arrow_forward</span></a>
+            </article>
+            <article class="channel-card">
+              <div class="channel-card__copy">
+                <h3>Ko-fi</h3>
+                <p>{copy.kofiDesc}</p>
+              </div>
+              <a
+                class="sponsor-btn sponsor-btn--primary"
+                href="https://ko-fi.com/naodeng"
+                target="_blank"
+                rel="noopener noreferrer"
+              >{copy.kofiAction}<span class="material-icons-sharp" aria-hidden="true">arrow_forward</span></a>
+            </article>
+          </div>
+        </div>
 
-      <div class="method-card qr-card">
-        <h3>{locale === 'zh-cn' ? '支付宝' : 'Alipay'}</h3>
-        <img src="/images/alipay-qr-code.png" alt="Alipay QR Code" width="1200" height="1800" loading="lazy" decoding="async" />
-      </div>
+        <div class="sponsor-surface sponsor-tier-card">
+          <div class="sponsor-card-head">
+            <h2>{copy.tierTitle}</h2>
+            <span class="tier-live">{copy.tierLive}</span>
+          </div>
+
+          <div
+            class="tier-tabs"
+            role="group"
+            aria-label={copy.tierGroup}
+            data-note-template={copy.noteTemplate}
+            data-name-fallback={copy.nameFallback}
+          >
+            {copy.tiers.map((tier, index) => (
+              <button
+                type="button"
+                class="tier-tab"
+                data-tier={tier.value}
+                aria-pressed={index === 0 ? "true" : "false"}
+              >{tier.label}</button>
+            ))}
+          </div>
+
+          <label class="supporter-name">
+            <span>{copy.nameLabel}</span>
+            <input
+              type="text"
+              data-supporter-name
+              placeholder={copy.namePlaceholder}
+              autocomplete="nickname"
+            />
+          </label>
+
+          <code class="tier-note" data-note-preview>{initialNote}</code>
+
+          <button
+            type="button"
+            class="sponsor-btn sponsor-btn--soft tier-copy"
+            data-copy-note
+            data-copy-idle={copy.copyNote}
+            data-copy-done={copy.copyNoteDone}
+            data-copy-failed={copy.copyNoteFailed}
+          >
+            <span class="material-icons-sharp" aria-hidden="true">content_copy</span>
+            <span data-copy-label>{copy.copyNote}</span>
+          </button>
+          <p class="sr-only" role="status" data-copy-status></p>
+        </div>
+      </section>
+
+      <section class="sponsor-details" aria-label={locale === "zh-cn" ? "支持说明" : "Support details"}>
+        <div class="sponsor-surface sponsor-detail-card">
+          <h2>{t(SPONSOR_WHY_TITLE)}</h2>
+          <div class="prose sponsor-prose" set:html={whyBodyHtml} />
+        </div>
+        <div class="sponsor-surface sponsor-detail-card">
+          <h2>{t(SPONSOR_BENEFITS_TITLE)}</h2>
+          <div class="prose sponsor-prose" set:html={benefitsBodyHtml} />
+        </div>
+      </section>
+
+      <section class="sponsor-faq" aria-labelledby="sponsor-faq-title">
+        <h2 id="sponsor-faq-title">{copy.faqTitle}</h2>
+        <ul class="faq-grid" role="list">
+          {copy.faq.map((item) => (
+            <li class="sponsor-surface faq-card">
+              <span class="faq-card__label">{item.label}</span>
+              <h3>{item.question}</h3>
+              <p>{item.answer}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <p class="sponsor-thanks">{copy.thanks}</p>
     </div>
-  </section>
-
-  <section class="sponsor-section">
-    <h2 class="section-title">{t(SPONSOR_BENEFITS_TITLE)}</h2>
-    <div class="prose" set:html={benefitsBodyHtml} />
-  </section>
-
-  <section class="sponsor-section">
-    <p class="tagline">
-      <strong>{locale === 'zh-cn' ? '感谢你支持这个博客，一起把测试做得更好。' : "Thanks for supporting this blog. Let's make testing better together."}</strong>
-    </p>
-  </section>
+  </div>
 </Layout>
 
+<script>
+  (() => {
+    const root = document.querySelector<HTMLElement>(".sponsor-page");
+    if (!root) return;
+
+    const regionTabs = root.querySelectorAll<HTMLButtonElement>("[data-region-tab]");
+    const regionPanels = root.querySelectorAll<HTMLElement>("[data-region-panel]");
+    for (const tab of regionTabs) {
+      tab.addEventListener("click", () => {
+        const region = tab.dataset.regionTab ?? "cn";
+        for (const other of regionTabs) {
+          other.setAttribute("aria-pressed", String(other === tab));
+        }
+        for (const panel of regionPanels) {
+          panel.hidden = panel.dataset.regionPanel !== region;
+        }
+      });
+    }
+
+    const tierGroup = root.querySelector<HTMLElement>(".tier-tabs");
+    const tierTabs = root.querySelectorAll<HTMLButtonElement>("[data-tier]");
+    const nameInput = root.querySelector<HTMLInputElement>("[data-supporter-name]");
+    const notePreview = root.querySelector<HTMLElement>("[data-note-preview]");
+    let activeTier = tierTabs[0]?.dataset.tier ?? "";
+
+    const renderNote = () => {
+      if (!notePreview || !tierGroup) return;
+      const template = tierGroup.dataset.noteTemplate ?? "{tier} | {name}";
+      const fallback = tierGroup.dataset.nameFallback ?? "";
+      const name = nameInput?.value.trim() || fallback;
+      notePreview.textContent = template.replace("{tier}", activeTier).replace("{name}", name);
+    };
+
+    for (const tab of tierTabs) {
+      tab.addEventListener("click", () => {
+        activeTier = tab.dataset.tier ?? "";
+        for (const other of tierTabs) {
+          other.setAttribute("aria-pressed", String(other === tab));
+        }
+        renderNote();
+      });
+    }
+
+    nameInput?.addEventListener("input", renderNote);
+
+    const copyButton = root.querySelector<HTMLButtonElement>("[data-copy-note]");
+    const copyStatus = root.querySelector<HTMLElement>("[data-copy-status]");
+    const copyLabel = copyButton?.querySelector<HTMLElement>("[data-copy-label]") ?? copyButton;
+
+    const copyText = async (text: string): Promise<boolean> => {
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch {
+        // Fall through to the legacy path when the Clipboard API is unavailable or denied.
+      }
+      try {
+        if (typeof document.execCommand !== "function") return false;
+        const area = document.createElement("textarea");
+        area.value = text;
+        area.setAttribute("readonly", "");
+        area.style.position = "fixed";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.select();
+        const copied = document.execCommand("copy");
+        area.remove();
+        return copied;
+      } catch {
+        return false;
+      }
+    };
+
+    if (copyButton && copyLabel && notePreview) {
+      const idle = copyButton.dataset.copyIdle ?? copyLabel.textContent ?? "";
+      copyButton.addEventListener("click", async () => {
+        const copied = await copyText(notePreview.textContent ?? "");
+        const feedback = copied
+          ? copyButton.dataset.copyDone ?? idle
+          : copyButton.dataset.copyFailed ?? idle;
+        copyLabel.textContent = feedback;
+        if (copyStatus) copyStatus.textContent = feedback;
+        window.setTimeout(() => {
+          copyLabel.textContent = idle;
+        }, 1800);
+      });
+    }
+  })();
+</script>
+
 <style>
-  .sponsor-section {
-    margin-block-start: var(--sp-l);
-    padding-block-start: var(--sp-m);
-    border-block-start: 1px solid var(--color-border);
-  }
-  .section-title {
-    font-size: 1.35rem;
-    letter-spacing: 0.05em;
-    color: var(--color-main);
-    margin-block-end: var(--sp-m);
-  }
-  .prose :global(ul) {
-    padding-inline-start: 1.2em;
-  }
-  .prose :global(li) {
-    margin-block: 0.5em;
-  }
-  .prose :global(strong) {
-    font-weight: 800;
+  :global(main.l-main:has(.sponsor-page)) {
+    inline-size: 100%;
+    max-inline-size: none;
+    padding-inline: 0;
+    margin-block-start: 0;
+    padding-block-end: 0;
   }
 
-  .methods-grid {
-    display: grid;
-    gap: var(--sp-m);
-    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-    margin-block: var(--sp-m);
+  .sponsor-page {
+    background: var(--color-base);
   }
-  .method-card {
-    padding: var(--sp-m);
-    border-radius: var(--radius-md);
-    background: var(--color-surface-muted);
+
+  .sponsor-inner {
+    width: min(var(--layout-max), calc(100% - (2 * var(--layout-gutter))));
+    margin-inline: auto;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* ── Hero ── */
+  .sponsor-hero {
+    position: relative;
+    overflow: hidden;
+    border-block-end: 1px solid var(--color-border);
+    background: var(--color-base);
+  }
+
+  .sponsor-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--color-theme) 12%, transparent) 1px,
+      transparent 1px
+    );
+    background-size: 24px 24px;
+    pointer-events: none;
+  }
+
+  .sponsor-hero__grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    align-items: center;
+    padding-block: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .sponsor-hero__lead {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  .sponsor-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0;
+    color: var(--color-theme);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    line-height: 1.5;
+  }
+
+  .sponsor-eyebrow__rule {
+    display: inline-block;
+    width: 3rem;
+    height: 0.25rem;
+    border-radius: var(--radius-xl);
+    background: var(--color-theme);
+    transform-origin: left center;
+    animation: sponsor-guide 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  @keyframes sponsor-guide {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  .sponsor-hero h1 {
+    max-width: 20ch;
+    margin: 0;
+    color: var(--color-main);
+    font-family: var(--font-heading);
+    font-size: clamp(1.875rem, 1.8vw + 1.2rem, 2.5rem);
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+
+  .sponsor-intro {
+    max-width: 44rem;
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: 1.0625rem;
+    line-height: 1.75;
+    text-wrap: pretty;
+  }
+
+  .sponsor-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .sponsor-pill {
+    padding: 0.3rem 0.75rem;
     border: 1px solid var(--color-border);
-    text-align: center;
+    border-radius: var(--radius-xl);
+    background: var(--color-surface);
+    color: var(--color-main);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  /* ── Allocation card ── */
+  .sponsor-allocation {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.5rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+  }
+
+  .sponsor-allocation__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-block-end: 0.75rem;
+    border-block-end: 1px solid var(--color-border);
+  }
+
+  .sponsor-mono {
+    margin: 0;
+    color: var(--color-theme);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.03em;
+    line-height: 1.5;
+  }
+
+  .sponsor-allocation__hint {
+    color: var(--color-text-secondary);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+
+  .sponsor-allocation__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .allocation-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .allocation-item__row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .allocation-item__label {
+    color: var(--color-main);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+
+  .allocation-item__percent {
+    color: var(--color-theme);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .allocation-item__track {
+    height: 0.5rem;
+    border-radius: var(--radius-xl);
+    background: var(--color-code-surface);
+    overflow: hidden;
+  }
+
+  .allocation-item__bar {
+    display: block;
+    height: 100%;
+    border-radius: var(--radius-xl);
+    background: var(--color-theme);
+  }
+
+  /* ── Body ── */
+  .sponsor-body {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(2.5rem, 4vw, 3.5rem);
+    padding-block: clamp(2.75rem, 5vw, 4rem);
+  }
+
+  .sponsor-workbench {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+  }
+
+  .sponsor-surface {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+  }
+
+  .sponsor-channels,
+  .sponsor-tier-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: clamp(1.25rem, 2.5vw, 1.5rem);
+  }
+
+  .sponsor-channels {
+    border-color: var(--color-border-strong);
+  }
+
+  .sponsor-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-block-end: 0.85rem;
+    border-block-end: 1px solid var(--color-border);
+  }
+
+  .sponsor-card-head h2,
+  .sponsor-detail-card h2,
+  .sponsor-faq h2 {
+    margin: 0;
+    color: var(--color-main);
+    font-family: var(--font-heading);
+    font-size: clamp(1.2rem, 1.2vw + 0.9rem, 1.4rem);
+    font-weight: 800;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+
+  .region-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .region-tab,
+  .tier-tab {
+    min-height: 44px;
+    padding: 0.4rem 0.8rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    background: var(--color-base);
+    color: var(--color-main);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.4;
+    cursor: pointer;
+    transition:
+      background-color var(--transition-fast),
+      border-color var(--transition-fast),
+      color var(--transition-fast);
+  }
+
+  .region-tab[aria-pressed="true"],
+  .tier-tab[aria-pressed="true"] {
+    border-color: var(--color-theme);
+    background: var(--color-theme);
+    color: var(--color-theme-on-dark);
+  }
+
+  .region-tab:not([aria-pressed="true"]):hover,
+  .tier-tab:not([aria-pressed="true"]):hover {
+    border-color: var(--color-border-strong);
+  }
+
+  .region-tab:focus-visible,
+  .tier-tab:focus-visible,
+  .sponsor-btn:focus-visible,
+  .supporter-name input:focus-visible {
+    outline: 2px solid var(--color-theme);
+    outline-offset: 2px;
+  }
+
+  .channel-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .channel-panel[hidden] {
+    display: none;
+  }
+
+  .channel-panel--intl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .channel-qr,
+  .channel-card {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: var(--sp-s);
-  }
-  .method-card h3 {
-    font-size: 1.1rem;
-    color: var(--color-main);
-  }
-  .method-card p {
-    font-size: 0.9rem;
-    opacity: 0.8;
-  }
-  .btn {
-    display: inline-block;
-    padding: 0.6em 1.2em;
-    background-color: var(--color-theme);
-    color: var(--color-base);
-    text-decoration: none;
+    gap: 0.75rem;
+    padding: 1rem;
+    border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);
-    font-weight: 600;
-    transition: transform 0.2s ease;
+    background: var(--color-base);
   }
-  .btn:hover {
-    transform: translateY(-2px);
-  }
-  .qr-card img {
-    width: 100%;
-    max-width: 200px;
-    margin-inline: auto;
-    border-radius: var(--radius-sm);
-    border: 1px solid color-mix(in srgb, var(--color-theme) 20%, transparent);
-  }
-  .tagline {
+
+  .channel-qr {
+    align-items: center;
     text-align: center;
-    font-size: 1.2rem;
-    margin-block: var(--sp-m);
+  }
+
+  .channel-qr h3,
+  .channel-card h3 {
+    margin: 0;
     color: var(--color-main);
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .channel-qr img {
+    display: block;
+    width: 100%;
+    max-width: 11rem;
+    height: auto;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+  }
+
+  .channel-caption {
+    color: var(--color-text-secondary);
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+
+  .channel-card__copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .channel-card__copy p {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: 0.875rem;
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  .sponsor-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    padding: 0.5rem 0.9rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.4;
+    text-decoration: none;
+    transition:
+      background-color var(--transition-fast),
+      border-color var(--transition-fast),
+      color var(--transition-fast);
+  }
+
+  .sponsor-btn .material-icons-sharp {
+    font-size: 16px;
+  }
+
+  .sponsor-btn--primary {
+    border: 1px solid var(--color-theme);
+    background: var(--color-theme);
+    color: var(--color-theme-on-dark);
+  }
+
+  .sponsor-btn--primary:hover,
+  .sponsor-btn--primary:focus-visible {
+    background: var(--color-theme-focus);
+    border-color: var(--color-theme-focus);
+  }
+
+  .sponsor-btn--soft {
+    border: 1px solid transparent;
+    background: var(--color-theme-soft);
+    color: var(--color-theme);
+    cursor: pointer;
+  }
+
+  .sponsor-btn--soft:hover,
+  .sponsor-btn--soft:focus-visible {
+    background: var(--color-theme-soft-hover);
+    border-color: var(--color-theme);
+  }
+
+  /* ── Tier card ── */
+  .tier-live {
+    padding: 0.2rem 0.5rem;
+    border-radius: var(--radius-xl);
+    background: var(--color-theme-soft);
+    color: var(--color-theme);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.6875rem;
+    letter-spacing: 0.03em;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+
+  .tier-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .supporter-name {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    color: var(--color-text-secondary);
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+
+  .supporter-name input {
+    min-height: 44px;
+    padding: 0.5rem 0.7rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-base);
+    color: var(--color-main);
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .supporter-name input::placeholder {
+    color: var(--color-text-tertiary);
+  }
+
+  .tier-note {
+    display: block;
+    padding: 0.85rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-code-surface);
+    color: var(--color-main);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.75rem;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+
+  .tier-copy {
+    width: 100%;
+  }
+
+  /* ── Details ── */
+  .sponsor-details {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .sponsor-detail-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    padding: clamp(1.25rem, 2.5vw, 1.5rem);
+  }
+
+  .sponsor-prose :global(p) {
+    margin-block: 0 0.9em;
+    color: var(--color-text-secondary);
+    font-size: 0.9375rem;
+    line-height: 1.8;
+  }
+
+  .sponsor-prose :global(p:last-child) {
+    margin-block-end: 0;
+  }
+
+  .sponsor-prose :global(ul) {
+    margin-block: 0;
+    padding-inline-start: 1.2em;
+    list-style: disc;
+  }
+
+  .sponsor-prose :global(li) {
+    margin-block: 0.35em;
+    color: var(--color-text-secondary);
+    font-size: 0.9375rem;
+    line-height: 1.75;
+  }
+
+  .sponsor-prose :global(li)::marker {
+    color: var(--color-theme);
+  }
+
+  .sponsor-prose :global(strong) {
+    color: var(--color-main);
+    font-weight: 800;
+  }
+
+  /* ── FAQ ── */
+  .sponsor-faq {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .faq-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .faq-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.25rem 1.5rem;
+  }
+
+  .faq-card__label {
+    color: var(--color-theme);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.03em;
+  }
+
+  .faq-card h3 {
+    margin: 0;
+    color: var(--color-main);
+    font-family: var(--font-heading);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+
+  .faq-card p {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: 0.9375rem;
+    line-height: 1.7;
+    text-wrap: pretty;
+  }
+
+  .sponsor-thanks {
+    margin: 0;
+    padding-block-start: 0.5rem;
+    color: var(--color-text-secondary);
+    font-size: 0.9375rem;
+    line-height: 1.7;
+    text-align: center;
+  }
+
+  /* ── Responsive ── */
+  @media (min-width: 640px) {
+    .channel-panel {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .channel-panel--intl {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 768px) {
+    .sponsor-details {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .faq-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .sponsor-hero__grid,
+    .sponsor-workbench {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+
+    .sponsor-hero__lead,
+    .sponsor-channels {
+      grid-column: span 7;
+    }
+
+    .sponsor-allocation,
+    .sponsor-tier-card {
+      grid-column: span 5;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .sponsor-hero__grid {
+      gap: 1.5rem;
+      padding-block: 2.5rem;
+    }
+
+    .sponsor-eyebrow {
+      gap: 0.45rem;
+      font-size: 0.6875rem;
+      letter-spacing: 0.02em;
+    }
+
+    .sponsor-eyebrow__rule {
+      width: 2rem;
+    }
+
+    .sponsor-body {
+      gap: 2.5rem;
+    }
+
+    .sponsor-card-head {
+      align-items: flex-start;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sponsor-eyebrow__rule {
+      animation: none;
+      transform: scaleX(1);
+    }
+
+    .region-tab,
+    .tier-tab,
+    .sponsor-btn {
+      transition: none;
+    }
   }
 </style>

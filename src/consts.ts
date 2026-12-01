@@ -744,30 +744,6 @@ export const ABOUT_ME_BODY: Multilingual = {
 - Twitter: [**@inaodeng**](https://twitter.com/inaodeng)
 - 支持我 [成为支持者](https://inaodeng.com/zh-cn/sponsor)`,
 };
-export const ABOUT_TECH_TITLE: Multilingual = {
-  en: "Tech Stack",
-  "zh-cn": "技术栈",
-};
-export const ABOUT_TECH_TESTING: Multilingual = {
-  en: "Testing Tools (UI / E2E / API)",
-  "zh-cn": "测试工具（UI / E2E / API）",
-};
-export const ABOUT_TECH_API_PERF: Multilingual = {
-  en: "API & Performance",
-  "zh-cn": "API 与性能",
-};
-export const ABOUT_TECH_LANGUAGES: Multilingual = {
-  en: "Languages",
-  "zh-cn": "编程语言",
-};
-export const ABOUT_TECH_DEVOPS: Multilingual = {
-  en: "DevOps",
-  "zh-cn": "DevOps",
-};
-export const ABOUT_PROJECTS_TITLE: Multilingual = {
-  en: "Featured Projects",
-  "zh-cn": "精选项目",
-};
 export const ABOUT_SUPPORT_TITLE: Multilingual = {
   en: "Support",
   "zh-cn": "支持我",
