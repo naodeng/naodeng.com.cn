@@ -7,522 +7,1353 @@ export const getStaticPaths = () => Object.keys(LOCALES).map((lang) => ({ params
 
 const locale = Astro.currentLocale as Lang;
 const site = AI_TEST_AUDITOR_SITE[locale];
+const homeName = locale === "zh-cn" ? "首页" : "Home";
 const breadcrumbs = [
-  { name: locale === "zh-cn" ? "首页" : "Home", url: `/${locale}/` },
+  { name: homeName, url: `/${locale}/` },
   { name: "AI Test Auditor", url: `/${locale}/ai-test-auditor/` },
 ];
+
 const latestRelease = site.releases[0];
 const historicalReleases = site.releases.slice(1);
-const copyLabels = locale === "zh-cn"
-  ? { copy: "复制命令", copied: "已复制", unavailable: "无法复制，请手动选择命令" }
-  : { copy: "Copy command", copied: "Copied", unavailable: "Copy unavailable; select the command manually" };
-const primaryActionIndex = site.hero.actions.findIndex((action) => !action.external);
-const tryTitle = locale === "zh-cn" ? "立即体验" : "Try it now";
-const tryDescription = locale === "zh-cn"
-  ? "按类型筛选样例发现，查看对应源码位置和修复建议。"
-  : "Filter the sample findings by type, then inspect source locations and remediation guidance.";
-const quickStartTitle = locale === "zh-cn" ? "快速开始" : "Quick start";
+const githubAction = site.hero.actions.find((action) => action.external);
+const installAction = site.hero.actions.find((action) => !action.external);
+const findings = site.demo.findings;
+const fakeCount = findings.filter((finding) => finding.classification === "FAKE").length;
+const weakCount = findings.filter((finding) => finding.classification === "WEAK").length;
+
+const COPY = {
+  "zh-cn": {
+    badgeProduct: "JS / TS 测试源码静态审计 CLI",
+    installRun: "安装与运行",
+    benchmarkTitle: "立即体验 · 内置 v1 benchmark 样例",
+    benchmarkHint: "按类型筛选样例发现，查看对应源码位置与修复建议。",
+    capabilitiesTitle: "审计能力与证据边界",
+    capabilitiesHint: "只读取源码、不执行测试，把静态证据、运行时质量与发布判断分开。",
+    ecosystemTitle: "探索 QA 生态与版本变更",
+    currentRelease: "当前版本",
+    viewHistory: "历史版本",
+    copy: "复制",
+    copied: "已复制",
+    copyFailed: "复制失败，请手动选择命令",
+    totalLabel: "显示 {visible} / {total} 条发现",
+    ruleTitles: ["确定性语法证据", "弱信号提示", "未评估范围"],
+  },
+  en: {
+    badgeProduct: "Source-only JS / TS test audit CLI",
+    installRun: "Install and run",
+    benchmarkTitle: "Try it now · built-in v1 benchmark sample",
+    benchmarkHint: "Filter the sample findings by type, then inspect source locations and remediation guidance.",
+    capabilitiesTitle: "Audit capabilities and evidence boundaries",
+    capabilitiesHint: "Reads source without executing tests, keeping static evidence, runtime quality, and release judgement separate.",
+    ecosystemTitle: "Explore the QA ecosystem and releases",
+    currentRelease: "Current release",
+    viewHistory: "Release history",
+    copy: "Copy",
+    copied: "Copied",
+    copyFailed: "Copy unavailable; select the command manually",
+    totalLabel: "Showing {visible} of {total} findings",
+    ruleTitles: ["Deterministic syntax evidence", "Weak signal", "Unassessed scope"],
+  },
+} as const;
+
+const copy = COPY[locale === "en" ? "en" : "zh-cn"];
+const filterCounts = { all: findings.length, fake: fakeCount, weak: weakCount };
 ---
 
 <Layout title={site.meta.title} description={site.meta.description} breadcrumbs={breadcrumbs}>
   <div class="auditor-page" data-ai-test-auditor-page>
-    <section class="hero" aria-labelledby="auditor-title">
-      <div class="hero-copy">
-        <img class="hero-product-logo" src="/images/product-logos/ai-test-auditor.svg" alt="" width="64" height="64" decoding="async" />
-        <h1 id="auditor-title">{site.hero.title}</h1>
-        <p class="hero-summary">{site.hero.summary}</p>
-        <div class="hero-actions">
-          {site.hero.actions.map((action, index) => index === primaryActionIndex && <a class="hero-action primary" href={action.href}>{action.label}<span aria-hidden="true">→</span></a>)}
-          <div class="method-row">
-            {site.hero.actions.map((action, index) => index !== primaryActionIndex && <a class="hero-action" href={action.href} target={action.external ? "_blank" : undefined} rel={action.external ? "noopener noreferrer" : undefined}>{action.label}{action.external && <span aria-hidden="true">↗</span>}</a>)}
-          </div>
-        </div>
-        <a class="latest-release" href={latestRelease.url} target="_blank" rel="noopener noreferrer">
-          <span>{locale === "zh-cn" ? "最新版本" : "Latest release"}</span>
-          <strong>{latestRelease.version}</strong>
-          <time datetime={latestRelease.publishedAt}>{latestRelease.publishedAt}</time>
-          <span aria-hidden="true">↗</span>
-        </a>
-      </div>
+    <section class="auditor-hero" aria-labelledby="auditor-title">
+      <div class="auditor-inner">
+        <div class="auditor-hero__statement">
+          <a
+            class="auditor-badge"
+            href={latestRelease.url}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span class="auditor-badge__mark material-icons-sharp" aria-hidden="true">policy</span>
+            <span class="auditor-badge__version">{latestRelease.version} · {latestRelease.publishedAt}</span>
+            <span class="auditor-badge__divider" aria-hidden="true">|</span>
+            <span class="auditor-badge__label">{copy.badgeProduct}</span>
+          </a>
 
-      <aside class="hero-summary-card panel" data-ui="audit-summary" aria-label={locale === "zh-cn" ? "审计结果概览" : "Audit summary"} data-reveal>
-        <div class="window-caption">{locale === "zh-cn" ? "审计结果概览" : "Audit summary"}</div>
-        <div class="hero-metrics">
-          <div><strong>{site.demo.total}</strong><span>{site.labels.tests}</span></div>
-          <div><strong class="fake-ink">{site.demo.fake}</strong><span>{site.labels.fake}</span></div>
-          <div><strong class="weak-ink">{site.demo.weak}</strong><span>{site.labels.weak}</span></div>
-          <div><strong>{site.demo.unassessed}</strong><span>{site.labels.unassessed}</span></div>
+          <h1 id="auditor-title">{site.hero.title}</h1>
+          <p class="auditor-summary">{site.hero.summary}</p>
+
+          <div class="auditor-actions">
+            <a class="auditor-btn auditor-btn--primary" href={installAction?.href ?? "#install-cli"}>
+              <span>{installAction?.label ?? copy.installRun}</span>
+              <span class="material-icons-sharp" aria-hidden="true">arrow_forward</span>
+            </a>
+            <a
+              class="auditor-btn auditor-btn--ghost"
+              href={githubAction?.href ?? "https://github.com/naodeng/ai-test-auditor"}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>{githubAction?.label ?? "View on GitHub"}</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+
+          <ul class="auditor-metrics" role="list">
+            <li class="auditor-metric">
+              <strong>{site.demo.total}</strong>
+              <span>{site.labels.tests}</span>
+            </li>
+            <li class="auditor-metric auditor-metric--fake">
+              <strong>{site.demo.fake}</strong>
+              <span>{site.labels.fake}</span>
+            </li>
+            <li class="auditor-metric auditor-metric--weak">
+              <strong>{site.demo.weak}</strong>
+              <span>{site.labels.weak}</span>
+            </li>
+            <li class="auditor-metric">
+              <strong>{site.demo.unassessed}</strong>
+              <span>{site.labels.unassessed}</span>
+            </li>
+          </ul>
         </div>
-        <p>{site.labels.sourceOnlyNotice}</p>
-      </aside>
+      </div>
     </section>
 
-    <section class="report-section" aria-labelledby="sample-report-title">
-      <div class="section-heading">
-        <h2 id="sample-report-title">{tryTitle}</h2>
-        <span class="fixture-tag">{site.labels.benchmarkFixture}</span>
-      </div>
-      <p class="section-intro">{tryDescription}</p>
-      <div class="report-shell" data-report-shell>
-        <div class="report-toolbar" data-ui="report-controls">
-          <div class="source-path"><code>{site.demo.source}</code></div>
+    <section class="auditor-band auditor-band--surface section" id="benchmark" aria-labelledby="sample-report-title">
+      <div class="auditor-inner">
+        <header class="auditor-section-head">
+          <div class="auditor-section-head__copy">
+            <h2 id="sample-report-title">{copy.benchmarkTitle}</h2>
+            <p>{copy.benchmarkHint}</p>
+          </div>
           <div class="report-filters" role="group" aria-label={locale === "zh-cn" ? "按发现类型筛选" : "Filter findings by type"}>
-            <button type="button" data-report-filter="all" aria-pressed="true">{site.labels.filterAll}</button>
-            <button type="button" data-report-filter="fake" aria-pressed="false">{site.labels.filterFake}</button>
-            <button type="button" data-report-filter="weak" aria-pressed="false">{site.labels.filterWeak}</button>
+            <button type="button" class="report-filter" data-report-filter="all" aria-pressed="true">
+              {site.labels.filterAll}<span>{filterCounts.all}</span>
+            </button>
+            <button type="button" class="report-filter" data-report-filter="fake" aria-pressed="false">
+              {site.labels.filterFake}<span>{filterCounts.fake}</span>
+            </button>
+            <button type="button" class="report-filter" data-report-filter="weak" aria-pressed="false">
+              {site.labels.filterWeak}<span>{filterCounts.weak}</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="report-shell" data-report-shell>
+          <div class="report-bar">
+            <p class="report-source"><code>{site.demo.source}</code></p>
+            <p
+              class="report-status"
+              data-report-status
+              aria-live="polite"
+              data-summary-template={copy.totalLabel}
+            >{copy.totalLabel.replace("{visible}", String(findings.length)).replace("{total}", String(findings.length))}</p>
+          </div>
+
+          <div class="finding-grid">
+            {findings.map((finding) => (
+              <article
+                class="finding-card"
+                data-finding-card
+                data-finding-class={finding.classification.toLowerCase()}
+              >
+                <p class:list={["finding-card__meta", finding.classification.toLowerCase()]}>
+                  <strong>{finding.classification}</strong>
+                  <span>{finding.ruleId}</span>
+                  <span>{locale === "zh-cn" ? `第 ${finding.line} 行` : `Line ${finding.line}`}</span>
+                </p>
+                <h3>{finding.title}</h3>
+                <pre class="finding-code"><code>{finding.code}</code></pre>
+                <p class="finding-desc">{finding.description}</p>
+                <p class="finding-fix">
+                  <span>{locale === "zh-cn" ? "修复建议" : "Suggested remediation"}</span>
+                  <span>{finding.remediation}</span>
+                </p>
+              </article>
+            ))}
           </div>
         </div>
-        <div class="report-ledger" data-ui="report-totals">
-          <div class="report-total"><span>{locale === "zh-cn" ? "审计汇总" : "Audit summary"}</span><strong>{site.demo.assessed} / {site.demo.total}</strong><small>{site.labels.tests}</small></div>
-          <div><span class="ledger-dot fake-dot" aria-hidden="true"></span><span>{site.labels.fake}</span><strong>{site.demo.fake}</strong></div>
-          <div><span class="ledger-dot weak-dot" aria-hidden="true"></span><span>{site.labels.weak}</span><strong>{site.demo.weak}</strong></div>
-          <div><span class="ledger-dot" aria-hidden="true"></span><span>{site.labels.unassessed}</span><strong>{site.demo.unassessed}</strong></div>
-        </div>
-        <div class="finding-list" data-finding-list>
-          {site.demo.findings.map((finding) => (
-            <article class="finding-card" data-finding-card data-finding-class={finding.classification.toLowerCase()} data-ui="audit-finding" data-reveal>
-              <div class="finding-meta"><strong class:list={["classification", finding.classification.toLowerCase()]}>{finding.classification}</strong><span>{finding.ruleId}</span><span>{locale === "zh-cn" ? `第 ${finding.line} 行` : `Line ${finding.line}`}</span></div>
-              <strong class="finding-title">{finding.title}</strong>
-              <pre class="source-code"><span aria-hidden="true">{finding.line}</span><code>{finding.code}</code></pre>
-              <p class="finding-description">{finding.description}</p>
-              <div class="remediation"><span>{locale === "zh-cn" ? "修复建议" : "Suggested remediation"}</span><p>{finding.remediation}</p></div>
+      </div>
+    </section>
+
+    <section class="auditor-band auditor-band--canvas section" aria-labelledby="install-title">
+      <div class="auditor-inner">
+        <header class="auditor-section-head">
+          <div class="auditor-section-head__copy">
+            <h2 id="install-title">{locale === "zh-cn" ? "快速开始" : "Quick start"}</h2>
+            <p>{locale === "zh-cn" ? "从源码工作区或已安装命令运行同一套静态审计流程。" : "Run the same static audit from a source checkout or the installed command."}</p>
+          </div>
+        </header>
+
+        <div class="install-grid">
+          {site.installModes.map((mode) => (
+            <article class="install-card" id={mode.id}>
+              <h3>{mode.title}</h3>
+              <p>{mode.description}</p>
+              {mode.commands.map((command) => (
+                <div class="command-row" data-copy-state="idle">
+                  <code>{command}</code>
+                  <button
+                    type="button"
+                    class="copy-btn"
+                    data-copy-command
+                    data-command={command}
+                    data-copy-label={copy.copy}
+                    data-copied-label={copy.copied}
+                    data-copy-error-label={copy.copyFailed}
+                  >
+                    <span class="material-icons-sharp" aria-hidden="true">content_copy</span>
+                    <span data-copy-label>{copy.copy}</span>
+                  </button>
+                  <span class="visually-hidden" role="status" aria-live="polite" data-copy-feedback></span>
+                </div>
+              ))}
             </article>
           ))}
         </div>
-        <p class="filter-status" data-report-status aria-live="polite" data-summary-template={locale === "zh-cn" ? "显示 {visible} / {total} 条发现" : "Showing {visible} of {total} findings"}>
-          {locale === "zh-cn" ? `显示 ${site.demo.findings.length} / ${site.demo.findings.length} 条发现` : `Showing ${site.demo.findings.length} of ${site.demo.findings.length} findings`}
+      </div>
+    </section>
+
+    <section class="auditor-band auditor-band--surface section" aria-labelledby="features-title">
+      <div class="auditor-inner">
+        <header class="auditor-section-head">
+          <div class="auditor-section-head__copy">
+            <h2 id="features-title">{copy.capabilitiesTitle}</h2>
+            <p>{copy.capabilitiesHint}</p>
+          </div>
+        </header>
+
+        <div class="capability-grid">
+          <article class="capability-lead" data-auditor-feature>
+            <span class="material-icons-sharp" aria-hidden="true">{site.features[0].icon}</span>
+            <div>
+              <h3>{site.features[0].title}</h3>
+              <p>{site.features[0].description}</p>
+            </div>
+          </article>
+          <div class="capability-list">
+            {site.features.slice(1).map((feature) => (
+              <article class="capability-card" data-auditor-feature>
+                <span class="material-icons-sharp" aria-hidden="true">{feature.icon}</span>
+                <div>
+                  <h3>{feature.title}</h3>
+                  <p>{feature.description}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+
+        <ul class="rule-grid" role="list">
+          {site.rules.map((rule, index) => (
+            <li class="rule-card">
+              <span class:list={["status", rule.status.toLowerCase()]}>{rule.status}</span>
+              <h3>{copy.ruleTitles[index] ?? rule.title}</h3>
+              <p>{rule.description}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="auditor-band auditor-band--canvas section" aria-labelledby="ecosystem-title">
+      <div class="auditor-inner">
+        <header class="auditor-section-head">
+          <div class="auditor-section-head__copy">
+            <h2 id="ecosystem-title">{copy.ecosystemTitle}</h2>
+          </div>
+          <nav class="ecosystem-links" aria-label={site.labels.ecosystem}>
+            {site.ecosystemLinks.map((link) => (
+              <a
+                href={link.href}
+                target={link.external ? "_blank" : undefined}
+                rel={link.external ? "noopener noreferrer" : undefined}
+              >{link.label}<span aria-hidden="true">↗</span></a>
+            ))}
+          </nav>
+        </header>
+
+        <article class="release-card">
+          <div class="release-meta">
+            <span>{copy.currentRelease}</span>
+            <strong>{latestRelease.version}</strong>
+            <time datetime={latestRelease.publishedAt}>{latestRelease.publishedAt}</time>
+          </div>
+          <div class="release-copy">
+            <h3>{latestRelease.summary}</h3>
+            <ul>{latestRelease.changes.map((change) => <li>{change}</li>)}</ul>
+            <div class="release-actions">
+              <a href={latestRelease.url} target="_blank" rel="noopener noreferrer">
+                {site.labels.releaseLink}<span aria-hidden="true">↗</span>
+              </a>
+              <details class="release-history" data-auditor-release-history>
+                <summary class="release-history-toggle">
+                  <span>{copy.viewHistory}</span>
+                  <span class="material-icons-sharp" aria-hidden="true">expand_more</span>
+                </summary>
+                <div class="release-list">
+                  {historicalReleases.map((release) => (
+                    <details data-release-note>
+                      <summary>
+                        <span><strong>{release.version}</strong><time datetime={release.publishedAt}>{release.publishedAt}</time></span>
+                        <span>{release.summary}</span>
+                      </summary>
+                      <div class="release-note-body">
+                        <ul>{release.changes.map((change) => <li>{change}</li>)}</ul>
+                        <a href={release.url} target="_blank" rel="noopener noreferrer">{site.labels.releaseLink}<span aria-hidden="true">↗</span></a>
+                      </div>
+                    </details>
+                  ))}
+                </div>
+              </details>
+            </div>
+          </div>
+        </article>
+
+        <p class="license-note">
+          <a href="https://github.com/naodeng/ai-test-auditor/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">
+            {site.labels.licenseNotice}<span aria-hidden="true">↗</span>
+          </a>
         </p>
       </div>
-    </section>
-
-    <section class="section install-section" aria-labelledby="install-title">
-      <h2 id="install-title">{quickStartTitle}</h2>
-      <div class="install-grid grid">
-        {site.installModes.map((mode) => <article class="install-card" id={mode.id} data-reveal>
-          <h3>{mode.title}</h3>
-          <p>{mode.description}</p>
-          <span class="command-label">{site.labels.commandLabel}</span>
-          {mode.commands.map((command) => <div class="install-command" data-copy-state="idle" data-ui="install-command">
-            <pre><code>{command}</code></pre>
-            <button type="button" class="copy-command" data-copy-command data-command={command} data-copied-label={copyLabels.copied} data-copy-error-label={copyLabels.unavailable}>
-              <span class="material-icons-sharp" aria-hidden="true">content_copy</span>
-              <span data-copy-label>{copyLabels.copy}</span>
-            </button>
-            <span class="visually-hidden" aria-live="polite" data-copy-feedback></span>
-          </div>)}
-        </article>)}
-      </div>
-    </section>
-
-    <section class="section" aria-labelledby="features-title">
-      <h2 id="features-title">{site.labels.features}</h2>
-      <div class="feature-grid grid">
-        {site.features.map((feature, index) => <article class:list={["feature-card", { "feature-lead": index === 0 }]} data-reveal>
-          <span class="material-icons-sharp" aria-hidden="true">{feature.icon}</span>
-          <div><h3>{feature.title}</h3><p>{feature.description}</p></div>
-        </article>)}
-      </div>
-    </section>
-
-    <section class="section" aria-labelledby="rules-title">
-      <h2 id="rules-title">{site.labels.rules}</h2>
-      <div class="rule-ledger">
-        {site.rules.map((rule) => <article class="rule-row" data-reveal>
-          <strong class:list={["status", rule.status.toLowerCase()]}>{rule.status}</strong>
-          <div><h3>{rule.title}</h3><p>{rule.description}</p></div>
-        </article>)}
-      </div>
-    </section>
-
-    <section class="section ecosystem" aria-labelledby="ecosystem-title">
-      <h2 id="ecosystem-title">{site.labels.ecosystem}</h2>
-      <div class="ecosystem-links">
-        {site.ecosystemLinks.map((link) => <a href={link.href} target={link.external ? "_blank" : undefined} rel={link.external ? "noopener noreferrer" : undefined}>{link.label}<span aria-hidden="true">↗</span></a>)}
-      </div>
-      <p class="license-note"><a href="https://github.com/naodeng/ai-test-auditor/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">{site.labels.licenseNotice}<span aria-hidden="true">↗</span></a></p>
-    </section>
-
-    <section class="section releases" aria-labelledby="releases-title">
-      <h2 id="releases-title">{site.labels.releaseNotes}</h2>
-      <article class="current-release" data-reveal>
-        <div class="current-release-heading"><span>{locale === "zh-cn" ? "当前版本" : "Current release"}</span><strong>{latestRelease.version}</strong><time datetime={latestRelease.publishedAt}>{latestRelease.publishedAt}</time></div>
-        <div class="release-copy">
-          <p>{latestRelease.summary}</p>
-          <ul>{latestRelease.changes.map((change) => <li>{change}</li>)}</ul>
-          <a href={latestRelease.url} target="_blank" rel="noopener noreferrer">{site.labels.releaseLink}<span aria-hidden="true">↗</span></a>
-        </div>
-      </article>
-      <details class="release-history" data-auditor-release-history>
-        <summary class="release-history-toggle">
-          <span>{locale === "zh-cn" ? "历史版本" : "Release history"}</span>
-          <span class="release-history-chevron" aria-hidden="true">⌄</span>
-        </summary>
-        <div class="release-list">
-          {historicalReleases.map((release) => <details class="release-entry" data-release-note>
-            <summary>
-              <span><strong>{release.version}</strong><time datetime={release.publishedAt}>{release.publishedAt}</time></span>
-              <span>{release.summary}</span>
-              <span class="release-chevron" aria-hidden="true">⌄</span>
-            </summary>
-            <div class="release-body">
-              <ul>{release.changes.map((change) => <li>{change}</li>)}</ul>
-              <a href={release.url} target="_blank" rel="noopener noreferrer">{site.labels.releaseLink}<span aria-hidden="true">↗</span></a>
-            </div>
-          </details>)}
-        </div>
-      </details>
     </section>
   </div>
 </Layout>
 
 <script>
-  const reportShell = document.querySelector<HTMLElement>("[data-report-shell]");
-  const filterButtons = reportShell?.querySelectorAll<HTMLButtonElement>("[data-report-filter]");
-  const findingCards = reportShell?.querySelectorAll<HTMLElement>("[data-finding-card]");
-  const reportStatus = reportShell?.querySelector<HTMLElement>("[data-report-status]");
+  const page = document.querySelector<HTMLElement>("[data-ai-test-auditor-page]");
+  const shell = page?.querySelector<HTMLElement>("[data-report-shell]");
+  const filterButtons = Array.from(page?.querySelectorAll<HTMLButtonElement>("[data-report-filter]") ?? []);
+  const findingCards = Array.from(shell?.querySelectorAll<HTMLElement>("[data-finding-card]") ?? []);
+  const reportStatus = shell?.querySelector<HTMLElement>("[data-report-status]");
 
-  filterButtons?.forEach((button) => {
+  for (const button of filterButtons) {
     button.addEventListener("click", () => {
-      const filter = button.dataset.reportFilter;
+      const filter = button.dataset.reportFilter ?? "all";
       let visible = 0;
-      findingCards?.forEach((card) => {
+      for (const card of findingCards) {
         const matches = filter === "all" || card.dataset.findingClass === filter;
         card.hidden = !matches;
         if (matches) visible += 1;
-      });
-      filterButtons.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+      }
+      for (const item of filterButtons) {
+        item.setAttribute("aria-pressed", String(item === button));
+      }
       if (reportStatus) {
-        reportStatus.textContent = (reportStatus.dataset.summaryTemplate || "Showing {visible} of {total} findings")
+        const template = reportStatus.dataset.summaryTemplate ?? "{visible} / {total}";
+        reportStatus.textContent = template
           .replace("{visible}", String(visible))
-          .replace("{total}", String(findingCards?.length ?? 0));
+          .replace("{total}", String(findingCards.length));
       }
     });
-  });
+  }
 
-  document.querySelectorAll<HTMLButtonElement>("[data-copy-command]").forEach((button) => {
+  const copyText = async (text: string): Promise<boolean> => {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  for (const button of page?.querySelectorAll<HTMLButtonElement>("[data-copy-command]") ?? []) {
     button.addEventListener("click", async () => {
       const group = button.closest<HTMLElement>("[data-copy-state]");
-      const feedback = group?.querySelector<HTMLElement>("[data-copy-feedback]");
       const label = button.querySelector<HTMLElement>("[data-copy-label]");
-      const idleLabel = label?.textContent || "";
-      try {
-        await navigator.clipboard.writeText(button.dataset.command || "");
-        if (group) group.dataset.copyState = "copied";
-        if (label) label.textContent = button.dataset.copiedLabel || "Copied";
-        if (feedback) feedback.textContent = button.dataset.copiedLabel || "Copied";
-      } catch {
-        if (group) group.dataset.copyState = "failed";
-        if (label) label.textContent = button.dataset.copyErrorLabel || "Copy unavailable";
-        if (feedback) feedback.textContent = button.dataset.copyErrorLabel || "Copy unavailable";
-      }
+      const feedback = group?.querySelector<HTMLElement>("[data-copy-feedback]");
+      const idle = button.dataset.copyLabel ?? label?.textContent ?? "";
+      const copied = await copyText(button.dataset.command ?? "");
+      if (group) group.dataset.copyState = copied ? "copied" : "failed";
+      const message = copied ? button.dataset.copiedLabel ?? idle : button.dataset.copyErrorLabel ?? idle;
+      if (label) label.textContent = message;
+      if (feedback) feedback.textContent = message;
       window.setTimeout(() => {
         if (!group?.isConnected) return;
         group.dataset.copyState = "idle";
-        if (label) label.textContent = idleLabel;
+        if (label) label.textContent = idle;
       }, 2400);
     });
-  });
-
-  const page = document.querySelector<HTMLElement>("[data-ai-test-auditor-page]");
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  if (page && !reduceMotion.matches && "IntersectionObserver" in window) {
-    page.dataset.motionReady = "true";
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add("is-revealed");
-        observer.unobserve(entry.target);
-      });
-    }, { threshold: 0.1, rootMargin: "0px 0px -8% 0px" });
-    page.querySelectorAll<HTMLElement>("[data-reveal]").forEach((item) => observer.observe(item));
   }
 </script>
 
 <style>
-  :root:not([data-theme="dark"]) .auditor-page { --color-warn: #936100; }
+  :global(main.l-main:has(.auditor-page)) {
+    inline-size: 100%;
+    max-inline-size: none;
+    padding-inline: 0;
+    margin-block-start: 0;
+    padding-block-end: 0;
+  }
 
   .auditor-page {
-    --page-soft: color-mix(in srgb, var(--color-theme) 7%, var(--color-surface));
-    max-width: min(78rem, 100%);
-    margin: 0 auto;
-    padding: 1.5rem 0 5rem;
+    background: var(--color-base);
     color: var(--color-main);
   }
-  .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-  .auditor-page h1,
-  .auditor-page h2,
-  .auditor-page h3 { color: var(--color-main); }
-  .hero {
-    display: grid;
-    grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
-    align-items: center;
-    gap: clamp(1.5rem, 3vw, 3rem);
-    padding: 1rem 0 2.4rem;
+
+  .auditor-inner {
+    width: min(var(--layout-max), calc(100% - (2 * var(--layout-gutter))));
+    margin-inline: auto;
   }
-  .hero-copy { min-width: 0; }
-  .hero-product-logo { display: block; width: clamp(2.75rem, 5vw, 3.5rem); height: clamp(2.75rem, 5vw, 3.5rem); margin-block-end: .85rem; object-fit: contain; }
-  .hero h1 { margin: 0; font-size: clamp(2.45rem, 1.2rem + 2vw, 3.5rem); font-weight: 800; letter-spacing: -0.04em; line-height: 1.05; text-wrap: balance; word-break: keep-all; overflow-wrap: break-word; animation: headline-rise 180ms ease-out both; }
-  .hero-summary { max-width: 42rem; margin: 1.2rem 0 0; color: var(--color-text-secondary); font-size: clamp(1.1rem, 1.55vw, 1.25rem); line-height: 1.6; }
-  .hero-actions { display: grid; justify-items: start; gap: .7rem; margin-top: 1.45rem; }
-  .method-row { display: flex; flex-wrap: wrap; gap: .5rem; }
-  .hero-action {
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* ── Hero ── */
+  .auditor-hero {
+    position: relative;
+    overflow: hidden;
+    border-block-end: 1px solid var(--color-border);
+    background: var(--color-base);
+  }
+
+  .auditor-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--color-theme) 12%, transparent) 1px,
+      transparent 1px
+    );
+    background-size: 24px 24px;
+    pointer-events: none;
+  }
+
+  .auditor-hero > .auditor-inner {
+    position: relative;
+    z-index: 1;
+    padding-block: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .auditor-hero__statement {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    max-width: 54rem;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .auditor-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: 100%;
+    padding: 0.3rem 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    background: var(--color-surface);
+    color: var(--color-text-secondary);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    text-decoration: none;
+    text-wrap: pretty;
+  }
+
+  .auditor-badge:hover {
+    border-color: var(--color-border-strong);
+  }
+
+  .auditor-badge:focus-visible {
+    outline: 2px solid var(--color-theme);
+    outline-offset: 2px;
+  }
+
+  .auditor-badge__mark {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: .55rem;
-    min-height: 3rem;
-    padding: .55rem .95rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    color: var(--color-main);
-    background: var(--color-surface);
-    text-decoration: none;
-    font-size: 1rem;
-    font-weight: 700;
-    transition: color var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast);
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 4px;
+    background: var(--color-theme);
+    color: var(--color-theme-on-dark);
+    font-size: 14px;
   }
-  .hero-action.primary { border-color: var(--color-theme); color: var(--color-theme-on-dark); background: var(--color-theme); }
-  .hero-action:hover,
-  .hero-action:focus-visible { color: var(--color-theme); background: var(--color-theme-soft); }
-  .hero-action.primary:hover,
-  .hero-action.primary:focus-visible { color: var(--color-theme-on-dark); background: var(--color-theme-focus); }
-  .hero-action > span,
-  .ecosystem-links a > span { transition: transform var(--transition-fast); }
-  .hero-action:hover > span,
-  .ecosystem-links a:hover > span { transform: translateX(3px); }
-  .latest-release { display: inline-flex; flex-wrap: wrap; align-items: center; min-height: 44px; gap: .35rem .65rem; margin-top: 1rem; color: var(--color-text-secondary); font-size: .95rem; text-decoration: none; }
-  .latest-release strong { color: var(--color-theme); }
-  .latest-release:hover strong,
-  .latest-release:focus-visible strong { text-decoration: underline; text-underline-offset: .2em; }
-  .hero-summary-card {
-    min-width: 0;
+
+  .auditor-badge__version {
+    color: var(--color-theme);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .auditor-badge__divider {
+    color: var(--color-border-strong);
+  }
+
+  .auditor-hero h1 {
+    margin: 0;
+    color: var(--color-main);
+    font-family: var(--font-heading);
+    font-size: clamp(2rem, 1.8vw + 1.3rem, 2.5rem);
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+
+  .auditor-summary {
+    max-width: 46rem;
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: 1.0625rem;
+    line-height: 1.75;
+    text-wrap: pretty;
+  }
+
+  .auditor-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    padding-block-start: 0.25rem;
+  }
+
+  .auditor-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    padding: 0.55rem 1rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.4;
+    text-decoration: none;
+    transition:
+      background-color var(--transition-fast),
+      border-color var(--transition-fast),
+      color var(--transition-fast);
+  }
+
+  .auditor-btn .material-icons-sharp {
+    font-size: 16px;
+  }
+
+  .auditor-btn--primary {
+    border: 1px solid var(--color-theme);
+    background: var(--color-theme);
+    color: var(--color-theme-on-dark);
+  }
+
+  .auditor-btn--primary:hover,
+  .auditor-btn--primary:focus-visible {
+    background: var(--color-theme-focus);
+    border-color: var(--color-theme-focus);
+  }
+
+  .auditor-btn--ghost {
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-main);
+  }
+
+  .auditor-btn--ghost:hover,
+  .auditor-btn--ghost:focus-visible {
+    border-color: var(--color-border-strong);
+  }
+
+  .auditor-btn:focus-visible,
+  .report-filter:focus-visible,
+  .copy-btn:focus-visible {
+    outline: 2px solid var(--color-theme);
+    outline-offset: 2px;
+  }
+
+  /* ── Metrics ── */
+  .auditor-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    width: 100%;
+    max-width: 50rem;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+    text-align: start;
+  }
+
+  .auditor-metric {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.9rem 1rem;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
-    background: var(--color-code-surface);
+    background: var(--color-surface);
+  }
+
+  .auditor-metric strong {
     color: var(--color-main);
+    font-family: var(--font-heading);
+    font-size: 1.6rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+
+  .auditor-metric span {
+    color: var(--color-text-secondary);
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+
+  .auditor-metric--fake strong {
+    color: var(--color-error-text);
+  }
+
+  .auditor-metric--weak strong {
+    color: var(--color-warn);
+  }
+
+  /* ── Bands ── */
+  .auditor-band {
+    padding-block: clamp(2.5rem, 4.5vw, 3.5rem);
+  }
+
+  .auditor-band--canvas {
+    background: var(--color-base);
+  }
+
+  .auditor-band--surface {
+    background: var(--color-surface);
+  }
+
+  .auditor-section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-block-end: 1.5rem;
+  }
+
+  .auditor-section-head__copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-width: 46rem;
+  }
+
+  .auditor-section-head h2 {
+    margin: 0;
+    color: var(--color-main);
+    font-family: var(--font-heading);
+    font-size: clamp(1.4rem, 1.4vw + 1rem, 1.7rem);
+    font-weight: 800;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  .auditor-section-head p {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: 0.9375rem;
+    line-height: 1.7;
+    text-wrap: pretty;
+  }
+
+  /* ── Benchmark ── */
+  .report-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .report-filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 44px;
+    padding: 0.4rem 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    background: var(--color-base);
+    color: var(--color-main);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.4;
+    cursor: pointer;
+    transition:
+      background-color var(--transition-fast),
+      border-color var(--transition-fast),
+      color var(--transition-fast);
+  }
+
+  .report-filter span {
+    color: var(--color-text-tertiary);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .report-filter[aria-pressed="true"] {
+    border-color: var(--color-theme);
+    background: var(--color-theme);
+    color: var(--color-theme-on-dark);
+  }
+
+  .report-filter[aria-pressed="true"] span {
+    color: var(--color-theme-on-dark);
+  }
+
+  .report-filter:not([aria-pressed="true"]):hover {
+    border-color: var(--color-border-strong);
+  }
+
+  .report-shell {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-base);
     overflow: hidden;
   }
-  .window-caption { padding: .7rem 1rem; color: var(--color-text-secondary); font-size: .875rem; font-weight: 700; }
-  .hero-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; padding: .65rem; }
-  .hero-metrics > div { display: grid; gap: .35rem; min-height: 6rem; align-content: center; padding: 1rem 1.2rem; border-radius: var(--radius-sm); background: var(--color-surface); }
-  .hero-metrics strong { font-size: 2rem; font-variant-numeric: tabular-nums; line-height: 1; }
-  .hero-metrics span { color: var(--color-main); font-size: 1rem; line-height: 1.35; }
-  .fake-ink,
-  .classification.fake,
-  .status.fake { color: var(--color-caution); }
-  .weak-ink,
-  .classification.weak,
-  .status.weak { color: var(--color-warn); }
-  .hero-summary-card > p { margin: 0; padding: .9rem 1.2rem 1rem; color: var(--color-main); font-size: 1rem; line-height: 1.5; }
-  .report-section { padding-top: clamp(2.9rem, 5.8vw, 4.8rem); }
-  .section { padding-top: clamp(3.1rem, 5.8vw, 4.8rem); }
-  .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1.2rem; }
-  .auditor-page .section h2,
-  .report-section h2 { margin: 0; font-size: clamp(1.8rem, 3vw, 2.35rem); line-height: 1.15; letter-spacing: -.03em; }
-  .fixture-tag { flex: 0 0 auto; max-width: 50%; color: var(--color-theme); font-size: .875rem; font-weight: 700; text-align: end; }
-  .report-shell { min-width: 0; overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); }
-  .report-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .75rem .9rem; background: var(--color-code-surface); }
-  .source-path { min-width: 0; color: var(--color-main); }
-  .source-path code { overflow-wrap: anywhere; font-family: ui-monospace, monospace; font-size: 1rem; }
-  .report-filters { display: flex; flex: 0 0 auto; gap: .35rem; }
-  .report-filters button {
-    min-height: 2.8rem;
-    padding: .45rem .7rem;
-    border: 0;
-    border-radius: var(--radius-sm);
-    color: var(--color-main);
-    background: transparent;
-    font: inherit;
-    font-size: .875rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: color var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast);
+
+  .report-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding: 0.65rem 1rem;
+    border-block-end: 1px solid var(--color-border);
+    background: var(--color-code-surface);
   }
-  .report-filters button[aria-pressed="true"] { color: var(--color-theme); background: var(--color-theme-soft); }
-  .report-filters button:hover,
-  .report-filters button:focus-visible { color: var(--color-theme); }
-  .report-ledger { display: grid; grid-template-columns: 1.25fr repeat(3, 1fr); gap: .5rem; padding: .6rem; background: var(--color-code-surface); }
-  .report-ledger > div { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .45rem; min-width: 0; padding: .75rem .9rem; border-radius: var(--radius-sm); background: var(--color-surface); font-size: .875rem; }
-  .report-ledger > div > strong { font-size: 1rem; font-variant-numeric: tabular-nums; }
-  .report-ledger .report-total { display: grid; grid-template-columns: 1fr auto; gap: 0 .55rem; }
-  .report-total > span { color: var(--color-main); }
-  .report-total > strong { grid-row: span 2; font-size: 1.4rem; font-variant-numeric: tabular-nums; }
-  .report-total > small { color: var(--color-main); font-size: .875rem; }
-  .ledger-dot { width: .55rem; height: .55rem; border-radius: 50%; background: var(--color-text-secondary); }
-  .fake-dot { background: var(--color-caution); }
-  .weak-dot { background: var(--color-warn); }
-  .finding-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem 1.2rem; padding: 1rem .85rem; }
+
+  .report-source {
+    margin: 0;
+    color: var(--color-theme);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
+  }
+
+  .report-status {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+
+  .finding-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    padding: 1rem;
+  }
+
   .finding-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
     min-width: 0;
-    padding: .9rem;
+  }
+
+  .finding-card[hidden] {
+    display: none;
+  }
+
+  .finding-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0;
+    color: var(--color-text-tertiary);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.6875rem;
+    line-height: 1.5;
+  }
+
+  .finding-card__meta strong {
+    font-weight: 700;
+  }
+
+  .finding-card__meta.fake strong {
+    color: var(--color-error-text);
+  }
+
+  .finding-card__meta.weak strong {
+    color: var(--color-warn);
+  }
+
+  .finding-card h3 {
+    margin: 0;
+    color: var(--color-main);
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .finding-code {
+    margin: 0;
+    padding: 0.5rem 0.65rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-code-surface);
+    color: var(--color-main);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.75rem;
+    line-height: 1.6;
+    overflow-x: auto;
+  }
+
+  .finding-desc {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: 0.8125rem;
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  .finding-fix {
+    margin: 0;
+    padding-block-start: 0.5rem;
+    border-block-start: 1px solid var(--color-border);
+    color: var(--color-text-secondary);
+    font-size: 0.75rem;
+    line-height: 1.6;
+  }
+
+  .finding-fix span:first-child {
+    display: block;
+    color: var(--color-theme);
+    font-weight: 700;
+  }
+
+  /* ── Install ── */
+  .install-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .install-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    scroll-margin-block-start: calc(var(--header-height, 80px) + 1rem);
+  }
+
+  .install-card h3 {
+    margin: 0;
+    color: var(--color-main);
+    font-family: var(--font-heading);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .install-card > p {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: 0.9375rem;
+    line-height: 1.7;
+    text-wrap: pretty;
+  }
+
+  .command-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.5rem;
+    border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);
     background: var(--color-code-surface);
   }
-  .finding-card[hidden] { display: none; }
-  .finding-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .65rem; color: var(--color-text-secondary); font-size: .875rem; }
-  .classification { font-weight: 800; }
-  .finding-title { display: block; margin-top: .65rem; font-size: 1.15rem; line-height: 1.35; }
-  .source-code { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: .7rem; margin: .7rem 0 0; padding: .65rem .75rem; border-radius: var(--radius-sm); background: var(--color-surface); }
-  .source-code > span { color: var(--color-text-secondary); font-family: ui-monospace, monospace; font-size: .875rem; text-align: end; }
-  .source-code code { min-width: 0; overflow-wrap: anywhere; white-space: normal; color: var(--color-main); font-family: ui-monospace, monospace; font-size: 1rem; }
-  .finding-description { margin: .7rem 0; color: var(--color-main); font-size: 1rem; line-height: 1.5; }
-  .remediation { padding: .75rem .8rem; border-radius: var(--radius-sm); background: var(--color-surface); }
-  .remediation > span { color: var(--color-text-secondary); font-size: .875rem; font-weight: 700; }
-  .remediation p { margin: .3rem 0 0; font-size: 1rem; line-height: 1.5; }
-  .filter-status { margin: 0; padding: .65rem .9rem .8rem; color: var(--color-text-secondary); font-size: .875rem; }
-  .feature-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(16rem, .9fr); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: .75rem; align-items: stretch; }
-  .install-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; align-items: stretch; }
-  .feature-card { display: grid; grid-column: 2; grid-template-columns: auto minmax(0, 1fr); gap: .85rem; align-items: center; min-width: 0; padding: 1rem 1.1rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); }
-  .feature-card .material-icons-sharp { color: var(--color-theme); font-size: 1.35rem; }
-  .feature-card.feature-lead { display: flex; grid-column: 1; grid-row: 1 / -1; flex-direction: column; justify-content: center; align-items: flex-start; gap: .75rem; min-height: 16rem; padding: 1.4rem 1.5rem; border-color: transparent; background: var(--color-theme); color: var(--color-theme-on-dark); }
-  .feature-lead .material-icons-sharp { color: var(--color-theme-on-dark); font-size: 1.6rem; }
-  .install-card { position: relative; min-width: 0; padding: 1.15rem 1.2rem 1.2rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); }
-  .auditor-page h3 { margin: 0 0 .45rem; font-size: 1.2rem; line-height: 1.35; }
-  .feature-card p,
-  .install-card p,
-  .rule-row p { margin: 0; color: var(--color-text-secondary); font-size: 1rem; line-height: 1.55; }
-  .feature-card.feature-lead h3,
-  .feature-card.feature-lead p { color: var(--color-theme-on-dark); }
-  .feature-card.feature-lead h3 { font-size: 1.65rem; }
-  .rule-ledger { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
-  .rule-row { display: flex; flex-direction: column; gap: .55rem; min-width: 0; padding: 1.15rem 1.2rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); }
-  .status { font-size: 1rem; font-weight: 800; }
-  .status.unassessed { color: var(--color-text-secondary); }
-  .install-card h3 { margin-bottom: .45rem; }
-  .command-label { display: block; margin: 1rem 0 .45rem; color: var(--color-text-secondary); font-size: .875rem; font-weight: 700; }
-  .install-command { display: grid; gap: .35rem; }
-  .install-command pre { min-width: 0; margin: 0; padding: .8rem .9rem; border: 0; border-radius: var(--radius-sm); background: var(--color-code-surface); color: var(--color-main); font-size: 1rem; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .install-command code { font-family: ui-monospace, monospace; font-size: 1rem; overflow-wrap: anywhere; white-space: inherit; }
-  .copy-command {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: .45rem;
-    width: fit-content;
-    min-height: 44px;
-    padding: .45rem .6rem;
-    border: 0;
-    border-radius: var(--radius-sm);
+
+  .command-row code {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
     color: var(--color-main);
-    background: transparent;
-    font: inherit;
-    font-size: .95rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: color var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.75rem;
+    line-height: 1.6;
+    white-space: nowrap;
   }
-  .copy-command .material-icons-sharp { font-size: 1.1rem; }
-  .copy-command:hover,
-  .copy-command:focus-visible { color: var(--color-theme); background: var(--color-theme-soft); }
-  [data-copy-state="copied"] .copy-command { color: var(--color-success-text); }
-  [data-copy-state="failed"] .copy-command { color: var(--color-caution); }
-  .section.ecosystem { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 2rem; margin-top: clamp(3rem, 6vw, 4.5rem); padding-top: 1.35rem; border-top: 1px solid var(--color-border); }
-  .ecosystem > h2 { margin: 0; }
-  .ecosystem-links { display: flex; flex-wrap: wrap; gap: .35rem 1.7rem; }
-  .ecosystem .license-note { flex: 1 0 100%; }
-  .ecosystem-links a,
-  .current-release a,
-  .release-body a {
+
+  .command-row[data-copy-state="copied"] {
+    border-color: var(--color-theme);
+  }
+
+  .copy-btn {
     display: inline-flex;
     align-items: center;
-    gap: .5rem;
-    min-height: 2.8rem;
+    gap: 0.3rem;
+    flex: none;
+    min-height: 44px;
+    padding: 0.3rem 0.55rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    color: var(--color-theme);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.4;
+    cursor: pointer;
+  }
+
+  .copy-btn .material-icons-sharp {
+    font-size: 14px;
+  }
+
+  .copy-btn:hover {
+    border-color: var(--color-theme);
+  }
+
+  /* ── Capabilities ── */
+  .capability-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    align-items: stretch;
+  }
+
+  .capability-lead {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2rem;
+    min-height: 16rem;
+    padding: 1.5rem;
+    border-radius: var(--radius-lg);
+    background: var(--color-theme);
+    color: var(--color-theme-on-dark);
+  }
+
+  .capability-lead .material-icons-sharp {
+    font-size: 32px;
+  }
+
+  .capability-lead h3 {
+    margin: 0 0 0.4rem;
+    color: var(--color-theme-on-dark);
+    font-family: var(--font-heading);
+    font-size: 1.3rem;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .capability-lead p {
+    margin: 0;
+    color: var(--color-theme-on-dark);
+    font-size: 0.9375rem;
+    line-height: 1.75;
+    text-wrap: pretty;
+  }
+
+  .capability-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .capability-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+    padding: 1.1rem 1.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-base);
+  }
+
+  .capability-card .material-icons-sharp {
+    flex: none;
+    color: var(--color-theme);
+    font-size: 22px;
+  }
+
+  .capability-card h3 {
+    margin: 0 0 0.25rem;
     color: var(--color-main);
+    font-family: var(--font-heading);
     font-size: 1rem;
     font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .capability-card p {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: 0.9375rem;
+    line-height: 1.7;
+    text-wrap: pretty;
+  }
+
+  .rule-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .rule-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-base);
+  }
+
+  .rule-card h3 {
+    margin: 0;
+    color: var(--color-main);
+    font-family: var(--font-heading);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .rule-card p {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: 0.8125rem;
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  .status {
+    align-self: flex-start;
+    padding: 0.15rem 0.5rem;
+    border-radius: var(--radius-xl);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.6875rem;
+    line-height: 1.5;
+  }
+
+  .status.fake {
+    background: color-mix(in srgb, var(--color-error-text) 12%, transparent);
+    color: var(--color-error-text);
+  }
+
+  .status.weak {
+    background: color-mix(in srgb, var(--color-warn) 14%, transparent);
+    color: var(--color-warn);
+  }
+
+  .status.unassessed {
+    background: var(--color-code-surface);
+    color: var(--color-text-secondary);
+  }
+
+  /* ── Release & ecosystem ── */
+  .ecosystem-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
+  }
+
+  .ecosystem-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    min-height: 44px;
+    color: var(--color-theme);
+    font-size: 0.8125rem;
+    font-weight: 700;
     text-decoration: none;
-    transition: color var(--transition-fast);
   }
-  .ecosystem-links a:hover,
-  .ecosystem-links a:focus-visible,
-  .current-release a:hover,
-  .current-release a:focus-visible,
-  .release-body a:hover,
-  .release-body a:focus-visible { color: var(--color-theme); }
-  .license-note { margin: .85rem 0 0; color: var(--color-text-secondary); font-size: 1rem; }
-  .license-note a { color: inherit; text-decoration: underline; text-decoration-color: var(--color-border-strong); text-underline-offset: .2em; }
-  .license-note a:hover { color: var(--color-theme); }
-  .current-release { display: grid; grid-template-columns: minmax(9rem, 14rem) minmax(0, 1fr); gap: .5rem 2.2rem; align-items: start; padding: 1.2rem 1.25rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); }
-  .release-copy { min-width: 0; }
-  .current-release-heading { display: grid; justify-items: start; align-content: start; gap: .35rem; }
-  .current-release-heading > span { color: var(--color-text-secondary); font-size: .875rem; }
-  .current-release-heading strong { font-size: 1.55rem; }
-  .current-release-heading time,
-  .release-list time { color: var(--color-text-secondary); font-size: .875rem; }
-  .release-copy > p { margin: 0 0 .5rem; font-size: 1.1rem; font-weight: 700; line-height: 1.5; text-wrap: pretty; word-break: keep-all; overflow-wrap: break-word; }
-  .release-body li,
-  .release-list summary > span:nth-child(2) { min-width: 0; text-wrap: pretty; word-break: keep-all; overflow-wrap: break-word; }
-  .current-release ul,
-  .release-body ul { margin: .6rem 0 1rem; padding-inline-start: 1.25rem; color: var(--color-text-secondary); line-height: 1.6; }
-  .release-history { margin-top: 1.8rem; }
-  .release-history-toggle { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .45rem; color: var(--color-main); cursor: pointer; font-size: 1.1rem; font-weight: 700; list-style: none; }
-  .release-history-toggle::-webkit-details-marker { display: none; }
-  .release-history-chevron { flex: 0 0 auto; transition: transform var(--transition-fast); }
-  .release-history[open] > .release-history-toggle .release-history-chevron { transform: rotate(180deg); }
-  .release-list { display: grid; gap: .25rem; }
-  .release-entry { background: transparent; }
-  .release-list summary { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .8rem 1.6rem .8rem 0; cursor: pointer; font-size: 1rem; font-weight: 700; }
-  .release-list summary > span:first-child { display: flex; flex: 0 0 auto; align-items: baseline; gap: .65rem; }
-  .release-list summary > span:nth-child(2) { color: var(--color-text-secondary); font-weight: 400; text-align: end; }
-  .release-entry[open] summary { color: var(--color-theme); }
-  .release-chevron { flex: 0 0 auto; transition: transform var(--transition-fast); }
-  .release-entry[open] .release-chevron { transform: rotate(180deg); }
-  .release-body { padding: 0 0 .7rem; color: var(--color-text-secondary); }
-  .auditor-page a:focus-visible,
-  .auditor-page button:focus-visible,
-  .auditor-page summary:focus-visible { outline: 2px solid var(--color-theme-focus); outline-offset: 3px; }
-  [data-motion-ready="true"] [data-reveal] {
-    opacity: 1;
-    transform: translateY(1rem);
-    transition: transform 520ms cubic-bezier(.2,.8,.2,1);
+
+  .ecosystem-links a:hover {
+    text-decoration: underline;
   }
-  [data-motion-ready="true"] [data-reveal].is-revealed { transform: translateY(0); }
-  @keyframes headline-rise {
-    from { opacity: 0; transform: translateY(.18em); }
-    to { opacity: 1; transform: translateY(0); }
+
+  .release-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
   }
-  .section-intro { margin: -.55rem 0 1rem; color: var(--color-text-secondary); font-size: 1rem; line-height: 1.55; }
-  @media (max-width: 1000px) {
-    .auditor-page { padding-top: 1.5rem; }
-    .hero,
-    .feature-grid,
-    .install-grid,
-    .rule-ledger { grid-template-columns: minmax(0, 1fr); }
-    .feature-grid { grid-template-rows: none; }
-    .feature-card,
-    .feature-card.feature-lead { grid-column: auto; grid-row: auto; min-height: 0; }
-    .report-toolbar { align-items: flex-start; flex-direction: column; }
-    .report-ledger { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .report-ledger > div { min-height: 3.6rem; }
+
+  .release-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
   }
-  @media (max-width: 720px) {
-    .auditor-page { padding: 1.2rem 0 4rem; }
-    .hero { gap: 1.45rem; padding: .75rem 0 2.2rem; }
-    .hero h1 { font-size: clamp(2.15rem, 1.15rem + 3.2vw, 3.1rem); }
-    .hero-summary { margin-top: .85rem; font-size: 1.1rem; }
-    .hero-actions { gap: .4rem .5rem; margin-top: 1.15rem; }
-    .hero-action { min-height: 44px; padding-inline: .75rem; }
-    .ecosystem { align-items: flex-start; }
-    .section,
-    .report-section { padding-top: 2.8rem; }
-    .section-heading { align-items: flex-start; flex-direction: column; gap: .35rem; }
-    .fixture-tag { max-width: 100%; text-align: start; }
-    .report-toolbar { gap: .5rem; padding: .7rem; }
-    .source-path code { font-size: .875rem; }
-    .report-filters { width: 100%; gap: .15rem; }
-    .report-filters button { flex: 1; padding-inline: .4rem; }
-    .report-ledger { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
-    .finding-list { grid-template-columns: minmax(0, 1fr); }
-    .current-release { grid-template-columns: minmax(0, 1fr); gap: .8rem; }
-    .current-release-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .7rem; }
-    .release-list summary { align-items: flex-start; flex-direction: column; gap: .25rem; }
-    .release-list summary > span:nth-child(2) { text-align: start; }
-    .release-chevron { position: absolute; inset-inline-end: 0; }
+
+  .release-meta span {
+    color: var(--color-text-tertiary);
+    font-size: 0.75rem;
+    line-height: 1.5;
   }
+
+  .release-meta strong {
+    color: var(--color-main);
+    font-family: var(--font-heading);
+    font-size: 1.35rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+
+  .release-meta time {
+    color: var(--color-text-secondary);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .release-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    min-width: 0;
+  }
+
+  .release-copy h3 {
+    margin: 0;
+    color: var(--color-main);
+    font-family: var(--font-heading);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .release-copy > ul {
+    margin: 0;
+    padding-inline-start: 1.1em;
+    color: var(--color-text-secondary);
+    font-size: 0.875rem;
+    line-height: 1.7;
+    list-style: disc;
+  }
+
+  .release-copy > ul li::marker {
+    color: var(--color-theme);
+  }
+
+  .release-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.75rem 1.5rem;
+    padding-block-start: 0.25rem;
+  }
+
+  .release-actions > a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    min-height: 44px;
+    color: var(--color-theme);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .release-actions > a:hover {
+    text-decoration: underline;
+  }
+
+  .release-history {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .release-history > summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    min-height: 44px;
+    color: var(--color-text-secondary);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .release-history > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .release-history > summary:hover {
+    color: var(--color-main);
+  }
+
+  .release-history > summary .material-icons-sharp {
+    font-size: 16px;
+    transition: transform var(--transition-fast);
+  }
+
+  .release-history[open] > summary .material-icons-sharp {
+    transform: rotate(180deg);
+  }
+
+  .release-history > summary:focus-visible {
+    outline: 2px solid var(--color-theme);
+    outline-offset: 2px;
+  }
+
+  .release-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-block-start: 0.5rem;
+    padding-block-start: 0.75rem;
+    border-block-start: 1px solid var(--color-border);
+  }
+
+  .release-list details {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-base);
+  }
+
+  .release-list details > summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+    padding: 0.6rem 0.75rem;
+    color: var(--color-text-secondary);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    cursor: pointer;
+  }
+
+  .release-list details > summary span:first-child {
+    display: inline-flex;
+    gap: 0.5rem;
+    color: var(--color-main);
+    font-weight: 700;
+  }
+
+  .release-list details > summary time {
+    color: var(--color-text-tertiary);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .release-list details > summary:focus-visible {
+    outline: 2px solid var(--color-theme);
+    outline-offset: -2px;
+  }
+
+  .release-note-body {
+    padding: 0 0.75rem 0.75rem;
+  }
+
+  .release-note-body ul {
+    margin: 0;
+    padding-inline-start: 1.1em;
+    color: var(--color-text-secondary);
+    font-size: 0.8125rem;
+    line-height: 1.7;
+    list-style: disc;
+  }
+
+  .release-note-body a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    margin-block-start: 0.35rem;
+    color: var(--color-theme);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .license-note {
+    margin: 1rem 0 0;
+    font-size: 0.75rem;
+    line-height: 1.6;
+  }
+
+  .license-note a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    min-height: 44px;
+    color: var(--color-text-secondary);
+    text-decoration: none;
+  }
+
+  .license-note a:hover {
+    color: var(--color-theme);
+  }
+
+  /* ── Responsive ── */
+  @media (min-width: 640px) {
+    .auditor-metrics {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .finding-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .install-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .rule-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 768px) {
+    .release-card {
+      grid-template-columns: minmax(8rem, 0.24fr) minmax(0, 1fr);
+      gap: 1.5rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .capability-grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 1.25rem;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .auditor-hero > .auditor-inner {
+      padding-block: 2.5rem;
+    }
+
+    .auditor-section-head {
+      align-items: flex-start;
+    }
+
+    .command-row code {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .auditor-page *,
-    .auditor-page *::before,
-    .auditor-page *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
-    .auditor-page [data-motion-ready="true"] [data-reveal] { opacity: 1; transform: none; }
+    .auditor-btn,
+    .report-filter,
+    .copy-btn,
+    .release-history > summary .material-icons-sharp {
+      transition: none;
+    }
   }
 </style>

@@ -16,6 +16,18 @@ const samples: Sample[] = [
     text: [".home-hero__subtitle", ".home-card__desc", ".home-band__subtitle"],
   },
   {
+    name: "dsh-qa",
+    path: "/zh-cn/dsh-qa/",
+    targets: [".product-btn", ".workbench__tab", ".copy-btn"],
+    text: [".product-summary", ".mode-card p", ".capability-card p"],
+  },
+  {
+    name: "ai-test-auditor",
+    path: "/zh-cn/ai-test-auditor/",
+    targets: [".auditor-btn", ".report-filter", ".copy-btn"],
+    text: [".auditor-summary", ".install-card > p", ".capability-card p"],
+  },
+  {
     name: "sponsor",
     path: "/zh-cn/sponsor/",
     targets: [".region-tab", ".tier-tab", ".sponsor-btn", ".supporter-name input"],
