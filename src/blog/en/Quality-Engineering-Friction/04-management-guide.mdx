@@ -87,6 +87,10 @@ DORA's current software delivery performance guide lists five measures: deployme
 
 DORA: DORA’s software delivery performance metrics: https://dora.dev/guides/dora-metrics/
 
+A serial-capacity model can also help identify a constraint. Suppose requirements, development, review, verification, and release can each process 8, 20, 12, 6, and 10 similar items per week. The theoretical throughput limit is six items per week. If verification capacity rises to ten, the eight-item demand stage becomes the new limit. This is a teaching example of a shifting constraint; actual work is affected by task variation, parallel activity, and rework. Recheck the system after each improvement.
+
+Little’s Law relates average work in progress, throughput, and time in the workflow: `average WIP = average throughput × average time in the workflow`. For example, in the same stable workflow, an average WIP of 18 items and throughput of 12 items per week imply an average time in the workflow of 1.5 weeks. Keep the workflow boundary and time units consistent. Do not use the equation as a precise forecast for a growing queue or a transition period.
+
 ## Investigate causes and priorities
 
 Value-stream analysis can locate waiting. The 5 Whys or a cause-and-effect diagram can help form a hypothesis. For example, “test backlog grows → testing arrives in batches → stories are too large → independent acceptance was not designed early” is a hypothesis to check. Review actual work-item timing, story decomposition, and interviews. Also test other explanations, such as insufficient test capacity.
@@ -172,6 +176,7 @@ Find the real problem, keep effective controls, and use experiments to check bot
 - Ministry of Testing: Friction Impacting Quality Engineering: https://www.ministryoftesting.com/moments/friction-impacting-quality-engineering
 - DORA: Visibility of work in the value stream: https://dora.dev/capabilities/work-visibility-in-value-stream/
 - DORA: DORA’s software delivery performance metrics: https://dora.dev/guides/dora-metrics/
+- John D. C. Little, “A Proof for the Queuing Formula: L = λW,” *Operations Research*, 1961: https://doi.org/10.1287/opre.9.3.383
 - Microsoft Research: The SPACE of Developer Productivity: https://www.microsoft.com/en-us/research/publication/the-space-of-developer-productivity-theres-more-to-it-than-you-think/
 - Awesome QA Skills: https://github.com/naodeng/awesome-qa-skills
 

@@ -87,6 +87,10 @@ DORA 当前的交付指标指南列出五项指标：部署频率、变更前置
 
 DORA: DORA’s software delivery performance metrics: https://dora.dev/guides/dora-metrics/
 
+串行能力模型也能帮助识别约束。假设需求、开发、评审、验证、发布每周分别能处理 8、20、12、6、10 项同类工作，理论吞吐上限是每周 6 项；若验证能力提升到 10 项，需求端的 8 项就成为新的上限。这是用于说明约束转移的教学算例，实际工作会受任务差异、并行和返工影响。每次改善后都要重新观察系统约束。
+
+Little 定律把平均在制品数、吞吐率和平均流转时间联系起来：`平均 WIP = 平均吞吐率 × 平均流转时间`。例如，在同一稳定工作流中平均 WIP 为 18 项、吞吐率为每周 12 项，平均流转时间为 1.5 周。工作流边界和时间单位必须一致；持续增长的队列或过渡阶段不能用这个算式作精确预测。
+
 ## 根因与优先级
 
 价值流分析可以定位等待，5 Whys 或因果图可以帮助形成根因假设。比如，“测试积压增加 → 集中提测 → 需求拆分过大 → 没有提前设计可独立验收的工作项”是一条待验证的解释。需要查阅实际任务时间、需求拆分记录和访谈，也要检查测试自身能力不足等其他可能原因。
@@ -172,6 +176,7 @@ Awesome QA Skills: https://github.com/naodeng/awesome-qa-skills
 - Ministry of Testing: Friction Impacting Quality Engineering: https://www.ministryoftesting.com/moments/friction-impacting-quality-engineering
 - DORA: Visibility of work in the value stream: https://dora.dev/capabilities/work-visibility-in-value-stream/
 - DORA: DORA’s software delivery performance metrics: https://dora.dev/guides/dora-metrics/
+- John D. C. Little, “A Proof for the Queuing Formula: L = λW,” *Operations Research*, 1961: https://doi.org/10.1287/opre.9.3.383
 - Microsoft Research: The SPACE of Developer Productivity: https://www.microsoft.com/en-us/research/publication/the-space-of-developer-productivity-theres-more-to-it-than-you-think/
 - Awesome QA Skills: https://github.com/naodeng/awesome-qa-skills
 

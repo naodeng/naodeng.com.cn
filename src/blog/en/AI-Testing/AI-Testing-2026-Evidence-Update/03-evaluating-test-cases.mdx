@@ -35,6 +35,22 @@ Suppose the rule is: “Orders of at least $100 receive a $20 discount, and each
 
 Whether a coupon returns after cancellation, and how concurrent requests are ordered, cannot be inferred from the current implementation or an AI response. Confirm those rules with the product owner before adding them to acceptance criteria.
 
+## Make Requirement Status Explicit
+
+Label the status of each candidate rule so an inference or suggestion does not become a confirmed business requirement:
+
+| Status | How to handle it |
+| --- | --- |
+| Confirmed | A trustworthy source and the necessary business confirmation support it; it can inform expectations |
+| Inferred | Mark it for verification; do not present it as a confirmed rule |
+| Proposed | Wait for the responsible owner to decide before adding it to acceptance scope |
+| Unknown | Keep the question open; do not invent an expected result |
+| Conflicting | Record both sources and pause any definitive conclusion affected by the conflict |
+
+Record the source version, owner, and scope. The current implementation shows how the system behaves today; it does not automatically define the intended behavior. Example Mapping brings a user story, rules, representative examples, and open questions into one short discussion. AI can prepare clarification questions and candidate examples, while product, development, and QA confirm the business rules together.
+
+Apply the same status labels to non-functional requirements. Confirm the target scope for performance, privacy and permissions, recovery, accessibility, and compatibility. If a threshold is unknown, keep it open instead of letting AI invent an SLA.
+
 ## Separate Design, Execution, and Effective Verification
 
 Design coverage asks whether a test was created for each obligation. Execution coverage asks whether the relevant test actually ran. Effective verification coverage asks whether the result had an independent expectation and sufficient evidence.
@@ -72,6 +88,7 @@ A useful test asset identifies the confirmed obligation it checks, the source of
 The research register sets a November 27, 2026 cutoff. The coupon rule, obligations, and coverage figures are teaching examples. E05 is a preprint, and its result applies to the generation workflows studied.
 
 - E05. Michael Konstantinou, Florian Tambon, and Mike Papadakis, “On the risk of coding before testing: An empirical study on LLM-based test generation workflow,” arXiv preprint, July 6, 2026; the abstract reports a difference between independent test generation and generating tests after implementation: https://arxiv.org/abs/2607.05139
+- Cucumber: Example Mapping: https://cucumber.io/docs/bdd/example-mapping/
 
 ## More Resources
 

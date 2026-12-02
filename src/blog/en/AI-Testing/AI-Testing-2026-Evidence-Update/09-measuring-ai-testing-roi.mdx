@@ -48,6 +48,19 @@ Define the metrics separately:
 
 When new investment is zero, report ROI as N/A. If labor savings are already counted as an incremental benefit, do not count them again elsewhere. Allocate shared platform, subscription, and governance costs using a rule agreed in advance.
 
+## Separate Usage, Activity, Productivity, and Outcomes
+
+| Category | What to observe | What it cannot show by itself |
+| --- | --- | --- |
+| Adoption | How many people or tasks use AI | Whether that use creates value |
+| Activity | How much code, test content, or reporting AI generates | Whether the output is correct, maintainable, or adopted |
+| Productivity | The relationship between useful work and full resource cost | End-to-end improvement based only on generation speed |
+| Outcome | Delivery flow, production quality, user results, and business results | A change caused by AI alone |
+
+At the system level, combine delivery throughput and instability with effective verification of critical obligations, verification WIP, full cost, user outcomes, and team experience. DORA’s five delivery metrics provide one view of delivery outcomes; interpret them in the context of a specific application or service. For each measure, record its denominator, source, scope, time window, owner, missing-data handling, and action threshold. Report N/A when the denominator is zero, and do not use team measures to rank individuals.
+
+DORA: DORA’s software delivery performance metrics: https://dora.dev/guides/dora-metrics/
+
 ## Design a Reviewable Pilot
 
 Choose tasks of similar difficulty for requirement analysis, automation generation, or failure diagnosis. Randomize assignment or use paired tasks when practical. Control for participant experience, context, tool version, task order, and difficulty. When possible, have independent reviewers assess outputs without knowing which method produced them.
