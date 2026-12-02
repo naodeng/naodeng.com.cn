@@ -30,7 +30,7 @@ for (const locale of ["en", "zh-cn"] as const) {
     await expect(browser.locator("[data-stage-tab]").first()).toHaveAttribute("aria-selected", "true");
     await expect(browser.locator("[data-stage-panel]").first()).toBeVisible();
     await expect(browser.locator("[data-stage-panel]").nth(1)).toBeHidden();
-    await expect(browser.locator("#dsh-stage-panel-0 img")).toHaveAttribute("src", "/images/projects/dsh-qa/home.webp");
+    await expect(browser.locator("#dsh-stage-panel-0 img")).toHaveAttribute("src", "/images/projects/dsh-qa/home.webp?v=0.8.0");
 
     await expect(browser.locator("[data-install-mode]")).toHaveCount(2);
     await expect(browser.locator("[data-dsh-command-copy]")).toHaveCount(2);
@@ -59,7 +59,7 @@ for (const locale of ["en", "zh-cn"] as const) {
     await expect(tabs.first()).toHaveAttribute("aria-selected", "false");
     await expect(panels.nth(2)).toBeVisible();
     await expect(panels.first()).toBeHidden();
-    await expect(browser.locator("#dsh-stage-panel-2 img")).toHaveAttribute("src", "/images/projects/dsh-qa/project-detail.webp");
+    await expect(browser.locator("#dsh-stage-panel-2 img")).toHaveAttribute("src", "/images/projects/dsh-qa/project-detail.webp?v=0.8.0");
 
     await tabs.first().click();
     await tabs.first().focus();
@@ -87,9 +87,9 @@ for (const locale of ["en", "zh-cn"] as const) {
 
     const dialog = browser.locator("[data-workbench-dialog]");
     await expect(dialog).toBeVisible();
-    await expect(browser.locator("[data-zoom-image]")).toHaveAttribute("src", "/images/projects/dsh-qa/home.webp");
+    await expect(browser.locator("[data-zoom-image]")).toHaveAttribute("src", "/images/projects/dsh-qa/home.webp?v=0.8.0");
     await expect(browser.locator("[data-zoom-title]")).toHaveText(locale === "zh-cn" ? "测试首页" : "Home dashboard");
-    await expect(browser.locator("[data-zoom-original]")).toHaveAttribute("href", "/images/projects/dsh-qa/home.webp");
+    await expect(browser.locator("[data-zoom-original]")).toHaveAttribute("href", "/images/projects/dsh-qa/home.webp?v=0.8.0");
 
     const dialogWidth = await browser.evaluate(() =>
       document.querySelector("[data-zoom-image]")?.getBoundingClientRect().width ?? 0,
