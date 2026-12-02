@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>博客排期 · Nao's Blog</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <div class="brand"><span class="brand-mark">N</span><span>Nao's Blog</span><span class="brand-subtitle">/ 本地工具</span></div>
+      <span class="top-note">仅本机使用 · 不连接网站</span>
+    </div>
+  </header>
+  <main>
+    <div class="heading">
+      <div><div class="eyebrow">Editorial schedule</div><h1>博客排期</h1><p class="lead">查看每一篇待发布文章，调整计划日期和草稿状态。中英文算作一篇。</p></div>
+      <div class="heading-note">本地仓库<br>日期按上海时间显示</div>
+    </div>
+    <div class="notice"><span aria-hidden="true">ⓘ</span><p>保存会修改本地博客文件。草稿不会因日期到达自动发布，改为非草稿后仍需按现有流程提交、构建和部署。</p></div>
+    <section class="stats" aria-label="排期概览" id="stats"></section>
+    <div class="toolbar">
+      <h2>月历总览 <span>选择日期查看文章</span></h2>
+      <div class="filters"><label for="scope">显示</label><select id="scope"><option value="pending">草稿和待发布</option><option value="all">全部文章</option></select><label for="search">搜索文章</label><input id="search" type="search" placeholder="输入标题或关键词"></div>
+    </div>
+    <div id="load-error" class="load-error" role="alert" hidden></div>
+    <div class="calendar-layout">
+      <section class="panel calendar" aria-labelledby="month-label">
+        <div class="calendar-top"><h3 id="month-label"></h3><div class="month-nav"><button id="previous-month" type="button" aria-label="上个月">‹</button><button id="today" type="button">今天</button><button id="next-month" type="button" aria-label="下个月">›</button></div></div>
+        <div class="calendar-grid" id="calendar-grid"></div>
+      </section>
+      <section class="panel day-panel" aria-labelledby="day-label">
+        <div class="selected-day"><h3 id="day-label"></h3><p id="day-summary"></p><p id="day-warning" class="warning" hidden></p></div>
+        <div id="day-items"></div>
+        <div id="empty" class="empty" hidden></div>
+      </section>
+    </div>
+    <p class="footnote">日期冲突和周末排期会提示，不会自动移动或覆盖其他文章。</p>
+  </main>
+  <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+</body>
+</html>

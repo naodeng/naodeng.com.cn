@@ -86,6 +86,22 @@ npm run build
 npm test
 ```
 
+### 博客排期 | Blog Schedule
+
+```bash
+npm run blog:schedule
+```
+
+打开 `http://127.0.0.1:4319/`，在月历中查看草稿及待发布文章，按标题搜索并调整日期或草稿状态。工具读取 `src/blog/`，按相同相对路径合并中英文文章，保存时只更新现有文件的日期和状态。缺少译文或双语状态不一致时会显示提示。修改后可通过 Git 检查差异，再按原有流程提交 PR、构建和部署；草稿不会因日期到达自动发布。按 `Ctrl+C` 停止服务。
+
+Open `http://127.0.0.1:4319/` to browse drafts and scheduled posts in a calendar, search by title, and edit dates or draft status. The local tool pairs translations by their relative path under `src/blog/` and updates only those fields in existing files. Missing translations and mismatches are shown in the calendar. Review the resulting Git diff and follow the usual PR, build, and deployment workflow; drafts are not published automatically when their date arrives. Press `Ctrl+C` to stop the server.
+
+排期工具的隔离浏览器测试 | Isolated browser tests for the scheduler:
+
+```bash
+npm --prefix tests run test:e2e:blog-schedule
+```
+
 ## 🤝 贡献 | Contributing
 
 我非常重视读者的反馈和贡献。如果您在我的博客文章中发现任何错误或遗漏，或者如果您有额外的内容建议，请不要犹豫，直接在 GitHub 上提交 Pull Request（PR）。
