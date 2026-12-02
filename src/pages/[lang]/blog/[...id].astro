@@ -14,6 +14,7 @@ import { aiwikiIdToSlug, aiwikiIdToLang, getAiWikiDisplayTitle } from "@/data/ai
 import { filterPublishedBlogPosts } from "@/utils/blogPublication";
 import { blogReadingTime } from "@/utils/readingTime";
 import { serializeJsonLd } from "@/utils/seoHtml.mjs";
+import { buildContentMetaDescription } from "@/utils/seoDescription.mjs";
 
 export async function getStaticPaths() {
   const posts = filterPublishedBlogPosts(await getCollection("blog"));
@@ -44,7 +45,8 @@ const tocHeadings = headings.filter(({ slug }) => !resourceHeadingSlugs.has(slug
 const hasToc = tocHeadings.some(({ depth }) => depth === 2 || depth === 3);
 const tocLabel = locale === "zh-cn" ? "目录" : "Table of Contents";
 const title = post.data.title;
-const description = post.data.description;
+const rawBody = typeof post.body === "string" ? post.body : "";
+const description = buildContentMetaDescription({ description: post.data.description, content: rawBody });
 const articleCategory = post.data.categories?.[0];
 const categoryTag = articleCategory
   ? post.data.tags?.find((tag) => tag.toLowerCase() === articleCategory.toLowerCase())
@@ -60,7 +62,6 @@ const authorName = post.data.author || "Nao Deng";
 const datePublished = post.data.date.toISOString();
 const dateModified = post.data.updated ? new Date(post.data.updated).toISOString() : datePublished;
 
-const rawBody = typeof post.body === "string" ? post.body : "";
 const wordCount = rawBody.split(/\s+/).filter(Boolean).length;
 const blogPostingSchema = {
   "@context": "https://schema.org",

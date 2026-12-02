@@ -22,21 +22,62 @@ export function getBlogSeriesDisplayName(name, lang) {
  *   currentPage: number,
  *   totalPages: number,
  *   lang: string,
+ *   featuredPosts?: { title: string, description?: string }[],
  * }} options
  */
-export function buildBlogArchiveDescription({ kind, name, totalItems, currentPage, totalPages, lang }) {
+export function buildBlogArchiveDescription({ kind, name, totalItems, currentPage, totalPages, lang, featuredPosts = [] }) {
   const pageContext = currentPage > 1
     ? lang === "zh-cn" ? `第 ${currentPage}/${totalPages} 页：` : `Page ${currentPage} of ${totalPages}: `
     : "";
   const postLabel = totalItems === 1 ? "post" : "posts";
+  const highlights = featuredPosts
+    .slice(0, 2)
+    .map(({ title, description }) => {
+      const cleanTitle = cleanArchiveText(title);
+      const cleanDescription = cleanArchiveText(description || "");
+      if (!cleanTitle) return "";
+      return cleanDescription && !cleanDescription.includes(cleanTitle)
+        ? `“${cleanTitle}”：${cleanDescription}`
+        : `“${cleanTitle}”`;
+    })
+    .filter(Boolean);
 
   if (lang === "zh-cn") {
+    if (highlights.length) {
+      const articleLabel = kind === "tag" ? `“${name}”标签下` : `“${name}”系列`;
+      const articleAction = kind === "tag" ? "收录" : "共收录";
+      return truncateArchiveDescription(
+        `${pageContext}${articleLabel}${articleAction} ${totalItems} 篇文章，内容包括${highlights.join("；")}。`,
+      );
+    }
+
     return kind === "tag"
       ? `${pageContext}浏览“${name}”标签下的 ${totalItems} 篇文章，涵盖软件测试、AI 测试、工具教程与工程实践。`
       : `${pageContext}阅读“${name}”系列的 ${totalItems} 篇文章，了解软件测试与 AI 测试方法、工具和项目实践。`;
   }
 
+  if (highlights.length) {
+    const articleLabel = kind === "tag" ? `posts tagged “${name}”` : `posts in the “${name}” series`;
+    return truncateArchiveDescription(
+      `${pageContext}Browse ${totalItems} ${articleLabel}, including ${highlights.join("; ")}.`,
+    );
+  }
+
   return kind === "tag"
     ? `${pageContext}Browse ${totalItems} ${postLabel} tagged “${name}” on software testing and AI testing, including tutorials, tools, and project practices.`
     : `${pageContext}Read ${totalItems} ${postLabel} in the “${name}” series, covering software testing and AI testing methods, tools, and project practices.`;
+}
+
+function cleanArchiveText(value) {
+  return String(value)
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/[`*_~]/g, "")
+    .replace(/<[^>]*>/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function truncateArchiveDescription(value) {
+  const characters = Array.from(value);
+  return characters.length > 175 ? `${characters.slice(0, 174).join("").trimEnd()}…` : value;
 }

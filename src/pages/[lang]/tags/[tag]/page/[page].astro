@@ -62,6 +62,7 @@ const description = buildBlogArchiveDescription({
   currentPage: paginated.currentPage,
   totalPages: paginated.totalPages,
   lang: locale,
+  featuredPosts: paginated.items.slice(0, 2).map(({ data }) => ({ title: data.title, description: data.description })),
 });
 const tagBasePath = `/tags/${tagToSlug(tag)}/`;
 const pageLabel = locale === "zh-cn" ? `第 ${paginated.currentPage} 页` : `Page ${paginated.currentPage}`;

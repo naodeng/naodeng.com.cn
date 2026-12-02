@@ -24,7 +24,8 @@ tags: ["Cypress","自动化测试"]
 
 - testLogin.data.js 示例代码如下：
 
-```//账号密码记得换成自己的
+```javascript
+//账号密码记得换成自己的
 export const testLoginUserEmail = [
 
     {
@@ -57,7 +58,8 @@ export const testLoginUserMobilephone = [
 
 - 示例代码如下：
 
-```// 导入 js 文件获取测试数据
+```javascript
+// 导入 js 文件获取测试数据
 import {
 testLoginUserEmail,
 testLoginUserId,
@@ -146,7 +148,8 @@ Cypress 使用 cypress/fixture 目录存放 json 文件数据，cy.fixture() 加
 
 - testLoginData.json 示例代码如下（账号密码记得换成自己的）：
 
-```{
+```json
+{
 "testLoginUserEmail": {
 "summary": "正确邮箱账号登录验证",
 "username": "dengnao.123@163.com",
@@ -171,7 +174,8 @@ Cypress 使用 cypress/fixture 目录存放 json 文件数据，cy.fixture() 加
 
 - 示例代码如下：
 
-```// 测试用例
+```javascript
+// 测试用例
 describe("光谷社区登录验证", function () {
 
     // 执行用例执行用例之前先进入首页
@@ -257,7 +261,8 @@ cypress 框架提供了一个 commands.js 可以自定义各种命令，用来�
 - 打开 cypress/support/commands.js 文件
 - 输入如下代码：
 
-```//将用户名和密码进行登录参数化
+```javascript
+//将用户名和密码进行登录参数化
 Cypress.Commands.add("login",(username,password) => {
 cy.clearCookies() //清除 cookies,保证页面为未登录状态
 cy.visit('http://www.guanggoo.com/') //访问 url
@@ -278,7 +283,8 @@ cy.get(':nth-child(2) > .nav-collapse').should('contain', '设置') //验证登�
 
 - 在测试用例中可直接进行方法调用 cy.login(username,password) 换成自己的账号密码进行登录操作了
 
-```// 账号密码须换成正确可用的
+```javascript
+// 账号密码须换成正确可用的
 cy.login("dengnao.123@163.com","xxxx")
 ```
 
@@ -289,7 +295,8 @@ cy.login("dengnao.123@163.com","xxxx")
 - 打开 cypress/support/commands.js 文件
 - 输入如下代码：
 
-```//进入首页
+```javascript
+//进入首页
 Cypress.Commands.add("initHomePage",() => {
 cy.visit('http://www.guanggoo.com/') //访问 url
 cy.url().should('include', 'www.guanggoo.com') //验证目标 url 是否正确包含光谷社区正确域名 验证是否正确跳转到光谷社区页面
@@ -301,7 +308,8 @@ cy.title().should('contain', '光谷社区') //验证页面 title 是否正确
 
 - 在测试用例中可直接进行方法调用 cy.initHomePage() 即可进入首页
 
-```// 进入首页
+```javascript
+// 进入首页
 cy.initHomePage()
 ```
 

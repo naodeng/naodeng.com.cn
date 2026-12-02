@@ -726,6 +726,13 @@ function getPromptCardDescription(body: string, fallback: string, lang: Lang): s
   return summary ? truncatePromptDescription(summary, lang) : fallback;
 }
 
+function buildPromptPageDescription(summary: string, inputs: string[], outputs: string[], lang: Lang): string {
+  const detail = lang === "zh-cn"
+    ? `输入包括${inputs.join("、")}；输出包括${outputs.join("、")}。`
+    : `Use ${inputs.join(" and ")} to produce ${outputs.join(" and ")}.`;
+  return truncatePromptDescription(`${summary.trim()} ${detail}`, lang);
+}
+
 export const PROMPT_AREAS = areaDefinitions;
 export const PROMPT_TASKS = taskDefinitions;
 
@@ -765,13 +772,18 @@ export function buildPromptRegistry(entries: readonly PromptSourceEntry[], lang:
       ]);
 
       const cardDescription = getPromptCardDescription(entry.body || "", description, lang);
+      const pageDescription = PROMPT_PAGE_DESCRIPTION_OVERRIDES[lang][testingType] || (
+        Array.from(cardDescription).length < 70
+          ? buildPromptPageDescription(cardDescription, inputs, outputs, lang)
+          : cardDescription
+      );
       return {
         id: testingType,
         slug: testingType,
         title,
         description,
         cardDescription,
-        pageDescription: PROMPT_PAGE_DESCRIPTION_OVERRIDES[lang][testingType] || cardDescription,
+        pageDescription,
         category,
         categoryOrder,
         sourcePath,

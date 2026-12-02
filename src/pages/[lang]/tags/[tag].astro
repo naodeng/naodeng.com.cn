@@ -72,6 +72,7 @@ const description = buildBlogArchiveDescription({
   currentPage: 1,
   totalPages: paginated.totalPages,
   lang: locale,
+  featuredPosts: paginated.items.slice(0, 2).map(({ data }) => ({ title: data.title, description: data.description })),
 });
 const tagBasePath = `/tags/${tagToSlug(tag)}/`;
 const homeName = typeof NAV_HOME === "string" ? NAV_HOME : (NAV_HOME[locale] ?? (locale === "zh-cn" ? "首页" : "Home"));

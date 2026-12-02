@@ -19,13 +19,13 @@ const locale = (Astro.params.lang ?? "en") as Lang;
 const isZh = locale === "zh-cn";
 const basePath = `/${locale}/ai-native-qa-weekly`;
 const weeklyTitle = isZh ? "AI-Native QA 周刊" : "AI-Native QA Weekly";
-const description = isZh
-  ? "按周期查阅 AI Native QA、Agent 测试与 LLM 质量动态。"
-  : "Browse AI-Native QA, agent testing, and LLM quality updates by period.";
 const homeName = (typeof NAV_HOME === "string" ? NAV_HOME : NAV_HOME[locale]) ?? "Home";
 const entries = sortAiQaWeeklyEntries(
   (await getCollection("aiQaWeekly")).filter((entry) => entry.data.lang === locale),
 );
+const description = isZh
+  ? `按周期查阅 AI Native QA、Agent 测试与 LLM 质量动态。本页收录 ${entries.length} 期，并列出每期主题、发布日期、覆盖周期和条目数。`
+  : "Browse AI-Native QA, agent testing, and LLM quality updates by period.";
 const sidebarSections = buildAiQaWeeklySidebar(entries, locale);
 const breadcrumbs = [
   { name: homeName, url: `/${locale}/` },

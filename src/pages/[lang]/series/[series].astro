@@ -69,6 +69,7 @@ const description = buildBlogArchiveDescription({
   currentPage: 1,
   totalPages: paginated.totalPages,
   lang: locale,
+  featuredPosts: paginated.items.slice(0, 2).map(({ data }) => ({ title: data.title, description: data.description })),
 });
 const seriesBasePath = `/series/${encodeURIComponent(seriesName)}/`;
 const seriesCountLabel = locale === "en" && paginated.totalItems === 1

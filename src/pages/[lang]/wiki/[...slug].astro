@@ -8,6 +8,7 @@ import { NAV_HOME } from "@/consts";
 import { marked, type Tokens } from "marked";
 import { slugToTitleEn, getTitleZhFromBody, getTitleZh, wikiIdToSlug } from "@/data/wiki";
 import type { Lang } from "@/i18n";
+import { buildContentMetaDescription } from "@/utils/seoDescription.mjs";
 
 export async function getStaticPaths() {
   const [zhEntries, enEntries] = await Promise.all([getCollection("wiki"), getCollection("wikiEn")]);
@@ -39,7 +40,7 @@ const rawDescription =
   (entry.data?.description && String(entry.data.description).trim()) ||
   (bodyStr && bodyStr.replace(/^#.+/m, "").replace(/[#*_[\]()`]/g, "").trim().slice(0, 200)) ||
   pageTitle;
-const metaDescription = rawDescription;
+const metaDescription = buildContentMetaDescription({ description: rawDescription, content: bodyStr });
 const breadcrumbs = [
   { name: homeName, url: `/${locale}/` },
   { name: wikiTitle, url: `/${locale}/wiki/` },
