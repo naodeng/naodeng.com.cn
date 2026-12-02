@@ -171,31 +171,6 @@ const variantDisplayLabel = (entry: (typeof registry)[number]) => (
 >
   <Breadcrumb items={breadcrumbs} />
   <div class="prompt-detail-layout" data-has-toc={tocHeadings.length > 0}>
-    <header class="prompt-detail-header" id="prompt-usage-tip">
-      <div class="prompt-detail-kicker">
-        <span>{currentPrompt.areaLabel}</span><span aria-hidden="true">/</span><span>{currentPrompt.taskLabel}</span>
-      </div>
-      <h1>{pageTitle}</h1>
-      <p class="prompt-detail-desc">{pageDescription}</p>
-      <div class="prompt-detail-badges">
-        {currentPrompt.variant !== "standard" && <span>{variantLabel(currentPrompt)}</span>}
-        {currentPrompt.platform && <span>{platformLabel(currentPrompt.platform)}</span>}
-      </div>
-      <div class="prompt-detail-actions">
-        <button
-          type="button"
-          class="prompt-copy-btn"
-          data-copy-label={copyLabel}
-          data-copied-label={copiedLabel}
-          data-raw-content={rawBody}
-          aria-label={copyLabel}
-        >
-          <span class="material-icons-sharp" aria-hidden="true">content_copy</span><span class="prompt-copy-btn-text">{copyLabel}</span>
-        </button>
-        <a class="prompt-source-link" href={sourceUrl} target="_blank" rel="noopener noreferrer">{detailCopy.source}<span class="material-icons-sharp" aria-hidden="true">open_in_new</span></a>
-      </div>
-    </header>
-
     <aside class="prompt-detail-sidebar" aria-label={sidebarLabel}>
       <div class="prompt-detail-sidebar-inner">
         <button type="button" class="prompt-sidebar-toggle" aria-expanded="false" aria-controls="prompt-sidebar-nav" id="prompts-sidebar-toggle">
@@ -231,6 +206,31 @@ const variantDisplayLabel = (entry: (typeof registry)[number]) => (
     )}
 
     <div class="prompt-detail-main">
+      <header class="prompt-detail-header" id="prompt-usage-tip">
+        <div class="prompt-detail-kicker">
+          <span>{currentPrompt.areaLabel}</span><span aria-hidden="true">/</span><span>{currentPrompt.taskLabel}</span>
+        </div>
+        <h1>{pageTitle}</h1>
+        <p class="prompt-detail-desc">{pageDescription}</p>
+        <div class="prompt-detail-badges">
+          {currentPrompt.variant !== "standard" && <span>{variantLabel(currentPrompt)}</span>}
+          {currentPrompt.platform && <span>{platformLabel(currentPrompt.platform)}</span>}
+        </div>
+        <div class="prompt-detail-actions">
+          <button
+            type="button"
+            class="prompt-copy-btn"
+            data-copy-label={copyLabel}
+            data-copied-label={copiedLabel}
+            data-raw-content={rawBody}
+            aria-label={copyLabel}
+          >
+            <span class="material-icons-sharp" aria-hidden="true">content_copy</span><span class="prompt-copy-btn-text">{copyLabel}</span>
+          </button>
+          <a class="prompt-source-link" href={sourceUrl} target="_blank" rel="noopener noreferrer">{detailCopy.source}<span class="material-icons-sharp" aria-hidden="true">open_in_new</span></a>
+        </div>
+      </header>
+
       {tocHeadings.length === 0 && <DetailPageActions lang={lang} />}
 
       <section class="prompt-at-a-glance" aria-labelledby="prompt-at-a-glance-heading">
@@ -352,10 +352,9 @@ const variantDisplayLabel = (entry: (typeof registry)[number]) => (
   .prompt-detail-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: clamp(1.25rem, 2.5vw, 2rem); max-width: var(--layout-max); margin: 0 auto; padding: 0 0 5rem; align-items: start; }
   .prompt-detail-layout[data-has-toc="true"] { grid-template-columns: 220px minmax(0, 1fr) 200px; }
   .prompt-detail-sidebar, .prompt-detail-toc { position: sticky; top: var(--sticky-offset); align-self: start; }
-  .prompt-detail-sidebar { grid-column: 1; grid-row: 1 / span 2; }
-  .prompt-detail-toc { grid-column: 3; grid-row: 1 / span 2; min-width: 0; }
-  .prompt-detail-header { grid-column: 2; grid-row: 1; }
-  .prompt-detail-main { grid-column: 2; grid-row: 2; }
+  .prompt-detail-sidebar { grid-column: 1; grid-row: 1; }
+  .prompt-detail-toc { grid-column: 3; grid-row: 1; min-width: 0; }
+  .prompt-detail-main { grid-column: 2; grid-row: 1; }
   .prompt-detail-sidebar-inner { border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); }
   .prompt-sidebar-toggle { display: none; width: 100%; justify-content: space-between; padding: 0.85rem 1rem; border: 0; background: transparent; color: var(--color-main); font: inherit; font-weight: 800; text-align: start; cursor: pointer; }
   .prompt-sidebar-toggle .material-icons-sharp { font-size: 1.1rem; }
@@ -372,7 +371,7 @@ const variantDisplayLabel = (entry: (typeof registry)[number]) => (
   .prompt-detail-main { min-width: 0; }
   .prompt-detail-header { padding: 0 0 2rem; }
   .prompt-detail-kicker { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; color: var(--color-theme); font-size: 0.76rem; font-weight: 800; }
-  .prompt-detail-header h1 { max-width: 22ch; margin: 0.75rem 0 0; font-size: clamp(1.9rem, 3vw, 2.8rem); line-height: 1.14; letter-spacing: -0.03em; text-wrap: balance; word-break: keep-all; overflow-wrap: break-word; }
+  .prompt-detail-header h1 { max-width: 22ch; margin: 0.75rem 0 0; font-size: clamp(2.1rem, 5vw, 4.2rem); line-height: 1.15; letter-spacing: -0.03em; text-wrap: balance; word-break: keep-all; overflow-wrap: break-word; }
   .prompt-detail-desc { max-width: 70ch; margin: 1rem 0 0; color: var(--color-text-secondary); font-size: 1rem; line-height: 1.7; }
   .prompt-detail-badges { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 1.1rem; }
   .prompt-detail-badges span, .prompt-variants a { padding: 0.3rem 0.6rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); color: var(--color-text-secondary); font-size: 0.8125rem; font-weight: 700; text-decoration: none; }
@@ -440,20 +439,17 @@ const variantDisplayLabel = (entry: (typeof registry)[number]) => (
 
   @media (max-width: 1099px) {
     .prompt-detail-layout[data-has-toc="true"] { grid-template-columns: 220px minmax(0, 1fr); }
-    .prompt-detail-toc { grid-column: 2; grid-row: 2; position: static; }
-    .prompt-detail-layout[data-has-toc="true"] .prompt-detail-header { grid-column: 2; grid-row: 1; }
-    .prompt-detail-layout[data-has-toc="true"] .prompt-detail-main { grid-column: 2; grid-row: 3; }
-    .prompt-detail-layout[data-has-toc="true"] .prompt-detail-sidebar { grid-row: 1 / span 3; }
+    .prompt-detail-toc { grid-column: 2; grid-row: 1; position: static; }
+    .prompt-detail-layout[data-has-toc="true"] .prompt-detail-main { grid-row: 2; }
+    .prompt-detail-layout[data-has-toc="true"] .prompt-detail-sidebar { grid-row: 1 / span 2; }
   }
   @media (max-width: 760px) {
     .prompt-detail-layout, .prompt-detail-layout[data-has-toc="true"] { grid-template-columns: 1fr; padding-inline: 0; }
-    .prompt-detail-layout .prompt-detail-header { grid-column: 1; grid-row: 1; }
-    .prompt-detail-layout[data-has-toc="true"] .prompt-detail-header { grid-column: 1; grid-row: 1; }
-    .prompt-detail-layout .prompt-detail-sidebar { position: static; grid-column: 1; grid-row: 2; }
-    .prompt-detail-layout[data-has-toc="true"] .prompt-detail-sidebar { grid-row: 2; }
-    .prompt-detail-toc { grid-column: 1; grid-row: 3; }
-    .prompt-detail-main { grid-column: 1; grid-row: 3; }
-    .prompt-detail-layout[data-has-toc="true"] .prompt-detail-main { grid-column: 1; grid-row: 4; }
+    .prompt-detail-layout .prompt-detail-sidebar { position: static; grid-column: 1; grid-row: 1; }
+    .prompt-detail-layout[data-has-toc="true"] .prompt-detail-sidebar { grid-row: 1; }
+    .prompt-detail-toc { grid-column: 1; grid-row: 2; }
+    .prompt-detail-main { grid-column: 1; grid-row: 2; }
+    .prompt-detail-layout[data-has-toc="true"] .prompt-detail-main { grid-row: 3; }
     .prompt-sidebar-toggle { display: flex; }
     .prompt-sidebar-nav { display: none; max-height: none; }
     .prompt-detail-sidebar-inner.is-open .prompt-sidebar-nav { display: block; }

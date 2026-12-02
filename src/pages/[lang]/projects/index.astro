@@ -24,7 +24,7 @@ export const getStaticPaths = () =>
 ---
 
 <Layout {title} description={description} breadcrumbs={breadcrumbs}>
-  <div class="project-heading-wrap"><PageHeadline {title} compact /></div>
+  <PageHeadline {title} compact />
 
   <div class="project-container">
     <div class="project-grid">
@@ -234,33 +234,4 @@ export const getStaticPaths = () =>
       transform: none;
     }
   }
-
-  .project-container { margin-block-start: clamp(1.25rem, 2vw, 1.75rem); }
-  .project-heading-wrap :global(header.compact) {
-    padding: 0 0 1.25rem;
-    border: 0;
-    border-block-end: 1px solid var(--color-border);
-    border-radius: 0;
-    background: transparent;
-    text-align: start;
-  }
-  .project-heading-wrap :global(header.compact h1) { font-size: clamp(2rem, 2.5vw, 2.8rem); line-height: 1.16; }
-  .project-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 0.85rem; }
-  .project-card {
-    display: flex;
-    min-width: 0;
-    min-height: 13rem;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.8rem;
-    padding: 1.15rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    background: var(--color-surface);
-  }
-  .project-card:last-child { border-block-end: 1px solid var(--color-border); }
-  .project-card:hover { border-color: var(--color-border-strong); background: var(--color-surface); }
-  .project-header { align-items: flex-start; }
-  .project-footer { justify-content: flex-start; margin-block-start: auto; padding-block-start: 0.55rem; border-block-start: 1px solid var(--color-border); }
-  .project-desc { line-height: 1.65; }
 </style>
