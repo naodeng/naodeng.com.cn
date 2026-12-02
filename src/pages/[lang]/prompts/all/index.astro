@@ -300,7 +300,7 @@ const itemListSchema = {
   .prompt-explorer { --explorer-button-ink: #ffffff; max-width: var(--layout-max); margin: 0 auto; padding: 0 0 5rem; }
   :global(:root[data-theme="dark"]) .prompt-explorer { --explorer-button-ink: var(--color-base); }
   .explorer-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(1.5rem, 5vw, 4rem); align-items: start; padding: 0 0 3rem; }
-  .explorer-header h1 { margin: 0; font-size: clamp(2.3rem, 5vw, 4.2rem); line-height: 1.05; letter-spacing: -0.03em; }
+  .explorer-header h1 { margin: 0; font-size: clamp(2rem, 2.75vw, 3rem); line-height: 1.12; letter-spacing: -0.03em; }
   .explorer-header p { max-width: 62ch; margin: 1rem 0 0; color: var(--color-text-secondary); line-height: 1.7; }
   .explorer-back { display: inline-flex; gap: 0.45rem; align-items: center; margin-top: 2.15rem; color: var(--color-theme); font-weight: 800; text-decoration: none; }
   .explorer-back:hover { text-decoration: underline; }
@@ -343,6 +343,6 @@ const itemListSchema = {
   }
   @media (max-width: 1050px) { .explorer-search-row { grid-template-columns: 1fr; } .explorer-search-actions { justify-content: flex-start; } }
   @media (max-width: 850px) { .explorer-results { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 640px) { .prompt-explorer { padding-inline: 0; } .explorer-header { grid-template-columns: 1fr; gap: 1.4rem; padding-bottom: 2.25rem; } .explorer-back { margin-top: 0; justify-self: start; } .explorer-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .explorer-results { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) { .prompt-explorer { padding-inline: 0; } .explorer-header { grid-template-columns: 1fr; gap: 1.4rem; padding-bottom: 2.25rem; } .explorer-header h1 { font-size: clamp(1.85rem, 7vw, 2.4rem); } .explorer-back { margin-top: 0; justify-self: start; } .explorer-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .explorer-results { grid-template-columns: 1fr; } }
   @media (max-width: 390px) { .explorer-filter-grid { grid-template-columns: 1fr; } }
 </style>

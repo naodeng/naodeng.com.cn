@@ -1,7 +1,7 @@
 .blog-container {
   max-inline-size: var(--layout-max);
   margin-inline: auto;
-  margin-block-start: clamp(2rem, 4vw, 3rem);
+  margin-block-start: clamp(1.5rem, 2.6vw, 2.25rem);
 }
 
 .blog-headline-wrap header.compact {
@@ -9,6 +9,11 @@
   padding: clamp(1.25rem, 3vw, 2rem);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
+}
+
+.blog-headline-wrap header.compact h1 {
+  font-size: clamp(2rem, 2.35vw, 2.8rem);
+  line-height: 1.16;
 }
 
 .blog-headline-wrap .headline-intro {

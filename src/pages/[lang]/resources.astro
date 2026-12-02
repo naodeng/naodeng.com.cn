@@ -78,6 +78,14 @@ const breadcrumbs = [{ name: isZh ? "首页" : "Home", url: getRelativeLocaleUrl
   .resource-card p { flex: 1; margin: 0 0 1rem; font-size: .88rem; line-height: 1.55; color: var(--color-text-secondary); }
   .card-tags { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: 1rem; }.card-tags span { padding: .2rem .5rem; border-radius: var(--radius-sm); font-size: .8125rem; color: var(--color-text-secondary); }
   .card-link { color: var(--color-theme); font-size: .875rem; font-weight: 700; }
+  .resource-hero { padding-block: 1.75rem 2.25rem; }
+  .resource-hero h1 { font-size: clamp(2rem, 2.5vw, 2.8rem); line-height: 1.16; }
+  .resource-hero > p { margin-top: 0.9rem; font-size: 1rem; }
+  .resource-section { padding-top: clamp(2.25rem, 3vw, 3rem); }
+  .section-heading h2 { font-size: clamp(1.45rem, 1.8vw, 2rem); }
+  @media (max-width: 640px) {
+    .resource-hero h1 { font-size: clamp(1.9rem, 7vw, 2.45rem); }
+  }
   @media (prefers-reduced-motion: reduce) { .resource-card, .resource-index a { transition: none; } }
-  @media (max-width: 640px) { .resource-page { padding-top: 1rem; }.resource-hero { padding-top: 1.5rem; }.section-heading { align-items: start; flex-direction: column; gap: .7rem; }.resource-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) { .resource-page { padding-top: 1rem; }.resource-hero { padding-top: 1.25rem; }.section-heading { align-items: start; flex-direction: column; gap: .7rem; }.resource-grid { grid-template-columns: 1fr; } }
 </style>

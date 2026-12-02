@@ -216,15 +216,40 @@ const structuredData = {
   }
 
   .aiwiki-article {
-    max-inline-size: 100%;
-    margin-inline: 0;
+    max-inline-size: 72ch;
+    margin-inline: auto;
     line-height: 1.8;
+    overflow-wrap: anywhere;
+  }
+  .aiwiki-article :global(h1) {
+    margin-block: 0 1.25rem;
+    padding-block-end: var(--sp-s);
+    border-block-end: 1px solid var(--color-border);
+    font-size: clamp(1.85rem, 1.2rem + 1vw, 2.35rem);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .aiwiki-article :global(h2) {
+    scroll-margin-block-start: calc(var(--sticky-offset) + .5rem);
+    margin-block: 2rem 0.65rem;
+    padding-inline-start: 0.75rem;
+    border-inline-start: 1px solid var(--color-border-strong);
+    font-size: clamp(1.35rem, 1.8vw, 1.6rem);
+    line-height: 1.4;
+  }
+  .aiwiki-article :global(h3) {
+    scroll-margin-block-start: calc(var(--sticky-offset) + .5rem);
+    margin-block: 1.5rem 0.5rem;
+    font-size: 1.15rem;
+    font-weight: 650;
   }
   .aiwiki-article :global(table) {
     display: block;
     max-inline-size: 100%;
     overflow-x: auto;
   }
+  .aiwiki-article :global(pre) { max-inline-size: 100%; overflow-x: auto; }
   .aiwiki-related {
     margin-top: var(--sp-l);
     padding-top: var(--sp-s);
