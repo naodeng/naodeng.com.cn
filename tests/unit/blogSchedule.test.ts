@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { readSchedule, updateArticle } from "../../scripts/blog-schedule/store.mjs";
+import { readSchedule, updateArticle, writeArticleUpdates } from "../../scripts/blog-schedule/store.mjs";
 
 let root: string;
 
@@ -66,6 +66,36 @@ describe("local blog schedule", () => {
     expect(updated.variants.en).toMatchObject({ date: "2026-12-03", draft: false });
     expect(await readFile(zhFile, "utf8")).toBe(chinese.replace("2026-12-01T20:30", "2026-12-02T20:30").replace("draft: true", "draft: false"));
     expect(await readFile(enFile, "utf8")).toBe(english.replace("2026-12-01T20:30", "2026-12-02T20:30").replace("draft: true", "draft: false"));
+  });
+
+  it("serializes concurrent edits so date and status updates both persist", async () => {
+    await article("zh-cn", "AI/example.mdx", chinese);
+    await article("en", "AI/example.mdx", english);
+    await Promise.all([
+      updateArticle(root, "AI/example.mdx", { date: "2026-12-03" }),
+      updateArticle(root, "AI/example.mdx", { draft: false }),
+    ]);
+    expect(await readSchedule(root)).toMatchObject([{
+      id: "AI/example.mdx",
+      variants: {
+        "zh-cn": { date: "2026-12-03", draft: false },
+        en: { date: "2026-12-03", draft: false },
+      },
+    }]);
+  });
+
+  it("rejects a stale translation snapshot before writing either file", async () => {
+    const zhFile = await article("zh-cn", "AI/example.mdx", chinese);
+    const enFile = await article("en", "AI/example.mdx", english);
+    const updates = [
+      { article: { file: zhFile, source: chinese }, content: chinese.replace("draft: true", "draft: false") },
+      { article: { file: enFile, source: english }, content: english.replace("draft: true", "draft: false") },
+    ];
+    const externalEdit = english.replace("Draft in English", "Externally edited title");
+    await writeFile(enFile, externalEdit);
+    await expect(writeArticleUpdates(updates)).rejects.toThrow("请刷新页面后重试");
+    expect(await readFile(zhFile, "utf8")).toBe(chinese);
+    expect(await readFile(enFile, "utf8")).toBe(externalEdit);
   });
 
   it("adds an absent draft field without changing a date-only value or other text", async () => {

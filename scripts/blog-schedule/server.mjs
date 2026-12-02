@@ -45,12 +45,14 @@ export function createScheduleServer({ blogRoot }) {
           send(response, 415, { error: "请求格式无效。" });
           return;
         }
-        let body = "";
+        const chunks = [];
+        let bodySize = 0;
         for await (const chunk of request) {
-          body += chunk;
-          if (body.length > 16_384) throw new Error("请求过大。");
+          bodySize += chunk.length;
+          if (bodySize > 16_384) throw new Error("请求过大。");
+          chunks.push(chunk);
         }
-        const payload = JSON.parse(body);
+        const payload = JSON.parse(Buffer.concat(chunks, bodySize).toString("utf8"));
         if (!payload || typeof payload !== "object" || Array.isArray(payload)) throw new Error("请求格式无效。");
         const { id, ...changes } = payload;
         send(response, 200, { article: await updateArticle(blogRoot, id, changes) });

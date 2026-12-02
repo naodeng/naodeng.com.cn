@@ -52,6 +52,37 @@ describe("local schedule HTTP server", () => {
     }
   });
 
+  it("decodes a UTF-8 article id split across HTTP chunks", async () => {
+    const id = "Others/edge-enable—new-ui.mdx";
+    const unicodeSource = '---\ntitle: "Unicode id"\ndate: 2026-12-01\ndraft: true\n---\nBody\n';
+    for (const locale of ["en", "zh-cn"]) {
+      const file = path.join(root, locale, id);
+      await mkdir(path.dirname(file), { recursive: true });
+      await writeFile(file, unicodeSource);
+    }
+    const body = Buffer.from(JSON.stringify({ id, draft: false }), "utf8");
+    const splitAt = body.indexOf(Buffer.from("—")) + 1;
+    const response = await new Promise<{ status: number; payload: any }>((resolve, reject) => {
+      const request = http.request(`${base}/api/articles`, {
+        method: "POST",
+        headers: { origin: base, "content-type": "application/json", "transfer-encoding": "chunked" },
+      }, (response) => {
+        let text = "";
+        response.setEncoding("utf8");
+        response.on("data", (chunk) => { text += chunk; });
+        response.on("end", () => resolve({ status: response.statusCode ?? 0, payload: JSON.parse(text) }));
+      });
+      request.on("error", reject);
+      request.write(body.subarray(0, splitAt));
+      setTimeout(() => request.end(body.subarray(splitAt)), 10);
+    });
+    expect(response.status).toBe(200);
+    expect(response.payload.article.id).toBe(id);
+    for (const locale of ["en", "zh-cn"]) {
+      expect(await readFile(path.join(root, locale, id), "utf8")).toContain("draft: false");
+    }
+  });
+
   it("serves only its local page assets and rejects non-GET asset requests", async () => {
     for (const [pathname, type] of [["/", "text/html"], ["/app.js", "text/javascript"], ["/style.css", "text/css"]]) {
       const response = await fetch(`${base}${pathname}`);

@@ -120,7 +120,25 @@ function applyChanges(article, changes) {
   return article.source.slice(0, article.frontmatterStart) + updated + article.source.slice(article.frontmatterStart + article.frontmatter.length);
 }
 
-export async function updateArticle(blogRoot, id, changes) {
+export async function writeArticleUpdates(updates) {
+  const writes = updates.filter(({ article, content }) => content !== article.source);
+  for (const { article } of writes) {
+    if (await readFile(article.file, "utf8") !== article.source) {
+      throw new Error("文章文件已被其他修改更新，请刷新页面后重试。");
+    }
+  }
+  for (const { article, content } of writes) await writeFile(article.file, content, "utf8");
+}
+
+let updateQueue = Promise.resolve();
+
+export function updateArticle(blogRoot, id, changes) {
+  const operation = updateQueue.then(() => updateArticleNow(blogRoot, id, changes));
+  updateQueue = operation.catch(() => {});
+  return operation;
+}
+
+async function updateArticleNow(blogRoot, id, changes) {
   if (typeof id !== "string" || !changes || typeof changes !== "object" || Array.isArray(changes)) throw new Error("无效的修改请求");
   const keys = Object.keys(changes);
   if (!keys.length || keys.some((key) => !["date", "draft"].includes(key))) throw new Error("请选择要修改的字段");
@@ -129,8 +147,6 @@ export async function updateArticle(blogRoot, id, changes) {
   const entry = (await loadEntries(blogRoot)).find((item) => item.id === id);
   if (!entry) throw new Error("找不到文章");
   const updates = Object.values(entry.variants).filter(Boolean).map((article) => ({ article, content: applyChanges(article, changes) }));
-  for (const { article, content } of updates) {
-    if (content !== article.source) await writeFile(article.file, content, "utf8");
-  }
+  await writeArticleUpdates(updates);
   return (await readSchedule(blogRoot)).find((item) => item.id === id);
 }
