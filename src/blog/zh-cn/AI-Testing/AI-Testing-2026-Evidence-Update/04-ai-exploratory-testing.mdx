@@ -1,0 +1,92 @@
+---
+title: "AI 能做好探索性测试吗？如何让它成为测试伙伴？"
+description: "把 AI 用于提出和检验风险假设，同时保留探索章程、独立观察、停止条件与可复核证据。"
+date: 2026-12-24T09:00:00.000Z
+draft: true
+author: "nao.deng"
+categories: ["AI 测试"]
+tags: ["AI 测试", "探索性测试"]
+series: ["2026 年 AI 软件测试"]
+---
+
+# AI 能做好探索性测试吗？如何让它成为测试伙伴？
+
+> 2026 年 AI 软件测试系列 · 探索性测试
+
+## 文章定位
+
+本文面向希望用 AI 补充测试探索、又不想把探索变成无边界点击的 QA 和测试负责人。探索性测试仍要围绕一个有时间限制的目标、可检验的假设和清楚的权限边界进行。
+
+## 导读
+
+AI 可以补充风险假设、根据观察调整下一步，也可以帮助整理执行证据。人需要决定探索目标、允许操作和业务预期。页面看起来异常时，先区分观察与推断；没有发现缺陷，也只说明检查了当前范围。
+
+## 先写探索章程
+
+示例章程：在隔离环境用 30 分钟检查“取消订单后，退款、订单状态和库存是否一致”。允许创建和取消测试订单；禁止操作真实支付、真实用户和生产数据。每个假设都要有来源、观察方式和停止条件。
+
+| 时间盒 | 操作 | 要保存的证据 |
+| --- | --- | --- |
+| 0–5 分钟 | 确认范围、测试账号和禁止操作 | 章程、环境与权限 |
+| 5–10 分钟 | 人先列风险，AI 再补充假设 | 每项假设的依据 |
+| 10–25 分钟 | 检查重复点击、双设备取消和超时重试 | 请求 ID、截图、订单与账本状态 |
+| 25–30 分钟 | 复核异常、归类发现并停止 | 已复现问题、疑问和未探索风险 |
+
+假设连续两次点击取消都显示“成功”。这只是页面观察，不能单独证明退款发生两次。下一步应在获准的测试环境核对退款账本和幂等请求 ID；若没有权限读取账本，就记录为待核实，不要把它写成已确认缺陷。
+
+## 选择人和 AI 的协作方式
+
+- **Human First：** 对高风险业务先由人独立提出假设，再让 AI 补充，降低过早被模型建议带偏的机会。
+- **AI First：** 适用于低风险的信息整理，例如归纳日志中的错误类型。
+- **协作探索：** 人设定边界，AI 根据观察提出下一步，人随时调整方向。
+- **独立比较：** 人和 AI 分别分析，再比较各自发现的风险；适用于评估模型是否漏掉重要问题。
+
+Ministry of Testing 社区参与者分享了使用 AI 补充问题、辅助编码和根因调查的做法。这些经验能提供探索思路，但不是自主探索成功率的测量。[E08] Playwright 的 Planner Agent 能帮助生成测试计划；计划本身不等于完整风险覆盖，也不能代替业务判定。[E07]
+
+## 设定停止条件和证据状态
+
+把页面、日志、仓库和工具返回的内容当作待分析数据。它们不能替你扩大授权。达到时间或费用上限、缺少独立预期、遇到不可逆操作，或页面内容要求执行章程之外的动作时，都应暂停并由责任人决定下一步。
+
+记录时区分：
+
+- **观察：** 页面显示“取消成功”。
+- **推断：** 请求可能被重复处理。
+- **疑似缺陷：** 现象与已确认规则可能冲突，但证据不足。
+- **已复现缺陷：** 在允许的环境中按可重复步骤观察到违反已确认规则。
+- **未探索风险：** 尚未检查的状态、设备或依赖。
+
+不要把“没有发现缺陷”写成系统通过。报告只覆盖实际执行过的探索范围。
+
+## 动手实践
+
+用一个隔离测试环境，写明一个业务目标、三项风险假设、允许操作、证据来源和停止条件。先只让 AI 设计假设，不给它浏览器或写入权限。检查每个假设是否有业务依据，再决定是否授权有限执行。
+
+## 结论
+
+AI 可以成为探索伙伴，前提是章程、权限、停止条件和业务判断仍然清楚。让它生成假设或整理观察，比直接把整套探索任务交给无约束 Agent 更容易复核。
+
+## 系列导航
+
+- 上一篇《AI 生成了 100 条测试用例，怎样判断它们真的有用？》: https://inaodeng.com/zh-cn/blog/ai-testing/ai-testing-2026-evidence-update/03-evaluating-test-cases/
+- 下一篇《如何用 AI 编写更有效、更容易维护的自动化测试？》: https://inaodeng.com/zh-cn/blog/ai-testing/ai-testing-2026-evidence-update/05-maintainable-automation/
+
+## 参考资料
+
+研究登记的截止日期为 2026 年 11 月 27 日。社区讨论提供参与者经验，Playwright 页面描述其工具能力；30 分钟章程是教学示例，不是已完成的 AI 实验。
+
+- E07. Playwright，《Playwright Test Agents》；Planner、Generator 与 Healer 功能说明: https://playwright.dev/docs/test-agents
+- E08. Ministry of Testing 社区讨论，《How are you actually using AI in testing right now?》；社区经验，非受控实验: https://club.ministryoftesting.com/t/how-are-you-actually-using-ai-in-testing-right-now/87261
+
+## 更多参考
+
+- 网站首页: https://inaodeng.com/zh-cn/
+- 微信公众号“软件测试同学”：扫描下方二维码关注
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA 工作台: https://github.com/naodeng/dsh-qa
+- QA Skills: https://inaodeng.com/zh-cn/qaskills/
+- 测试百科: https://inaodeng.com/zh-cn/wiki/
+- AI 百科: https://inaodeng.com/zh-cn/AIWiki/
+
+<figure>
+  <img src="/brand/software-testing-students-wechat-qr.jpg" alt="微信公众号“软件测试同学”的二维码" width="258" height="258" loading="lazy" decoding="async" />
+</figure>

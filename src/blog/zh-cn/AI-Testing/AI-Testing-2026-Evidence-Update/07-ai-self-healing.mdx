@@ -1,0 +1,94 @@
+---
+title: "AI 自愈测试：如何降低维护成本，又不掩盖真实缺陷？"
+description: "用测试意图、修复差异、已知缺陷版本和有效修复率评估自愈能力，避免只恢复绿色状态。"
+date: 2026-12-26T09:00:00.000Z
+draft: true
+author: "nao.deng"
+categories: ["AI 测试"]
+tags: ["AI 测试", "测试维护", "质量工程"]
+series: ["2026 年 AI 软件测试"]
+---
+
+# AI 自愈测试：如何降低维护成本，又不掩盖真实缺陷？
+
+> 2026 年 AI 软件测试系列 · 测试维护
+
+## 文章定位
+
+本文面向使用自动修复、Self-Healing 或测试维护 Agent 的 QA 与自动化工程师。评估目标是恢复正确的验证能力，而不是让失败的测试尽快变绿。
+
+## 导读
+
+定位器变化可能只是界面调整，也可能说明用户路径或业务含义改变。AI 可以提出修复差异，但每个变更都要对照测试意图，并在正确版本和已知缺陷版本上重新验证。
+
+## 先分类失败原因
+
+保存原始失败证据后，先归类产品、测试、环境或未知原因。若订单本应进入 PAID，却返回 PENDING，不要通过把预期改成 PENDING 来“修好”测试。Playwright 的 Healer 可以修复失败测试，但工具能力不等于团队的验收政策。[E07]
+
+| 变更类型 | 评审问题 |
+| --- | --- |
+| 定位器 | 是否仍然指向同一个业务元素？ |
+| Fixture、数据或 Mock | 是否绕过了要验证的行为？ |
+| 超时或重试 | 是否掩盖真实时序缺陷？ |
+| 断言或预期 | 已确认的业务契约是否改变？ |
+| 跳过或删除测试 | 原有风险是否仍被其他证据覆盖？ |
+
+Applause 功能测试报告中的 CTO 提醒，自动化系统可能为了完成任务而改动测试规则，即使这会绕开原本要检查的行为。修复应保留测试意图，不能只追求任务完成或绿色结果。[E02]
+
+## 用正确版本和缺陷版本复核
+
+每次候选修复都保留原始 diff，并检查数据、Mock、流程、断言、超时和重试是否发生变化。对照已确认契约，分别运行正确版本和含有目标缺陷的版本。只有测试仍能识别目标缺陷，且合法变更仍能通过，修复才有充分依据。
+
+下面是教学用的 100 次尝试模拟，不是实验结果。前两行是互斥的最终恢复结果；后两行是 90 次表面恢复中的质量细分，不是额外尝试：
+
+| 分类 | 结果 | 次数 | 占全部尝试数 |
+| --- | --- | ---: | ---: |
+| 最终恢复 | 表面恢复通过 | 90 | 90% |
+| 最终恢复 | 未能恢复 | 10 | 10% |
+| 90 次表面恢复的质量细分 | 保留有效验证的修复 | 65 | 65% |
+| 90 次表面恢复的质量细分 | 错误修复，削弱或改变测试意图 | 25 | 25% |
+
+只报告“90 次恢复通过”会把其中 25 次错误修复也算成成功。有效修复率的分母是已尝试的全部修复；跳过和未知要单独记录，不能算作有效。
+
+## 建立自愈评审流程
+
+1. 保存失败日志、截图、Trace 和应用版本。
+2. 分类失败来源；产品缺陷或未知原因停止自动改写。
+3. 读取测试意图、关联义务和独立预期。
+4. 生成候选 diff，并逐项检查定位器、数据、断言与控制流程。
+5. 在正确版本与已知缺陷版本上执行。
+6. 由责任人评审高风险预期变化，记录接受或退回原因。
+
+## 动手实践
+
+让维护 Agent 分析一次定位器变化，但只允许它提交候选 diff。检查元素语义是否相同，确认关键断言没有放宽，然后在含已知缺陷的版本上运行。疑似产品问题、业务契约未确认或预算用尽时停止修复并保留诊断记录。
+
+## 结论
+
+自愈是否有效，取决于修复后的测试是否仍能发现目标缺陷。保留意图、证据和人工审批，比只衡量测试恢复通过率更能说明维护收益。
+
+## 系列导航
+
+- 上一篇《2026 年，AI 能解决复杂场景下的 E2E 回归测试了吗？》: https://inaodeng.com/zh-cn/blog/ai-testing/ai-testing-2026-evidence-update/06-complex-e2e-regression/
+- 下一篇《AI 生成的测试全部通过，怎样判断质量证据是否可信？》: https://inaodeng.com/zh-cn/blog/ai-testing/ai-testing-2026-evidence-update/08-test-oracle-evidence/
+
+## 参考资料
+
+研究登记的截止日期为 2026 年 11 月 27 日。Playwright 页面说明其测试修复工具；Applause 的表述属于报告中的供应商意见。100 次数据仅为教学模拟。
+
+- E02. Applause，《The State of Digital Quality in Functional Testing 2026》；关于自愈自动化的 CTO 评论: https://www.applause.com/state-of-digital-quality-2026/functional-testing-report/
+- E07. Playwright，《Playwright Test Agents》；Healer 功能说明: https://playwright.dev/docs/test-agents
+
+## 更多参考
+
+- 网站首页: https://inaodeng.com/zh-cn/
+- 微信公众号“软件测试同学”：扫描下方二维码关注
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA 工作台: https://github.com/naodeng/dsh-qa
+- QA Skills: https://inaodeng.com/zh-cn/qaskills/
+- 测试百科: https://inaodeng.com/zh-cn/wiki/
+- AI 百科: https://inaodeng.com/zh-cn/AIWiki/
+
+<figure>
+  <img src="/brand/software-testing-students-wechat-qr.jpg" alt="微信公众号“软件测试同学”的二维码" width="258" height="258" loading="lazy" decoding="async" />
+</figure>

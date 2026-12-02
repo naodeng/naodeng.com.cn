@@ -1,0 +1,92 @@
+---
+title: "AI 测试真的提效了吗？如何计算完整的投入产出？"
+description: "用同质量任务比较准备、评审、返工、执行和维护等完整成本，并区分人工节省、等待时间与模型费用。"
+date: 2026-12-28T09:00:00.000Z
+draft: true
+author: "nao.deng"
+categories: ["AI 测试"]
+tags: ["AI 测试", "ROI", "质量工程"]
+series: ["2026 年 AI 软件测试"]
+---
+
+# AI 测试真的提效了吗？如何计算完整的投入产出？
+
+> 2026 年 AI 软件测试系列 · 投入产出
+
+## 文章定位
+
+本文面向正在评估 AI 工具、测试工作流或团队试点的 QA 和工程管理者。目标是比较达到相同质量标准的任务成本，而不是只看生成速度或模型调用次数。
+
+## 导读
+
+AI 可能缩短初稿生成时间，也可能增加准备上下文、人工评审、返工和维护的成本。要讨论提效，先明确比较对象、质量要求、完整成本和观测周期。
+
+## 把完整工作量算进去
+
+比较时至少记录上下文准备、生成、人工评审、返工、测试执行、维护、治理和模型费用。人工主动时间与端到端等待时间应分开，尤其是并行工作，避免把相同时间重复累计。
+
+下表是教学模拟，假设三种方法达到相同验收质量：
+
+| 方法 | 准备 | 设计或生成 | 评审 | 返工 | 合计分钟 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 人工 | 20 | 75 | 20 | 5 | 120 |
+| 普通 Prompt | 15 | 5 | 50 | 45 | 115 |
+| 标准 Skill | 10 | 8 | 25 | 12 | 55 |
+
+在这个模拟中，普通 Prompt 相对人工基线少用 4.2% 时间，Skill 少用 54.2%。这些数字不是项目实测，也不证明 Skill 通常优于 Prompt。它们展示了为什么评审和返工不能从分母里删掉。
+
+<figure>
+  <img src="/images/blog/ai-testing-2026-v1/09-cost-zh-cn.svg" alt="同质量假设下的模拟测试设计耗时：人工 120 分钟，普通 Prompt 115 分钟，Skill 55 分钟" width="1200" height="630" loading="lazy" decoding="async" />
+  <figcaption>模拟数据，仅用于展示完整成本的计算方法，不代表真实团队收益。</figcaption>
+</figure>
+
+可以分别定义：
+
+- 时间节省率 =（基线主动工时 − AI 流程主动工时）÷ 基线主动工时。
+- 完整成本节省率 =（基线完整成本 − AI 流程完整成本）÷ 基线完整成本。
+- ROI =（增量收益 − 新增投入）÷ 新增投入。
+
+新增投入为零时，ROI 记为 N/A。若人工节省已计入增量收益，就不能在另一项里重复计入；共享平台、订阅和治理费用也要按事先约定分摊。
+
+## 设计可复核的试点
+
+为需求分析、自动化生成或失败诊断分别选取难度相近的任务。尽可能随机分配或采用配对任务，控制参与者经验、上下文、工具版本、任务顺序和难度。让独立评审员在可能时不知道候选产物来自哪种方法。
+
+除了主动时间，还要记录模型与平台费用、重做次数、错误预期、漏掉的业务义务、覆盖和长期维护。保留失败、中止和环境异常，不要只挑成功样本。质量标准不等价时，不应直接比较节省率。
+
+## 一项近期工作流研究如何解读
+
+2026 年 11 月发表的 GV-SE 研究比较了五种软件工程工作流。在其研究设置中，多通道验证工作流相对直接生成使用了约 6.05 倍 Token，模型推理延迟约为 3.88 倍，但独立评估的主要功能正确性差异没有达到统计显著。研究覆盖 20 个编程任务和 3 个本地代码模型；反馈类型与允许修复次数同时变化，因此不能把结果单独归因于某一项验证方法，也不是 QA 团队的经济 ROI 研究。[E15]
+
+## 动手实践
+
+用同一验收条件比较一组人工与 AI 辅助任务。记录原始时间、费用、质量结果和失败样本。若质量不一致，先调整流程或任务分组；不要仅因某个方案生成更快就宣布提效。
+
+## 结论
+
+可用的 ROI 需要同质量比较、完整成本和清楚的计算口径。模型生成时间只是整个测试工作的一部分；验证成本、维护和风险也要纳入决策。
+
+## 系列导航
+
+- 上一篇《AI 生成的测试全部通过，怎样判断质量证据是否可信？》: https://inaodeng.com/zh-cn/blog/ai-testing/ai-testing-2026-evidence-update/08-test-oracle-evidence/
+- 下一篇《从 Prompt 到 Skills 再到 Agent，如何建设 AI 测试工作流？》: https://inaodeng.com/zh-cn/blog/ai-testing/ai-testing-2026-evidence-update/10-ai-testing-workflow/
+
+## 参考资料
+
+研究登记的截止日期为 2026 年 11 月 27 日。模拟耗时和节省率不代表实测；GV-SE 结果来自有限的编程任务、模型和工作流设置，不是企业测试项目的成本分析。
+
+- E15. Mohammed Akour、Omaia Al-Omari、Mohammad Alzoubi，《From Generation to Verification: A Reproducible Empirical Study of Verification-Guided LLM Workflows for Software Engineering》，Computers，2026-11-12: https://www.mdpi.com/2073-431X/15/11/825
+
+## 更多参考
+
+- 网站首页: https://inaodeng.com/zh-cn/
+- 微信公众号“软件测试同学”：扫描下方二维码关注
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA 工作台: https://github.com/naodeng/dsh-qa
+- QA Skills: https://inaodeng.com/zh-cn/qaskills/
+- 测试百科: https://inaodeng.com/zh-cn/wiki/
+- AI 百科: https://inaodeng.com/zh-cn/AIWiki/
+
+<figure>
+  <img src="/brand/software-testing-students-wechat-qr.jpg" alt="微信公众号“软件测试同学”的二维码" width="258" height="258" loading="lazy" decoding="async" />
+</figure>

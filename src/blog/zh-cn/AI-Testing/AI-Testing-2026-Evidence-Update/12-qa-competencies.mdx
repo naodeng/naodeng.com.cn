@@ -1,0 +1,98 @@
+---
+title: "AI 时代的 QA，需要建立哪些新的质量工程能力？"
+description: "围绕业务风险、测试设计、工程能力、AI 应用、证据验证和治理规划个人成长与团队试点。"
+date: 2027-01-01T09:00:00.000Z
+draft: true
+author: "nao.deng"
+categories: ["AI 测试"]
+tags: ["AI 测试", "质量工程", "职业发展"]
+series: ["2026 年 AI 软件测试"]
+---
+
+# AI 时代的 QA，需要建立哪些新的质量工程能力？
+
+> 2026 年 AI 软件测试系列 · 能力建设
+
+## 文章定位
+
+本文面向希望调整 QA 能力模型、设计团队培养计划或规划 AI 测试试点的个人与管理者。文中的层级和阶段是建议框架，不是通用招聘标准或绩效制度。
+
+## 导读
+
+生成测试用例和代码更容易后，业务理解、测试设计、工程执行和证据判断仍然重要。AI for Testing 与 Testing for AI 是相关但不同的方向：前者用 AI 协助测试软件，后者评估模型、RAG 或 Agent 产品本身。
+
+## 六类能力需要一起发展
+
+| 能力 | 可观察实践 |
+| --- | --- |
+| 业务与风险 | 把需求拆成已确认规则、待确认问题和风险假设 |
+| 测试设计 | 识别边界、状态转换、依赖和独立预期 |
+| 测试工程 | 编写可维护测试、隔离数据并诊断失败 |
+| AI 应用 | 选择适合任务的 Prompt、Skill 或工具调用流程 |
+| 证据验证 | 检查原始日志、负向能力、证据有效期和未知状态 |
+| 治理 | 限制权限、保护数据、明确审批与风险责任 |
+
+AI 可以让候选输出更快出现，但没有取消判断这些输出是否有用的工作。不要把提示词熟练度或 AI 使用次数作为单一绩效指标。
+
+## 从个人使用到团队能力
+
+以下层级仅用于讨论可观察成果，团队可按职责调整名称和要求：
+
+| 示例层级 | 可观察成果 |
+| --- | --- |
+| Associate | 能安全使用工具，说明输出依据并发现明显错误 |
+| Consultant | 能独立建立有输入、验收条件和复核步骤的可重复流程 |
+| Senior | 能设计项目试点、用对照任务验证收益并推动落地 |
+| Lead | 能协调跨团队方法、工具选择和风险责任 |
+| Principal | 能维护组织级质量证据、治理边界和能力发展方向 |
+
+组织也需要提供受控数据访问、学习时间、失败反馈渠道和明确的风险责任。没有这些条件，单独要求 QA 提高 AI 使用率不会建立团队能力。
+
+## 用 90 天分阶段验证
+
+| 时间 | 交付物 | 决策 |
+| --- | --- | --- |
+| 第 1–15 天 | 任务基线、数据和权限清单 | 选择低风险试点 |
+| 第 16–30 天 | 实践记录和失败样本 | 是否继续 |
+| 第 31–45 天 | 可复用 Skill 和固定 Eval | 是否标准化 |
+| 第 46–60 天 | 工程集成与证据链 | 是否扩大范围 |
+| 第 61–75 天 | 成本、质量和有效性对照 | 风险评审 |
+| 第 76–90 天 | 推广、调整或退出方案 | 明确责任与后续监测 |
+
+阶段是否通过取决于证据，不是日历走完就自动升级。稳定的确定性任务不需要强行引入模型；没有可核验收益时可以停止试点。
+
+TestMu 与 Applause 的调查显示，受访团队广泛报告 AI 使用，同时也报告对人工判断的持续需求。两份调查的问题、样本和方法不同，只能作为行业讨论背景，不能转化为某人的绩效目标或岗位标准。[E01] [E02]
+
+## 动手实践
+
+选一个项目瓶颈，写下任务范围、人工基线、预期质量结果、验证方法、数据权限、审批人和退出条件。每周保留一个成功与一个失败案例，记录上下文、工具、人工干预和证据。把可复用方法沉淀为模板或 Skill，而不是只保存聊天记录。
+
+## 结论
+
+AI 时代的 QA 仍需要扎实的测试基础，并增加对生成工具、质量证据和权限治理的判断能力。团队成长应由真实工作、失败复盘和可核验结果驱动，而不是由调用次数驱动。
+
+## 系列导航
+
+- 上一篇《如何为 AI 生成的测试建立质量门禁与验证机制？》: https://inaodeng.com/zh-cn/blog/ai-testing/ai-testing-2026-evidence-update/11-ai-testing-quality-gates/
+- 系列起点《2026 年，测试人员到底是怎么用 AI 做测试的？》: https://inaodeng.com/zh-cn/blog/ai-testing/ai-testing-2026-evidence-update/01-how-testers-use-ai/
+
+## 参考资料
+
+研究登记的截止日期为 2026 年 11 月 27 日。能力层级和 90 天计划是编辑建议；TestMu 与 Applause 的调查只提供自报行业背景，不是职业标准或绩效基准。
+
+- E01. TestMu AI，《State of AI in Quality Engineering 2026》，2026-11-12 发布；n=228: https://www.testmuai.com/research/state-of-ai-in-quality-engineering/
+- E02. Applause，《The State of Digital Quality in Functional Testing 2026》: https://www.applause.com/state-of-digital-quality-2026/functional-testing-report/
+
+## 更多参考
+
+- 网站首页: https://inaodeng.com/zh-cn/
+- 微信公众号“软件测试同学”：扫描下方二维码关注
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA 工作台: https://github.com/naodeng/dsh-qa
+- QA Skills: https://inaodeng.com/zh-cn/qaskills/
+- 测试百科: https://inaodeng.com/zh-cn/wiki/
+- AI 百科: https://inaodeng.com/zh-cn/AIWiki/
+
+<figure>
+  <img src="/brand/software-testing-students-wechat-qr.jpg" alt="微信公众号“软件测试同学”的二维码" width="258" height="258" loading="lazy" decoding="async" />
+</figure>

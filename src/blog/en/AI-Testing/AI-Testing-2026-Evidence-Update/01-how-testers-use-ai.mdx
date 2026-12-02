@@ -1,0 +1,105 @@
+---
+title: "How Are Testers Using AI in 2026? A Practical Look Beyond Test Generation"
+description: "A look at testers’ daily tasks, self-reported surveys, and a four-week pilot for AI for Testing, including the limits on what the evidence can show."
+date: 2026-12-20T09:00:00.000Z
+draft: true
+author: "nao.deng"
+categories: ["AI Testing"]
+tags: ["AI Testing", "Quality Engineering"]
+series: ["AI Software Testing in 2026"]
+---
+
+# How Are Testers Using AI in 2026? A Practical Look Beyond Test Generation
+
+> AI Software Testing in 2026 · Industry landscape
+
+## Article Positioning
+
+This article is for testers starting to use AI, QA practitioners already trying AI tools, and quality leaders deciding whether to expand a team pilot. It focuses on using AI to test software (AI for Testing), rather than evaluating AI products themselves.
+
+## Overview
+
+AI can help testers do more than draft scripts. It can also organize requirements, suggest risks, prepare data, analyze logs, and summarize release evidence. Whether a use case is appropriate depends on its risk, the quality of its inputs, and whether its output can be checked independently.
+
+## Where AI Fits in Testing Work
+
+A sample workday might include the following tasks:
+
+| Stage | Task | Candidate output | How to verify it |
+| --- | --- | --- | --- |
+| Requirement review | Find ambiguities and open rules | Questions to resolve | Check each against the source requirement with the product owner |
+| Risk analysis | Organize changes, dependencies, and past defects | Risk hypotheses | Compare with architecture, dependency maps, and defect records |
+| Test design | Draft scenarios from a business contract | Test obligations and data | Check every expected result against its source |
+| Automation | Draft unit or API tests | Candidate code | Run static checks, execute the tests, and verify negative cases |
+| Failure diagnosis | Group logs and reproduction steps | Investigation leads | Reproduce the issue in the target environment |
+| Release feedback | Summarize results and unverified risks | Quality summary | Have the accountable owner confirm the scope and conclusion |
+
+This is an example workflow, not a survey finding. When a requirement is ambiguous, a model may turn a guess into an acceptance rule. Send unresolved details back to the business owner first.
+
+## What the Surveys Can Tell Us
+
+TestMu AI published *State of AI in Quality Engineering 2026* on November 12. The survey ran on September 14–15 and received 228 responses from the TestMu AI community. The report says 81% of respondent teams had merged AI-written code or tests they did not fully understand; 44% reported more defects reaching production as AI-written code increased. These are self-reported results from a vendor community. They do not represent every QA team or establish that AI caused the reported change. [E01]
+
+Applause’s functional testing report gives a separate snapshot of how respondents use AI. The testing-use question received 186 responses and allowed multiple selections:
+
+| Use case | Share of respondents |
+| --- | ---: |
+| Creating test cases | 65.1% |
+| Writing automated test scripts | 62.4% |
+| Identifying and addressing coverage gaps | 48.4% |
+| Analyzing test outcomes and suggesting improvements | 43.5% |
+| Running tests autonomously and adapting execution | 36.6% |
+
+These figures describe reported use. They are not tool success rates, defect detection rates, or mutually exclusive shares. A separate question received 202 responses: 86.1% said human involvement in functional testing was “extremely important,” and 13.4% said it was “somewhat important.” The two questions had different sample sizes, so they are not paired answers from the same group. [E02]
+
+<figure>
+  <img src="/images/blog/ai-testing-2026-v1/01-use-cases-en.svg" alt="AI testing use cases reported in the Applause 2026 functional testing survey, n=186; respondents could select multiple options" width="1200" height="630" loading="lazy" decoding="async" />
+  <figcaption>Redrawn from the Applause 2026 functional testing report. Multiple selections were allowed; the chart does not show AI accuracy or success.</figcaption>
+</figure>
+
+<figure>
+  <img src="/images/blog/ai-testing-2026-v1/01-quality-outcomes-en.svg" alt="In TestMu AI’s 2026 survey, 44% reported more escaped defects or incidents as AI-written code grew, while 16% reported a significant decrease" width="1200" height="630" loading="lazy" decoding="async" />
+  <figcaption>Redrawn from TestMu AI’s 2026 survey. These are respondents’ reports, and the chart shows only some response categories; it does not establish causation. [E01]</figcaption>
+</figure>
+
+In a Ministry of Testing discussion, practitioners described using AI to draft cases, summarize bug reports, suggest edge cases, analyze requirement changes, and investigate root causes. These are individual experiences, not a controlled experiment or representative sample. [E08] TesterHome articles on testing left and right also offer an author’s practical observations. Treat them as ideas for a pilot, not as independent company samples. [T01] [T02]
+
+## Test One Task for Four Weeks
+
+Start with one frequent task you have already completed, such as requirement review. Keep the source requirement, the original human review, and the AI output. Track useful new questions, false alarms, review time, and how sensitive data was handled.
+
+| Week | Practice | What to record |
+| --- | --- | --- |
+| One | Ask AI to separate confirmed facts, risk hypotheses, and open questions | Can each question be traced to the requirement? |
+| Two | Standardize the input and require a source for each output | Do invented rules and omissions decrease? |
+| Three | Package the repeatable method as a Skill or team template | Can different people review the output using the same rules? |
+| Four | Compare quality and total effort with the original workflow | Human time, rework, false alarms, and omissions |
+
+This is a pilot proposal, not an experiment completed in the supplied package. If the result is not consistently better, change the task or improve its context before expanding model use.
+
+## Summary
+
+AI can support several parts of testing, but usage frequency is not quality evidence. Start with a low-risk task whose outcome can be checked, preserve the inputs and failures, and then decide whether to expand it. The next article looks at which use cases deserve an early pilot.
+
+## Series Navigation
+
+- Next: “Which AI Testing Use Cases Work Today, and Which Still Need Exploration?”: https://inaodeng.com/en/blog/ai-testing/ai-testing-2026-evidence-update/02-ai-testing-applicability/
+
+## References
+
+The research register sets a November 27, 2026 cutoff. Survey responses are self-reported, and community posts describe individual experience. The workday and four-week plan are editorial examples.
+
+- E01. TestMu AI, *State of AI in Quality Engineering 2026*, published November 12, 2026; fielded September 14–15; n=228: https://www.testmuai.com/research/state-of-ai-in-quality-engineering/
+- E02. Applause, *The State of Digital Quality in Functional Testing 2026*; AI-use question n=186, human-involvement question n=202: https://www.applause.com/state-of-digital-quality-2026/functional-testing-report/
+- E08. Ministry of Testing community discussion, “How are you actually using AI in testing right now?”; practitioner discussion, not a controlled experiment: https://club.ministryoftesting.com/t/how-are-you-actually-using-ai-in-testing-right-now/87261
+- T01. TesterHome, testing left in practice: https://testerhome.com/topics/45064
+- T02. TesterHome, testing right in practice: https://www.testerhome.com/topics/45166
+
+## More Resources
+
+- Website: https://inaodeng.com/en/
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- QA Skills: https://inaodeng.com/en/qaskills/
+- Software Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/

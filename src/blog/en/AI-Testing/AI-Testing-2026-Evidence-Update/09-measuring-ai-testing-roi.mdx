@@ -1,0 +1,87 @@
+---
+title: "Does AI Really Improve Testing Productivity? Measure the Full Cost"
+description: "Compare preparation, review, rework, execution, and maintenance for tasks that meet the same quality bar; separate hands-on time, waiting, and model costs."
+date: 2026-12-28T09:00:00.000Z
+draft: true
+author: "nao.deng"
+categories: ["AI Testing"]
+tags: ["AI Testing", "ROI", "Quality Engineering"]
+series: ["AI Software Testing in 2026"]
+---
+
+# Does AI Really Improve Testing Productivity? Measure the Full Cost
+
+> AI Software Testing in 2026 · Return on investment
+
+## Article Positioning
+
+This article is for QA and engineering leaders evaluating AI tools, testing workflows, or a team pilot. The goal is to compare the cost of tasks that meet the same quality bar, rather than looking only at generation speed or model calls.
+
+## Overview
+
+AI may shorten the time to a first draft and add time for context preparation, human review, rework, and maintenance. Before claiming a productivity gain, define what is being compared, the quality criteria, full cost, and observation period.
+
+## Count the Whole Workflow
+
+Track at least context preparation, generation, human review, rework, test execution, maintenance, governance, and model fees. Separate hands-on human time from end-to-end waiting time. For parallel work, avoid counting the same minutes twice.
+
+The table below is a teaching simulation that assumes all three approaches meet the same acceptance bar:
+
+| Method | Preparation | Design or generation | Review | Rework | Total minutes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Manual | 20 | 75 | 20 | 5 | 120 |
+| General prompt | 15 | 5 | 50 | 45 | 115 |
+| Standard Skill | 10 | 8 | 25 | 12 | 55 |
+
+In this simulation, the general prompt uses 4.2% less time than the manual baseline, and the Skill uses 54.2% less. These are not measurements from a project and do not show that a Skill is usually better than a prompt. They show why review and rework belong in the calculation.
+
+<figure>
+  <img src="/images/blog/ai-testing-2026-v1/09-cost-en.svg" alt="Simulated testing design time under an equal-quality assumption: manual 120 minutes, general prompt 115 minutes, and Skill 55 minutes" width="1200" height="630" loading="lazy" decoding="async" />
+  <figcaption>Simulated figures to illustrate full-cost accounting; they do not represent measured team benefits.</figcaption>
+</figure>
+
+Define the metrics separately:
+
+- Time saved = (baseline hands-on time − AI workflow hands-on time) ÷ baseline hands-on time.
+- Full-cost savings = (baseline full cost − AI workflow full cost) ÷ baseline full cost.
+- ROI = (incremental benefits − new investment) ÷ new investment.
+
+When new investment is zero, report ROI as N/A. If labor savings are already counted as an incremental benefit, do not count them again elsewhere. Allocate shared platform, subscription, and governance costs using a rule agreed in advance.
+
+## Design a Reviewable Pilot
+
+Choose tasks of similar difficulty for requirement analysis, automation generation, or failure diagnosis. Randomize assignment or use paired tasks when practical. Control for participant experience, context, tool version, task order, and difficulty. When possible, have independent reviewers assess outputs without knowing which method produced them.
+
+Record model and platform costs, rework, incorrect expectations, missed obligations, coverage, and longer-term maintenance as well as hands-on time. Keep failures, cancellations, and environment issues in the dataset rather than selecting only successes. Do not compare savings directly when the quality bars differ.
+
+## How to Read a Recent Workflow Study
+
+A November 2026 GV-SE paper compared five software-engineering workflows. In its setting, a multi-channel verification workflow used about 6.05 times as many tokens as direct generation and had about 3.88 times the model-inference latency, while the difference in independently evaluated primary functional correctness was not statistically significant. The study covered 20 programming tasks and three local code models. Feedback type and the allowed number of repair steps changed together, so the result cannot be attributed to verification alone. It is not an economic ROI study of QA teams. [E15]
+
+## Try It
+
+Compare one set of manual tasks with AI-assisted tasks using the same acceptance criteria. Record raw time, cost, quality outcomes, and failures. If quality is not equivalent, adjust the workflow or task groups before comparing productivity. Do not call a method more productive only because it generates a draft faster.
+
+## Summary
+
+Useful ROI requires a same-quality comparison, full costs, and a clear calculation method. Model generation time is only one part of testing work; verification, maintenance, and risk also belong in the decision.
+
+## Series Navigation
+
+- Previous: “AI-Generated Tests All Pass. Is the Quality Evidence Trustworthy?”: https://inaodeng.com/en/blog/ai-testing/ai-testing-2026-evidence-update/08-test-oracle-evidence/
+- Next: “From Prompt to Skills to Agents: How to Build an AI Testing Workflow”: https://inaodeng.com/en/blog/ai-testing/ai-testing-2026-evidence-update/10-ai-testing-workflow/
+
+## References
+
+The research register sets a November 27, 2026 cutoff. Simulated time and savings are not measurements. GV-SE results come from a limited set of programming tasks, models, and workflow conditions, not an enterprise testing cost analysis.
+
+- E15. Mohammed Akour, Omaia Al-Omari, and Mohammad Alzoubi, “From Generation to Verification: A Reproducible Empirical Study of Verification-Guided LLM Workflows for Software Engineering,” *Computers*, November 12, 2026: https://www.mdpi.com/2073-431X/15/11/825
+
+## More Resources
+
+- Website: https://inaodeng.com/en/
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- QA Skills: https://inaodeng.com/en/qaskills/
+- Software Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/

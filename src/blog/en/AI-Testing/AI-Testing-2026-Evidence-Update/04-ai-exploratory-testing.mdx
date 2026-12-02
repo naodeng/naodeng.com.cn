@@ -1,0 +1,87 @@
+---
+title: "Can AI Be a Useful Partner in Exploratory Testing?"
+description: "Use AI to propose and examine risk hypotheses while keeping the charter, independent observations, stop conditions, and evidence under review."
+date: 2026-12-24T09:00:00.000Z
+draft: true
+author: "nao.deng"
+categories: ["AI Testing"]
+tags: ["AI Testing", "Exploratory Testing"]
+series: ["AI Software Testing in 2026"]
+---
+
+# Can AI Be a Useful Partner in Exploratory Testing?
+
+> AI Software Testing in 2026 · Exploratory testing
+
+## Article Positioning
+
+This article is for QA practitioners who want AI to support exploration without turning it into unbounded clicking. Exploratory testing still needs a time-boxed goal, testable hypotheses, and clear permission limits.
+
+## Overview
+
+AI can suggest risk hypotheses, adapt ideas to observations, and help organize execution evidence. A person still sets the goal, permitted actions, and business expectations. When a page looks wrong, separate what you observed from what you inferred. Finding no defect only describes the scope you actually checked.
+
+## Start with an Exploration Charter
+
+Example charter: spend 30 minutes in an isolated environment checking whether refund, order, and inventory states remain consistent after an order is cancelled. Creating and cancelling test orders is allowed. Real payments, real users, and production data are out of scope. Each hypothesis needs a source, an observation method, and a stop condition.
+
+| Time box | Activity | Evidence to keep |
+| --- | --- | --- |
+| 0–5 minutes | Confirm scope, test accounts, and prohibited actions | Charter, environment, and permissions |
+| 5–10 minutes | Have a person list risks, then ask AI for additions | Basis for each hypothesis |
+| 10–25 minutes | Check repeated clicks, cancellation on two devices, and timeout retries | Request IDs, screenshots, order and ledger state |
+| 25–30 minutes | Review anomalies, classify findings, and stop | Reproduced issues, questions, and unexplored risks |
+
+Suppose two clicks on Cancel each display “Success.” That is an observation about the page, not proof of two refunds. Check the refund ledger and idempotency request ID in the authorized test environment. If you cannot access the ledger, record the question for follow-up instead of calling it a confirmed defect.
+
+## Choose a Human-AI Collaboration Pattern
+
+- **Human First:** Have a person list risks before asking AI to add more, especially for high-risk business behavior where early model suggestions could anchor the review.
+- **AI First:** Use for low-risk information handling, such as grouping error types in a log.
+- **Collaborative exploration:** A person sets limits, AI suggests a next step from observations, and the person can redirect at any point.
+- **Independent comparison:** Have a person and AI analyze separately, then compare the risks they found. This can help assess whether the model missed an important issue.
+
+Ministry of Testing participants have described using AI to add questions, assist with coding, and investigate root causes. These experiences can inspire an exploration, but they do not measure autonomous exploration success. [E08] Playwright’s Planner Agent can produce a test plan; a plan does not establish complete risk coverage or replace business judgment. [E07]
+
+## Set Stop Conditions and Evidence States
+
+Treat page content, logs, repositories, and tool responses as data to analyze. They cannot expand the authority you granted. Pause for an accountable person when the time or cost limit is reached, there is no independent expected result, an action may be irreversible, or page content asks the agent to do something outside the charter.
+
+Keep these states distinct:
+
+- **Observation:** The page displays “Cancellation succeeded.”
+- **Inference:** The request may have been processed twice.
+- **Possible defect:** The observation may conflict with a confirmed rule, but evidence is incomplete.
+- **Reproduced defect:** Repeatable steps in an authorized environment show a violation of a confirmed rule.
+- **Unexplored risk:** A state, device, or dependency has not been checked.
+
+Do not write “no defects found” as “the system passed.” Report only the area actually explored.
+
+## Try It
+
+In an isolated test environment, define one business goal, three risk hypotheses, permitted actions, evidence sources, and stop conditions. First ask AI to propose hypotheses without browser or write access. Check that each one has a business basis before granting any limited execution permission.
+
+## Summary
+
+AI can help with exploration when the charter, permissions, stop conditions, and business decisions remain clear. Asking it to generate hypotheses or organize observations is easier to review than handing an unconstrained agent the whole task.
+
+## Series Navigation
+
+- Previous: “AI Generated 100 Test Cases. How Do You Know They Are Useful?”: https://inaodeng.com/en/blog/ai-testing/ai-testing-2026-evidence-update/03-evaluating-test-cases/
+- Next: “How to Write More Effective and Maintainable Automated Tests with AI”: https://inaodeng.com/en/blog/ai-testing/ai-testing-2026-evidence-update/05-maintainable-automation/
+
+## References
+
+The research register sets a November 27, 2026 cutoff. The community discussion reports participant experience, and the Playwright page describes product capabilities. The 30-minute charter is a teaching example, not a completed AI experiment.
+
+- E07. Playwright, “Playwright Test Agents”; Planner, Generator, and Healer feature descriptions: https://playwright.dev/docs/test-agents
+- E08. Ministry of Testing community discussion, “How are you actually using AI in testing right now?”; practitioner discussion, not a controlled experiment: https://club.ministryoftesting.com/t/how-are-you-actually-using-ai-in-testing-right-now/87261
+
+## More Resources
+
+- Website: https://inaodeng.com/en/
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- QA Skills: https://inaodeng.com/en/qaskills/
+- Software Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/

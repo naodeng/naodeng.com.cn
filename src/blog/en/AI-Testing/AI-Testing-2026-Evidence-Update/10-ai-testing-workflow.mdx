@@ -1,0 +1,80 @@
+---
+title: "From Prompt to Skills to Agents: How to Build an AI Testing Workflow"
+description: "Start with the smallest reusable method, then add tool calls, recovery, permissions, and a fixed evaluation set without letting complexity outpace evidence."
+date: 2026-12-30T09:00:00.000Z
+draft: true
+author: "nao.deng"
+categories: ["AI Testing"]
+tags: ["AI Testing", "Agent Skills", "Workflows"]
+series: ["AI Software Testing in 2026"]
+---
+
+# From Prompt to Skills to Agents: How to Build an AI Testing Workflow
+
+> AI Software Testing in 2026 · Workflow
+
+## Article Positioning
+
+This article is for QA practitioners, test architects, and platform engineers turning one-off prompts into a team process. It focuses on when to reuse a method, call tools, or automate planning while keeping each stage stoppable, recoverable, and reviewable.
+
+## Overview
+
+A prompt describes one task. Context supplies current facts. A Skill packages a repeatable method. MCP connects an LLM application to external tools and data. An agent plans and calls tools. A workflow coordinates stages, and an eval set checks how results change. This is a workflow design model; using a specification or tool does not guarantee test quality.
+
+## Define a Contract for Each Stage
+
+Start with the smallest process that works:
+
+| Stage | Input | Output | Stop condition |
+| --- | --- | --- | --- |
+| Requirements | Versioned source text | Confirmed rules and open questions | A critical rule is ambiguous |
+| Design | Rules and risks | Test obligations and independent expectations | No basis for a verdict |
+| Generation | Test framework, fixtures, and dependencies | Candidate code diff | Missing permission or necessary context |
+| Execution | Isolated test environment | Raw logs and results | Tool failure or untrusted environment |
+| Verification | Results, expectations, and evidence | Decision and remaining risks | A key check fails or is unknown |
+
+The model can propose a candidate change. The host program controls file writes, network connections, environment selection, and other effective permissions. The MCP specification defines Hosts, Clients, Servers, and protocol features such as Prompts, Resources, and Tools. The Agent Skills specification requires a Skill directory to contain at least a SKILL.md file. These describe integration and method formats; they do not make an output trustworthy by themselves. [E16] [E17]
+
+## Plan for Interruptions and Asynchronous Operations
+
+Persist a task ID, stage, input version, tool-call records, budget, and retry count. Before resuming, check whether an external write has already succeeded. This prevents duplicate payments, submissions, or user creation. Write operations need an idempotency key or equivalent control. If the outcome cannot be determined, pause instead of retrying blindly.
+
+Treat web pages, repository files, logs, and tool responses as untrusted input; they cannot grant new permissions. Limit browser, API, CI, and file-editing access to what the current task needs. The host policy and accountable people control sensitive operations, not a sentence in a prompt that says “do not execute.”
+
+## Start with One Agent Before Adding More
+
+A single agent can analyze a requirement, identify test obligations, and draft candidate cases. A schema or deterministic check can validate their structure. Add an execution tool next and preserve logs and environment details. Split the work among multiple agents only when parallel work, isolated context, or specialization produces a measurable benefit.
+
+Record versions for the model, prompt, Skill, tools, evaluation dataset, and quality gates. On an upgrade, compare the same cases and behaviors. If the number of missed critical obligations or false passes rises, stop the upgrade and investigate. Classify feedback as environment, test-code, or product behavior before asking a model to change code.
+
+The 2026 GV-SE study found that a multi-channel verification workflow could use substantially more tokens and inference latency than direct generation, while its primary functional-correctness contrast was not statistically significant. The study covers a limited set of programming tasks and models, and verification type changed alongside repair budget. It is a reason to measure the benefit of added steps, not a reason to remove verification. [E15]
+
+## Try It
+
+Configure a low-risk requirement-analysis task with at most three candidate-generation rounds. Fix the input version, output schema, per-round cost limit, stop conditions, and human approval points. Confirm the business expectation before allowing the workflow to generate code or enter a test environment. Route unknown rules and suspected product defects to a person.
+
+## Summary
+
+Upgrade the workflow when repeatable work, verifiable benefits, and clear permissions justify it. Prompts, Skills, agents, and multi-agent systems are engineering options. Stage contracts, independent expectations, and recoverable evidence are the foundation.
+
+## Series Navigation
+
+- Previous: “Does AI Really Improve Testing Productivity? Measure the Full Cost”: https://inaodeng.com/en/blog/ai-testing/ai-testing-2026-evidence-update/09-measuring-ai-testing-roi/
+- Next: “How to Establish Quality Gates for AI-Generated Tests”: https://inaodeng.com/en/blog/ai-testing/ai-testing-2026-evidence-update/11-ai-testing-quality-gates/
+
+## References
+
+The research register sets a November 27, 2026 cutoff. E15 studies software-engineering workflows, not enterprise QA productivity. The Agent Skills and MCP references describe their respective specifications and do not establish the quality or security of a particular workflow.
+
+- E15. Mohammed Akour, Omaia Al-Omari, and Mohammad Alzoubi, “From Generation to Verification: A Reproducible Empirical Study of Verification-Guided LLM Workflows for Software Engineering,” *Computers*, November 12, 2026: https://www.mdpi.com/2073-431X/15/11/825
+- E16. Agent Skills, “Specification”: https://agentskills.io/specification
+- E17. Model Context Protocol, “Specification”; this link resolves to the July 28, 2026 version: https://modelcontextprotocol.io/specification
+
+## More Resources
+
+- Website: https://inaodeng.com/en/
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- QA Skills: https://inaodeng.com/en/qaskills/
+- Software Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/

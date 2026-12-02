@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+<title id="title">三种测试覆盖状态（模拟）</title><desc id="desc">Simulated counts across 20 confirmed obligations: 18 designed, 15 executed, and 12 with effective verification evidence.</desc>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3978b7"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<style>
+.title{font:700 42px Inter,'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#14283f}
+.label{font:34px Inter,'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#203750}
+.small{font:30px Inter,'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#52677e}
+.value{font:700 34px Inter,'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#14283f}
+.bar{fill:#3978b7}.track{fill:#dfe8f0}
+.node{fill:#eef4f8;stroke:#35536f;stroke-width:3}
+.arrow{fill:none;stroke:#3978b7;stroke-width:4;marker-end:url(#arrow)}
+</style>
+<text class="title" x="48" y="66">三种测试覆盖状态（模拟）</text><text class="label" x="48" y="204" font-size="34">设计覆盖</text><rect class="track" x="420" y="175" width="700" height="35" rx="7"/><rect class="bar" x="420" y="175" width="630.0" height="35" rx="7"/><text class="value" x="1066.0" y="204" font-size="32">90%</text><text class="label" x="48" y="316" font-size="34">执行覆盖</text><rect class="track" x="420" y="287" width="700" height="35" rx="7"/><rect class="bar" x="420" y="287" width="525.0" height="35" rx="7"/><text class="value" x="961.0" y="316" font-size="32">75%</text><text class="label" x="48" y="428" font-size="34">有效验证覆盖</text><rect class="track" x="420" y="399" width="700" height="35" rx="7"/><rect class="bar" x="420" y="399" width="420.0" height="35" rx="7"/><text class="value" x="856.0" y="428" font-size="32">60%</text><text class="small" x="48" y="594" font-size="30">模拟数据：20 项已确认义务，分别为 18、15、12 项。</text>
+</svg>

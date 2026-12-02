@@ -1,0 +1,85 @@
+---
+title: "从 Prompt 到 Skills 再到 Agent，如何建设 AI 测试工作流？"
+description: "从最小可复用方法开始，逐步加入工具调用、状态恢复、权限控制和固定评估集，避免工作流复杂度先于证据增长。"
+date: 2026-12-30T09:00:00.000Z
+draft: true
+author: "nao.deng"
+categories: ["AI 测试"]
+tags: ["AI 测试", "Agent Skills", "工作流"]
+series: ["2026 年 AI 软件测试"]
+---
+
+# 从 Prompt 到 Skills 再到 Agent，如何建设 AI 测试工作流？
+
+> 2026 年 AI 软件测试系列 · 工作流
+
+## 文章定位
+
+本文面向正在把单次 AI 提示扩展为团队流程的 QA、测试架构师和平台工程师。重点是决定何时需要复用方法、调用工具或自动规划，并让每个阶段都能停止、恢复和审查。
+
+## 导读
+
+Prompt 描述一次任务，Context 提供当前事实，Skill 封装可重复的方法，MCP 连接模型应用与外部工具或数据，Agent 规划并执行工具调用，Workflow 组织各阶段，Eval 用固定样本检查结果变化。这个划分是工作流设计模型；使用规范或工具本身不保证测试质量。
+
+## 先定义阶段契约
+
+建议从最简单的流程开始：
+
+| 阶段 | 输入 | 输出 | 停止条件 |
+| --- | --- | --- | --- |
+| 需求 | 有版本的需求原文 | 已确认规则和待确认项 | 关键规则仍有歧义 |
+| 设计 | 规则与风险 | 测试义务和独立预期 | 没有判定依据 |
+| 生成 | 测试框架、Fixture 和依赖 | 候选代码 diff | 缺少权限或必要上下文 |
+| 执行 | 隔离测试环境 | 原始日志和结果 | 工具异常或环境不可信 |
+| 验证 | 结果、预期和证据 | 决策及剩余风险 | 关键检查失败或未知 |
+
+模型可以提出候选变更；宿主程序负责文件写入、网络连接、环境选择和其他实际权限。MCP 规范描述 Host、Client、Server 以及 Prompts、Resources 和 Tools 等协议能力；Agent Skills 规范要求 Skill 目录至少包含 SKILL.md。两者说明如何组织集成或方法，不代表输出自动可信。[E16] [E17]
+
+## 为中断和异步操作留出恢复路径
+
+持久化任务 ID、阶段、输入版本、工具调用记录、预算和重试次数。恢复前先检查外部写操作是否已成功，避免重复支付、重复提交或重复创建用户。写操作需要幂等键或等效控制；没有办法确认状态时暂停，不要盲目重试。
+
+网页、仓库文件、日志和工具返回都是不可信输入，不能授予新的权限。把浏览器、API、CI 和文件修改权限限制在当前任务所需范围；敏感操作由宿主策略和责任人控制，而不是依靠 Prompt 中的一句“不要执行”。
+
+## 先用单一 Agent，再考虑多 Agent
+
+可以先用一个 Agent 完成需求分析、测试义务和候选用例，再用 Schema 或确定性检查验证结构。加入实际执行工具后，保存日志和环境信息。只有当并行处理、上下文隔离或专业分工带来可测量的收益时，再拆分多个 Agent。
+
+每次更新模型、Prompt、Skill、工具、Eval 数据集或质量门禁，都记录版本。升级时用同一组样本比较重要行为；若关键义务遗漏或错误通过增加，就阻止升级并调查。失败反馈先分类为环境、脚本或产品问题，不能把环境错误直接交给模型修代码。
+
+2026 年 GV-SE 研究显示，多通道验证流程的 Token 与推理延迟成本可以显著高于直接生成，而其主要功能正确性对比未达到统计显著。该研究只覆盖有限的编程任务和模型，且验证方式与修复预算同时变化；它提醒团队测量额外步骤的收益，不说明应该删除验证。[E15]
+
+## 动手实践
+
+用一个低风险的需求分析任务配置最多三轮候选生成：输入版本、输出 Schema、每轮费用上限、停止条件和人工审批点都要固定。先人工确认业务预期，再允许工作流进入代码生成或测试环境。遇到未知规则或疑似产品缺陷时转人工处理。
+
+## 结论
+
+把工作流升级建立在重复任务、可验证收益和明确权限之上。Prompt、Skill、Agent 和多 Agent 是不同的工程选项；最先需要建立的是阶段契约、独立预期和可恢复的证据记录。
+
+## 系列导航
+
+- 上一篇《AI 测试真的提效了吗？如何计算完整的投入产出？》: https://inaodeng.com/zh-cn/blog/ai-testing/ai-testing-2026-evidence-update/09-measuring-ai-testing-roi/
+- 下一篇《如何为 AI 生成的测试建立质量门禁与验证机制？》: https://inaodeng.com/zh-cn/blog/ai-testing/ai-testing-2026-evidence-update/11-ai-testing-quality-gates/
+
+## 参考资料
+
+研究登记的截止日期为 2026 年 11 月 27 日。E15 是软件工程工作流研究，不是 QA 企业效能研究。Agent Skills 与 MCP 参考各自公开规范，不能据此推断某个工作流的质量或安全性。
+
+- E15. Mohammed Akour、Omaia Al-Omari、Mohammad Alzoubi，《From Generation to Verification: A Reproducible Empirical Study of Verification-Guided LLM Workflows for Software Engineering》，Computers，2026-11-12: https://www.mdpi.com/2073-431X/15/11/825
+- E16. Agent Skills，《Specification》: https://agentskills.io/specification
+- E17. Model Context Protocol，《Specification》，此链接解析至 2026-07-28 版本: https://modelcontextprotocol.io/specification
+
+## 更多参考
+
+- 网站首页: https://inaodeng.com/zh-cn/
+- 微信公众号“软件测试同学”：扫描下方二维码关注
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA 工作台: https://github.com/naodeng/dsh-qa
+- QA Skills: https://inaodeng.com/zh-cn/qaskills/
+- 测试百科: https://inaodeng.com/zh-cn/wiki/
+- AI 百科: https://inaodeng.com/zh-cn/AIWiki/
+
+<figure>
+  <img src="/brand/software-testing-students-wechat-qr.jpg" alt="微信公众号“软件测试同学”的二维码" width="258" height="258" loading="lazy" decoding="async" />
+</figure>

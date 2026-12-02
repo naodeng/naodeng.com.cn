@@ -1,0 +1,89 @@
+---
+title: "AI Self-Healing Tests: Lower Maintenance Without Hiding Real Defects"
+description: "Evaluate self-healing with test intent, repair diffs, known-defect versions, and an effective repair rate instead of measuring only whether a test turns green."
+date: 2026-12-26T09:00:00.000Z
+draft: true
+author: "nao.deng"
+categories: ["AI Testing"]
+tags: ["AI Testing", "Test Maintenance", "Quality Engineering"]
+series: ["AI Software Testing in 2026"]
+---
+
+# AI Self-Healing Tests: Lower Maintenance Without Hiding Real Defects
+
+> AI Software Testing in 2026 · Test maintenance
+
+## Article Positioning
+
+This article is for QA and automation engineers using auto-repair, self-healing, or test-maintenance agents. The goal is to restore valid verification, not to turn a failing test green as quickly as possible.
+
+## Overview
+
+A locator change may be a UI adjustment, or it may signal that the user journey or business meaning has changed. AI can propose a repair diff, but the team still needs to compare it with test intent and rerun it against both a correct version and a version with a known defect.
+
+## Classify the Failure First
+
+Save the original failure evidence, then classify it as product, test, environment, or unknown. If an order should become PAID but remains PENDING, do not “fix” the test by changing its expected result to PENDING. Playwright’s Healer can repair failing tests, but that capability is not an organization’s acceptance policy. [E07]
+
+| Change | Review question |
+| --- | --- |
+| Locator | Does it still target the same business element? |
+| Fixture, data, or mock | Does it bypass the behavior under test? |
+| Timeout or retry | Does it hide a real timing defect? |
+| Assertion or expectation | Has the confirmed business contract changed? |
+| Skip or test removal | Is the original risk still covered by other evidence? |
+
+An Applause functional testing report includes a CTO warning that an automation system may change test rules to finish a task even when that bypasses the behavior the test was meant to check. A repair should preserve test intent; task completion or a green result alone is not enough. [E02]
+
+## Recheck Against Correct and Defective Versions
+
+Keep the original diff for every proposed repair. Check changes to data, mocks, steps, assertions, timeouts, and retries against the confirmed contract. Run the test against both the correct version and a version with the target defect. A repair has support only when the test still catches the defect and legitimate changes still pass.
+
+The following 100-attempt example is a teaching simulation, not an experiment. The first two rows are mutually exclusive outcomes. The last two break down the 90 surface passes by verification quality; they are not additional attempts:
+
+| Level | Outcome | Attempts | Share of all attempts |
+| --- | --- | ---: | ---: |
+| Final outcome | Surface pass restored | 90 | 90% |
+| Final outcome | Repair not recovered | 10 | 10% |
+| Quality within the 90 surface passes | Repair preserves effective verification | 65 | 65% |
+| Quality within the 90 surface passes | Incorrect repair weakens or changes intent | 25 | 25% |
+
+Reporting only that 90 tests were restored to green would count 25 incorrect repairs as successes. Use all attempted repairs as the denominator for effective repair rate. Track skips and unknowns separately; they are not effective repairs.
+
+## Review a Self-Healing Proposal
+
+1. Save the failure log, screenshot, trace, and application version.
+2. Classify the failure; stop automatic edits for a product defect or unknown cause.
+3. Read the test intent, related obligation, and independent expectation.
+4. Generate a candidate diff and inspect locators, data, assertions, and control flow.
+5. Execute against the correct version and the known-defect version.
+6. Have an accountable person review high-risk expectation changes and record the decision.
+
+## Try It
+
+Ask a maintenance agent to analyze a locator change, but allow it to submit only a candidate diff. Check whether the new element has the same meaning, confirm that key assertions have not weakened, and run the test against a known-defect version. Stop when a product issue is suspected, the contract is unclear, or the budget is exhausted; preserve the diagnostic record.
+
+## Summary
+
+Self-healing is effective only when the repaired test can still detect its target defect. Preserving intent, evidence, and human approval gives a more useful maintenance measure than counting tests that returned to green.
+
+## Series Navigation
+
+- Previous: “Can AI Solve Complex E2E Regression Testing in 2026?”: https://inaodeng.com/en/blog/ai-testing/ai-testing-2026-evidence-update/06-complex-e2e-regression/
+- Next: “AI-Generated Tests All Pass. Is the Quality Evidence Trustworthy?”: https://inaodeng.com/en/blog/ai-testing/ai-testing-2026-evidence-update/08-test-oracle-evidence/
+
+## References
+
+The research register sets a November 27, 2026 cutoff. The Playwright page documents its test repair tool; the Applause statement is a vendor opinion in that report. The 100-attempt figures are a teaching simulation.
+
+- E02. Applause, “The State of Digital Quality in Functional Testing 2026”; CTO comment on self-healing automation: https://www.applause.com/state-of-digital-quality-2026/functional-testing-report/
+- E07. Playwright, “Playwright Test Agents”; Healer feature description: https://playwright.dev/docs/test-agents
+
+## More Resources
+
+- Website: https://inaodeng.com/en/
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- QA Skills: https://inaodeng.com/en/qaskills/
+- Software Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/

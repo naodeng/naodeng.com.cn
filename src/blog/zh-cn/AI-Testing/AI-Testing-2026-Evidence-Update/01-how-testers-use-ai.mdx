@@ -1,0 +1,110 @@
+---
+title: "2026 年，测试人员到底是怎么用 AI 做测试的？"
+description: "从测试人员的日常任务、行业自报调查和四周试点，了解 AI for Testing 的常见用法与验证边界。"
+date: 2026-12-20T09:00:00.000Z
+draft: true
+author: "nao.deng"
+categories: ["AI 测试"]
+tags: ["AI 测试", "质量工程"]
+series: ["2026 年 AI 软件测试"]
+---
+
+# 2026 年，测试人员到底是怎么用 AI 做测试的？
+
+> 2026 年 AI 软件测试系列 · 行业现状
+
+## 文章定位
+
+本文面向刚开始接触 AI 的测试人员、正在试用 AI 工具的 QA，以及需要决定是否扩大团队试点的质量负责人。这里讨论的是使用 AI 测试软件（AI for Testing），不是测试 AI 产品本身。
+
+## 导读
+
+测试人员使用 AI 的工作远不止生成脚本。它也可以协助整理需求、提出风险问题、准备数据、分析日志和汇总发布证据。能否采用某种用法，取决于任务风险、输入是否完整，以及结果能否独立核对。
+
+## AI 进入了哪些测试工作
+
+一个示例工作日可以这样安排：
+
+| 阶段 | 任务 | 候选产物 | 核验方式 |
+| --- | --- | --- | --- |
+| 需求评审 | 提取歧义和待确认规则 | 问题清单 | 产品负责人回到需求原文确认 |
+| 风险分析 | 整理变更、依赖和历史缺陷 | 风险假设 | 对照架构、依赖图和缺陷记录 |
+| 测试设计 | 根据业务契约提出场景 | 测试义务与数据 | 逐条核对预期依据 |
+| 自动化 | 草拟单元或 API 测试 | 候选代码 | 静态检查、执行和负向验证 |
+| 失败诊断 | 分类日志与重现步骤 | 调查线索 | 在目标环境复现 |
+| 发布反馈 | 汇总结果和未验证风险 | 质量摘要 | 责任人确认结论与范围 |
+
+这张表是实践示例，不是调查结果。若需求本身含糊，模型可能把猜测写成验收规则；此时应先把不确定项交还给业务确认。
+
+## 调查数据能说明什么
+
+TestMu AI 的《State of AI in Quality Engineering 2026》于 2026 年 11 月 12 日发布，调查在 9 月 14 日至 15 日进行，共有 228 名 TestMu AI 社区成员作答。报告称，81% 的受访团队曾合并自己并未充分理解的 AI 编写代码或测试；44% 表示，随着 AI 编写代码增多，进入生产环境的缺陷也增加。这是厂商社区的自报调查，不代表所有 QA 团队，也不能证明 AI 导致了缺陷变化。[E01]
+
+Applause 的功能测试报告提供了另一组使用情况。针对“在测试中如何使用 AI”的问题有 186 份回答，允许多选：
+
+| 用法 | 受访者比例 |
+| --- | ---: |
+| 创建测试用例 | 65.1% |
+| 编写自动化脚本 | 62.4% |
+| 识别和处理覆盖缺口 | 48.4% |
+| 分析测试结果并提出改进建议 | 43.5% |
+| 自主执行测试并调整过程 | 36.6% |
+
+这些数字反映受访者报告的使用场景，不是工具成功率、缺陷检出率或互斥分布。该报告另一个问题有 202 份回答：86.1% 认为功能测试中的人工参与“极其重要”，13.4% 认为“比较重要”。两题样本数不同，不能视为同一组人的配对答案。[E02]
+
+<figure>
+  <img src="/images/blog/ai-testing-2026-v1/01-use-cases-zh-cn.svg" alt="Applause 2026 功能测试报告中的 AI 使用场景比例，样本数为 186，问题允许多选" width="1200" height="630" loading="lazy" decoding="async" />
+  <figcaption>根据 Applause 2026 功能测试报告重绘；多选比例，不代表 AI 测试的准确率或成功率。</figcaption>
+</figure>
+
+<figure>
+  <img src="/images/blog/ai-testing-2026-v1/01-quality-outcomes-zh-cn.svg" alt="TestMu AI 2026 调查中，44% 受访团队称 AI 编写代码增多后生产缺陷或事件增加，16% 报告显著减少" width="1200" height="630" loading="lazy" decoding="async" />
+  <figcaption>根据 TestMu AI 2026 调查重绘；受访者自报的变化，仅列出部分回答类别，不能据此推导因果。[E01]</figcaption>
+</figure>
+
+Ministry of Testing 社区讨论中，测试人员提到用 AI 生成用例草稿、总结缺陷报告、补充边界问题、分析需求变更影响和辅助根因调查。这些是参与者经验，不是受控实验或代表性抽样。[E08] TesterHome 的测试左移和测试右移文章也提供了作者个人实践线索，适合启发试点，不应被当作多个独立企业样本。[T01] [T02]
+
+## 用四周检验一项任务
+
+先从一项已经做过的高频工作开始，例如需求评审。保留原始需求、人工评审记录和 AI 输出，逐项记录新增的有效问题、误报、核对时间和敏感数据处理方式。
+
+| 周次 | 做法 | 验收记录 |
+| --- | --- | --- |
+| 第一周 | 让 AI 标出明确事实、风险假设和待确认问题 | 哪些问题能在需求原文中定位 |
+| 第二周 | 固定输入格式，并要求每项输出附依据 | 虚构规则和遗漏是否减少 |
+| 第三周 | 把重复方法整理为可复用 Skill 或团队模板 | 不同成员能否按相同规则复核 |
+| 第四周 | 与原流程比较质量和完整投入 | 人工时间、返工、误报和遗漏 |
+
+这是一项试点建议，不是资料包中完成的实验。若没有稳定改善，先更换任务或补足上下文，不要因为已投入时间就扩大模型调用。
+
+## 结论
+
+AI 可以进入测试流程的多个环节，但使用频率不能代替质量证据。先挑选低风险、结果可核验的工作，保留原始输入与失败样本，再决定是否推广。下一篇会按风险和可验证性讨论哪些场景适合优先试点。
+
+## 系列导航
+
+- 下一篇《AI 做测试，哪些场景真的有效？哪些还需要探索？》: https://inaodeng.com/zh-cn/blog/ai-testing/ai-testing-2026-evidence-update/02-ai-testing-applicability/
+
+## 参考资料
+
+研究登记的截止日期为 2026 年 11 月 27 日；调查数据属于供应商自报结果，社区帖子属于个人经验。本文中的工作日和四周计划是编辑整理的实践示例。
+
+- E01. TestMu AI，《State of AI in Quality Engineering 2026》，2026-11-12 发布，9 月 14–15 日调查，n=228；自报调查: https://www.testmuai.com/research/state-of-ai-in-quality-engineering/
+- E02. Applause，《The State of Digital Quality in Functional Testing 2026》；使用场景题 n=186，人工参与题 n=202: https://www.applause.com/state-of-digital-quality-2026/functional-testing-report/
+- E08. Ministry of Testing 社区讨论，《How are you actually using AI in testing right now?》；社区经验，非受控实验: https://club.ministryoftesting.com/t/how-are-you-actually-using-ai-in-testing-right-now/87261
+- T01. TesterHome，测试左移实践: https://testerhome.com/topics/45064
+- T02. TesterHome，测试右移实践: https://www.testerhome.com/topics/45166
+
+## 更多参考
+
+- 网站首页: https://inaodeng.com/zh-cn/
+- 微信公众号“软件测试同学”：扫描下方二维码关注
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA 工作台: https://github.com/naodeng/dsh-qa
+- QA Skills: https://inaodeng.com/zh-cn/qaskills/
+- 测试百科: https://inaodeng.com/zh-cn/wiki/
+- AI 百科: https://inaodeng.com/zh-cn/AIWiki/
+
+<figure>
+  <img src="/brand/software-testing-students-wechat-qr.jpg" alt="微信公众号“软件测试同学”的二维码" width="258" height="258" loading="lazy" decoding="async" />
+</figure>
