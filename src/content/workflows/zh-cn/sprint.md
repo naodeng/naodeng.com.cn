@@ -1,6 +1,6 @@
 ---
 title: "迭代测试工作流程"
-description: "2周迭代周期的完整测试工作流程，从规划到回顾。"
+description: "围绕两周迭代安排需求评审、测试计划、每日执行、回归与集成测试、缺陷跟进和回顾，并附上各阶段可用的 QA 提示词。"
 workflowType: "sprint"
 lang: "zh-cn"
 order: 2

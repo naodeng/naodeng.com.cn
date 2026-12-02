@@ -39,7 +39,26 @@ const rawDescription =
   (entry.data.description && String(entry.data.description).trim()) ||
   (bodyStr && bodyStr.replace(/^#.+/m, "").replace(/[#*_[\]()`]/g, "").trim().slice(0, 200)) ||
   pageTitle;
-const metaDescription = rawDescription;
+
+function getQuickTake(label: string): string {
+  const separator = locale === "zh-cn" ? "：" : ":";
+  const marker = `- **${label}${separator}**`;
+  const line = bodyStr.split("\n").find((value) => value.trim().startsWith(marker));
+  return line?.trim().slice(marker.length).trim() ?? "";
+}
+
+function truncateMetaDescription(value: string): string {
+  const characters = Array.from(value.trim());
+  return characters.length > 175 ? `${characters.slice(0, 174).join("").trimEnd()}…` : value.trim();
+}
+
+const usefulFor = getQuickTake(locale === "zh-cn" ? "适合什么场景" : "Useful for");
+const mainLimit = getQuickTake(locale === "zh-cn" ? "主要边界" : "Main limit");
+const metaDescription = Array.from(rawDescription).length < 70 && usefulFor
+  ? truncateMetaDescription(locale === "zh-cn"
+      ? `${rawDescription} 适用于${usefulFor.replace(/[。.!?]+$/, "")}；${mainLimit ? `需要注意，${mainLimit}` : ""}`
+      : `${rawDescription} Useful for ${usefulFor.replace(/[。.!?]+$/, "")}.${mainLimit ? ` Main limit: ${mainLimit}` : ""}`)
+  : rawDescription;
 
 const breadcrumbs = [
   { name: homeName, url: `/${locale}/` },

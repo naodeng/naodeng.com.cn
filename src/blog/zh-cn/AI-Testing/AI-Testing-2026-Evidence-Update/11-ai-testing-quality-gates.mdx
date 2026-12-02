@@ -1,0 +1,99 @@
+---
+title: "如何为 AI 生成的测试建立质量门禁与验证机制？"
+description: "按风险检查测试意图、独立预期、执行结果和负向证据，并区分测试资产验收与产品发布决定。"
+date: 2026-12-30T09:00:00.000Z
+draft: true
+author: "nao.deng"
+categories: ["AI 测试"]
+tags: ["AI 测试", "质量门禁", "质量工程"]
+series: ["2026 年 AI 软件测试"]
+---
+
+# 如何为 AI 生成的测试建立质量门禁与验证机制？
+
+> 2026 年 AI 软件测试系列 · 质量门禁
+
+## 文章定位
+
+本文面向设计 CI 门禁、审核 AI 生成的测试资产或建立风险接受流程的 QA、开发者和质量负责人。门禁要验证证据是否足以支持决定，不能只检查执行结果是否为绿色。
+
+## 导读
+
+人工编写和 AI 生成的测试都需要有效的业务预期和执行证据。AI 输出规模、模型不确定性和工具权限可能带来额外控制需求；但测试本身的有效性标准应一致。
+
+## 建立证据等级和状态
+
+下面的 E0–E5 是编辑建议的内部模型，不是国际标准。等级按版本、环境和风险限定；更高等级也不能保证发现所有未知缺陷。
+
+| 等级 | 典型证据 | 可能失效的条件 |
+| --- | --- | --- |
+| E0 | 候选测试产物 | 输入需求或目标变化 |
+| E1 | 静态检查记录 | 代码或依赖变化 |
+| E2 | 实际执行日志 | 应用、测试或环境版本变化 |
+| E3 | 义务追踪与独立预期 | 业务契约变化 |
+| E4 | 历史缺陷、负向或故障注入证据 | 实现或断言变化 |
+| E5 | 观察周期内的稳定性和维护记录 | 新观察周期或重大变更 |
+
+分别记录执行、证据和决策状态，避免“测试运行通过”直接变成“质量可接受”：
+
+~~~yaml
+execution_status: passed | failed | error | skipped
+evidence_status: pass | fail | unknown | not_applicable
+decision_status: accepted | blocked | pending_review | risk_accepted
+~~~
+
+例如，执行状态可以是 passed，但若没有重复支付后的独立账本记录，证据状态仍是 unknown，核心验收决定应为 blocked。只有授权人能按正式政策接受风险；记录需要保留原失败状态、接受范围和期限。
+
+## 按风险设置门禁
+
+| 风险级别 | 示例 | 建议的最低控制 |
+| --- | --- | --- |
+| R0 | 文档或低风险整理 | 核对事实和来源 |
+| R1 | 合成数据、辅助脚本 | 确定性检查和数据约束 |
+| R2 | 普通回归 | 业务契约、实际执行和义务覆盖 |
+| R3 | 核心支付或权限流程 | 独立预期、负向验证和审批 |
+| R4 | 高影响生产操作 | 专项风险评估、最小权限和限制自主执行 |
+
+这组等级用于团队讨论，不替代组织已有的安全、合规或发布政策。低风险文档整理不必一律使用变异测试；支付测试则应有与风险相称的历史缺陷回放、故障注入或独立账本证据。
+
+## 把门禁接入 CI
+
+可按顺序检查静态质量、实际测试、业务义务追踪、独立预期和有效性证据。关键检查失败或未知时，阻止相关验收并保留原始日志。若走正式风险接受流程，应记录授权人、原因、期限和未关闭事项。
+
+不要把发现真实产品缺陷的测试判为无效：测试资产可以验收，产品发布仍可被阻止。相反，所有测试通过但缺少业务证据时，不能据此宣布风险已覆盖。
+
+TestMu AI 2026 调查报告称，81% 的受访团队曾合并自己未充分理解的 AI 编写代码或测试。该调查的样本来自 TestMu AI 社区，不能证明自动门禁会消除这些问题，但说明仅依赖人工事后审批也未必足够。[E01] 一项关于 LLM 生成代码的预印本研究还指出，代码覆盖和变异测试不能取代有效预期；该结论仅适用于其研究任务与设置。[E14]
+
+## 动手实践
+
+选一个核心支付测试，要求它保留契约来源、独立金额预期、实际执行记录、重复回调负向验证、权限边界和未解决风险。若执行通过但重复扣款证据缺失，状态应是执行 passed、证据 unknown、决定 blocked。
+
+## 结论
+
+有效的质量门禁管理的是证据和决定。把执行、证据、风险接受和发布状态分开记录，才能让绿色测试报告说明它真正证明了什么。
+
+## 系列导航
+
+- 上一篇《从 Prompt 到 Skills 再到 Agent，如何建设 AI 测试工作流？》: https://inaodeng.com/zh-cn/blog/ai-testing/ai-testing-2026-evidence-update/10-ai-testing-workflow/
+- 下一篇《AI 时代的 QA，需要建立哪些新的质量工程能力？》: https://inaodeng.com/zh-cn/blog/ai-testing/ai-testing-2026-evidence-update/12-qa-competencies/
+
+## 参考资料
+
+研究登记截止日期为 2026 年 11 月 27 日。E0–E5 和 R0–R4 是本文的建议分类，不是标准。调查为厂商社区自报数据；E14 为预印本，不能外推为全部 AI 生成测试的效果。
+
+- E01. TestMu AI，《State of AI in Quality Engineering 2026》，2026-11-12 发布；n=228: https://www.testmuai.com/research/state-of-ai-in-quality-engineering/
+- E14. Asma Hamidi 等，《How effective are traditional test criteria at detecting bugs in large language models generated code?》，arXiv 预印本，2026-09-08: https://arxiv.org/abs/2609.09315
+
+## 更多参考
+
+- 网站首页: https://inaodeng.com/zh-cn/
+- 微信公众号“软件测试同学”：扫描下方二维码关注
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA 工作台: https://github.com/naodeng/dsh-qa
+- QA Skills: https://inaodeng.com/zh-cn/qaskills/
+- 测试百科: https://inaodeng.com/zh-cn/wiki/
+- AI 百科: https://inaodeng.com/zh-cn/AIWiki/
+
+<figure>
+  <img src="/images/blog/ai-testing-2026-v1/software-testing-students-wechat-qr.jpg" alt="微信公众号“软件测试同学”的二维码" width="258" height="258" loading="lazy" decoding="async" />
+</figure>

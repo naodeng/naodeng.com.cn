@@ -11,6 +11,7 @@
     "test:unit:watch": "vitest",
     "test:e2e": "npm run test:e2e:build",
     "test:e2e:run": "e2e run",
+    "test:e2e:blog-schedule": "e2e run --config blog-schedule.e2e.config.ts",
     "test:e2e:build": "npm --prefix .. run build && npm run test:e2e:run",
     "test:e2e:all": "npm run test:e2e",
     "visual:sampling": "node scripts/visual-sampling.mjs"

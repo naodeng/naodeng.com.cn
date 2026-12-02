@@ -13,10 +13,6 @@ export async function getStaticPaths() {
 const locale = (Astro.params.lang ?? "en") as Lang;
 const homeName = (typeof NAV_HOME === "string" ? NAV_HOME : NAV_HOME[locale]) ?? "Home";
 const title = locale === "zh-cn" ? "AI 百科" : "AI Wiki";
-const description =
-  locale === "zh-cn"
-    ? "面向 AI 与 Vibe Coding 的术语百科，提供中英文词条、定义、实践与参考链接。"
-    : "A bilingual AI and vibe-coding glossary with practical definitions, guidance, and references.";
 const keywords =
   locale === "zh-cn"
     ? "AI Wiki, AI 词条, Vibe Coding, LLM, Agent, MCP"
@@ -42,6 +38,9 @@ const sidebarSections = [
   },
 ];
 const totalCount = entries.length;
+const description = locale === "zh-cn"
+  ? `面向 AI 与 Vibe Coding 的术语百科，收录 ${totalCount} 个中英文词条，提供定义、实践指南与参考链接，并支持关键词检索和按字母浏览。`
+  : "A bilingual AI and vibe-coding glossary with practical definitions, guidance, and references.";
 const siteOrigin = Astro.site?.toString().replace(/\/$/, "") || "https://inaodeng.com";
 const collectionSchema = {
   "@context": "https://schema.org",

@@ -1,6 +1,6 @@
 ---
 title: "发布测试工作流程"
-description: "全面的测试工作流程，确保发布质量和生产部署就绪。"
+description: "按 T-14 至发布日安排范围与风险评审、测试准备、功能冻结、候选版本验证、Go/No-Go 决策和发布后跟进，并为各阶段提供对应 QA 提示词。"
 workflowType: "release"
 lang: "zh-cn"
 order: 3

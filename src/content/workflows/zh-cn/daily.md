@@ -1,6 +1,6 @@
 ---
 title: "日常测试工作流程"
-description: "为 QA 工程师提供实用的工作流程指南，帮助他们在日常测试活动中高效使用 QA 提示词库。"
+description: "按一天的测试节奏安排计划审查、环境准备、用例设计、自动化、探索性测试与结果跟进，并为 QA 工程师的各环节推荐对应提示词。"
 workflowType: "daily"
 lang: "zh-cn"
 order: 1

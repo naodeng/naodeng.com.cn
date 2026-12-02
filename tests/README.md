@@ -41,6 +41,9 @@ npm run test:e2e:build
 
 # Convenience alias that builds and runs the full E2E suite
 npm run test:e2e:all
+
+# Run the local blog scheduler against isolated temporary content
+npm run test:e2e:blog-schedule
 ```
 
 Set `E2E_BASE_URL` to test another site. `PLAYWRIGHT_BASE_URL` remains supported as a compatibility alias.

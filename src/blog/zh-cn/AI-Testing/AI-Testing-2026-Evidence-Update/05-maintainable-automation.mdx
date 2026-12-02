@@ -1,0 +1,97 @@
+---
+title: "如何用 AI 编写更有效、更容易维护的自动化测试？"
+description: "用业务契约、项目上下文、实际执行和独立断言评审 AI 生成的自动化测试，减少无效覆盖与脆弱维护。"
+date: 2026-12-24T09:00:00.000Z
+draft: true
+author: "nao.deng"
+categories: ["AI 测试"]
+tags: ["AI 测试", "测试自动化", "质量工程"]
+series: ["2026 年 AI 软件测试"]
+---
+
+# 如何用 AI 编写更有效、更容易维护的自动化测试？
+
+> 2026 年 AI 软件测试系列 · 自动化测试
+
+## 文章定位
+
+本文面向正在使用 AI 生成单元、API 或端到端测试的 QA 与开发团队。目标是判断生成的测试是否验证了业务行为，以及后续修改是否仍能保持这个意图。
+
+## 导读
+
+测试生成质量取决于上下文和验证方式。只给被测代码，模型可能不知道接口契约、Fixture 或业务边界。把这些材料一并提供，可以作为试点变量，但收益需要在自己的任务上测量。
+
+## 提供项目需要的上下文
+
+生成前先检查仓库测试规范、现有 Fixture、接口契约、依赖和隔离方式。对遗留项目，还要确认运行命令、数据准备和稳定的回归基线。避免把生产数据、机密配置或未授权的代码片段发送到外部服务。
+
+以下代码是说明断言关系的伪代码，辅助函数要由目标项目实现：
+
+~~~python
+first = pay(order_id, idempotency_key)
+second = pay(order_id, idempotency_key)
+
+assert first.payment_id == second.payment_id
+assert len(successful_charges(order_id)) == 1
+assert successful_charges(order_id)[0].amount == expected_amount
+assert get_order(order_id).status == "PAID"
+~~~
+
+这里的预期应来自已确认的幂等契约。还要检查不同请求键、支付失败重试和异步状态。契约测试适合服务边界，单元测试适合业务规则；端到端测试只保留必要的用户旅程。
+
+## 从候选脚本到可维护资产
+
+收到代码后，按固定步骤核验：
+
+| 检查 | 要找的问题 |
+| --- | --- |
+| 静态质量 | 语法、类型、Lint 和项目约定是否通过 |
+| 实际执行 | 运行结果是否与报告一致，失败是否可复现 |
+| 独立预期 | 断言来自契约还是照抄了当前实现 |
+| 负向验证 | 已知缺陷版本是否会让测试失败 |
+| 隔离与稳定性 | 是否过度 Mock、固定等待或共享测试数据 |
+| 维护边界 | 哪些需求、依赖和模型版本变化会触发重评 |
+
+支付接口只返回 HTTP 200 并不足以验证支付。还应检查独立金额预期、账本记录和订单状态。过度 Mock 可能绕开要检查的行为；无条件重试或固定等待也可能掩盖时序缺陷。
+
+把通过评审的测试纳入版本控制，保留关联需求和运行证据。需求、依赖、Skill 或模型变化时，按影响范围重新评估。淘汰重复测试前先确认它没有独立验证另一项业务义务。
+
+## 建立反馈闭环
+
+执行失败后先判断是环境、测试代码还是产品行为导致，再把可靠证据反馈给 AI。不要允许模型通过删除断言、放宽预期或修改生产代码让检查变绿。模型升级时，用固定的一组任务比较输出质量、人工评审、返工和缺陷检出情况。
+
+Playwright 的最佳实践强调可靠定位器、面向用户行为的断言和可诊断的执行结果；Playwright Test Agents 也提供计划、生成和修复测试的工具。使用这些能力仍要按团队自己的业务契约进行验收。[E07] [P02]
+
+## 动手实践
+
+选择一个已经有稳定回归基线的 API。比较两组输入：一组只提供接口代码，另一组再提供契约、Fixture 和依赖。使用相同的审查条件，记录有效测试义务、无效断言、运行结果和评审时间。这个对比是团队试点，不预设上下文检索一定提高质量。
+
+## 结论
+
+可维护的自动化测试需要说明测试意图、独立预期、实际执行证据和适用边界。AI 可以起草代码，团队仍需决定哪些行为值得测量、如何识别错误通过，以及什么时候重新验证测试资产。
+
+## 系列导航
+
+- 上一篇《AI 能做好探索性测试吗？如何让它成为测试伙伴？》: https://inaodeng.com/zh-cn/blog/ai-testing/ai-testing-2026-evidence-update/04-ai-exploratory-testing/
+- 下一篇《2026 年，AI 能解决复杂场景下的 E2E 回归测试了吗？》: https://inaodeng.com/zh-cn/blog/ai-testing/ai-testing-2026-evidence-update/06-complex-e2e-regression/
+
+## 参考资料
+
+研究登记截止日期为 2026 年 11 月 27 日。本篇测试断言和上下文对比为编辑建议；伪代码不可直接运行。Playwright 文档只用于说明对应工具实践。
+
+- E07. Playwright，《Playwright Test Agents》: https://playwright.dev/docs/test-agents
+- P02. Playwright，《Best Practices》: https://playwright.dev/docs/best-practices
+
+## 更多参考
+
+- 网站首页: https://inaodeng.com/zh-cn/
+- 微信公众号“软件测试同学”：扫描下方二维码关注
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA 工作台: https://github.com/naodeng/dsh-qa
+- QA Skills: https://inaodeng.com/zh-cn/qaskills/
+- 测试百科: https://inaodeng.com/zh-cn/wiki/
+- AI 百科: https://inaodeng.com/zh-cn/AIWiki/
+
+<figure>
+  <img src="/images/blog/ai-testing-2026-v1/software-testing-students-wechat-qr.jpg" alt="微信公众号“软件测试同学”的二维码" width="258" height="258" loading="lazy" decoding="async" />
+</figure>

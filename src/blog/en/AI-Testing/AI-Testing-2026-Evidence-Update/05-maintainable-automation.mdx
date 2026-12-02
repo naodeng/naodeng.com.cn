@@ -1,0 +1,92 @@
+---
+title: "How to Write More Effective and Maintainable Automated Tests with AI"
+description: "Review AI-generated automation against business contracts, project context, real execution, and independent assertions to avoid weak coverage and brittle maintenance."
+date: 2026-12-24T09:00:00.000Z
+draft: true
+author: "nao.deng"
+categories: ["AI Testing"]
+tags: ["AI Testing", "Test Automation", "Quality Engineering"]
+series: ["AI Software Testing in 2026"]
+---
+
+# How to Write More Effective and Maintainable Automated Tests with AI
+
+> AI Software Testing in 2026 · Test automation
+
+## Article Positioning
+
+This article is for QA and development teams using AI to generate unit, API, or end-to-end tests. The goal is to determine whether a generated test verifies business behavior and whether future changes will preserve that intent.
+
+## Overview
+
+Test generation depends on context and verification. If the model sees only the code under test, it may not know the API contract, fixtures, or business boundaries. Providing those materials is a useful pilot variable, but any benefit needs to be measured on your own tasks.
+
+## Give the Model Relevant Project Context
+
+Before generating tests, inspect the repository conventions, existing fixtures, API contracts, dependencies, and isolation strategy. For a legacy project, also confirm the run command, data setup, and a stable regression baseline. Do not send production data, secret configuration, or unauthorized code to an external service.
+
+The following pseudocode shows the assertions to consider. The helper functions must be implemented in the target project:
+
+~~~python
+first = pay(order_id, idempotency_key)
+second = pay(order_id, idempotency_key)
+
+assert first.payment_id == second.payment_id
+assert len(successful_charges(order_id)) == 1
+assert successful_charges(order_id)[0].amount == expected_amount
+assert get_order(order_id).status == "PAID"
+~~~
+
+The expectations should come from a confirmed idempotency contract. Also check behavior with different request keys, failed payment retries, and asynchronous state. Contract tests fit service boundaries; unit tests fit business rules. Keep end-to-end tests for user journeys that need them.
+
+## Turn Candidate Scripts into Maintained Assets
+
+Review generated code with a consistent set of checks:
+
+| Check | What to look for |
+| --- | --- |
+| Static quality | Syntax, types, lint, and project conventions |
+| Real execution | Does the observed result match the report, and can a failure be reproduced? |
+| Independent expectations | Do assertions come from a contract or copy the current implementation? |
+| Negative validation | Does a known-defect version make the test fail? |
+| Isolation and stability | Does the test over-mock, wait for fixed delays, or share mutable data? |
+| Maintenance boundaries | Which requirement, dependency, or model changes require reassessment? |
+
+An HTTP 200 response alone does not verify a payment. Check an independent amount expectation, a ledger record, and order state. Excessive mocking can bypass the behavior under test. Unconditional retries and fixed waits can also hide timing defects.
+
+Keep accepted tests in version control with their requirement links and execution evidence. Reassess affected tests when requirements, dependencies, Skills, or models change. Before removing a test as redundant, confirm that it does not cover a separate business obligation.
+
+## Build a Feedback Loop
+
+When execution fails, first classify the cause as environment, test code, or product behavior. Only then give reliable evidence back to AI. Do not let the model make the checks green by deleting assertions, weakening expectations, or editing production code. When upgrading a model, compare it against a fixed set of tasks and record output quality, human review, rework, and fault detection.
+
+Playwright’s best practices cover reliable locators, assertions around user-visible behavior, and diagnosable results. Playwright Test Agents also provide planning, test generation, and repair tools. Those capabilities still need to be accepted against the team’s own business contracts. [E07] [P02]
+
+## Try It
+
+Choose an API with a stable regression baseline. Compare two input sets: one containing only the API code, and another that also includes the contract, fixtures, and dependencies. Use the same review criteria for both. Record valid test obligations, weak assertions, execution results, and review time. This is a team pilot; it does not assume that adding retrieved context will improve quality.
+
+## Summary
+
+A maintainable automated test records its intent, independent expectations, execution evidence, and applicable boundaries. AI can draft code. The team still decides which behavior matters, how to detect a false pass, and when the test asset needs to be checked again.
+
+## Series Navigation
+
+- Previous: “Can AI Be a Useful Partner in Exploratory Testing?”: https://inaodeng.com/en/blog/ai-testing/ai-testing-2026-evidence-update/04-ai-exploratory-testing/
+- Next: “Can AI Solve Complex E2E Regression Testing in 2026?”: https://inaodeng.com/en/blog/ai-testing/ai-testing-2026-evidence-update/06-complex-e2e-regression/
+
+## References
+
+The research register sets a November 27, 2026 cutoff. The assertions and context comparison are editorial recommendations; the pseudocode is not directly executable. Playwright documentation is cited for the relevant tool practices.
+
+- E07. Playwright, “Playwright Test Agents”: https://playwright.dev/docs/test-agents
+- P02. Playwright, “Best Practices”: https://playwright.dev/docs/best-practices
+
+## More Resources
+
+- Website: https://inaodeng.com/en/
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- QA Skills: https://inaodeng.com/en/qaskills/
+- Software Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/

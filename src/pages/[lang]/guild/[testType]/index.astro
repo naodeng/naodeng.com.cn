@@ -54,14 +54,20 @@ const breadcrumbs = [
 ];
 
 const pageTitle = `${testTypeConfig.title} ${isZh ? "指南" : "Guides"}`;
-const metaDescription = testTypeConfig.description;
+const featuredFrameworks = testTypeConfig.frameworks.slice(0, 4).map((framework) => framework.name);
+const metaDescription = isZh
+  ? `${testTypeConfig.description}。本页汇集 ${testTypeConfig.frameworks.length} 个框架的教程，包括${featuredFrameworks.join("、")}。`
+  : `${testTypeConfig.description}. Explore tutorials for ${testTypeConfig.frameworks.length} frameworks, including ${featuredFrameworks.join(", ")}.`;
+const completeMetaDescription = metaDescription.length < 70
+  ? `${metaDescription}教程涵盖定位器、等待策略、网络控制与 CI 集成。`
+  : metaDescription;
 const siteOrigin = Astro.site?.toString().replace(/\/$/, "") || "https://inaodeng.com";
 const testTypeUrl = `${siteOrigin}/${locale}/guild/${testType}/`;
 const collectionSchema = {
   "@context": "https://schema.org",
   "@type": "CollectionPage",
   name: pageTitle,
-  description: metaDescription,
+  description: completeMetaDescription,
   url: testTypeUrl,
   inLanguage: isZh ? "zh-CN" : "en",
 };
@@ -81,7 +87,7 @@ const itemListSchema = {
 
 <Base
   title={pageTitle}
-  description={metaDescription}
+  description={completeMetaDescription}
   extraStructuredData={[collectionSchema, itemListSchema]}
 >
   <Breadcrumb items={breadcrumbs} />

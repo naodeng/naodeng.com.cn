@@ -1,0 +1,90 @@
+---
+title: "Which AI Testing Use Cases Work Today, and Which Still Need Exploration?"
+description: "Choose AI testing pilots by task risk, reversibility, and the cost of independent verification; separate assisted analysis from high-risk autonomous action."
+date: 2026-12-22T09:00:00.000Z
+draft: true
+author: "nao.deng"
+categories: ["AI Testing"]
+tags: ["AI Testing", "Test Strategy"]
+series: ["AI Software Testing in 2026"]
+---
+
+# Which AI Testing Use Cases Work Today, and Which Still Need Exploration?
+
+> AI Software Testing in 2026 · Choosing use cases
+
+## Article Positioning
+
+This article is for QA and engineering leaders choosing an AI testing pilot, evaluating a tool, or revisiting an automation strategy. The task groupings below are editorial recommendations, not an industry maturity survey.
+
+## Overview
+
+Choose a task by asking whether it is frequent, whether a mistake can be reversed, and whether an independent source can verify the result. Low-risk tasks with clear checks are usually easier to pilot. Payments, permissions, and production operations need tighter controls.
+
+## Choose Tasks by Risk
+
+| Task | A reasonable starting point | Verification to retain |
+| --- | --- | --- |
+| Requirement analysis, risk lists, synthetic data | A low-risk pilot | Check against source text, business rules, and schemas |
+| Unit, API, and contract tests | A controlled pilot | Execute the tests; check independent expectations and negative cases |
+| Performance, security, accessibility, and mobile testing | A project with a bounded scope | Use specialized tools, a suitable environment, and relevant expertise |
+| Cross-system autonomous execution | Exploration in an isolated environment | Review business state, ledgers, events, and permissions |
+| Production releases, money movement, or permission changes | Restrict automated execution | Require an accountable approver, an audit record, and a rollback plan |
+
+AI can help draft a load model, organize security scan findings, identify candidate page-semantic issues, or list device combinations. These are candidate analyses. Actual load tests with tools such as k6 or JMeter, authorized security checks, keyboard and assistive-technology reviews, and permission or lifecycle behavior on real devices still need appropriate tools and environments.
+
+## Keep Regression Selection in Shadow Mode
+
+Regression strategy includes several different tasks:
+
+- **Selection:** decide which tests to run for a change.
+- **Prioritization:** decide what should run first.
+- **Minimization:** identify test assets that may be redundant.
+- **Impact analysis:** trace a change to affected code, services, and business obligations.
+
+Let AI recommend a list while the current full or mandatory core regression still runs. Record tests that were not recommended but later found a defect, incorrect recommendations, and human changes. Only consider reducing execution after several iterations show no missed critical obligations. Do not cut core regression first and ask the model to explain the gaps afterward.
+
+## Evaluate a Tool or Procurement POC
+
+Assess each candidate task across four dimensions:
+
+| Dimension | Question |
+| --- | --- |
+| Risk | Could a wrong decision affect money, access, privacy, or a critical release? |
+| Reversibility | Can an error be safely undone or retried? |
+| Context | Can the model access current requirements, code, and data that it is authorized to use? |
+| Verification | Is there an independent contract, state, tool, or accountable person that can check the result? |
+
+A POC should cover real but isolated data, approvals across roles, asynchronous state, failure recovery, cost, and exportable execution evidence. A login demo shows that one visible path can run. It does not establish that the team workflow, permissions, or recovery behavior are adequate. If deterministic rules already solve the problem, the model does not need to be in the critical path.
+
+A 2026 model-based testing study compared LLM-generated test paths with GraphWalker’s built-in algorithms across four models of increasing complexity, including web and hardware applications. Its abstract reports potential to shorten test paths and steps. It does not guarantee enterprise deployment results or general testing gains. [E04]
+
+## Try It
+
+Give AI a change description, a test list, a dependency map, and the tests that must always run. Ask for suggested test IDs, reasons, excluded tests, and unknown impacts. Then compare the recommendation against the complete regression result. The pass condition is that no specified critical obligation was missed, not that the list is shorter.
+
+## Summary
+
+Start with frequent, low-risk work whose result can be checked independently. Keep people involved when the result cannot be verified automatically. Before expanding automation around an irreversible action, establish that permissions, recovery, and audit records are adequate.
+
+## Series Navigation
+
+- Previous: “How Are Testers Using AI in 2026? A Practical Look Beyond Test Generation”: https://inaodeng.com/en/blog/ai-testing/ai-testing-2026-evidence-update/01-how-testers-use-ai/
+- Next: “AI Generated 100 Test Cases. How Do You Know They Are Useful?”: https://inaodeng.com/en/blog/ai-testing/ai-testing-2026-evidence-update/03-evaluating-test-cases/
+
+## References
+
+The research register sets a November 27, 2026 cutoff. The task groupings, POC checklist, and exercise are editorial recommendations. The model-based testing findings apply to the models and tasks described in the paper.
+
+- E04. Hafize Sanli, Onur Kilincceker, and Cihat Cetinkaya, “An Empirical Evaluation of Using Large Language Models for Automated Model-Based Test Generation,” arXiv preprint, submitted August 27, 2026; abstract describes test-path research on four web and hardware models: https://arxiv.org/abs/2608.27094
+- W3C, “Web Content Accessibility Guidelines (WCAG) 2.2”: https://www.w3.org/TR/WCAG22/
+- Playwright, “Best Practices”: https://playwright.dev/docs/best-practices
+
+## More Resources
+
+- Website: https://inaodeng.com/en/
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- QA Skills: https://inaodeng.com/en/qaskills/
+- Software Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/

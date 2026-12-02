@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="1020" viewBox="0 0 720 1020" role="img" aria-labelledby="title desc">
+<title id="title">订单支付的跨系统核验</title><desc id="desc">移动端示意图：页面、订单、沙箱支付和支付回调之后，分别核验订单状态、独立账本、库存与事件。</desc>
+<defs><marker id="arrow" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#3978b7"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<style>
+.title{font:700 40px Inter,'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#14283f}
+.label{font:34px Inter,'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#203750}
+.small{font:27px Inter,'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#52677e}
+.node{fill:#eef4f8;stroke:#35536f;stroke-width:3}
+.arrow{fill:none;stroke:#3978b7;stroke-width:4;marker-end:url(#arrow)}
+</style>
+<text class="title" x="36" y="62">订单支付的跨系统核验</text>
+<path class="arrow" d="M360 208 V250"/><path class="arrow" d="M360 350 V392"/><path class="arrow" d="M360 492 V534"/><path d="M360 634 V688 M120 688 H600" fill="none" stroke="#3978b7" stroke-width="4"/><path class="arrow" d="M120 688 V736"/><path class="arrow" d="M360 688 V736"/><path class="arrow" d="M600 688 V736"/>
+<rect class="node" x="170" y="118" width="380" height="90" rx="20"/><text class="label" x="360" y="174" text-anchor="middle">页面</text>
+<rect class="node" x="170" y="260" width="380" height="90" rx="20"/><text class="label" x="360" y="316" text-anchor="middle">订单</text>
+<rect class="node" x="170" y="402" width="380" height="90" rx="20"/><text class="label" x="360" y="458" text-anchor="middle">沙箱支付</text>
+<rect class="node" x="170" y="544" width="380" height="90" rx="20"/><text class="label" x="360" y="600" text-anchor="middle">支付回调</text>
+<rect class="node" x="20" y="740" width="200" height="160" rx="20"/><text class="label" x="120" y="805" text-anchor="middle"><tspan x="120" dy="0">订单状态</tspan><tspan x="120" dy="40">核查</tspan></text>
+<rect class="node" x="260" y="740" width="200" height="160" rx="20"/><text class="label" x="360" y="805" text-anchor="middle"><tspan x="360" dy="0">独立账本</tspan><tspan x="360" dy="40">核查</tspan></text>
+<rect class="node" x="500" y="740" width="200" height="160" rx="20"/><text class="label" x="600" y="805" text-anchor="middle"><tspan x="600" dy="0">库存与</tspan><tspan x="600" dy="40">事件核查</tspan></text>
+<text class="small" x="36" y="980">教学示意。实际规则和证据来源由项目确认。</text>
+</svg>

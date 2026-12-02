@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+<title id="title">测试设计总耗时（模拟，分钟）</title><desc id="desc">Simulated testing design time in minutes for manual work, a general prompt, and a standard Skill, assuming equal quality.</desc>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3978b7"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<style>
+.title{font:700 42px Inter,'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#14283f}
+.label{font:34px Inter,'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#203750}
+.small{font:30px Inter,'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#52677e}
+.value{font:700 34px Inter,'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#14283f}
+.bar{fill:#3978b7}.track{fill:#dfe8f0}
+.node{fill:#eef4f8;stroke:#35536f;stroke-width:3}
+.arrow{fill:none;stroke:#3978b7;stroke-width:4;marker-end:url(#arrow)}
+</style>
+<text class="title" x="48" y="66">测试设计总耗时（模拟，分钟）</text><text class="label" x="48" y="204" font-size="34">人工</text><rect class="track" x="390" y="175" width="660" height="35" rx="7"/><rect class="bar" x="390" y="175" width="660" height="35" rx="7"/><text class="value" x="1066" y="204" font-size="32">120 分钟</text><text class="label" x="48" y="324" font-size="34">普通 Prompt</text><rect class="track" x="390" y="295" width="660" height="35" rx="7"/><rect class="bar" x="390" y="295" width="632.5" height="35" rx="7"/><text class="value" x="1038.5" y="324" font-size="32">115 分钟</text><text class="label" x="48" y="444" font-size="34">标准 Skill</text><rect class="track" x="390" y="415" width="660" height="35" rx="7"/><rect class="bar" x="390" y="415" width="302.5" height="35" rx="7"/><text class="value" x="708.5" y="444" font-size="32">55 分钟</text><text class="small" x="48" y="594" font-size="30">模拟数据，假设质量验收相同；不代表实测收益。</text>
+</svg>

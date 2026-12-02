@@ -27,7 +27,14 @@ const slug = entry.data.slug;
 const basePath = `/${locale}/ai-native-qa-weekly`;
 const weeklyTitle = isZh ? "AI-Native QA 周刊" : "AI-Native QA Weekly";
 const pageTitle = entry.data.title;
-const metaDescription = entry.data.description;
+const body = typeof entry.body === "string" ? entry.body : "";
+const issueHeadlines = body.match(/^##\s+\d+\.\s+(.+)$/gm)?.map((line) => line.replace(/^##\s+\d+\.\s+/, "").trim()) ?? [];
+const rawMetaDescription = entry.data.description.length >= 70 || issueHeadlines.length === 0
+  ? entry.data.description
+  : `${entry.data.description} ${isZh ? "本期重点条目包括：" : "Featured story: "}${issueHeadlines[0]}`;
+const metaDescription = rawMetaDescription.length > 155
+  ? `${rawMetaDescription.slice(0, 154).trimEnd()}…`
+  : rawMetaDescription;
 const homeName = (typeof NAV_HOME === "string" ? NAV_HOME : NAV_HOME[locale]) ?? "Home";
 const localizedEntries = sortAiQaWeeklyEntries(allEntries.filter((item) => item.data.lang === locale));
 const sidebarSections = buildAiQaWeeklySidebar(localizedEntries, locale);
@@ -56,7 +63,6 @@ function parseHeadings(body: string): { depth: number; slug: string; text: strin
     });
 }
 
-const body = typeof entry.body === "string" ? entry.body : "";
 const headings = renderedHeadings.length > 0 ? renderedHeadings : parseHeadings(body);
 const tocHeadings = headings.map((heading) => {
   if (heading.depth !== 2) return heading;

@@ -15,12 +15,12 @@ describe("dsh-qa site data", () => {
     expect(site.features).toHaveLength(4);
     expect(site.showcase).toHaveLength(6);
     expect(site.showcase.map((item) => item.image)).toEqual([
-      "/images/projects/dsh-qa/home.webp",
-      "/images/projects/dsh-qa/board.webp",
-      "/images/projects/dsh-qa/project-detail.webp",
-      "/images/projects/dsh-qa/calendar.webp",
-      "/images/projects/dsh-qa/test-mode.webp",
-      "/images/projects/dsh-qa/skills.webp",
+      "/images/projects/dsh-qa/home.webp?v=0.8.0",
+      "/images/projects/dsh-qa/board.webp?v=0.8.0",
+      "/images/projects/dsh-qa/project-detail.webp?v=0.8.0",
+      "/images/projects/dsh-qa/calendar.webp?v=0.8.0",
+      "/images/projects/dsh-qa/test-mode.webp?v=0.8.0",
+      "/images/projects/dsh-qa/skills.webp?v=0.8.0",
     ]);
     expect(site.showcase.map(({ width, height }) => [width, height])).toEqual(
       Array.from({ length: 6 }, () => [1472, 1000]),

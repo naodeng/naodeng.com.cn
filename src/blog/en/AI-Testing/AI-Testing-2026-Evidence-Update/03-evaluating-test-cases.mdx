@@ -1,0 +1,83 @@
+---
+title: "AI Generated 100 Test Cases. How Do You Know They Are Useful?"
+description: "Map test cases to confirmed business obligations, separate design, execution, and effective verification coverage, and keep unknown requirements out of the quality claim."
+date: 2026-12-22T09:00:00.000Z
+draft: true
+author: "nao.deng"
+categories: ["AI Testing"]
+tags: ["AI Testing", "Test Design", "Quality Engineering"]
+series: ["AI Software Testing in 2026"]
+---
+
+# AI Generated 100 Test Cases. How Do You Know They Are Useful?
+
+> AI Software Testing in 2026 · Test design
+
+## Article Positioning
+
+This article is for QA practitioners, developers, and test architects using AI to draft test cases or code. A coupon rule illustrates how to derive test obligations from a business contract and identify the evidence a test suite provides.
+
+## Overview
+
+The number of cases does not tell you whether important rules are checked. Map confirmed business obligations to test design, execution, and independent evidence. Keep unknown requirements separate.
+
+## Derive Test Obligations from a Business Contract
+
+Suppose the rule is: “Orders of at least $100 receive a $20 discount, and each account may use the coupon once.” Work in cents, then identify the obligations to verify:
+
+| Obligation | Method | Input or state | Independent expectation |
+| --- | --- | --- | --- |
+| Discount threshold | Boundary values | 9,999 / 10,000 / 10,001 cents | No discount / $20 off / $20 off |
+| Discount amount | Equivalence class | Eligible order | Final amount matches the contract |
+| One use per account | State transition | Use once, then try again | The second request is rejected |
+| Return after cancellation | Decision table | Cancelled, not shipped | Add an expectation only after the rule is confirmed |
+| Concurrent use | Concurrency test | Two simultaneous requests from one account | Assert one success only if the contract says so |
+
+Whether a coupon returns after cancellation, and how concurrent requests are ordered, cannot be inferred from the current implementation or an AI response. Confirm those rules with the product owner before adding them to acceptance criteria.
+
+## Separate Design, Execution, and Effective Verification
+
+Design coverage asks whether a test was created for each obligation. Execution coverage asks whether the relevant test actually ran. Effective verification coverage asks whether the result had an independent expectation and sufficient evidence.
+
+<figure>
+  <img src="/images/blog/ai-testing-2026-v1/03-coverage-en.svg" alt="In a simulated set of 20 confirmed test obligations, 18 have test designs, 15 were executed, and 12 have effective verification evidence" width="1200" height="630" loading="lazy" decoding="async" />
+  <figcaption>Simulated example: 20 confirmed obligations, 18 with a design, 15 executed, and 12 with effective evidence. Coverage figures alone do not prove that the product is correct.</figcaption>
+</figure>
+
+With 20 confirmed and applicable obligations as the denominator, the example yields 18/20, 15/20, and 12/20. Keep open questions out of the denominator; when there are no applicable obligations, report N/A. A test that finds a real defect can still provide valid test evidence, while the decision to release the product is separate.
+
+## Make AI Output Reviewable
+
+Instead of asking for “100 test cases,” ask for a requirement ID, obligation ID, method, preconditions, data, steps, expected result, source of the expectation, and open risks for each candidate. Then check for missing obligations, invented expectations, and redundant steps or data.
+
+“100 tests cover 8 obligations” and “35 tests cover 18 obligations” can illustrate a comparison, but they do not show that fewer tests are always better. Different data may exercise different boundaries, and one obligation may need several tests. Define the denominator for duplicate rate, review acceptance rate, and effective verification coverage. Report N/A when there is no evaluable sample.
+
+A preprint study of implementation-first test generation reported lower fault detection when tests were generated from faulty code than when tests were generated independently (14% versus 25%) in its tasks. This supports keeping specifications and expected results independent, but it does not predict the outcome for every test framework or team. [E05]
+
+## Try It
+
+Write an obligation list for a coupon rule, then ask AI to draft candidate tests. For each case, record whether the obligation is confirmed, the expectation has a source, the data reaches the boundary, the test ran, and the result has evidence. Keep unresolved rules open instead of treating an AI assumption as a requirement.
+
+## Summary
+
+A useful test asset identifies the confirmed obligation it checks, the source of its expected result, and the evidence from execution. Test count and code coverage can help, but neither replaces that traceability.
+
+## Series Navigation
+
+- Previous: “Which AI Testing Use Cases Work Today, and Which Still Need Exploration?”: https://inaodeng.com/en/blog/ai-testing/ai-testing-2026-evidence-update/02-ai-testing-applicability/
+- Next: “Can AI Be a Useful Partner in Exploratory Testing?”: https://inaodeng.com/en/blog/ai-testing/ai-testing-2026-evidence-update/04-ai-exploratory-testing/
+
+## References
+
+The research register sets a November 27, 2026 cutoff. The coupon rule, obligations, and coverage figures are teaching examples. E05 is a preprint, and its result applies to the generation workflows studied.
+
+- E05. Michael Konstantinou, Florian Tambon, and Mike Papadakis, “On the risk of coding before testing: An empirical study on LLM-based test generation workflow,” arXiv preprint, July 6, 2026; the abstract reports a difference between independent test generation and generating tests after implementation: https://arxiv.org/abs/2607.05139
+
+## More Resources
+
+- Website: https://inaodeng.com/en/
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- QA Skills: https://inaodeng.com/en/qaskills/
+- Software Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+<title id="title">2026 年 AI 测试应用场景</title><desc id="desc">Applause 2026 functional testing survey results for AI testing use cases, with multiple selections allowed.</desc>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3978b7"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<style>
+.title{font:700 42px Inter,'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#14283f}
+.label{font:34px Inter,'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#203750}
+.small{font:30px Inter,'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#52677e}
+.value{font:700 34px Inter,'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#14283f}
+.bar{fill:#3978b7}.track{fill:#dfe8f0}
+.node{fill:#eef4f8;stroke:#35536f;stroke-width:3}
+.arrow{fill:none;stroke:#3978b7;stroke-width:4;marker-end:url(#arrow)}
+</style>
+<text class="title" x="48" y="66">2026 年 AI 测试应用场景</text><text class="label" x="48" y="164" font-size="34">创建测试用例</text><rect class="track" x="500" y="135" width="420" height="35" rx="7"/><rect class="bar" x="500" y="135" width="390.6" height="35" rx="7"/><text class="value" x="906.6" y="164" font-size="32">65.1%</text><text class="label" x="48" y="247" font-size="34">编写自动化脚本</text><rect class="track" x="500" y="218" width="420" height="35" rx="7"/><rect class="bar" x="500" y="218" width="374.4" height="35" rx="7"/><text class="value" x="890.4" y="247" font-size="32">62.4%</text><text class="label" x="48" y="330" font-size="34">识别覆盖缺口</text><rect class="track" x="500" y="301" width="420" height="35" rx="7"/><rect class="bar" x="500" y="301" width="290.0" height="35" rx="7"/><text class="value" x="806.0" y="330" font-size="32">48.4%</text><text class="label" x="48" y="413" font-size="34">分析测试结果</text><rect class="track" x="500" y="384" width="420" height="35" rx="7"/><rect class="bar" x="500" y="384" width="261.0" height="35" rx="7"/><text class="value" x="777.0" y="413" font-size="32">43.5%</text><text class="label" x="48" y="496" font-size="34">自主执行与调整</text><rect class="track" x="500" y="467" width="420" height="35" rx="7"/><rect class="bar" x="500" y="467" width="219.8" height="35" rx="7"/><text class="value" x="735.8" y="496" font-size="32">36.6%</text><text class="small" x="48" y="594" font-size="30">来源：Applause 2026 功能测试报告 · n=186 · 多选题</text>
+</svg>

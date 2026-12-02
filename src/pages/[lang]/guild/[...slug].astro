@@ -22,6 +22,7 @@ import { readingTime } from "@/utils/readingTime";
 import { filterPublishedBlogPosts } from "@/utils/blogPublication";
 import type { Lang } from "@/i18n";
 import TrackingEvents from "@/components/TrackingEvents.astro";
+import { buildContentMetaDescription } from "@/utils/seoDescription.mjs";
 
 export async function getStaticPaths() {
   const entries = await getCollection("guild");
@@ -118,9 +119,10 @@ const isDuplicateBlogDescription = blogDescriptionKeys.has(metaDescriptionKey(so
 const guideContext = locale === "zh-cn"
   ? `${frameworkConfig.name} ${testTypeConfig.title}教程：`
   : `${frameworkConfig.name} ${testTypeConfig.title} tutorial: `;
-const metaDescription = isDuplicateBlogDescription
+const contextualDescription = isDuplicateBlogDescription
   ? `${guideContext}${sourceDescription}`
   : sourceDescription;
+const metaDescription = buildContentMetaDescription({ description: contextualDescription, content: entry.body ?? "" });
 
 // 结构化数据
 const siteOrigin = Astro.site?.toString().replace(/\/$/, "") || "https://inaodeng.com";

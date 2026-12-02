@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="1020" viewBox="0 0 720 1020" role="img" aria-labelledby="title desc">
+<title id="title">Cross-System Order Checks</title><desc id="desc">A mobile-friendly teaching diagram: page, order, sandbox payment, and callback lead to separate checks for order state, ledger, inventory, and events.</desc>
+<defs><marker id="arrow" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#3978b7"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<style>
+.title{font:700 38px Inter,'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#14283f}
+.label{font:32px Inter,'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#203750}
+.evidence{font:28px Inter,'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#203750}
+.small{font:24px Inter,'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#52677e}
+.node{fill:#eef4f8;stroke:#35536f;stroke-width:3}
+.arrow{fill:none;stroke:#3978b7;stroke-width:4;marker-end:url(#arrow)}
+</style>
+<text class="title" x="36" y="62">Cross-System Order Checks</text>
+<path class="arrow" d="M360 208 V250"/><path class="arrow" d="M360 350 V392"/><path class="arrow" d="M360 492 V534"/><path d="M360 634 V688 M120 688 H600" fill="none" stroke="#3978b7" stroke-width="4"/><path class="arrow" d="M120 688 V736"/><path class="arrow" d="M360 688 V736"/><path class="arrow" d="M600 688 V736"/>
+<rect class="node" x="170" y="118" width="380" height="90" rx="20"/><text class="label" x="360" y="174" text-anchor="middle">Page</text>
+<rect class="node" x="170" y="260" width="380" height="90" rx="20"/><text class="label" x="360" y="316" text-anchor="middle">Order</text>
+<rect class="node" x="170" y="402" width="380" height="90" rx="20"/><text class="label" x="360" y="458" text-anchor="middle">Sandbox payment</text>
+<rect class="node" x="170" y="544" width="380" height="90" rx="20"/><text class="label" x="360" y="600" text-anchor="middle">Payment callback</text>
+<rect class="node" x="20" y="740" width="200" height="160" rx="20"/><text class="evidence" x="120" y="805" text-anchor="middle"><tspan x="120" dy="0">Order state</tspan><tspan x="120" dy="40">check</tspan></text>
+<rect class="node" x="260" y="740" width="200" height="160" rx="20"/><text class="evidence" x="360" y="805" text-anchor="middle"><tspan x="360" dy="0">Independent</tspan><tspan x="360" dy="40">ledger check</tspan></text>
+<rect class="node" x="500" y="740" width="200" height="160" rx="20"/><text class="evidence" x="600" y="805" text-anchor="middle"><tspan x="600" dy="0">Inventory</tspan><tspan x="600" dy="40">and events</tspan></text>
+<text class="small" x="36" y="980">Teaching diagram; confirm actual system rules.</text>
+</svg>
