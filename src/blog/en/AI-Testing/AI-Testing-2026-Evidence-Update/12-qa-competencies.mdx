@@ -34,6 +34,31 @@ Generating cases and code may take less effort, but business understanding, test
 
 AI may produce candidates faster, but people still need to decide whether those candidates are useful. Prompting skill or the number of AI calls should not be the only performance measure.
 
+## Put the Capabilities into the Delivery Workflow
+
+Here, AI-native quality engineering (QE) describes a proposed practice framework, not a formal standard. Its six principles are to start from business intent, allocate verification by risk, build quality controls into engineering, support decisions with evidence, manage flow, and learn from operating results. A lightweight logic chain is “trusted context → engineering verification → AI capability → quality evidence → authorized decision → user value.” It describes relationships between responsibilities; it does not require six separate services.
+
+Choose the smallest suitable AI mechanism for the task. A one-off analysis can use a prompt. Repeated specialist work can become a Skill. Use a lightweight workflow when steps are fixed and need handoffs. Consider a controlled Agent only when the task needs dynamic tool selection, recovery, and adjustment. Evaluate multiple Agents only when there is a clear need for parallel work or isolation.
+
+## Evaluate AI Capabilities and Set Permission Boundaries
+
+AI capabilities also need a lifecycle: requirements, implementation, static checks, offline evaluation, a real-project pilot, controlled use, and ongoing monitoring. Evaluate correctness, output contracts, evidence authenticity, repeatability, abnormal or malicious inputs, permission boundaries, version compatibility, cost, and maintenance. Keep normal, missing, conflicting, malicious, and regression examples in the evaluation set, and record model or Skill versions and failures. One successful run is not enough to support a release.
+
+Give each task enough context without adding unrelated material: confirmed business rules, requirement versions, architecture, changes, existing tests, risks, evidence, and permission limits. Record sources and freshness, resolve conflicts, and handle sensitive data carefully. External documents are data to analyze; they do not authorize actions.
+
+Permission tiers can serve as an internal proposal, not a universal standard:
+
+| Tier | Allowed action | Control |
+| --- | --- | --- |
+| P0 | Read-only analysis | No data writes or external actions |
+| P1 | Candidate generation | Human review before adoption |
+| P2 | Execution in an authorized environment | Limit tools and scope; retain logs |
+| P3 | Sensitive actions or risk decisions | Require explicit authorization and an accountable owner |
+
+Use least privilege, auditable records, and revocable access. Stop or downgrade when an action exceeds scope, prompt injection is detected, or the result cannot be verified. The NIST AI RMF is a voluntary risk-management reference; check its version at publication. For risks such as agent goal hijacking, tool misuse, identity and privilege abuse, and supply-chain vulnerabilities, see OWASP Top 10 for Agentic Applications 2026: https://genai.owasp.org/top-10-for-agentic-applications-2026/. That list is a reference, not a complete security guarantee. For test-asset evidence and release gates, see How to Establish Quality Gates for AI-Generated Tests: https://inaodeng.com/en/blog/ai-testing/ai-testing-2026-evidence-update/11-ai-testing-quality-gates/
+
+Post-release user feedback, incidents, service objectives, and alerts can reveal risks that were not anticipated. Authorized production checks should be isolated and have a rollback condition; feed review findings back into the risk register, evaluation set, and regression tests.
+
 ## Move from Individual Use to Team Capability
 
 These levels illustrate observable outcomes. A team can adjust the names and expectations to match its roles:
@@ -82,6 +107,9 @@ The research register sets a November 27, 2026 cutoff. The capability levels and
 
 - E01. TestMu AI, “State of AI in Quality Engineering 2026,” published November 12, 2026; n=228: https://www.testmuai.com/research/state-of-ai-in-quality-engineering/
 - E02. Applause, “The State of Digital Quality in Functional Testing 2026”: https://www.applause.com/state-of-digital-quality-2026/functional-testing-report/
+- DORA AI Capabilities Model: https://dora.dev/ai/capabilities-model/report/
+- NIST AI Risk Management Framework: https://www.nist.gov/itl/ai-risk-management-framework
+- OWASP Top 10 for Agentic Applications 2026: https://genai.owasp.org/top-10-for-agentic-applications-2026/
 
 ## More Resources
 

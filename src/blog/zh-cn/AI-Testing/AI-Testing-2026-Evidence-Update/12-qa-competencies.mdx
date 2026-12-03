@@ -34,6 +34,31 @@ series: ["2026 年 AI 软件测试"]
 
 AI 可以让候选输出更快出现，但没有取消判断这些输出是否有用的工作。不要把提示词熟练度或 AI 使用次数作为单一绩效指标。
 
+## 把能力放进交付流程
+
+本文把 AI Native QE 作为一套实践框架来讨论，不把它当成正式标准。六项原则是：以业务意图为起点、按风险分配验证、把质量控制嵌入工程、用证据支持判断、关注工作流动，并根据运行结果持续学习。一个轻量逻辑链可以是“可信上下文 → 工程验证 → AI 能力 → 质量证据 → 授权决策 → 用户价值”；它描述责任之间的关系，不要求团队建设六个独立服务。
+
+按任务选择最小合适的 AI 方式：一次性分析可以用 Prompt；重复的专业工作可沉淀为 Skill；步骤固定、需要交接时使用轻量工作流；只有确实需要动态选工具、恢复和调整时才考虑受控 Agent；只有存在明确并行或隔离需求时再评估多 Agent。
+
+## 评估 AI 能力并设定权限
+
+AI 能力也需要经历需求、实现、静态检查、离线 Eval、真实项目试点、受控使用和持续监测。Eval 应检查正确性、输出契约、证据真实性、重复运行稳定性、异常或恶意输入、权限边界、版本兼容、费用和维护成本。数据集中保留正常、缺失、冲突、恶意及回归样本，并记录模型或 Skill 版本和失败情况；一次成功运行不足以支持上线。
+
+为每项任务准备足够但不过量的上下文，包括已确认的业务规则、需求版本、架构、变更、现有测试、风险、证据和权限限制。记录来源和更新时间，处理冲突与敏感数据；外部文档是待分析的数据，不是执行操作的授权。
+
+权限分级可作为团队内部建议，而不是通用标准：
+
+| 级别 | 可做什么 | 控制要求 |
+| --- | --- | --- |
+| P0 | 只读分析 | 不写入数据或触发外部操作 |
+| P1 | 生成候选 | 人工审核后才采纳 |
+| P2 | 在授权环境执行 | 限定工具、范围并保留日志 |
+| P3 | 敏感操作或风险决策 | 需要明确授权和责任人 |
+
+保持最小权限、可审计记录和可撤销授权。超出范围、遇到提示注入或无法核实结果时，应停止或降级。NIST AI RMF 提供自愿采用的风险管理参考；采用前应核对发布时的版本。Agent 的目标劫持、工具误用、身份权限和供应链风险可参考 OWASP Top 10 for Agentic Applications 2026: https://genai.owasp.org/top-10-for-agentic-applications-2026/，但该清单不构成完整安全保证。测试资产证据和发布门禁的具体做法见 How to Establish Quality Gates for AI-Generated Tests: https://inaodeng.com/zh-cn/blog/ai-testing/ai-testing-2026-evidence-update/11-ai-testing-quality-gates/
+
+发布后的用户反馈、事故、服务目标和告警也能暴露未知风险。经过授权的生产检查应保持隔离并具备回退条件；复盘结果回写到风险登记、Eval 样本和回归测试。
+
 ## 从个人使用到团队能力
 
 以下层级仅用于讨论可观察成果，团队可按职责调整名称和要求：
@@ -82,6 +107,9 @@ AI 时代的 QA 仍需要扎实的测试基础，并增加对生成工具、质�
 
 - E01. TestMu AI，《State of AI in Quality Engineering 2026》，2026-11-12 发布；n=228: https://www.testmuai.com/research/state-of-ai-in-quality-engineering/
 - E02. Applause，《The State of Digital Quality in Functional Testing 2026》: https://www.applause.com/state-of-digital-quality-2026/functional-testing-report/
+- DORA AI Capabilities Model: https://dora.dev/ai/capabilities-model/report/
+- NIST AI Risk Management Framework: https://www.nist.gov/itl/ai-risk-management-framework
+- OWASP Top 10 for Agentic Applications 2026: https://genai.owasp.org/top-10-for-agentic-applications-2026/
 
 ## 更多参考
 
