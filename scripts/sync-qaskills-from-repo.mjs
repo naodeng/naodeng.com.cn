@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Sync src/content/qaskills/{zh-cn,en} from naodeng/awesome-qa-skills.
+ * Sync QA Skill content and optimized avatars from naodeng/awesome-qa-skills.
+ * Pass --avatars-only to refresh the images without rewriting Skill content.
  * Heading map MUST stay aligned with src/utils/qaskillsSections.ts.
  */
 import {
@@ -18,6 +19,7 @@ import { join, dirname } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
+import sharp from "sharp";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
@@ -26,6 +28,7 @@ const OUT = {
   en: join(ROOT, "src/content/qaskills/en"),
 };
 const CATALOG_OUT = join(ROOT, "src/data/qaskillsCatalog.ts");
+const AVATAR_OUT = join(ROOT, "public/images/qaskills/avatars");
 const TOOLS = ["codex", "cursor", "claudecode", "kiro", "opencode", "trae"];
 const REPO_URL = "https://github.com/naodeng/awesome-qa-skills.git";
 
@@ -80,10 +83,11 @@ const SECTION_LABELS = {
 };
 
 function parseArgs(argv) {
-  const opts = { repoDir: "", failOnLangMismatch: false };
+  const opts = { repoDir: "", failOnLangMismatch: false, avatarsOnly: false };
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === "--repo-dir") opts.repoDir = argv[++i] || "";
     else if (argv[i] === "--fail-on-lang-mismatch") opts.failOnLangMismatch = true;
+    else if (argv[i] === "--avatars-only") opts.avatarsOnly = true;
   }
   return opts;
 }
@@ -360,6 +364,28 @@ function ensureRepo(repoDir) {
   return { path: dir, cleanup: true };
 }
 
+async function syncAvatars(repoRoot, { required = false } = {}) {
+  const v2SourceDir = join(repoRoot, "assets/employees/avatars-v2");
+  const legacySourceDir = join(repoRoot, "assets/employees/avatars");
+  const sourceDir = existsSync(v2SourceDir) ? v2SourceDir : legacySourceDir;
+  if (!existsSync(sourceDir)) {
+    if (required) throw new Error(`Skill avatar directory not found: ${sourceDir}`);
+    return 0;
+  }
+
+  const avatarFiles = readdirSync(sourceDir).filter((file) => file.endsWith(".png")).sort();
+  console.log(`[qaskills:sync] avatar source=${sourceDir === v2SourceDir ? "avatars-v2" : "avatars"}`);
+  mkdirSync(AVATAR_OUT, { recursive: true });
+  for (const file of avatarFiles) {
+    const slug = file.replace(/\.png$/, "");
+    await sharp(join(sourceDir, file))
+      .resize(192, 192, { fit: "cover" })
+      .webp({ quality: 82, effort: 5 })
+      .toFile(join(AVATAR_OUT, `${slug}.webp`));
+  }
+  return avatarFiles.length;
+}
+
 function replaceLangDir(outDir, generatedDir) {
   mkdirSync(outDir, { recursive: true });
   const keep = new Set(["README.md"]);
@@ -422,12 +448,17 @@ function syncLang(repoRoot, repoLang, siteKey, syncedAt) {
   };
 }
 
-function main() {
+async function main() {
   const opts = parseArgs(process.argv.slice(2));
   const syncedAt = new Date().toISOString().slice(0, 10);
   let repo;
   try {
     repo = ensureRepo(opts.repoDir);
+    const avatarCount = await syncAvatars(repo.path, { required: opts.avatarsOnly });
+    if (opts.avatarsOnly) {
+      console.log(`[qaskills:sync] synced ${avatarCount} Skill avatars`);
+      return;
+    }
     const zh = syncLang(repo.path, "zh", "zh", syncedAt);
     const en = syncLang(repo.path, "en", "en", syncedAt);
     const zhReadme = readFileSync(join(repo.path, "README.md"), "utf8");
@@ -446,11 +477,11 @@ function main() {
     }
 
     console.log(
-      `[qaskills:sync] synced ${zh.count} zh / ${en.count} en, hasEvals=${zh.evalsCount}/${en.evalsCount}, removed orphans zh=${JSON.stringify(zh.removed)} en=${JSON.stringify(en.removed)}`
+      `[qaskills:sync] synced ${zh.count} zh / ${en.count} en, avatars=${avatarCount}, hasEvals=${zh.evalsCount}/${en.evalsCount}, removed orphans zh=${JSON.stringify(zh.removed)} en=${JSON.stringify(en.removed)}`
     );
   } finally {
     if (repo?.cleanup) rmSync(repo.path, { recursive: true, force: true });
   }
 }
 
-main();
+await main();

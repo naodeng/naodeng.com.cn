@@ -2,7 +2,7 @@
 import Base from "@/layouts/Base.astro";
 import { type Lang } from "@/i18n";
 import { getRelativeLocaleUrl } from "astro:i18n";
-import { getQASkills } from "@/utils/qaskills";
+import { getQASkillAvatarSrc, getQASkills } from "@/utils/qaskills";
 import { getRelatedQASkills } from "@/utils/qaskillsRelated";
 import { buildQASkillMetaDescription } from "@/utils/seoDescription.mjs";
 import { getQASkillCardIntro, getQASkillCardSummary, getQASkillPageDescription } from "@/data/qaSkillLibrary";
@@ -27,6 +27,7 @@ const skillSlug = Astro.params.skillSlug as string;
 const allSkills = await getQASkills(lang);
 const skill = allSkills.find((item) => item.slug === skillSlug) ?? null;
 if (!skill) throw new Error(`QASkill not found: ${lang}/${skillSlug}`);
+const avatarSrc = getQASkillAvatarSrc(skill.slug);
 
 const related = getRelatedQASkills(allSkills, skill.slug, 5);
 const displayName = lang === "zh-cn" ? (skill.chineseName || skill.title) : skill.title;
@@ -186,7 +187,10 @@ const tocHeadings = [
     <header class="console-hero">
       <div class="console-hero-main">
         <div class="console-hero-copy">
-          <h1 aria-label={displayName}>{heroTitleLines.map((line) => <span class="console-hero-title-line">{line.split(/(?<=\/)/).map((part, index) => <Fragment>{index > 0 && <wbr />}{part}</Fragment>)}</span>)}</h1>
+          <div class="console-hero-heading">
+            {avatarSrc && <img class="console-hero-avatar" src={avatarSrc} alt="" width="88" height="88" decoding="async" />}
+            <h1 aria-label={displayName}>{heroTitleLines.map((line) => <span class="console-hero-title-line">{line.split(/(?<=\/)/).map((part, index) => <Fragment>{index > 0 && <wbr />}{part}</Fragment>)}</span>)}</h1>
+          </div>
           {secondaryName && <p class="console-hero-alias">{secondaryName}</p>}
           <p class="console-hero-intro">{heroIntro}</p>
           <div class="console-actions">
@@ -328,12 +332,14 @@ const tocHeadings = [
   .console-hero { padding: clamp(1.25rem, 3vw, 2.4rem) clamp(1rem, 3vw, 3rem) 2.6rem; border-bottom: 1px solid var(--color-border); background: transparent; }
   .console-hero-main { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(340px, 0.95fr); align-items: start; gap: clamp(1.75rem, 4vw, 4rem); max-width: var(--layout-max); margin: 0 auto; min-width: 0; }
   .console-hero-copy { display: flex; flex-direction: column; gap: 0.7rem; max-width: min(100%, clamp(900px, 48vw, 1200px)); min-width: 0; }
+  .console-hero-heading { display: flex; align-items: flex-start; gap: 1rem; min-width: 0; }
+  .console-hero-avatar { flex: 0 0 5.5rem; width: 5.5rem; height: 5.5rem; margin-top: 0.2rem; border: 2px solid var(--color-border); border-radius: 50%; background: var(--color-surface-muted); object-fit: cover; }
   .console-hero-side { display: flex; flex-direction: column; align-items: stretch; gap: 0.7rem; min-width: 0; }
   .console-kicker, .quick-install-top { margin: 0; color: var(--color-theme); font-size: 0.64rem; font-style: normal; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase; }
   .console-tag-row { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 0.35rem; }
   .tag { display: inline-flex; align-items: center; padding: 0.18rem 0.5rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: transparent; color: var(--color-text-secondary); font-size: 0.68rem; font-weight: 800; }
   .console-hero-title-line { display: block; }
-  .console-hero h1 { max-width: 100%; margin: 0; color: var(--color-main); font-size: clamp(2.35rem, 4.5vw, 3.8rem); line-height: 1.04; letter-spacing: -0.04em; text-wrap: balance; word-break: normal; overflow-wrap: anywhere; }
+  .console-hero h1 { flex: 1 1 auto; min-width: 0; max-width: 100%; margin: 0; color: var(--color-main); font-size: clamp(2.35rem, 4.5vw, 3.8rem); line-height: 1.04; letter-spacing: -0.04em; text-wrap: balance; word-break: normal; overflow-wrap: anywhere; }
   .console-hero-alias { margin: -0.35rem 0 0; color: var(--color-theme); font-size: clamp(0.95rem, 2vw, 1.35rem); font-weight: 700; letter-spacing: -0.02em; }
   .console-hero-intro { max-width: 62ch; margin: 0; color: var(--color-text-secondary); line-height: 1.65; }
   .console-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; margin-top: 0.2rem; }
@@ -495,6 +501,8 @@ const tocHeadings = [
     .how-it-works { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
   }
   @media (max-width: 680px) {
+    .console-hero-heading { gap: 0.75rem; }
+    .console-hero-avatar { flex-basis: 4rem; width: 4rem; height: 4rem; }
     .detail-nav { display: block; }
     .elevator-title { margin-bottom: 0.45rem; }
     .detail-nav :global(.detail-page-actions) { inline-size: min(100%, 18rem); margin: 0.65rem 0 0; }
