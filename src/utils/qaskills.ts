@@ -1,4 +1,5 @@
 import { readdir, readFile } from "node:fs/promises";
+import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { marked } from "marked";
 import type { Lang } from "@/i18n";
@@ -37,6 +38,19 @@ export type QASkill = {
   installMarkdown: string;
   installHtml: string;
 };
+
+const qaskillAvatarDir = path.resolve(process.cwd(), "public/images/qaskills/avatars");
+const qaskillAvatarSlugs = new Set(
+  existsSync(qaskillAvatarDir)
+    ? readdirSync(qaskillAvatarDir)
+        .filter((file) => file.endsWith(".webp"))
+        .map((file) => file.replace(/\.webp$/, ""))
+    : [],
+);
+
+export function getQASkillAvatarSrc(slug: string): string | undefined {
+  return qaskillAvatarSlugs.has(slug) ? `/images/qaskills/avatars/${slug}.webp` : undefined;
+}
 
 export type QASkillsGrouped = {
   testingTypes: QASkill[];

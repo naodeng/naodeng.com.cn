@@ -2,7 +2,7 @@
 import Base from "@/layouts/Base.astro";
 import { type Lang } from "@/i18n";
 import { getRelativeLocaleUrl } from "astro:i18n";
-import { getQASkillsGrouped, resolveLifecyclePath } from "@/utils/qaskills";
+import { getQASkillAvatarSrc, getQASkillsGrouped, resolveLifecyclePath } from "@/utils/qaskills";
 import { shouldShowEvalsFilter } from "@/utils/qaskillsFilter";
 import { HOME_TASK_ENTRIES } from "@/data/homeTaskEntries";
 import { QA_SKILL_TASK_PATHS } from "@/data/qaSkillTaskPaths";
@@ -490,10 +490,12 @@ const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
                           const cardCategory = catalogCategoryOf(skill);
                           const showCardType = cardCategory === "workflow" || cardCategory === "plus";
                           const cardIntro = getQASkillCardIntro(skill, lang);
+                          const avatarSrc = getQASkillAvatarSrc(skill.slug);
                           return (
                             <li data-skill-item={skill.slug}>
                               <a class="card skill-card" data-slug={skill.slug} data-category={cardCategory} data-secondary-category={rootSecondaryKey} data-evals={skill.hasEvals ? "true" : "false"} data-lifecycle-stages={(lifecycleStagesBySlug.get(skill.slug) || []).join(" ")} data-title={displayNameOf(skill)} data-intro={cardIntro} href={getRelativeLocaleUrl(lang, `/qaskills/${skill.slug}/`)}>
                                 <div class="skill-card-title-row">
+                                  {avatarSrc && <img class="skill-card-avatar" src={avatarSrc} alt="" width="44" height="44" loading="lazy" decoding="async" />}
                                   <h5>{displayNameOf(skill)}</h5>
                                   {showCardType && <span class="skill-card-type">{cardCategory === "plus" ? text.catPlus : text.catWorkflow}</span>}
                                 </div>
@@ -512,10 +514,12 @@ const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
                             const cardCategory = catalogCategoryOf(skill);
                             const showCardType = cardCategory === "workflow" || cardCategory === "plus";
                             const cardIntro = getQASkillCardIntro(skill, lang);
+                            const avatarSrc = getQASkillAvatarSrc(skill.slug);
                             return (
                               <li data-skill-item={skill.slug}>
                                 <a class="card skill-card" data-slug={skill.slug} data-category={cardCategory} data-secondary-category={`${catalogGroup.key}--${subgroup.key}`} data-evals={skill.hasEvals ? "true" : "false"} data-lifecycle-stages={(lifecycleStagesBySlug.get(skill.slug) || []).join(" ")} data-title={displayNameOf(skill)} data-intro={cardIntro} href={getRelativeLocaleUrl(lang, `/qaskills/${skill.slug}/`)}>
                                   <div class="skill-card-title-row">
+                                    {avatarSrc && <img class="skill-card-avatar" src={avatarSrc} alt="" width="44" height="44" loading="lazy" decoding="async" />}
                                     <h5>{displayNameOf(skill)}</h5>
                                     {showCardType && <span class="skill-card-type">{cardCategory === "plus" ? text.catPlus : text.catWorkflow}</span>}
                                   </div>
@@ -1983,6 +1987,7 @@ const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
     min-height: 2.7rem;
   }
   .skill-card-title-row h5 { flex: 1 1 auto; min-width: 0; }
+  .skill-card-avatar { flex: 0 0 2.75rem; width: 2.75rem; height: 2.75rem; border: 1px solid var(--color-border); border-radius: 50%; background: var(--color-surface-muted); object-fit: cover; }
   .skill-card-type {
     display: inline-flex;
     flex: 0 0 auto;
