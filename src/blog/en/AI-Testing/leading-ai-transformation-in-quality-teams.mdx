@@ -1,0 +1,92 @@
+---
+title: "Leading an AI Transformation in Quality Engineering"
+description: "A people-first guide to helping QA teams explore AI safely, build confidence, remove toil, and measure change without turning adoption into a usage quota."
+date: 2027-01-05T09:00:00.000Z
+draft: true
+author: "nao.deng"
+categories: ["Quality Engineering"]
+tags: ["Quality Engineering", "Engineering Leadership", "AI Testing"]
+---
+
+# Leading an AI Transformation in Quality Engineering
+
+## Article Positioning
+
+Quality teams adopting AI need to address the people and organizational work alongside tool selection. This guide focuses on leadership, team confidence, and safe practice; related articles cover QA capabilities and measurement.
+
+## Overview
+
+Introducing an AI tool changes more than a workflow. Team members may wonder whether their jobs are at risk, whether they will be judged for using a tool, or whether an automated suggestion will quietly become a decision. Leaders need to address these concerns while making space for practical learning.
+
+The authors distinguish technical change from human change. A team can have access to a capable tool and still lack time, confidence, context, permission, or clarity about accountability. Adoption is a change-management problem as well as a tooling decision.
+
+## Start with honest conversations and safe practice
+
+Make the purpose of a pilot explicit: which work is being explored, what the tool may access, who reviews its output, and what decisions remain with people. Acknowledge job concerns directly. Explain what is known, what is still undecided, and how the team can raise risks. Avoid promising outcomes that leadership cannot guarantee.
+
+The article recommends creating room for AI curiosity. A short, recurring session can let people demonstrate one task, compare results, and share mistakes without turning the exercise into a performance ranking. Choose low-risk work that is easy to review, such as summarizing a public specification or drafting candidate test ideas from a non-sensitive requirement.
+
+Keep review requirements explicit. Psychological safety gives team members room to report a wrong output, an unsafe workflow, or a use that adds no value.
+
+## Apply ADKAR as a conversation guide
+
+Charlton and Burns use ADKAR—Awareness, Desire, Knowledge, Ability, and Reinforcement—as a way to think through change. A quality leader can use those stages to find what is blocking a team:
+
+| ADKAR lens | Question for a QA team | A practical response |
+| --- | --- | --- |
+| Awareness | Do people understand why this task is being explored? | Explain the problem and the pilot boundary |
+| Desire | Do they have a reason and a safe opportunity to participate? | Invite concerns and let the team help choose the task |
+| Knowledge | Do they know how to use the tool and assess its output? | Provide examples, practice time, and review criteria |
+| Ability | Can they apply it in their actual workflow? | Improve access, data context, permissions, and support |
+| Reinforcement | Will useful learning affect team practice? | Share evidence, update guidance, and revisit the decision |
+
+Use ADKAR to guide discussion; it is not a universal maturity score. A gap in access or policy should not be framed as an individual unwillingness to change.
+
+## Improve quality of work before counting output
+
+The source article emphasizes better quality of life at work, useful context, and removal of repetitive toil. In practice, that means learning where testers repeatedly lose time: finding requirements, preparing safe data, copying the same evidence, or triaging noisy failures. Select one of those tasks and define what a useful improvement would look like for the people doing it.
+
+AI can produce more test cases or code without improving the team's ability to decide what matters. Before scaling a workflow, review the generated artifacts, the risk they cover, the effort required to correct them, and any maintenance or flakiness they introduce. Keep accountability for release and risk decisions with named people.
+
+## Use confidence markers as pilot signals
+
+The authors suggest possible confidence markers such as time to five consecutive successful runs, self-healing on minor DOM changes, risk coverage, a toil-reduction survey, and introduced flakiness. These are proposed indicators from the article, not an industry standard or a complete scorecard.
+
+| Marker | What it may help a team notice | Define before measuring |
+| --- | --- | --- |
+| Time to five successful consecutive runs | Whether a workflow can become repeatable | What counts as success, which environment, and the review performed |
+| Recovery from a minor DOM change | How a UI automation approach handles a small selector change | Which changes are in scope and whether the result still checks the right behavior |
+| Risk coverage | Whether tests address the agreed product risks | The risk list, evidence threshold, and uncovered areas |
+| Toil-reduction survey | Whether people feel repetitive work has decreased | Who is asked, when, and what work they are rating |
+| Flakiness introduced | Whether a new workflow makes outcomes less dependable | Baseline, observation window, and how intermittent failures are classified |
+
+Use these signals to decide whether a pilot needs adjustment. Do not turn them into individual quotas or compare teams without comparable tasks, environments, and definitions.
+
+The source article reports that nearly 90% of quality engineering teams were exploring generative AI, about 15% had scaled it, and more than half of respondents were concerned about over-reliance or loss of oversight. The page does not identify the underlying survey, sample, or method. These are figures reported by the article; they are not an independently verified industry baseline.
+
+## Link team development and measurement
+
+As a pilot produces evidence, update team guidance and identify the skills people need next. Keep a route for feedback when the tool is inaccurate, creates extra work, or exposes a policy gap. Continue, change, or stop the pilot based on reviewed results rather than adoption pressure.
+
+For a broader capability framework, see Building QA Competencies for the AI Era: https://inaodeng.com/en/blog/ai-testing/ai-testing-2026-evidence-update/12-qa-competencies/
+
+For measurement design, see Measuring the ROI of AI in Testing: https://inaodeng.com/en/blog/ai-testing/ai-testing-2026-evidence-update/09-measuring-ai-testing-roi/
+
+For a separate method to investigate sources of testing friction, see the Quality Friction Analysis and Governance Guide: https://inaodeng.com/en/blog/quality-engineering-friction/04-management-guide/
+
+## Summary
+
+Successful transformation needs clear boundaries, time to learn, credible review, and a way to act on team feedback. Leaders build confidence by making experimentation safe and connecting it to real work. They can then decide where AI helps, where it adds risk, and what support the team needs.
+
+## References
+
+- Jenna Charlton and David Burns, “How to Lead Quality Teams Through AI Transformation,” WeAreDevelopers, November 2, 2026: https://www.wearedevelopers.com/magazine/791-how-to-lead-quality-teams-through-ai-transformation
+
+## More Resources
+
+- Personal website: https://inaodeng.com/en/
+- AI-generated test detection project: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- More AI testing skills: https://inaodeng.com/en/qaskills/
+- More testing wiki: https://inaodeng.com/en/wiki/
+- More AI Wiki: https://inaodeng.com/en/AIWiki/

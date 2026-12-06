@@ -1,0 +1,82 @@
+---
+title: "Capture the Bugs：在反馈中学习测试"
+description: "介绍 Capture the Bugs 的反馈式测试练习、文中所述覆盖模型能帮助学习什么，以及相关基准数字不能证明什么。"
+date: 2027-01-03T09:00:00.000Z
+draft: true
+author: "nao.deng"
+categories: ["AI 测试"]
+tags: ["测试挑战", "测试实践"]
+---
+
+# Capture the Bugs：在反馈中学习测试
+
+## 文章定位
+
+Maaret Pyhäjärvi 与 Ru Cindrea 在 2026 年 7 月 29 日发表的《Capture the Bugs: Feedback on Learning How to Test》中介绍了这种学习方式：通过挑战和反馈练习软件测试。练习得分只能辅助学习，不能认证测试能力。
+
+## 导读
+
+Capture the Bugs 借鉴了夺旗挑战中的探索和发现体验，但将练习范围扩展到安全谜题之外的探索式测试。参与者探索应用、报告观察到的问题，再根据反馈继续下一轮学习。
+
+一次练习可以围绕短循环展开：观察、提出测试想法、尝试、描述行为，再把报告与反馈对照。学习者可以复盘自己的选择如何影响发现结果，不必把问题数量当作目标。
+
+## 文中所述练习如何提供反馈
+
+7 月 29 日的文章介绍了一个 e-primer 练习目标，以及两个方面的覆盖反馈：
+
+| 覆盖视角 | 要回答的问题 | 文中介绍的层级 |
+| --- | --- | --- |
+| 输入覆盖 | 测试人员尝试了哪些类型的输入？ | 无提示、输入类别或具体示例 |
+| 结果覆盖 | 提交的发现命中了哪些已知问题？ | 与包含 65 个已知问题的基线对照 |
+
+文章提到 35 种输入类型，并称浏览器内的 AI 模型会将报告与已知问题基线进行比较。这些数字对应文章发表时对工具的描述；举办工作坊前，应查看当前练习确认可用功能。
+
+两个视角回答的是不同问题。尝试多个输入类别可以体现探索广度，命中已知问题则表示与该练习基线相匹配。它们无法衡量测试人员在陌生产品中的推理能力、向团队说明影响的能力，或发现预设目标之外问题的能力。
+
+## 把挑战设计成一次学习活动
+
+教师或团队可以请学习者简要记录以下内容，让练习更有收获：
+
+- 为什么选择这个测试？对应什么行为或风险？
+- 改变了哪类输入、状态或交互？
+- 观察到什么？报告依据是什么证据？
+- 还有哪些不确定之处？下一步会尝试什么？
+
+如果平台提供不同提示级别，可以从适合学习者的较少提示开始，再对比更多提示如何改变探索过程。提示用于支持复盘。总结时可以比较测试思路和证据，不要把某个人发现的问题数量当作专业能力指标。
+
+## 谨慎解读数字与 AI 反馈
+
+7 月的文章还提到一项独立的 Todo 应用基准：在特定的开放排期和问题报告条件下，专业测试人员发现了约 18% 的问题。这不是 Capture the Bugs 或 e-primer 的得分，而是另一个目标与研究设置下的结果。因此，不应将它说成行业平均水平，也不能据此断言练习参与者只会发现同样比例的问题。
+
+匹配器能加快反馈，匹配结果仍取决于基线、报告措辞和匹配方式。教师应检查有歧义的匹配，允许学习者质疑结果，并区分“未匹配这份列表”和“这不是缺陷”。基线可以支持讨论，学习者也可能发现列表之外的有效问题。
+
+作者也提出了一个面向未来的设想：AI 可以协助修复报告中的缺陷，并留下记录预期行为的自动化测试。这仍是愿景；当前练习是否提供该功能需要另行核实。
+
+## 将练习连接到真实测试工作
+
+练习结束后，可以请学习者把一个发现习惯迁移到自己获准测试的产品上：每次改变一个输入维度，观察状态变化，保留证据，并说明行为为何重要。应使用沙箱或明确提供的训练目标；未经授权，不要探测真实系统。
+
+关于 AI 如何协助探索式测试，可继续阅读《AI 探索式测试》: https://inaodeng.com/zh-cn/blog/ai-testing/ai-testing-2026-evidence-update/04-ai-exploratory-testing/
+
+## 结论
+
+Capture the Bugs 可以用明确范围的反馈组织测试练习。输入覆盖、命中已知问题和专业测试判断衡量的是不同内容。围绕证据复盘后，学习者可以把推理方法带到获准的真实工作中。
+
+## 参考资料
+
+- Maaret Pyhäjärvi 与 Ru Cindrea，《Capture the Bugs: Feedback on Learning How to Test》，2026 年 7 月 29 日: https://visible-quality.blogspot.com/2026/07/capture-bugs-feedback-on-learning-how.html
+- Capture the Bugs 练习: https://exploratory-testing-academy.github.io/capture-the-bugs/
+
+## 更多参考
+
+- 网站首页: https://inaodeng.com/zh-cn/
+- 微信公众号“软件测试同学”：扫描下方二维码关注
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA 工作台: https://github.com/naodeng/dsh-qa
+- QA Skills: https://inaodeng.com/zh-cn/qaskills/
+- 测试百科: https://inaodeng.com/zh-cn/wiki/
+- AI 百科: https://inaodeng.com/zh-cn/AIWiki/
+
+<figure>
+  <img src="/images/blog/ai-testing-2026-v1/software-testing-students-wechat-qr.jpg" alt="微信公众号“软件测试同学”的二维码" width="258" height="258" loading="lazy" decoding="async" />
+</figure>

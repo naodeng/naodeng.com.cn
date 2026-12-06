@@ -1,0 +1,98 @@
+---
+title: "如何测试基于角色的访问控制"
+description: "围绕身份、角色、资源所有权、操作和状态设计风险导向的 RBAC 测试，并用服务端授权证据验证结果。"
+date: 2027-01-05T09:00:00.000Z
+draft: true
+author: "nao.deng"
+categories: ["安全测试"]
+tags: ["安全测试", "授权测试", "接口测试"]
+---
+
+# 如何测试基于角色的访问控制
+
+## 文章定位
+
+本文介绍如何测试 Web 应用或 API 中基于角色的访问控制（RBAC），关注人类用户对业务资源的授权。
+
+## 导读
+
+身份验证用于识别请求者；授权则依据当前策略和上下文，判断该身份能否对特定资源执行某项操作。
+
+RBAC 通过角色分配权限，实际决策还可能取决于资源所有权、租户或地区、工作流状态、委托关系和其他属性。如果用户可以持有多个角色或继承权限，应纳入文档规定的优先级规则。未定义的规则需要策略负责人确认。
+
+还要检查策略规定的默认行为。如果设计采用默认拒绝，应测试没有明确授权的操作、无法识别的角色，以及授权检查无法解析策略时的处理。
+
+## 描述授权判断
+
+先建立一张简明矩阵，纳入角色、资源与范围、业务操作、相关状态或上下文、预期结果和证据。某角色可以访问项目，也可能只限于自己的租户、草稿记录或部分操作。
+
+| 角色或身份 | 资源与范围 | 操作 | 上下文 | 预期结果 |
+| --- | --- | --- | --- | --- |
+| 项目编辑者 | 所属项目中的草稿 | 更新预测 | 项目处于启用状态 | 如果策略授予此范围，则允许 |
+| 项目编辑者 | 其他租户中的草稿 | 查看预测 | 操作相同，只改变租户 | 如果要求租户隔离，则拒绝 |
+| 查看者 | 自己所在的项目 | 审批预测 | 审批属于特权操作 | 如果查看者无审批权限，则拒绝 |
+| 项目编辑者 | 自己所在的项目 | 导出报告 | 导出可能暴露敏感数据 | 请策略负责人确认规则 |
+| 地区审查者 | 欧盟客户记录 | 导出报告 | 请求来自允许地区之外 | 如果地区策略限制导出，则拒绝 |
+
+这些是示例，不是适用于所有系统的通用规则。预期结果由产品授权约定决定。如果规则没有定义某种组合，应先记录为未知并完成确认，再判断测试通过或失败。
+
+## 覆盖允许与拒绝路径
+
+优先选择风险较高的组合，不必穷举所有角色、资源、状态和操作。每次改变一个重要边界，让测试结果更容易解释：
+
+- 保持角色和操作不变，改变资源所有者或租户。
+- 保持资源和操作不变，改变用户权限级别。
+- 保持用户和资源不变，改变操作或工作流状态。
+- 改变一个相关上下文，例如委托过期、账号停用或角色撤销。
+
+每个用例都应核对响应和最终状态。被拒绝的请求不应修改受保护的数据、触发被禁止的副作用或泄露敏感字段。也要测试普通的允许路径；修复授权问题后若所有用户都无法使用，同样是缺陷。
+
+## 检查对象和功能边界
+
+水平越权是指用户以相近权限访问其他用户的资源，例如修改记录标识后读取其他客户的订单。垂直越权则是低权限用户调用只开放给高权限角色的操作，例如审批付款。
+
+这类检查常发生在 API 边界。应在获准的测试环境中，使用其他用户或租户拥有的资源重放相同请求，并尝试以低权限角色调用特权操作。随后核验服务端决策和数据状态。这些测试可能发现对象级授权缺失或不安全的直接对象引用。报告时应选择与策略和证据相符的术语。
+
+## 验证执行点和会话变化
+
+UI 行为关系到可用性：控件应反映用户能够执行的操作。但隐藏按钮、路由或菜单不能构成授权控制。直接调用 API，确认服务端和数据层执行了策略。除单条记录页面外，还应检查列表、搜索、导出和批量操作，因为它们可能形成不同的访问路径。
+
+在受控环境中，测试被修改或无效的客户端角色声明、Cookie 或令牌不能赋予额外权限。服务端应验证令牌完整性，并依据可信授权规则决策，而不能接受浏览器传来的角色值。还要根据已记录的传播行为，验证角色移除、账号停用、授权过期和策略变更如何影响已有会话与缓存。
+
+## 解释拒绝结果并保留证据
+
+正确的 HTTP 响应取决于系统约定和信息披露策略。有的系统返回 403，也可能使用 404 来避免透露资源是否存在。应测试文档规定的行为，并确认两种响应都不会暴露受保护数据或造成未经授权的状态变更。
+
+保留脱敏记录，包括请求身份和角色、资源所有者与租户或地区、操作、相关状态、策略版本、请求标识、预期结果、服务端实际响应、数据最终状态及审计证据。日志应支持调查，同时遵循系统的数据保留和隐私规则。
+
+策略预期稳定后，可将确定性用例自动化并纳入 CI。使用隔离的测试身份和合成记录，避免在日志或报告中写入令牌与敏感值。
+
+OWASP Authorization Cheat Sheet 建议在可信的服务端代码中执行访问控制，并对每个请求检查授权。可结合 OWASP Web Security Testing Guide 的授权测试材料，设计适合具体应用的检查：
+
+- OWASP Authorization Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
+- OWASP Web Security Testing Guide，Testing for Bypassing Authorization Schema: https://owasp.org/www-project-web-security-testing-guide/latest/09-Authorization/02-Bypassing_Authorization_Schema/
+
+## 结论
+
+有效的 RBAC 测试从明确的策略开始，围绕角色、资源范围、操作和状态验证允许与拒绝结果。要检查服务端执行、请求副作用和数据变化，并让未知规则保持可见。安全测试只应针对自己获准测试的系统和环境。
+
+## 参考资料
+
+- OWASP Authorization Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
+- OWASP Web Security Testing Guide，Testing for Bypassing Authorization Schema: https://owasp.org/www-project-web-security-testing-guide/latest/09-Authorization/02-Bypassing_Authorization_Schema/
+- Emily O’Connor，《How to Test Role-Based Access Controls》，WonderProxy Blog: https://wonderproxy.com/blog/how-to-test-role-based-access-controls/
+- Authorization Testing Skill：用于策略审阅和隔离验证建议: https://inaodeng.com/zh-cn/qaskills/authorization-testing/
+
+## 更多参考
+
+- 网站首页: https://inaodeng.com/zh-cn/
+- 微信公众号“软件测试同学”：扫描下方二维码关注
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA 工作台: https://github.com/naodeng/dsh-qa
+- QA Skills: https://inaodeng.com/zh-cn/qaskills/
+- 测试百科: https://inaodeng.com/zh-cn/wiki/
+- AI 百科: https://inaodeng.com/zh-cn/AIWiki/
+
+<figure>
+  <img src="/images/blog/ai-testing-2026-v1/software-testing-students-wechat-qr.jpg" alt="微信公众号“软件测试同学”的二维码" width="258" height="258" loading="lazy" decoding="async" />
+</figure>
