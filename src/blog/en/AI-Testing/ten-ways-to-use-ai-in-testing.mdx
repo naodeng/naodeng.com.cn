@@ -1,0 +1,80 @@
+---
+title: "Ten Practical Ways to Use AI in Testing"
+description: "A task-by-task guide to using AI for learning, test design, investigation, dashboards, and automation while keeping evidence and human review in the loop."
+date: 2027-01-03T09:00:00.000Z
+draft: true
+author: "nao.deng"
+categories: ["AI Testing"]
+tags: ["AI Testing", "Testing Practice"]
+---
+
+# Ten Practical Ways to Use AI in Testing
+
+## Article Positioning
+
+This guide is for testers who want concrete starting points for using AI in day-to-day work. It covers ten tasks described by Kristin Jackvony in “Ten Ways to Use AI in Testing,” published on November 28, 2026. The examples below are editorial adaptations, not measured claims about accuracy or time saved.
+
+## Overview
+
+AI can help explain unfamiliar material, organize ideas, draft test assets, and investigate failures. Each output is a candidate. The tester still needs to check it against product behavior, source evidence, data rules, and the test environment.
+
+## Learn a concept and plan the next step
+
+Two useful learning tasks are asking for an explanation of an unfamiliar concept and turning a learning goal into a study plan. Give the tool your current level and the specific context: for example, ask it to explain contract testing for a service that publishes events, then ask for a short sequence of exercises using your team's approved stack.
+
+Check definitions against official documentation and run examples in a safe environment. For current learning resources, the tool needs search or source access. Verify links and publication dates before using them.
+
+## Explore risks and prepare data
+
+AI can brainstorm test cases from a requirement and suggest data values for boundary conditions. These are two distinct uses: one expands the questions to ask, while the other helps populate test inputs.
+
+First separate confirmed rules from assumptions. Ask for candidate scenarios around roles, state changes, limits, dependencies, and failure paths. Then compare every expected result with the requirement or an accountable product decision. For test data, specify the schema and constraints, request synthetic values, and validate them before use. Do not paste production records or secrets into a tool that is not approved to receive them.
+
+Neither a long list of scenarios nor a large data set proves coverage. Keep the requirement-to-test links and identify the risks that remain untested.
+
+## Investigate bugs, results, and code
+
+Three related uses can help with investigation:
+
+- Search recent bug reports for patterns that may affect the current change.
+- Turn test outcomes into a dashboard or concise summary.
+- Explain unfamiliar code or locate the code path relevant to a behavior.
+
+These tasks depend on the quality and access of the underlying sources. A bug search is only as complete as the repository or tracker it can read. A dashboard should retain the definition, time window, and source for each metric; a generated chart can make an incorrect aggregation look convincing. For code questions, follow the explanation back to the actual implementation and tests before relying on it.
+
+Treat AI output as an investigation lead. Reproduce the failure, inspect the original logs or records, and record what evidence supports or contradicts the suggestion.
+
+## Build and troubleshoot automation
+
+AI may scaffold an automation framework, generate candidate tests, and help investigate flaky tests. Keep these as three separate steps:
+
+| Task | Useful candidate output | What to verify |
+| --- | --- | --- |
+| Scaffold a framework | Project structure, configuration, and a first example | Dependencies, secrets handling, isolation, and the team's conventions |
+| Generate automated tests | Test code for a specified behavior | Assertions, negative cases, data setup, cleanup, and a real run |
+| Troubleshoot flaky tests | Possible causes and a diagnostic plan | Reproduction evidence, timing, shared state, retries, and environment behavior |
+
+For generated tests, review the oracle as carefully as the syntax. A test that passes because it repeats the implementation's mistaken assumption can reduce confidence. For flakiness, retries can hide a symptom; preserve the original failure and determine whether the cause is timing, state leakage, test data, a dependency, or infrastructure.
+
+## Put a review loop around each use
+
+Before adopting a use case, define the input the tool may see, the output you need, and a check that does not depend on the model agreeing with itself. Keep sensitive data within approved systems. Record useful suggestions, incorrect claims, omissions, review effort, and any change to the final test decision.
+
+Start with a reversible, low-risk task. Expand only when the output is consistently useful and the review cost is acceptable. For a broader view of current use patterns and evidence limits, see How Are Testers Using AI in 2026?: https://inaodeng.com/en/blog/ai-testing/ai-testing-2026-evidence-update/01-how-testers-use-ai/
+
+## Summary
+
+Teams can choose tasks that fit their workflow. Practical value depends on approved context, independent checks, and a tester who remains accountable for the decision.
+
+## References
+
+- Kristin Jackvony, “Ten Ways to Use AI in Testing,” November 28, 2026: https://thinkingtester.com/ten-ways-to-use-ai-in-testing/
+
+## More Resources
+
+- Personal website: https://inaodeng.com/en/
+- AI-generated test detection project: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- More AI testing skills: https://inaodeng.com/en/qaskills/
+- More testing wiki: https://inaodeng.com/en/wiki/
+- More AI Wiki: https://inaodeng.com/en/AIWiki/

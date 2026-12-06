@@ -1,0 +1,93 @@
+---
+title: "How to Test Role-Based Access Control"
+description: "Build risk-focused RBAC tests across identity, roles, resource ownership, actions, and state, with evidence from server-side authorization decisions."
+date: 2027-01-05T09:00:00.000Z
+draft: true
+author: "nao.deng"
+categories: ["Security Testing"]
+tags: ["Security Testing", "Authorization Testing", "API Testing"]
+---
+
+# How to Test Role-Based Access Control
+
+## Article Positioning
+
+This guide covers role-based authorization for human users and business resources in a web application or API.
+
+## Overview
+
+Authentication identifies who is making a request. Authorization checks whether that identity may perform a particular action on a resource under the current policy and context.
+
+RBAC assigns permissions through roles, while the decision may also depend on resource ownership, tenant or region, workflow state, delegation, and other attributes. If users can hold multiple roles or inherit permissions, include the documented precedence rules. Ask the policy owner to resolve undefined cases.
+
+Review the policy's default behavior too. If it adopts deny by default, test actions with no explicit grant, unrecognized roles, and authorization checks that cannot resolve a policy.
+
+## Model the authorization decision
+
+Start with a compact matrix. Include role, resource and scope, business action, relevant state or context, expected decision, and evidence. A role with access to a project may still be limited to its own tenant, draft records, or a subset of actions.
+
+| Role or subject | Resource and scope | Action | Context | Expected decision |
+| --- | --- | --- | --- | --- |
+| Project editor | Draft in the editor's project | Update forecast | Project is active | Allow, if the policy grants this scope |
+| Project editor | Draft in another tenant | Read forecast | Same action, changed tenant | Deny, if tenant isolation is required |
+| Viewer | Own project | Approve forecast | Approval is a privileged action | Deny, if viewer has no approval permission |
+| Project editor | Own project | Export report | Export may expose sensitive data | Confirm the rule with the policy owner |
+| Regional reviewer | EU customer records | Export report | Request comes from outside the permitted region | Deny, if the regional policy restricts export |
+
+These rows are examples, not universal rules. The product's authorization contract determines the expected outcome. If the policy does not define a combination, record it as unknown and resolve it before treating a test as pass or fail.
+
+## Cover allowed and denied paths
+
+Choose high-risk combinations first rather than attempting every possible role, resource, state, and action combination. Vary one important boundary at a time so the result has a clear explanation:
+
+- Keep the action and role the same, then change the resource owner or tenant.
+- Keep the resource and action the same, then change the user's privilege.
+- Keep the user and resource the same, then change the action or workflow state.
+- Change one relevant context such as an expired delegation, disabled account, or revoked role.
+
+For each case, verify both the response and the resulting state. A denied request should not update protected data, trigger a prohibited side effect, or disclose sensitive fields. Test the ordinary allowed path as well; an authorization fix that blocks all users is still a defect.
+
+## Check object and function boundaries
+
+Horizontal privilege escalation occurs when a user accesses another user's resource at a similar privilege level, such as changing a record identifier to view another customer's order. Vertical privilege escalation occurs when a lower-privileged user invokes an action reserved for a higher role, such as approving a payment.
+
+These checks often appear at API boundaries. Try the same request with resources owned by another user or tenant, and try privileged actions with a lower role, in an authorized test environment. Verify the server-side decision and the stored data. These tests can expose broken object-level authorization or insecure direct object references. Use the term that matches the policy and the evidence in the finding.
+
+## Test the enforcement point and session changes
+
+UI behavior matters for usability: controls should reflect what a user can do. Hiding a button, route, or menu does not enforce access. Send a direct request to the API and confirm the service and data layer apply the policy. Check list, search, export, and bulk operations as well as single-record pages, because each can expose a different access path.
+
+In a controlled environment, test that modified or invalid client-side role claims, cookies, or tokens do not grant access. A server should verify token integrity and apply its trusted authorization rules rather than accepting a role value supplied by the browser. Also test role removal, disabled accounts, expired grants, and policy changes against existing sessions and caches according to the documented propagation behavior.
+
+## Interpret denials and keep useful evidence
+
+The correct HTTP response depends on the application's contract and disclosure policy. A system may use 403 or choose 404 to avoid revealing whether a resource exists. Test the documented behavior and confirm that neither response exposes protected data or causes an unauthorized state change.
+
+Keep a redacted record with the acting identity and role, resource owner and tenant or region, action, relevant state, policy version, request identifier, expected decision, observed server response, resulting data state, and audit evidence. Logs should support investigation while following the system's data-retention and privacy rules.
+
+Once policy expectations are stable, automate deterministic cases in CI. Use isolated test identities and synthetic records, and keep tokens and sensitive values out of logs and reports.
+
+The OWASP Authorization Cheat Sheet recommends enforcing access control in trusted server-side code and checking authorization on each request. Use it with the OWASP Web Security Testing Guide's authorization testing material to shape an application-specific review:
+
+- OWASP Authorization Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
+- OWASP Web Security Testing Guide, Testing for Bypassing Authorization Schema: https://owasp.org/www-project-web-security-testing-guide/latest/09-Authorization/02-Bypassing_Authorization_Schema/
+
+## Summary
+
+Useful RBAC testing starts with an explicit policy and checks both allowed and denied decisions across roles, resource scope, actions, and state. Verify enforcement at the server, check side effects and data changes, and keep unknown policy cases visible. Run security tests only against systems and environments you are authorized to test.
+
+## References
+
+- OWASP Authorization Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
+- OWASP Web Security Testing Guide, Testing for Bypassing Authorization Schema: https://owasp.org/www-project-web-security-testing-guide/latest/09-Authorization/02-Bypassing_Authorization_Schema/
+- Emily O’Connor, “How to Test Role-Based Access Controls,” WonderProxy Blog: https://wonderproxy.com/blog/how-to-test-role-based-access-controls/
+- Authorization Testing Skill, for policy review and isolated validation proposals: https://inaodeng.com/en/qaskills/authorization-testing/
+
+## More Resources
+
+- Personal website: https://inaodeng.com/en/
+- AI-generated test detection project: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- More AI testing skills: https://inaodeng.com/en/qaskills/
+- More testing wiki: https://inaodeng.com/en/wiki/
+- More AI Wiki: https://inaodeng.com/en/AIWiki/
