@@ -1,92 +1,259 @@
 ---
-title: "Leading an AI Transformation in Quality Engineering"
-description: "A people-first guide to helping QA teams explore AI safely, build confidence, remove toil, and measure change without turning adoption into a usage quota."
+title: "How to Lead AI Transformation in Quality Teams"
+description: "Address team concerns, apply ADKAR, choose measured pilots, and use quality-confidence signals to guide a 90-day AI transformation."
 date: 2027-01-05T09:00:00.000Z
 draft: true
 author: "nao.deng"
 categories: ["Quality Engineering"]
-tags: ["Quality Engineering", "Engineering Leadership", "AI Testing"]
+tags: ["Quality Engineering", "Engineering Management", "AI Testing"]
 ---
 
-# Leading an AI Transformation in Quality Engineering
+# How to Lead AI Transformation in Quality Teams
 
 ## Article Positioning
 
-Quality teams adopting AI need to address the people and organizational work alongside tool selection. This guide focuses on leadership, team confidence, and safe practice; related articles cover QA capabilities and measurement.
+This article focuses on the organizational and people changes involved when quality teams adopt AI: psychological safety, capability development, pilot selection, and quality measurement. It draws on Jenna Charlton and David Burns’s article and the package supplied by the user. The QA application of ADKAR, metrics, cost example, and roadmap are editorial extensions, not experimental findings from the source.
 
 ## Overview
 
-Introducing an AI tool changes more than a workflow. Team members may wonder whether their jobs are at risk, whether they will be judged for using a tool, or whether an automated suggestion will quietly become a decision. Leaders need to address these concerns while making space for practical learning.
+AI can generate test cases, write automation, analyze requirements, locate defects, and even execute tests within an authorized scope. Many teams respond by introducing tools, running prompt training, or building testing agents. Faster generation does not necessarily reduce review effort, and a larger test suite does not necessarily reduce maintenance.
 
-The authors distinguish technical change from human change. A team can have access to a capable tool and still lack time, confidence, context, permission, or clarity about accountability. Adoption is a change-management problem as well as a tooling decision.
+Measure AI transformation by quality improvement and reduced toil. Adoption rate alone is not a success measure. Leaders also need to address job concerns, trust, skill development, accountability, and feedback.
 
-## Start with honest conversations and safe practice
+The source article centers on improving the work experience and reducing repetitive toil. It does not define success by the number of generated test cases or lines of code.
 
-Make the purpose of a pilot explicit: which work is being explored, what the tool may access, who reviews its output, and what decisions remain with people. Acknowledge job concerns directly. Explain what is known, what is still undecided, and how the team can raise risks. Avoid promising outcomes that leadership cannot guarantee.
+The supplied material reports that nearly 90% of surveyed organizations were exploring or using generative AI in quality engineering, around 15% had scaled it, and more than half of respondents worried about overreliance or losing human oversight. These figures are reported in the article and notes; the original survey’s sample, categories, and measurement method need independent verification. They should not be presented as a current industry baseline.
 
-The article recommends creating room for AI curiosity. A short, recurring session can let people demonstrate one task, compare results, and share mistakes without turning the exercise into a performance ranking. Choose low-risk work that is easy to review, such as summarizing a public specification or drafting candidate test ideas from a non-sensitive requirement.
+<figure>
+  <img src="/images/blog/leading-ai-transformation-in-quality-teams/qe-capability-levels-en.svg" alt="A five-level practice model progresses from tool use to task efficiency, workflow integration, quality governance, and AI-native quality engineering." width="1200" height="450" loading="lazy" decoding="async" />
+  <figcaption>Progression describes increasing team and engineering capability; it is not a maturity score.</figcaption>
+</figure>
 
-Keep review requirements explicit. Psychological safety gives team members room to report a wrong output, an unsafe workflow, or a use that adds no value.
+## Include people change in the transformation plan
 
-## Apply ADKAR as a conversation guide
+Technical problems are relatively easy to locate: an inaccurate test case may need more context; a failing script may need environment or assertion checks. People concerns involve roles, performance, accountability, and professional value. A single tool-training session will not resolve them.
 
-Charlton and Burns use ADKAR—Awareness, Desire, Knowledge, Ability, and Reinforcement—as a way to think through change. A quality leader can use those stages to find what is blocking a team:
+<figure>
+  <img src="/images/blog/leading-ai-transformation-in-quality-teams/technical-and-people-change-en.svg" alt="AI transformation branches into technical change and organization and people change, then converges on sustainable quality engineering capability." width="1200" height="700" loading="lazy" decoding="async" />
+  <figcaption>The diagram retains the source relationships: technical and people changes each support a sustainable quality-engineering outcome.</figcaption>
+</figure>
 
-| ADKAR lens | Question for a QA team | A practical response |
+Leaders should first learn what changes team members are facing, then define the pilot goal. Explain the work problem to solve, what data the tool can access, who reviews its output, which decisions remain human-owned, and how the team can report risks. Do not promise job security that the organization cannot guarantee. If role changes are already planned, communicate what is known and what is still undecided.
+
+| Communication that can undermine trust | More actionable framing |
+| --- | --- |
+| AI will replace a large share of testing work | Start by reducing low-value, repetitive work |
+| Everyone must increase AI usage | Find use cases that are genuinely helpful |
+| AI will handle all test cases | AI offers candidates; quality accountability stays explicit |
+| The team will need fewer people | First check whether quality and delivery costs improve |
+| People who cannot use AI will be left behind | Provide learning time, support, and a growth path |
+
+The authors recommend making curiosity about AI a safe practice. One option is a weekly 60-minute session: spend 10 minutes choosing a real testing problem, 20 trying an AI approach, 15 deliberately looking for errors, omissions, and hallucinations, 10 comparing human and AI approaches, and 5 recording reusable lessons. Use the session to understand capability boundaries. Sharing a failed experiment should not directly affect individual performance.
+
+Set review rules before using generated code, tests, or changes; AI-generated code must not be merged without human review. Assign clear human owners for requirement coverage, critical business assertions, risk acceptance, and release decisions. Access can be opened gradually according to risk; this does not mean every low-risk action needs manual approval.
+
+<figure>
+  <img src="/images/blog/leading-ai-transformation-in-quality-teams/human-ai-quality-gate-en.svg" alt="A human provides requirements, context, and constraints; AI produces candidates; human review and automation check the quality gate; passing work is merged, executed, and archived, while failure returns to AI revision." width="1200" height="640" loading="lazy" decoding="async" />
+  <figcaption>Human review and automated verification are explicit gates; a failed gate returns the candidate for revision.</figcaption>
+</figure>
+
+## Use ADKAR to support individual change
+
+ADKAR is a change-management framework built around Awareness, Desire, Knowledge, Ability, and Reinforcement. Quality leaders can use it to identify where the team needs support, but it should not be treated as a universal maturity score.
+
+| Stage | Question | QA practice |
 | --- | --- | --- |
-| Awareness | Do people understand why this task is being explored? | Explain the problem and the pilot boundary |
-| Desire | Do they have a reason and a safe opportunity to participate? | Invite concerns and let the team help choose the task |
-| Knowledge | Do they know how to use the tool and assess its output? | Provide examples, practice time, and review criteria |
-| Ability | Can they apply it in their actual workflow? | Improve access, data context, permissions, and support |
-| Reinforcement | Will useful learning affect team practice? | Share evidence, update guidance, and revisit the decision |
+| Awareness | Why change? | Explain the purpose through real pain points such as test-data preparation or log analysis |
+| Desire | Why participate? | Involve people in tool selection and experiments; reserve learning time |
+| Knowledge | What should people learn? | Cover prompts, context, model limits, and data security |
+| Ability | Can people apply it independently? | Validate skills through real tasks and quality checks |
+| Reinforcement | How will the change continue? | Share evidence, update guidance, and recognize risk discovery and toil reduction |
 
-Use ADKAR to guide discussion; it is not a universal maturity score. A gap in access or policy should not be framed as an individual unwillingness to change.
+<figure>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcSet="/images/blog/leading-ai-transformation-in-quality-teams/adkar-change-path-en.svg" type="image/svg+xml" />
+    <source srcSet="/images/blog/leading-ai-transformation-in-quality-teams/adkar-change-path-en.light.svg" type="image/svg+xml" />
+    <img src="/images/blog/leading-ai-transformation-in-quality-teams/adkar-change-path-en.light.svg" alt="ADKAR moves through Awareness, Desire, Knowledge, Ability, and Reinforcement, with a practical QA activity at each stage." width="1200" height="570" loading="lazy" decoding="async" />
+  </picture>
+  <figcaption>ADKAR helps teams discuss support for change; it is not a maturity certification or an individual performance scale.</figcaption>
+</figure>
 
-## Improve quality of work before counting output
+Training completion does not prove capability. Use real tasks to check whether learning carries over:
 
-The source article emphasizes better quality of life at work, useful context, and removal of repetitive toil. In practice, that means learning where testers repeatedly lose time: finding requirements, preparing safe data, copying the same evidence, or triaging noisy failures. Select one of those tasks and define what a useful improvement would look like for the people doing it.
-
-AI can produce more test cases or code without improving the team's ability to decide what matters. Before scaling a workflow, review the generated artifacts, the risk they cover, the effort required to correct them, and any maintenance or flakiness they introduce. Keep accountability for release and risk decisions with named people.
-
-## Use confidence markers as pilot signals
-
-The authors suggest possible confidence markers such as time to five consecutive successful runs, self-healing on minor DOM changes, risk coverage, a toil-reduction survey, and introduced flakiness. These are proposed indicators from the article, not an industry standard or a complete scorecard.
-
-| Marker | What it may help a team notice | Define before measuring |
+| Learning area | Practice task | What to verify |
 | --- | --- | --- |
-| Time to five successful consecutive runs | Whether a workflow can become repeatable | What counts as success, which environment, and the review performed |
-| Recovery from a minor DOM change | How a UI automation approach handles a small selector change | Which changes are in scope and whether the result still checks the right behavior |
-| Risk coverage | Whether tests address the agreed product risks | The risk list, evidence threshold, and uncovered areas |
-| Toil-reduction survey | Whether people feel repetitive work has decreased | Who is asked, when, and what work they are rating |
-| Flakiness introduced | Whether a new workflow makes outcomes less dependable | Baseline, observation window, and how intermittent failures are classified |
+| Prompt design | AI-assisted requirements analysis | Risk identification and understanding of requirements |
+| Context engineering | AI-assisted test design | Business rules and coverage gaps |
+| AI coding | Generate an API test script | Execution, assertions, and code review |
+| Agent Skills | Reusable testing workflow | Evaluation against fixed cases |
+| AI governance | Approvals and quality gates | Abnormal behavior and permissions |
 
-Use these signals to decide whether a pilot needs adjustment. Do not turn them into individual quotas or compare teams without comparable tasks, environments, and definitions.
+A person who catches a critical business risk missed by AI deserves recognition just as much as someone who generates test assets quickly.
 
-The source article reports that nearly 90% of quality engineering teams were exploring generative AI, about 15% had scaled it, and more than half of respondents were concerned about over-reliance or loss of oversight. The page does not identify the underlying survey, sample, or method. These are figures reported by the article; they are not an independently verified industry baseline.
+## Shift from script writing to context design
 
-## Link team development and measurement
+Testing still requires understanding the business, finding risks, designing verification, and providing evidence. With AI in the workflow, quality engineers spend more effort building context, judging AI output, coordinating human-AI work, and governing quality evidence.
 
-As a pilot produces evidence, update team guidance and identify the skills people need next. Keep a route for feedback when the tool is inaccurate, creates extra work, or exposes a policy gap. Continue, change, or stop the pilot based on reviewed results rather than adoption pressure.
+| Capability | Traditional focus | Capability to strengthen in AI-assisted work |
+| --- | --- | --- |
+| Requirements analysis | Read requirements | Build context and identify ambiguity |
+| Test design | Write cases | Model risk and assess generated results |
+| Automation | Write and maintain scripts | Choose execution strategies and check effectiveness |
+| Defect analysis | Inspect logs | Guide analysis and verify evidence |
+| Test management | Manage tasks | Orchestrate human-AI workflows |
+| Quality assurance | Execute and report | Govern evidence and support risk decisions |
+| Knowledge management | Save experience in documents | Maintain reusable Skills |
 
-For a broader capability framework, see Building QA Competencies for the AI Era: https://inaodeng.com/en/blog/ai-testing/ai-testing-2026-evidence-update/12-qa-competencies/
+For example, an AI-generated payment test suite may look complete but miss key risks if it lacks the payment state machine, idempotency rules, refund behavior, callbacks, and funds-consistency constraints. A quality engineer needs to supply that context and verify what the resulting tests actually cover.
 
-For measurement design, see Measuring the ROI of AI in Testing: https://inaodeng.com/en/blog/ai-testing/ai-testing-2026-evidence-update/09-measuring-ai-testing-roi/
+<figure>
+  <img src="/images/blog/leading-ai-transformation-in-quality-teams/context-to-quality-output-en.svg" alt="Business workflows and rules, technical interfaces and data, quality risks, task constraints, and acceptance criteria feed AI analysis; the result proceeds to verification and human judgment." width="1200" height="690" loading="lazy" decoding="async" />
+  <figcaption>All five context inputs lead to an AI candidate, followed by verification and human judgment.</figcaption>
+</figure>
 
-For a separate method to investigate sources of testing friction, see the Quality Friction Analysis and Governance Guide: https://inaodeng.com/en/blog/quality-engineering-friction/04-management-guide/
+## Choose pilot use cases worth pursuing
+
+Evaluate use cases by business value, risk, context completeness, verifiability, and failure cost. An AI-generated artifact alone is not a reason to adopt a use case. The matrix below is qualitative and should be reassessed for each project.
+
+| Business value and verifiability | Lower verifiability | Higher verifiability |
+| --- | --- | --- |
+| Higher business value | Explore complex end-to-end work, cross-service analysis, and failure diagnosis in a limited pilot | Prioritize test data, API scripts, and repetitive code refactoring |
+| Lower business value | Defer tasks with little return and difficult verification | Use as needed for report formatting and document organization |
+
+| Use case | Adoption approach |
+| --- | --- |
+| Learning testing concepts | Try broadly; verify important facts |
+| Test-data generation | Validate structure and rules before use |
+| Test-report organization | Check against source evidence |
+| Requirements analysis | AI assists; humans confirm business rules |
+| Test design | Generate candidates; review them |
+| API automation | Expand after engineering validation |
+| Complex end-to-end regression | Pilot by scenario and keep validating |
+| Test self-healing | Limit the change scope and verify test intent |
+| Release-risk assessment | AI organizes evidence; the accountable owner approves |
+| Autonomous production actions | Restrict permissions; do not enable by default |
+
+Every pilot should define success criteria, data boundaries, human review points, and a stop condition. If a use case is hard to verify, lacks necessary context, or has difficult-to-reverse consequences, do not expand it simply because the tool can act.
+
+## Measure quality confidence, not artifact volume
+
+Test-case counts, lines of code, invocation counts, and tool-usage rates can describe activity, but they do not prove improved quality. Consider signals such as:
+
+| Dimension | Metric | Question it can help answer |
+| --- | --- | --- |
+| Efficiency | Time to reach a reliable state | How long did it take to produce a usable test? |
+| Stability | Rate of newly introduced flaky tests | Did the process add intermittent failures? |
+| Effectiveness | Defect detection | Can tests find problems? |
+| Coverage | Verified risk coverage | Which important risks have evidence? |
+| Maintenance | Lifecycle cost | Did future maintenance effort decrease? |
+| Collaboration | Useful adoption rate | Was the AI output worth accepting? |
+| Experience | Toil-reduction rating | Do people feel repetitive work has decreased? |
+| Governance | High-risk actions without approval | Were permission boundaries followed? |
+
+Time to reliability should include generation, review, correction, execution, and stability checks. Five consecutive successful runs can be an initial signal, but an incorrect assertion can also pass five times. Check assertion quality, data isolation, and defect detection too.
+
+The new flaky-test rate can be calculated as “new flaky tests ÷ new tests evaluated × 100%.” Use a consistent observation window and definition, and distinguish product defects, environment problems, and test instability.
+
+Verified risk coverage can be calculated as “risks with valid verification evidence ÷ identified risks that require verification × 100%.” Track critical risks separately so that an average does not hide a serious gap. This measure cannot prove that unknown risks are covered.
+
+A safe self-healing rate can be calculated as “self-heal events verified to preserve test intent ÷ failures eligible for self-healing × 100%.” Removing assertions, weakening conditions, or skipping a test is not a successful repair. If the denominator is zero, report not applicable rather than 100%.
+
+The source also suggests observing self-healing after small DOM changes. Confirm that a locator adjustment still verifies the original business behavior; a script merely running again is not enough.
+
+## Watch for hidden quality debt
+
+The following comparison assumes each approach produces 100 automated tests over the same period and meets the same risk-coverage and quality requirements:
+
+| Approach | Authoring hours | Review and repair hours | Later maintenance hours | Total hours | Versus manual baseline |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Written manually | 40 | 10 | 20 | 70 | Baseline |
+| Ungoverned AI | 10 | 25 | 45 | 80 | 14.3% more |
+| Governed AI | 12 | 13 | 15 | 40 | 42.9% less |
+
+<figure>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcSet="/images/blog/leading-ai-transformation-in-quality-teams/lifecycle-cost-en.svg" type="image/svg+xml" />
+    <source srcSet="/images/blog/leading-ai-transformation-in-quality-teams/lifecycle-cost-en.light.svg" type="image/svg+xml" />
+    <img src="/images/blog/leading-ai-transformation-in-quality-teams/lifecycle-cost-en.light.svg" alt="An illustrative test-lifecycle cost comparison: 70 person-hours for manual work, 80 for ungoverned AI, and 40 for governed AI." width="1200" height="570" loading="lazy" decoding="async" />
+  </picture>
+  <figcaption>Illustrative data, not a project measurement or industry result. A real evaluation should include model fees, licenses, infrastructure, and risk costs.</figcaption>
+</figure>
+
+Under these assumptions, ungoverned AI reduces authoring time by 75% but raises total effort by 14.3%. Faster work at the start is not the same as a lower overall cost. Net person-hour savings can be calculated as “(manual total hours − AI total hours) ÷ manual total hours × 100%.”
+
+A real evaluation should also account for model fees, tool licenses, infrastructure, and risk. Measuring only authoring time can hide costs that accumulate during review, repair, and maintenance.
+
+## Roll out gradually with a 90-day roadmap
+
+Ninety days can be a suggested starting period. Use evidence to decide whether to move to the next stage.
+
+| Stage | Key activities | Exit evidence |
+| --- | --- | --- |
+| Days 1 to 15: establish a baseline | Survey pain points and skills; set safety rules and quality baselines | Goals, boundaries, and baseline are clear |
+| Days 16 to 30: pilot on a small scale | Choose a low-risk task, compare approaches, record evidence | No quality decline and evidence of net benefit |
+| Days 31 to 60: standardize | Save prompts, Skills, evaluations, and workflows | Reusable, verifiable, and reversible practice |
+| Days 61 to 90: expand under controls | Add use cases, gates, monitoring, and review | Risks remain controlled and improvement continues |
+
+<figure>
+  <img src="/images/blog/leading-ai-transformation-in-quality-teams/ninety-day-transformation-roadmap-en.svg" alt="A four-stage 90-day roadmap: establish a baseline, run a small pilot, standardize reusable practices, and expand under controls." width="1200" height="490" loading="lazy" decoding="async" />
+  <figcaption>A 90-day roadmap is a starting point, not a deadline-based maturity guarantee.</figcaption>
+</figure>
+
+In the first stage, record test time, maintenance effort, flakiness, and risk coverage. The second stage might pilot test data, requirements assistance, or API automation assistance. In the third, turn individual experience into team assets. A Skill alone does not provide quality assurance; maintain it with version control, change review, evaluation, and regression checks. In the fourth, expand only practices supported by reliable evidence.
+
+<figure>
+  <img src="/images/blog/leading-ai-transformation-in-quality-teams/experience-to-team-capability-en.svg" alt="Individual experience becomes a reusable Prompt, an Agent Skill, a quality engineering workflow, and team capability; continuous evaluation and improvement feed back into the Skill." width="1200" height="650" loading="lazy" decoding="async" />
+  <figcaption>The feedback loop returns evaluation and improvement to the Skill, rather than treating a saved prompt as a finished capability.</figcaption>
+</figure>
+
+Before starting, check that the team has: defined goals and non-goals; gathered concerns and learning needs; established efficiency and quality baselines; identified approved tools and data; chosen a low-risk, verifiable use case; defined review, access, and accountability; specified acceptance criteria; measured stability and maintenance; captured reusable practices; and prepared rollback and improvement mechanisms. Completing a checklist is not a maturity certification and cannot offset a missing security gate.
+
+## Clarify responsibilities by role
+
+| Role | Responsibilities to develop |
+| --- | --- |
+| Junior QA | Use AI safely, check its output, and build testing fundamentals |
+| Mid-level QA | Apply AI independently and judge artifact quality |
+| Senior QA | Design and validate project-level approaches and help the team adopt them |
+| QA Lead | Set strategy, measurement, governance, and growth plans |
+| QE Architect | Design human-AI architecture, execution contracts, and quality gates |
+| Engineering manager | Provide resources and coordinate cross-role and organizational governance |
+
+Not everyone needs to become an AI engineer. Junior QAs should not skip testing fundamentals. Senior QAs should move beyond individual productivity and help build team capability.
+
+## Frequently asked questions
+
+**Should every QA learn AI?** Basic use, output verification, and risk awareness are useful general skills. Model training and multi-agent architecture should be learned according to role and need.
+
+**Should AI usage rate affect performance reviews?** It should not be a core individual metric. Focus instead on the problems solved, total effort, and quality outcomes.
+
+**Can AI run complex end-to-end regression autonomously?** Automation can expand gradually when environments are stable, paths are clear, and assertions are verifiable. Cross-system state, asynchronous work, and data consistency still need engineering controls and continued verification. Being able to operate is not the same as being able to judge quality.
+
+**Do we need to build an AI testing platform?** Not necessarily. Start with existing tools, prompts, and Skills. Consider a platform only when orchestration, governance, or evidence-tracking needs are clear.
+
+**What if a pilot does not work well?** Separate problems with the use case, context, model capability, and process. Adjust and retest; stop if reliable benefit cannot be demonstrated.
+
+**What does success look like?** Better risk discovery, more stable verification, sufficient decision evidence, and less repetitive work at a reasonable total cost.
 
 ## Summary
 
-Successful transformation needs clear boundaries, time to learn, credible review, and a way to act on team feedback. Leaders build confidence by making experimentation safe and connecting it to real work. They can then decide where AI helps, where it adds risk, and what support the team needs.
+Stronger quality engineering is the goal; AI usage rate alone does not show progress. Teams still need to understand product goals, identify important risks, design effective verification, and provide evidence for release decisions.
+
+Start with a real team problem, involve the people doing the work, provide useful context, and check results against evidence. Review what is working before expanding the practice.
 
 ## References
 
-- Jenna Charlton and David Burns, “How to Lead Quality Teams Through AI Transformation,” WeAreDevelopers, November 2, 2026: https://www.wearedevelopers.com/magazine/791-how-to-lead-quality-teams-through-ai-transformation
+- Jenna Charlton and David Burns, “How to Lead Quality Teams Through AI Transformation”; the supplied package lists November 2, 2026: https://www.wearedevelopers.com/magazine/791-how-to-lead-quality-teams-through-ai-transformation
+- OpenText, Capgemini, and Sogeti, World Quality Report 2025–26: https://www.capgemini.com/insights/research-library/world-quality-report-2025-26
+- Prosci, ADKAR Model: https://www.prosci.com/methodology/adkar
+
+This article is an editorial adaptation of the material supplied by the user, not a line-by-line translation. The practice model, metric formulas, roadmap, role guidance, and checklist are editorial suggestions. The cost comparison uses hypothetical data. The survey figures, sample, and measurement method have not been independently verified.
 
 ## More Resources
 
-- Personal website: https://inaodeng.com/en/
+- Website home: https://inaodeng.com/en/
 - AI-generated test detection project: https://github.com/AI-Native-QA-Lab/ai-test-auditor
 - DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
-- More AI testing skills: https://inaodeng.com/en/qaskills/
-- More testing wiki: https://inaodeng.com/en/wiki/
-- More AI Wiki: https://inaodeng.com/en/AIWiki/
+- QA Skills: https://inaodeng.com/en/qaskills/
+- Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/

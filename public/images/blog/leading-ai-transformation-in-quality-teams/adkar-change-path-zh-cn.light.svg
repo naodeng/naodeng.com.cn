@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 570"><style>:root {
+    --bg: #f8fafc;
+    --bg-grid: #e2e8f0;
+    --mask: #f8fafc;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --arrow: #64748b;
+    --color-primary-fill: rgba(6,182,212,0.12);
+    --color-primary-stroke: #0891b2;
+    --color-secondary-fill: rgba(5,150,105,0.12);
+    --color-secondary-stroke: #059669;
+    --color-tertiary-fill: rgba(124,58,237,0.12);
+    --color-tertiary-stroke: #7c3aed;
+    --color-accent-fill: rgba(217,119,6,0.12);
+    --color-accent-stroke: #d97706;
+    --color-alert-fill: rgba(225,29,72,0.12);
+    --color-alert-stroke: #e11d48;
+    --color-connector-fill: rgba(234,88,12,0.12);
+    --color-connector-stroke: #ea580c;
+    --color-neutral-fill: rgba(100,116,139,0.12);
+    --color-neutral-stroke: #64748b;
+    --color-highlight-fill: rgba(59,130,246,0.12);
+    --color-highlight-stroke: #3b82f6;
+  }
+text{font-family:'JetBrains Mono','Noto Sans SC','PingFang SC','DejaVu Sans Mono',sans-serif}
+.title{font-size:30px;font-weight:700;fill:var(--text)}.subtitle{font-size:17px;fill:var(--text-muted)}.node-title{font-size:21px;font-weight:700;fill:var(--text)}.node-desc{font-size:16px;fill:var(--text-muted)}.note{font-size:14px;fill:var(--text-muted)}.line{fill:none;stroke:var(--arrow);stroke-width:2;marker-end:url(#arrow)}
+</style><defs><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="var(--bg-grid)" stroke-width="0.5"/></pattern><marker id="arrow" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="var(--arrow)"/></marker><marker id="arrow-green" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="var(--color-secondary-stroke)"/></marker><marker id="arrow-red" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="var(--color-alert-stroke)"/></marker></defs><rect width="100%" height="100%" fill="var(--bg)"/><rect width="100%" height="100%" fill="url(#grid)"/><text class="title" x="44" y="52">用 ADKAR 支持质量团队转型</text><text class="subtitle" x="44" y="86">把个人变化阶段连接到可执行的 QA 实践</text><line x1="44" y1="108" x2="1156" y2="108" stroke="var(--color-neutral-stroke)" stroke-opacity="0.45"/><line class="line" x1="243" y1="310" x2="269" y2="310"/><line class="line" x1="480" y1="310" x2="506" y2="310"/><line class="line" x1="717" y1="310" x2="743" y2="310"/><line class="line" x1="954" y1="310" x2="980" y2="310"/><rect x="35" y="205" width="205" height="210" rx="16" fill="var(--mask)"/><rect x="35" y="205" width="205" height="210" rx="16" fill="var(--color-highlight-fill)" stroke="var(--color-highlight-stroke)" stroke-width="2"/><text class="node-title" x="137.5" y="257" text-anchor="middle">Awareness</text><text class="node-desc" x="137.5" y="303" text-anchor="middle">认知</text><text class="note" x="137.5" y="350" text-anchor="middle">说明要解决的问题</text><rect x="272" y="205" width="205" height="210" rx="16" fill="var(--mask)"/><rect x="272" y="205" width="205" height="210" rx="16" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="2"/><text class="node-title" x="374.5" y="257" text-anchor="middle">Desire</text><text class="node-desc" x="374.5" y="303" text-anchor="middle">意愿</text><text class="note" x="374.5" y="350" text-anchor="middle">邀请参与，回应顾虑</text><rect x="509" y="205" width="205" height="210" rx="16" fill="var(--mask)"/><rect x="509" y="205" width="205" height="210" rx="16" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="2"/><text class="node-title" x="611.5" y="257" text-anchor="middle">Knowledge</text><text class="node-desc" x="611.5" y="303" text-anchor="middle">知识</text><text class="note" x="611.5" y="350" text-anchor="middle">学习工具、上下文与风险</text><rect x="746" y="205" width="205" height="210" rx="16" fill="var(--mask)"/><rect x="746" y="205" width="205" height="210" rx="16" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="2"/><text class="node-title" x="848.5" y="257" text-anchor="middle">Ability</text><text class="node-desc" x="848.5" y="303" text-anchor="middle">能力</text><text class="note" x="848.5" y="350" text-anchor="middle">用真实任务验证</text><rect x="983" y="205" width="205" height="210" rx="16" fill="var(--mask)"/><rect x="983" y="205" width="205" height="210" rx="16" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="2"/><text class="node-title" x="1085.5" y="257" text-anchor="middle">Reinforcement</text><text class="node-desc" x="1085.5" y="303" text-anchor="middle">强化</text><text class="note" x="1085.5" y="350" text-anchor="middle">分享证据并改进</text><text class="note" x="600" y="485" text-anchor="middle">ADKAR 是讨论框架，不是通用成熟度评分。</text></svg>

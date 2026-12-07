@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="610" viewBox="0 0 1200 610" role="img" aria-labelledby="title desc">
+<title id="title">通过反馈循环学习测试</title>
+<desc id="desc">选择测试目标，独立探索，记录发现，获取覆盖反馈，分析遗漏，学习新的测试方法，再次测试或更换目标后回到探索。</desc>
+<style>
+svg{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:#f4f7fb}.frame{fill:#f4f7fb}.heading{font-size:28px;font-weight:700;fill:#162338}.subtitle{font-size:16px;fill:#51627a}.divider{stroke:#d9e1ec;stroke-width:1.5}.card{fill:#fff;stroke:#d9e1ec;stroke-width:1.5}.stripe{fill:#2365d8}.node-title{font-size:18px;font-weight:650;fill:#162338}.node-detail{font-size:15px;fill:#51627a}.edge-path{fill:none;stroke:#73859e}.edge-path.failure{stroke:#c24848}.edge-label-bg{fill:#f4f7fb;stroke:#d9e1ec}.edge-label{font-size:13px;font-weight:650;fill:#162338}.arrow-fill{fill:#73859e}.arrow-danger-fill{fill:#c24848}.node.decision .card{fill:#fff4d5;stroke:#d9ad45}.node.decision .stripe{fill:#c18a12}.node.good .card{fill:#e7f7f0;stroke:#8bcdb4}.node.good .stripe{fill:#168260}.node.bad .card{fill:#fff0f0;stroke:#e7aaaa}.node.bad .stripe{fill:#c24848}
+@media(prefers-color-scheme:dark){svg{background:#111a28}.frame{fill:#111a28}.heading,.node-title,.edge-label{fill:#edf3ff}.subtitle,.node-detail{fill:#b5c4d8}.divider{stroke:#30425b}.card{fill:#192538;stroke:#30425b}.stripe{fill:#79aaff}.edge-path{stroke:#8ea2bd}.edge-path.failure{stroke:#ff8e8e}.edge-label-bg{fill:#111a28;stroke:#30425b}.arrow-fill{fill:#8ea2bd}.arrow-danger-fill{fill:#ff8e8e}.node.decision .card{fill:#3d3321;stroke:#806d3f}.node.decision .stripe{fill:#ffd270}.node.good .card{fill:#18392f;stroke:#286451}.node.good .stripe{fill:#67d1a8}.node.bad .card{fill:#3a252d;stroke:#70434d}.node.bad .stripe{fill:#ff8e8e}}
+</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" class="arrow-fill"/></marker><marker id="arrow-danger" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" class="arrow-danger-fill"/></marker></defs>
+<rect class="frame" x="0" y="0" width="1200" height="610" rx="24"/>
+<text x="48" y="55" class="heading">通过反馈循环学习测试</text>
+<text x="48" y="86" class="subtitle">覆盖反馈用于指导下一轮练习，并且只适用于当前目标。</text>
+<line x1="48" y1="108" x2="1152" y2="108" class="divider"/>
+<path d="M 185.0 277.5 C 190.0 277.5, 192.0 277.5, 197.0 277.5" class="edge-path" stroke-width="3" marker-end="url(#arrow)"/>
+<path d="M 347.0 277.5 C 352.0 277.5, 354.0 277.5, 359.0 277.5" class="edge-path" stroke-width="3" marker-end="url(#arrow)"/>
+<path d="M 509.0 277.5 C 514.0 277.5, 516.0 277.5, 521.0 277.5" class="edge-path" stroke-width="3" marker-end="url(#arrow)"/>
+<path d="M 671.0 277.5 C 676.0 277.5, 678.0 277.5, 683.0 277.5" class="edge-path" stroke-width="3" marker-end="url(#arrow)"/>
+<path d="M 833.0 277.5 C 838.0 277.5, 840.0 277.5, 845.0 277.5" class="edge-path" stroke-width="3" marker-end="url(#arrow)"/>
+<path d="M 995.0 277.5 C 1000.0 277.5, 1002.0 277.5, 1007.0 277.5" class="edge-path" stroke-width="3" marker-end="url(#arrow)"/>
+<path d="M 1086 350 C 1086 470 272 470 272 350" class="edge-path" stroke-width="3" marker-end="url(#arrow)"/><rect x="642.0" y="449.0" width="76.0" height="25" rx="12" class="edge-label-bg"/><text x="680.0" y="467.0" text-anchor="middle" class="edge-label">再次探索</text>
+<g class="node"><rect x="35" y="205" width="150" height="145" rx="18" class="card"/><rect x="35" y="205" width="7" height="145" rx="3" class="stripe"/><text x="110.0" y="282.5" text-anchor="middle" class="node-title" style="font-size:16px">选择测试目标</text></g>
+<g class="node"><rect x="197" y="205" width="150" height="145" rx="18" class="card"/><rect x="197" y="205" width="7" height="145" rx="3" class="stripe"/><text x="272.0" y="282.5" text-anchor="middle" class="node-title" style="font-size:16px">独立探索与测试</text></g>
+<g class="node"><rect x="359" y="205" width="150" height="145" rx="18" class="card"/><rect x="359" y="205" width="7" height="145" rx="3" class="stripe"/><text x="434.0" y="282.5" text-anchor="middle" class="node-title" style="font-size:16px">记录测试发现</text></g>
+<g class="node"><rect x="521" y="205" width="150" height="145" rx="18" class="card"/><rect x="521" y="205" width="7" height="145" rx="3" class="stripe"/><text x="596.0" y="282.5" text-anchor="middle" class="node-title" style="font-size:16px">获取覆盖反馈</text></g>
+<g class="node"><rect x="683" y="205" width="150" height="145" rx="18" class="card"/><rect x="683" y="205" width="7" height="145" rx="3" class="stripe"/><text x="758.0" y="282.5" text-anchor="middle" class="node-title" style="font-size:16px">分析遗漏原因</text></g>
+<g class="node"><rect x="845" y="205" width="150" height="145" rx="18" class="card"/><rect x="845" y="205" width="7" height="145" rx="3" class="stripe"/><text x="920.0" y="271.5" text-anchor="middle" class="node-title" style="font-size:16px">学习新的测试方</text><text x="920.0" y="293.5" text-anchor="middle" class="node-title" style="font-size:16px">法</text></g>
+<g class="node"><rect x="1007" y="205" width="158" height="145" rx="18" class="card"/><rect x="1007" y="205" width="7" height="145" rx="3" class="stripe"/><text x="1086.0" y="271.5" text-anchor="middle" class="node-title" style="font-size:16px">重新测试或更换</text><text x="1086.0" y="293.5" text-anchor="middle" class="node-title" style="font-size:16px">目标</text></g>
+</svg>
