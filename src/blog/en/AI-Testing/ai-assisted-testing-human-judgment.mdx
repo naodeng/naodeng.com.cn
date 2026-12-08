@@ -1,0 +1,514 @@
+---
+title: "AI-Assisted Testing: Let AI Draft, Keep Humans Accountable for Quality"
+description: "A practical guide to AI-assisted test design, data, automation, self-healing, evidence, tool evaluation and the human decisions that remain."
+date: 2027-01-07T09:00:00.000Z
+draft: true
+author: "nao.deng"
+categories: ["AI Testing"]
+tags: ["AI Testing", "Quality Engineering"]
+---
+
+# AI-Assisted Testing: Let AI Draft, Keep Humans Accountable for Quality
+
+## Scope and examples
+
+This article is for QA professionals, test automation engineers and quality leads who use or evaluate AI testing tools. It explains where AI can help, how generated work can fail, and what evidence a team needs before relying on a test result.
+
+The main source is Rosie Sherry’s article, “AI-assisted testing: where AI helps quality engineering and where human judgement still matters,” published by the Ministry of Testing. The login, order, payment and test-data examples are illustrative. The workflow and review advice are practical recommendations, not results from a specific project.
+
+## Overview
+
+AI can draft test ideas, data, scripts and failure analyses quickly. Speed does not answer several questions that decide whether the work is useful: Did the model understand the requirement? Does the assertion check business behavior? Does a healed test still check its original target? What does one green run prove?
+
+Keep candidate generation, human review, execution in a real environment and evidence-based quality decisions as distinct steps. AI can assist at each step, while named people remain responsible for risk choices, correctness criteria, evidence sufficiency and release decisions.
+
+## Contents
+
+- [How people and AI divide testing work](#human-ai-roles)
+- [Where AI can help with testing](#where-ai-helps)
+- [Why AI-generated tests need review](#why-generated-tests-need-review)
+- [Give the model context with CREQ](#creq-context)
+- [The benefits and limits of self-healing](#self-healing-boundaries)
+- [How to evaluate AI testing tools](#evaluating-tools)
+- [Separate proposals, reviews, execution and evidence](#proposed-reviewed-evidenced)
+- [Pilot with a team and measure the results](#team-pilot-and-metrics)
+- [How testing work changes and an end-to-end workflow](#tester-skills-and-workflow)
+- [Frequently asked questions](#faq)
+- [Conclusion](#conclusion)
+- [Related reading](#related-reading)
+- [References](#references)
+
+<a id="human-ai-roles"></a>
+
+## How people and AI divide testing work
+
+AI-assisted testing describes a way to divide work: an AI system drafts or speeds up parts of testing and quality engineering, while people decide whether the output fits the product and can be relied on.
+
+| Work | AI can help with | People remain responsible for |
+|---|---|---|
+| Requirements analysis | Extracting information and listing questions | Confirming business intent, boundaries and priorities |
+| Test design | Suggesting test ideas and candidate cases | Identifying risk, selecting scenarios and adding known failure history |
+| Test data | Generating boundary and invalid data | Confirming data rules, safety and expected results |
+| Automation development | Drafting scripts, locators, page objects and helpers | Reviewing implementation, assertions and project conventions, then running the code |
+| Test execution | Running tasks, recording and summarising results | Deciding whether the run covered the original objective |
+| Failure analysis | Summarising logs and suggesting possible causes | Checking evidence, reproducing the issue and confirming the cause |
+| Release assessment | Summarising risks and test evidence | Judging the remaining risk and making the release decision |
+
+Traditional test automation, AI-assisted testing, AI-driven testing and agentic testing describe different arrangements:
+
+| Type | What it does | How people stay involved |
+|---|---|---|
+| Traditional test automation | Runs predefined rules and scripts | People design, maintain and interpret the results |
+| AI-assisted testing | Uses AI to draft, analyse or improve test material | People review the output and make decisions |
+| AI-driven testing | Lets AI choose and perform test actions within a defined range | People set the constraints and supervise execution |
+| Agentic testing | An agent plans tasks, calls tools, acts and adjusts its next step based on results | People govern permissions, quality gates, accountability and evidence |
+
+A Playwright script drafted by AI, reviewed by an engineer and run in CI is still automated testing; AI is one part of the workflow. An agent that explores a page and changes its next action has more execution autonomy. As autonomy grows, teams need to check permissions, execution boundaries, result validation and audit records.
+
+<figure>
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="/images/blog/ai-assisted-testing-human-judgment/human-ai-workflow.en.light.svg" />
+    <img src="/images/blog/ai-assisted-testing-human-judgment/human-ai-workflow.en.svg" alt="A business requirement goes to AI analysis and candidate test generation. A person checks whether the candidates meet the test objective. If they do not, the person adds context and asks for another draft. If they do, the team runs the tests, collects evidence, analyses the results and assesses quality and release risk." width="1080" height="1060" loading="lazy" decoding="async" />
+  </picture>
+  <figcaption>Editorial redraw of the workflow described in the source: AI output goes through review, execution and evidence analysis.</figcaption>
+</figure>
+
+<a id="where-ai-helps"></a>
+
+## Where AI can help with testing
+
+### Test ideas and test cases
+
+Suppose a requirement says that users log in with a phone number and a verification code. The code expires after five minutes, a phone number can request at most 10 codes per day, and the account is temporarily locked after five incorrect attempts. AI can quickly suggest normal login, an empty or malformed phone number, an empty or incorrect code, an expired code, the expiry boundary, the 10th and 11th requests, repeated wrong codes, concurrent requests and an unavailable or timed-out SMS service.
+
+The candidate list still leaves business questions: Can one phone number belong to multiple accounts? Are failed attempts counted by phone number or by account? Does the daily limit reset at midnight or use a rolling 24-hour window? How is a lock removed? Are there additional risk controls? Ask AI to trace each proposed test to a requirement, then have someone who knows the product add missing rules, historical failures and non-functional risks. Confirm the expected result before accepting the cases.
+
+### Test-data generation
+
+AI can prepare structured data quickly and label what each record is meant to check. Candidate registration data might include:
+
+| Data type | Example | What to check |
+|---|---|---|
+| Valid email | test@example.com | Successful registration |
+| Invalid email | test@ | Email validation |
+| Overlong email | Exceeds the system’s length limit | Length boundary |
+| Special character | o'connor@example.com | Character handling |
+| Unicode | A username containing Chinese characters | Multilingual input |
+| Emoji | A username containing 😀 | Character handling |
+| Empty value | Empty string | Required-field validation |
+| Whitespace | Spaces before or after input | Input normalisation |
+
+You can also ask the model to label which records should pass, which should be rejected, what error message is expected and which business rule supports that expectation. That turns a data set into input for test design instead of a collection of extra rows. The product’s actual rules still determine the expected result.
+
+Do not send real personal information, production accounts, passwords, tokens or secrets to a general-purpose model. Use synthetic data and dedicated test accounts. Limit an agent’s permissions and the environments it can operate in. Before procurement, check vendor data storage, model-training use, third-party sharing and deployment options.
+
+### Automation code
+
+AI can draft Playwright tests, page objects, API wrappers, data builders, environment setup, assertions and helper methods. It can also guess selectors or APIs, miss existing shared methods, ignore project conventions, or produce a test that runs without a useful assertion.
+
+Review the script in the target project and run it there. A successful compile shows that the code met the current syntax and type checks. A successful test run still does not prove it checked the right user behavior.
+
+### Failure analysis and log summaries
+
+A CI failure might come from product code, a test script, the environment, a dependency, conflicting data, a timeout or a concurrency problem. AI can extract the failure location, error messages and clues from long logs, but its diagnosis should remain a hypothesis until verified.
+
+Ask it to return a consistent report that a person can check:
+
+| Analysis item | What to include |
+|---|---|
+| Failure location | Which test and which step |
+| Error | The relevant message and stack trace |
+| Initial diagnosis | One or more causes to investigate |
+| Evidence | The logs, code or run details behind each idea |
+| Confidence status | Confirmed, likely or unverified |
+| Next step | An action that could check or reproduce the issue |
+
+An AI explanation is not a confirmed root cause. Engineers still need to compare logs and code and reproduce the behaviour.
+
+### Exploratory testing and risk analysis
+
+For a payment system, AI might suggest exploring a network interruption during payment, duplicate submissions, a successful payment with an unchanged order, a retry after timeout, two devices acting on the same order, or a user cancelling and submitting again. These ideas broaden an exploratory session. The tester still adapts to what the system does, forms new hypotheses and checks them. Exploratory testing is not complete just because someone has worked through a static list.
+
+<a id="why-generated-tests-need-review"></a>
+
+## Why AI-generated tests need review
+
+### AI may misunderstand the system
+
+A model may guess an API from common naming patterns, infer a business flow from page text, or add permissions and rules that do not exist in the product. Fluent, confident wording is not evidence that the model knows the application.
+
+Give it real requirements, API contracts, code structure, test-data rules and environment details. Ask it to separate known facts, assumptions and questions. When information is missing, have it ask before proceeding instead of filling the gap.
+
+### A passing test may prove nothing
+
+The following Playwright example is illustrative. It enters a username and password, then checks that the page navigated to a dashboard:
+
+~~~typescript
+test('user can login', async ({ page }) => {
+  await page.goto('/login');
+
+  await page.fill('#username', 'test');
+  await page.fill('#password', '123456');
+
+  await page.click('#login');
+
+  await expect(page).toHaveURL(/dashboard/);
+});
+~~~
+
+If the application redirects to the dashboard after a failed login too, this test can still pass. It does not confirm the current user, session, permissions or page state.
+
+A more specific example can check user details and the error message. Its test IDs still need to be replaced with real, stable markers from the project:
+
+~~~typescript
+test('user can login successfully', async ({ page }) => {
+  await page.goto('/login');
+
+  await page.fill('#username', 'test');
+  await page.fill('#password', '123456');
+
+  await page.click('#login');
+
+  await expect(page.getByTestId('user-profile')).toBeVisible();
+  await expect(page.getByTestId('user-name')).toHaveText('test');
+  await expect(page.getByTestId('login-error')).not.toBeVisible();
+});
+~~~
+
+During review, ask: “If this feature broke, would this test catch it?” If the reviewer cannot say which failure the test is meant to detect, revisit the test objective, expected result and assertions.
+
+### More cases do not mean enough risk coverage
+
+AI can generate 100 test cases for one feature and still miss a critical business path, a historical failure, an important data state or a permission difference between roles. It can also produce many duplicates or cases that do not apply to the product.
+
+Check at least these three views separately:
+
+| Coverage view | Review question |
+|---|---|
+| Requirements | Does each important requirement have a check? |
+| Risk | Are high-risk areas tested enough? |
+| Behaviour | Does the test verify the expected outcome, rather than only perform actions? |
+
+Coverage can be useful supporting information. It cannot establish test quality by itself.
+
+### Generated code needs to run
+
+A script may use CSS selectors, XPath expressions, APIs, page elements, data fields or environment settings that the project does not have. Use a workflow of candidate generation, static checks, actual execution, result review and human review. Running the code is necessary; better prompting does not replace it.
+
+<a id="creq-context"></a>
+
+## Give the model context with CREQ
+
+CREQ is a prompt frame introduced by Simon Tomes: Context, Requirements, Examples and Questions. The last step asks the model to expose what it does not understand before it starts the task. That brings gaps in its knowledge into view instead of letting it fill them with guesses.
+
+The following prompt is an illustrative order-system example. Replace the rules and interfaces with information confirmed for the target project:
+
+~~~text
+Context:
+This is an e-commerce order management system.
+End-to-end tests use Playwright and TypeScript.
+
+Requirements:
+A user may cancel an order that has not shipped.
+A shipped order cannot be cancelled directly.
+Successful cancellation must update the order state and release inventory.
+
+Examples:
+Use the existing order lookup and cancellation APIs.
+Follow the project's Page Object and test-data conventions.
+
+Questions:
+Before writing tests, list unclear business rules,
+implementation details and test prerequisites. Say what you do
+not understand and how you would check that test data stays unchanged.
+
+Do not assume that an API, locator or business rule exists
+unless it is provided.
+~~~
+
+<a id="self-healing-boundaries"></a>
+
+## The benefits and limits of self-healing
+
+### How self-healing works
+
+An automated test often uses a fixed locator, such as an element ID for a submit button. If the front end changes the ID from submit-button to confirm-submit, the test may no longer find the element. A self-healing tool analyses the page structure, text and attributes, finds a similar element, changes the locator and reruns the test.
+
+This can reduce some maintenance caused by UI changes. The risk is that similarity does not establish business identity. If the page has both “Save draft” and “Submit for approval,” the tool may heal the original submit locator to the save button. The test turns green, but its intent has changed.
+
+The Ministry of Testing cites a benchmark in which unsupervised healing selected the wrong element roughly one time in four under the conditions tested. That proportion describes the benchmark, not a universal false-heal rate for every product or tool. It shows why false heals should be measured.
+
+| Change | Is automatic repair suitable? | What to check |
+|---|---|---|
+| CSS class change | Worth considering | Was only the styling changed? |
+| Element ID change | Worth considering | Does the new element have the same business role? |
+| DOM hierarchy change | Worth considering | Are the target and locator scope still correct? |
+| Button-text change | Use caution | Did the business meaning change? |
+| Interaction behaviour change | Do not auto-heal | The failure may expose a product defect |
+| Permission-rule change | Do not auto-heal | Reconfirm the expected behaviour |
+| Assertion or expected result change | Never allow the healer to change it | This changes what the test is meant to prove |
+
+Healing can change how a test finds its target. It must not change the behaviour the test expects. Review every heal as a code change and record the original and replacement locators, the reason, candidate elements, any confidence information from the tool, human verification, approver and run status. Make a healed run distinguishable from a clean pass. Do not let an unreviewed heal update the maintained test suite.
+
+If the same component needs healing repeatedly, review the application's testability as well. A stable data-testid contract for important business controls may be more useful than continually accepting guessed locators.
+
+<a id="evaluating-tools"></a>
+
+## How to evaluate AI testing tools
+
+Validate a candidate on your own application, tests and workflow. A demo or feature list does not establish how it will perform in a real project.
+
+| Dimension | Question | How to check |
+|---|---|---|
+| Accuracy | Does the tool understand your application? | Check test ideas, locators, data and expected results |
+| Transparency | Can you see what it did and why? | Review generation records, failure analysis and heal logs |
+| Integration | Does it fit the existing development workflow? | Check CI, version control and defect-tracker integration |
+| Portability | Can you take the tests and data with you? | Try an export and estimate exit cost |
+| Data security | Where do test data and code go? | Check retention, training use, access and deployment options |
+| Cost at scale | How do costs change with usage? | Include execution, seats, infrastructure and reruns |
+| Team fit | Does the review process match how the team works? | Confirm that every approval has an owner |
+
+Watch for vendors that use coverage as their headline outcome; report healing success without false-heal rates; validate claims only in their own demo application; or provide no way to export, inspect, audit or roll back AI actions.
+
+Compare total cost, including human edits, review, maintenance, failed reruns and risk handling. A tool that generates more slowly but follows project conventions and costs less to review may require less work than one that quickly produces a large volume of candidates. If a tool is accurate but opaque, maintainers cannot easily verify its changes and inherit the review and maintenance risk. Check whether historical changes are traceable, whether tests can be exported in a readable format and whether you can realistically leave the platform. Tool capabilities and performance can vary by version and project environment, so validate them on your own workflows.
+
+### Data and execution permissions
+
+Remove credentials, tokens and personal information from anything sent to a model. Use synthetic data, dedicated test accounts and redacted context, and grant an agent only the access it needs. Before an execution agent's first run, specify the environments it may access and actions it may take. Reading a public page carries a different risk from submitting a form or triggering a payment. Begin in an environment where mistakes can be recovered. Check what the vendor retains, whether it trains on your data, whether it shares data with others and what deployment choices it offers.
+
+<a id="proposed-reviewed-evidenced"></a>
+
+## Separate proposals, reviews, execution and evidence
+
+Give AI output three distinct states so unverified scripts do not enter the maintained test suite unnoticed:
+
+| State | Meaning | What it can support |
+|---|---|---|
+| Proposed | AI has drafted a test, idea or repair | A candidate only; it is not a quality result |
+| Reviewed | A person checked the test objective, assertions and implementation, then accepted the asset | It can show that the asset was approved for the suite, but not that execution was effective |
+| Executed & Evidenced | A version-controlled test ran in a known environment and produced traceable evidence | The evidence can support analysis of that run |
+
+Reviewed does not prove a test is effective; execution and evidence are still needed. Keep evidence that helps someone reproduce and assess the result:
+
+| Test type | Evidence to retain |
+|---|---|
+| UI test | Screenshots, interaction records, traces and assertion results |
+| API test | Requests and responses, status codes, response data and related logs |
+| Database test | Relevant SQL results and before-and-after data changes |
+| Performance test | TPS, P95, P99, error rate and resource use |
+| Security test | Reproduction steps, request and response, and impact |
+| Agent test | Task trace, tool calls, permission actions and results |
+
+A reviewer should be able to answer: What did the test check? In which environment did it run? What data did it use? What happened? Why does the result meet the expectation? Could someone reproduce and trace a failure? Keep evidence that answers these questions and supports the decision.
+
+<figure>
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="/images/blog/ai-assisted-testing-human-judgment/asset-lifecycle.en.light.svg" />
+    <img src="/images/blog/ai-assisted-testing-human-judgment/asset-lifecycle.en.svg" alt="AI-generated work enters Proposed. If review rejects it, the team adds context or revises it and generates another proposal. Approved work enters Reviewed, then runs as a test. A failed run or insufficient evidence leads to investigation and revalidation; a passing run with evidence enters Executed and Evidenced for quality analysis and release assessment." width="1100" height="1300" loading="lazy" decoding="async" />
+  </picture>
+  <figcaption>Keep the three states separate. Review, execution and a quality decision are different things.</figcaption>
+</figure>
+
+### Decisions that remain with people: RECORDS
+
+The source uses RECORDS to describe decisions that remain with human owners:
+
+| Letter | Responsibility | The decision people make |
+|---|---|---|
+| R | Risk | Which risks to test first, including risks introduced by AI |
+| E | Evidence | What supports a result and what a green run proves |
+| C | Coverage | What was actually tested and what remains unverified |
+| O | Oracles | What counts as correct |
+| R | Release | Whether the release conditions are met |
+| D | Defects | How an issue affects users and whether it blocks release |
+| S | Scope | What this release's testing should cover given its risks |
+
+Coverage and Scope are related but different. Scope is the decision about what to test; Coverage is how much of those objectives has actually been checked. Oracles define what counts as correct. For example, a successful payment might require a successful response from the payment provider, a paid order state, a payment record, consistent inventory and accounting, and the right result shown to the user. AI can help check these conditions. A business owner must decide whether they are complete and sufficient to define “payment successful.”
+
+<a id="team-pilot-and-metrics"></a>
+
+## Pilot with a team and measure the results
+
+When a team starts using AI, choose two or three recurring tasks with clear inputs and low review cost. Do not start by building an agent that attempts to complete every test task autonomously.
+
+| Use case | Current pain | What AI can do |
+|---|---|---|
+| UI automation maintenance | Locator changes break scripts | Analyse a failure and suggest a candidate repair |
+| Test-data setup | Boundary and invalid data take time to prepare | Generate synthetic data with expected-result labels |
+| CI failure analysis | Logs are long and diagnosis is slow | Extract errors, classify them and suggest hypotheses |
+| Test design | It takes time to organise test ideas | Draft scenarios and add boundary questions |
+
+Record baseline metrics before the pilot. Name the people responsible for reviewing test intent, assertions, healing changes and execution evidence. Each AI output needs an owner. A model must not approve high-risk expectation or permission changes by itself.
+
+The Ministry of Testing recommends tracking Flake Rate and Lead Time to Fix rather than relying on coverage percentage alone.
+
+One way to calculate Flake Rate is: tests classified as flaky during the observation window ÷ tests included in the measurement × 100%.
+
+For example, if 8 of 100 tests show non-deterministic pass or fail results under the same code and conditions, the rate is 8% for that measurement. Define the observation window, rerun count and rule for classifying a flaky test before comparing results.
+
+Lead Time to Fix can start when CI reports a failure and end after AI summarises the logs, a person confirms the cause, a test or product fix is made, and the relevant run is repeated and verified. AI may reduce analysis or diagnosis time, but the team needs its own data to show whether the time improved.
+
+Teams can add other measures to match the pilot:
+
+| Measure | What it tells you |
+|---|---|
+| AI-output review acceptance rate | How many drafts pass, and whether review is too lenient |
+| Test effectiveness | Whether a test detects its target failure |
+| False-heal rate | Whether healing picks the wrong element or changes test intent |
+| Human review time | How much review work it takes to get a usable result |
+| Escaped defects | Whether important issues get past the current tests |
+| Test maintenance cost | Whether test assets are easier to maintain |
+| Cost per effective test | The total effort needed to obtain one effective test |
+
+Test-case counts, automation-script counts, AI-generated code volume, coverage and pass rates describe output volume. Alone, they do not show that test quality improved. Do not optimise any of the additional measures in isolation. A high review acceptance rate may mean the output is good or that the review is too lenient. A high coverage percentage does not show that business behaviour was checked effectively.
+
+Use pilot results to decide what to keep, change or stop. Keep use cases that survive review, cost little to verify and improve real outcomes. If the gain does not materialise, adjust the approach or stop. More generated material accompanied by higher review and maintenance costs is not a productivity gain.
+
+<figure>
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="/images/blog/ai-assisted-testing-human-judgment/pilot-loop.en.light.svg" />
+    <img src="/images/blog/ai-assisted-testing-human-judgment/pilot-loop.en.svg" alt="Choose a concrete pain point, set baseline measures and run a small AI pilot. Human review and real execution produce quality and efficiency data. If the data shows a real benefit, expand use and keep monitoring. Otherwise adjust the approach or stop." width="1050" height="930" loading="lazy" decoding="async" />
+  </picture>
+  <figcaption>A pilot should support a decision to continue, adjust or stop, based on data from the real workflow.</figcaption>
+</figure>
+
+<a id="tester-skills-and-workflow"></a>
+
+## How testing work changes and an end-to-end workflow
+
+As AI produces more test assets, the work shifts:
+
+| Area | From | Toward |
+|---|---|---|
+| Test design | Writing as many cases as possible | Judging important scenarios, duplicates and weak assertions |
+| Test execution | Completing the planned steps | Prioritising risk using business impact, likelihood, failure history and system complexity |
+| Automation development | Writing scripts alone | Governing test sources, versions, assertions, data, evidence and AI changes |
+| Tool use | Giving a tool a prompt | Designing the workflow for input, permissions, review, execution, recovery and release decisions |
+
+For an order-refund feature, a reviewable process can have five stages:
+
+1. **Requirements analysis.** Provide the requirement, business rules, API docs, relevant pages, historical defects and existing tests. Ask AI for functions, rules, exceptions, boundaries, open questions and risks. A person checks its interpretation and marks unconfirmed assumptions.
+2. **Test design.** Ask for scenarios covering normal and error flows, boundaries, state transitions, permissions, concurrency, data consistency and third-party dependencies. A person checks that the risks apply, scenarios are not duplicates and expected results are clear.
+3. **Automation development.** Ask AI to reuse the existing framework and conventions, use real project APIs and locators, avoid changing business code without authorisation, and write meaningful assertions for key behaviours. A person reviews and runs the script, then checks for false assertions and unstable waits.
+4. **Execution and analysis.** AI can organise logs, identify flaky tests, classify failures and summarise results. A person uses evidence to judge whether a failure comes from the product, test, environment or an unknown cause, and decides whether to rerun or fix it.
+5. **Quality assessment.** Report requirement and risk coverage, unresolved defects, unverified scope, execution evidence and release risks. The named owner makes the release decision.
+
+The prompt below can help review AI-generated tests and scripts. It asks for evidence and for gaps to be stated:
+
+~~~text
+You are a test-review assistant with quality engineering experience.
+
+Check whether each test verifies the expected business behaviour.
+Do not judge only by test count or whether the script runs.
+
+Review these areas:
+
+1. Requirements traceability
+- Does each test map to a stated requirement or business rule?
+- Does it rely on an assumption with no source?
+
+2. Test effectiveness
+- Does it verify the actual business outcome?
+- Does it check only navigation, element presence or a successful request?
+- If the target feature broke, would this test catch it?
+
+3. Assertion quality
+- Are assertions clear, repeatable and consistent with the business rule?
+- Are any assertions too broad or meaningless?
+
+4. Risk coverage
+- Does the suite cover key business paths?
+- Does it account for error cases, boundaries, permissions and data consistency?
+- Does it miss scenarios related to past defects?
+
+5. Automation implementation
+- Do locators, APIs and data have evidence in the project?
+- Does the test use an API or page element that does not exist?
+- Does it depend on unstable waits?
+
+6. Maintainability
+- Does it duplicate an existing test?
+- Does it follow the project's structure and conventions?
+- Will a failure be easy to diagnose?
+
+Return:
+A. Overall conclusion
+B. Findings and severity
+C. Evidence for each finding
+D. Suggested changes
+E. Open questions
+
+Separate confirmed issues, hypotheses and questions that need a human decision.
+Do not treat a runnable script or a passing result as proof that the test is effective.
+State information gaps. Do not invent rules, APIs or test results.
+~~~
+
+<a id="faq"></a>
+
+## Frequently asked questions
+
+### Can AI-generated test cases go straight into a test-management platform?
+
+Put them in a review queue first. Check requirement traceability, test objective, expected result and duplicates before adding them to the maintained test assets.
+
+### Can a passing AI-generated automation script be adopted as-is?
+
+A pass only means the test did not fail under the current conditions. Check the objective, locator, assertion, data and result to see whether it would catch the intended failure.
+
+### Does self-healing remove the need to maintain automation?
+
+No. It can address some locator changes, but it does not replace test design, assertion maintenance or review of business behaviour. Review the test again when the behaviour changes.
+
+### Should teams stop using coverage metrics?
+
+No. Coverage is still useful as supporting information, but a percentage cannot establish quality by itself. If requirement coverage is 95%, the remaining 5% might contain the highest risk. The covered 95% might also lack effective assertions. Consider risk, test effectiveness and real defect detection as well.
+
+### Can an AI agent run the full E2E regression suite autonomously?
+
+An agent can help explore a page, plan tests, perform actions, identify anomalies and summarise results. That does not give it authority to make release decisions. Testing scope, correctness criteria, data consistency, permissions and release risk still need explicit rules, evidence and accountable people. Payment, refunds, money movement, permissions and production data call for especially careful access controls and review.
+
+### Where should a team start with AI testing?
+
+Start with test ideas from requirements, boundary and invalid test data, or CI failure-log analysis. Check whether these tasks help in the real workflow before expanding into code generation, workflow automation or agents.
+
+<a id="conclusion"></a>
+
+## Conclusion
+
+Teams can follow five working principles:
+
+1. AI can draft tests; people confirm objectives and risk priorities.
+2. Review the requirement source, expected result and assertions for every generated test. A pass does not establish effectiveness.
+3. A self-healer may propose locator changes, but it must not change behaviour or expected results. Make each repair reviewable and traceable.
+4. AI can organise results; quality conclusions need reviewable evidence and named accountability.
+5. Measure AI's value through flaky tests, fix time, review and maintenance costs, and defect detection.
+
+Testers need to understand the product, identify risk, define correctness, assess evidence and set the boundaries for human-AI collaboration. Output volume tells you how much was generated. The reason a test exists, what it covers and what failures it can detect tell you whether it deserves trust.
+
+<a id="related-reading"></a>
+
+## Related reading
+
+- Ten Practical Ways to Use AI in Testing: https://inaodeng.com/en/blog/ai-testing/ten-ways-to-use-ai-in-testing/
+- AI Self-Healing Tests: How to Reduce Maintenance Without Hiding Real Defects: https://inaodeng.com/en/blog/ai-testing/ai-testing-2026-evidence-update/07-ai-self-healing/
+- All AI-Generated Tests Passed. How Do You Know the Evidence Is Trustworthy?: https://inaodeng.com/en/blog/ai-testing/ai-testing-2026-evidence-update/08-test-oracle-evidence/
+- How to Set Quality Gates for AI-Generated Tests: https://inaodeng.com/en/blog/ai-testing/ai-testing-2026-evidence-update/11-ai-testing-quality-gates/
+
+<a id="references"></a>
+
+## References
+
+- Rosie Sherry, Ministry of Testing, “AI-assisted testing: where AI helps quality engineering and where human judgement still matters,” 1 Dec 2026: https://www.ministryoftesting.com/insights/ai-assisted-testing-where-ai-helps-quality-engineering-and-where-human-judgement-still-matters
+- Simon Tomes, Ministry of Testing, “CREQ: Context, requirements, examples and questions,” 13 Nov 2026: https://www.ministryoftesting.com/moments/creq-context-requirements-examples-and-questions
+- Suneet Malhotra, SD Times, “The False-Heal Problem in AI Test Automation,” 2 Sep 2026: https://sdtimes.com/test/the-false-heal-problem-in-ai-test-automation/
+- Ministry of Testing, “Testing evidence” glossary: https://www.ministryoftesting.com/software-testing-glossary/testing-evidence
+- Omni by TestVagrant, “Evaluating AI-First Test Automation (A Leader’s Guide),” 23 Sep 2025: https://omni.testvagrant.ai/blog/evaluating-ai-first-test-automation
+
+## More Resources
+
+- Website home: https://inaodeng.com/en/
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- QA Skills: https://inaodeng.com/en/qaskills/
+- Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/

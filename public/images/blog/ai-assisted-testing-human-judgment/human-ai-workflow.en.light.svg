@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1450 1420" role="img" aria-labelledby="svg-title">
+<title id="svg-title">Human and AI testing workflow</title>
+<style>
+:root {
+    --bg: #f8fafc;
+    --bg-grid: #e2e8f0;
+    --mask: #f8fafc;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --arrow: #64748b;
+    --color-primary-fill: rgba(6,182,212,0.12);
+    --color-primary-stroke: #0891b2;
+    --color-secondary-fill: rgba(5,150,105,0.12);
+    --color-secondary-stroke: #059669;
+    --color-tertiary-fill: rgba(124,58,237,0.12);
+    --color-tertiary-stroke: #7c3aed;
+    --color-accent-fill: rgba(217,119,6,0.12);
+    --color-accent-stroke: #d97706;
+    --color-alert-fill: rgba(225,29,72,0.12);
+    --color-alert-stroke: #e11d48;
+    --color-connector-fill: rgba(234,88,12,0.12);
+    --color-connector-stroke: #ea580c;
+    --color-neutral-fill: rgba(100,116,139,0.12);
+    --color-neutral-stroke: #64748b;
+    --color-highlight-fill: rgba(59,130,246,0.12);
+    --color-highlight-stroke: #3b82f6;
+}
+text { font-family: 'JetBrains Mono','SF Mono','Cascadia Code','Noto Sans SC','PingFang SC',sans-serif; fill:var(--text); }
+.title { font-size:18px; font-weight:700; }
+.label { font-size:14px; font-weight:600; }
+.decision { font-size:14px; font-weight:700; }
+.branch { font-size:12px; font-weight:700; fill:var(--color-accent-stroke); }
+.branch-alert { font-size:12px; font-weight:700; fill:var(--color-alert-stroke); }
+</style>
+<defs><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0 L0 0 0 40" fill="none" stroke="var(--bg-grid)" stroke-width="0.7"/></pattern>
+<marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0,10 4,0 8" fill="var(--arrow)"/></marker>
+<marker id="arrow-alert" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0,10 4,0 8" fill="var(--color-alert-stroke)"/></marker>
+<marker id="arrow-accent" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0,10 4,0 8" fill="var(--color-accent-stroke)"/></marker>
+<marker id="arrow-secondary" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0,10 4,0 8" fill="var(--color-secondary-stroke)"/></marker></defs>
+<rect width="1450" height="1420" fill="var(--bg)"/>
+<rect width="1450" height="1420" fill="url(#grid)" opacity="0.42"/>
+<path d="M 580 165 V 210" fill="none" stroke="var(--arrow)" stroke-width="2.5" marker-end="url(#arrow)"/><path d="M 580 285 V 330" fill="none" stroke="var(--arrow)" stroke-width="2.5" marker-end="url(#arrow)"/><path d="M 580 414 V 470" fill="none" stroke="var(--arrow)" stroke-width="2.5" marker-end="url(#arrow)"/><path d="M 580 590 V 640" fill="none" stroke="var(--color-secondary-stroke)" stroke-width="2.5" marker-end="url(#arrow-secondary)"/><path d="M 730 530 H 810 V 675 H 880" fill="none" stroke="var(--color-alert-stroke)" stroke-width="2.5" marker-end="url(#arrow-alert)"/><path d="M 1180 675 H 1360 V 248 H 730" fill="none" stroke="var(--arrow)" stroke-width="2.5" marker-end="url(#arrow)"/><path d="M 580 714 V 760" fill="none" stroke="var(--arrow)" stroke-width="2.5" marker-end="url(#arrow)"/><path d="M 580 835 V 880" fill="none" stroke="var(--arrow)" stroke-width="2.5" marker-end="url(#arrow)"/><path d="M 580 955 V 1000" fill="none" stroke="var(--arrow)" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="430" y="90" width="300" height="75" rx="12" fill="var(--mask)"/><rect x="430" y="90" width="300" height="75" rx="12" class="node node-highlight" fill="var(--color-highlight-fill)" stroke="var(--color-highlight-stroke)" stroke-width="2"/><rect x="430" y="210" width="300" height="75" rx="12" fill="var(--mask)"/><rect x="430" y="210" width="300" height="75" rx="12" class="node node-primary" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="2"/><rect x="430" y="330" width="300" height="84" rx="12" fill="var(--mask)"/><rect x="430" y="330" width="300" height="84" rx="12" class="node node-primary" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="2"/><polygon points="580,470 730,530 580,590 430,530" fill="var(--mask)"/><polygon points="580,470 730,530 580,590 430,530" fill="var(--color-accent-fill)" stroke="var(--color-accent-stroke)" stroke-width="2"/><rect x="430" y="640" width="300" height="74" rx="12" fill="var(--mask)"/><rect x="430" y="640" width="300" height="74" rx="12" class="node node-secondary" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="2"/><rect x="430" y="760" width="300" height="75" rx="12" fill="var(--mask)"/><rect x="430" y="760" width="300" height="75" rx="12" class="node node-primary" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="2"/><rect x="430" y="880" width="300" height="75" rx="12" fill="var(--mask)"/><rect x="430" y="880" width="300" height="75" rx="12" class="node node-secondary" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="2"/><rect x="430" y="1000" width="300" height="80" rx="12" fill="var(--mask)"/><rect x="430" y="1000" width="300" height="80" rx="12" class="node node-highlight" fill="var(--color-highlight-fill)" stroke="var(--color-highlight-stroke)" stroke-width="2"/><rect x="880" y="630" width="300" height="90" rx="12" fill="var(--mask)"/><rect x="880" y="630" width="300" height="90" rx="12" class="node node-alert" fill="var(--color-alert-fill)" stroke="var(--color-alert-stroke)" stroke-width="2"/>
+<text x="612" y="620" class="branch" text-anchor="middle">Yes</text><text x="770" y="514" class="branch-alert" text-anchor="middle">No</text><text x="580.0" y="122.5" class="label" text-anchor="middle">Business requirement</text><text x="580.0" y="142.5" class="label" text-anchor="middle">or product change</text><text x="580.0" y="252.5" class="label" text-anchor="middle">AI-assisted analysis</text><text x="580.0" y="367.0" class="label" text-anchor="middle">Draft test ideas, data</text><text x="580.0" y="387.0" class="label" text-anchor="middle">and script candidates</text><text x="580" y="525.0" class="decision" text-anchor="middle">Does it meet the</text><text x="580" y="545.0" class="decision" text-anchor="middle">test objective?</text><text x="580.0" y="682.0" class="label" text-anchor="middle">Add to test execution</text><text x="580.0" y="792.5" class="label" text-anchor="middle">Run tests and collect</text><text x="580.0" y="812.5" class="label" text-anchor="middle">evidence</text><text x="580.0" y="912.5" class="label" text-anchor="middle">Human analysis of</text><text x="580.0" y="932.5" class="label" text-anchor="middle">test results</text><text x="580.0" y="1035.0" class="label" text-anchor="middle">Quality assessment and</text><text x="580.0" y="1055.0" class="label" text-anchor="middle">release decision</text><text x="1030.0" y="670.0" class="label" text-anchor="middle">Add context, revise or</text><text x="1030.0" y="690.0" class="label" text-anchor="middle">regenerate candidates</text>
+<text x="42" y="48" class="title">Human and AI testing workflow</text>
+</svg>
