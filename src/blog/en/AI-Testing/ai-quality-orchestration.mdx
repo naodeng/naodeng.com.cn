@@ -2,15 +2,12 @@
 title: "AI Quality Orchestration: Let Agents Test, Keep Release Decisions Accountable"
 description: "A practical model for coordinating people, agents, evidence, and release decisions, with guidance on autonomy, QA evidence, and safe evaluation."
 date: 2026-12-08T09:00:00.000Z
-draft: true
 author: "nao.deng"
 tags: ["AI Quality Engineering", "Agentic Testing", "Quality Governance"]
 categories: ["AI Testing", "Quality Engineering"]
 ---
 
 # AI Quality Orchestration: Let Agents Test, Keep Release Decisions Accountable
-
-> Learning source: Rosie Sherry, “AI quality orchestration: how testing and quality engineering teams coordinate people, agents, evidence and decisions,” Ministry of Testing, November 12, 2026. This article is a set of learning notes with practical extensions, not a translation of the original. Original article: https://www.ministryoftesting.com/insights/ai-quality-orchestration-how-testing-and-quality-engineering-teams-coordinate-people-agents-evidence-and-decisions
 
 ## Contents
 
@@ -36,6 +33,8 @@ Imagine an overnight regression run with two failures. An agent calls one flaky 
 
 Rosie Sherry describes AI quality orchestration as an operating model, not a complete product a team can buy. It is broader than test orchestration in a pipeline: it coordinates people, agents, evidence, and decisions around the tests. The article proposes a model to experiment with; it does not present a settled industry standard.
 
+Dan Faulkner, SmartBear’s CEO, describes the pressure behind this shift: coding can speed up while testing, security, design, and DevOps still have the same people and tools. Faster code generation is therefore not the same as faster delivery. The source discussion also points to intent validation—checking whether agent-generated code actually meets the request—as a growing quality responsibility.
+
 ## How people, agents, evidence, and decisions form a loop
 
 | Part | Responsibility | Typical output |
@@ -45,16 +44,19 @@ Rosie Sherry describes AI quality orchestration as an operating model, not a com
 | **Evidence** | Record what was tested, why, what the system decided, and when a person intervened | Traceable records and original logs |
 | **Decisions** | Keep named people accountable for risk acceptance and go/no-go calls | Review and release decisions |
 
-```mermaid
-flowchart LR
- A[People set risk policy] --> B[Agents act within boundaries]
- B --> C[Evidence records what happened]
- C --> D[Named people make decisions]
- D --> E[Production feedback and correction]
- E --> A
-```
+<p><em>Editorial redraw of the operating model described in the cited source; this is not the source article’s original image.</em></p>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcSet="/images/blog/ai-quality-orchestration/quality-orchestration-loop.en.svg" type="image/svg+xml" />
+  <source media="(prefers-color-scheme: light)" srcSet="/images/blog/ai-quality-orchestration/quality-orchestration-loop.en.light.svg" type="image/svg+xml" />
+  <source media="(prefers-color-scheme: dark)" srcSet="/images/blog/ai-quality-orchestration/quality-orchestration-loop.en@2x.png 2x" type="image/png" />
+  <source media="(prefers-color-scheme: light)" srcSet="/images/blog/ai-quality-orchestration/quality-orchestration-loop.en.light@2x.png 2x" type="image/png" />
+  <img src="/images/blog/ai-quality-orchestration/quality-orchestration-loop.en.light@2x.png" alt="Quality orchestration loop: people set risk policy, agents act within delegated boundaries, evidence records tests and actions, named people make decisions, and production feedback informs policy." width="900" height="970" loading="lazy" decoding="async" />
+</picture>
 
 The loop depends on all four parts. Without evidence, the agent is a black box. Without a named decision owner, teams can trust its output without accountability. If people must approve every low-risk action, review becomes a bottleneck. The model should fit the product’s risks and the team’s ability to review it.
+
+Other contributors describe adjacent, still-evolving views. Katalon, a testing vendor, calls agentic QA a quality operating model with coordinated roles and explainable decision trails. It also describes the quality engineer’s role shifting from executor to orchestrator, rather than treating AI as a replacement for people. Dragan Spiridonov describes a move from AI copilot to a workforce of specialist agents, with testers focused on judgment and context. These are perspectives from a vendor and practitioners, not a shared industry standard.
 
 ## How should people and agents divide work?
 
@@ -63,6 +65,8 @@ Agents can help with repeatable work that has checkable results: drafting candid
 People retain ownership of risk policy and quality decisions. A named person should decide whether generated tests belong in the regression suite, how severe a defect is, whether to accept remaining risk, and whether a release can proceed. An agent’s analysis is input to the decision, not the authority for it.
 
 “Quality in the loop” describes the reviewer’s job better than a mechanical approval step. Reviewers look for unsupported claims, hidden assumptions, and missing evidence; they do more than click approve.
+
+Pranav Pandit, a quality engineering lead at Robinhood, describes quality engineers as orchestrators while retaining human review of AI-generated test plans and tests because they can hallucinate. He also points to the cost and regulatory consequences a missed defect can have in fintech. This is one practitioner’s account, not a universal rule for every team.
 
 ## Grant autonomy in stages, based on the cost of error
 
@@ -74,7 +78,11 @@ People retain ownership of risk policy and quality decisions. A named person sho
 
 “Handle some test failures” is too vague to authorize. A usable boundary could say: the agent may retry registered flaky tests for one service at most twice; it must keep the first failure and every retry result; unknown failures and payment or security assertions go to a person; it cannot change the official test result.
 
-Autonomy is granted in stages and can be withdrawn. Start with assistance, collect review evidence, and move to more autonomy only when the checks are defined and outcomes support the change. A prompt is not an access control: enforce limits in tools, accounts, and execution environments.
+Autonomy is granted in stages and can be withdrawn. Start with assistance, collect review evidence, and move to more autonomy only when the checks are defined and outcomes support the change. Enforce limits in tools, accounts, and execution environments; a prompt alone cannot enforce permissions.
+
+Faulkner uses a driving-assistance analogy—from basic assistance through automatic braking to driverless vehicles—to frame the choice: decide which level is appropriate and how to reach it safely. The cost of failure, rather than a universal target level, should guide that choice.
+
+Conditional autonomy can also cover a bounded selector repair or a low-risk regression run. Ambiguous, high-risk, and first-time cases still need a person to review them.
 
 ## What evidence should be recorded?
 
@@ -101,11 +109,11 @@ Example record (an editorial format, not a source requirement):
 
 Keep original logs and decision history, and apply data minimization, redaction, and access controls. A rejection does not teach a model by itself; a person still needs to review the correction and decide whether it belongs in a rule, prompt, or eval set.
 
-The human override rate can be written as:
+The human override rate, discussed in the source through Katalon’s vendor guidance on agentic-testing metrics, can be written as:
 
 **Override rate = reviewed suggestions changed or rejected ÷ all reviewed suggestions × 100%**
 
-It can help teams notice whether agent recommendations are changing, but it should never be the only reason to grant more autonomy. A low rate could also mean that reviews are cursory. Check it alongside missed defects, severity, evidence completeness, false positives, permission violations, recovery, and review cost. A model’s self-reported “95% confidence” is not a substitute for calibrated evidence.
+Katalon presents the rate as one signal of agent maturity and a possible input to decisions about autonomy. It should never be the only reason to grant more autonomy: a low rate could also mean that reviews are cursory. Check it alongside missed defects, severity, evidence completeness, false positives, permission violations, recovery, and review cost. A model’s self-reported “95% confidence” is not a substitute for calibrated evidence.
 
 ## Decision ownership and escalation
 
@@ -113,31 +121,28 @@ Write down which actions can be delegated under policy and which remain human de
 
 | Action | Agent | Person |
 |---|---|---|
-| Schedule tests | Follow approved rules | Set the rules |
+| Schedule tests and maintain approved test data | Follow approved rules | Set the rules and review exceptions |
 | Retry a known flaky test | Act within a retry limit | Review the policy and exceptions |
 | Add a test to regression | Submit a candidate | Approve the intent and assertions |
 | Triage a defect | Offer an initial classification | Own important severity decisions |
 | Accept release risk | Provide evidence | Named owner signs off |
 | Go/no-go | Provide analysis | Named release owner decides |
 
-Escalate unknown failures, missing evidence, conflicting results, actions outside the allowed scope, payment or data-integrity risks, exhausted retry limits, and situations without a safe recovery path. Name an owner for each type of decision; a committee can make accountability hard to locate.
+Escalate unknown failures, missing context or evidence, conflicting results, actions outside the allowed scope, payment or data-integrity risks, and exhausted retry limits. Route ambiguous, high-risk, and first-time situations to a person. Stop any action that lacks a safe recovery path. Set review gates for costly decisions such as adding tests to the regression suite or closing a high-severity defect. Name one owner for each type of decision; a committee can make accountability hard to locate.
 
 ## A checkout release example
 
-Sherry’s example follows a checkout change through the loop: an agent drafts regression scenarios, a tester reviews them, and the agent runs the approved suite overnight. It reports one flaky candidate and one discount-code regression. A person confirms that the regression blocks release, records an override of the flaky classification, and gives the evidence to the named release owner for the go/no-go decision.
+Sherry’s example follows a checkout change through the loop: an agent maps the change to requirements and affected payment paths, then drafts regression scenarios. A tester reviews them, and the agent runs the approved suite overnight. It reports one known flaky test and one discount-code regression, along with its confidence and reasoning. A person confirms that the regression blocks release, records an override of the flaky classification, and gives the evidence to the product owner for the go/no-go decision.
 
-```mermaid
-flowchart TD
- A[Checkout change] --> B[Agent drafts scenarios]
- B --> C[QA reviews]
- C --> D[Agent runs and triages]
- D --> E[Evidence is recorded]
- E --> F[Person confirms or overrides]
- F --> G{Named owner: go or no-go?}
- G -->|No-go| H[Fix or add checks]
- H --> D
- G -->|Go| I[Release, monitor, and learn]
-```
+<p><em>Editorial redraw of the checkout example in the cited source; this is not the source article’s original image.</em></p>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcSet="/images/blog/ai-quality-orchestration/checkout-release-flow.en.svg" type="image/svg+xml" />
+  <source media="(prefers-color-scheme: light)" srcSet="/images/blog/ai-quality-orchestration/checkout-release-flow.en.light.svg" type="image/svg+xml" />
+  <source media="(prefers-color-scheme: dark)" srcSet="/images/blog/ai-quality-orchestration/checkout-release-flow.en@2x.png 2x" type="image/png" />
+  <source media="(prefers-color-scheme: light)" srcSet="/images/blog/ai-quality-orchestration/checkout-release-flow.en.light@2x.png 2x" type="image/png" />
+  <img src="/images/blog/ai-quality-orchestration/checkout-release-flow.en.light@2x.png" alt="Checkout release flow: an agent drafts regression scenarios, a tester approves them, the agent runs and triages, evidence is recorded, a person reviews, and a named release owner chooses go or no-go; no-go returns to fix and rerun." width="880" height="1290" loading="lazy" decoding="async" />
+</picture>
 
 ## Start with a small triage loop
 
@@ -168,17 +173,21 @@ Add cases for prompt injection, tool failures, duplicate actions, missing contex
 
 ## Related terms
 
+- **Quality operating model:** Katalon’s vendor framing for the roles, governance, and lifecycle practices that coordinate agentic QA.
+- **AI workforce:** Dragan Spiridonov’s framing of specialist agents carrying out QA tasks while people focus on judgment and context.
 - **Agentic testing:** Agents explore an application, generate and run tests, and report results. It is one execution mode that orchestration can govern.
 - **Harness engineering:** Building the environment that lets agents run tasks with observable behavior, limits, and recovery.
-- **Dark factory:** Dan Shapiro’s term for a highly autonomous software delivery model. When agents plan, build, test, and deliver without a person reviewing code, judgment needs to be expressed through specifications, guardrails, and evidence.
+- **Dark factory:** Dan Shapiro’s term, introduced in January 2026, for a highly autonomous software delivery model. When agents plan, build, test, and ship without a person writing or reviewing code, judgment needs to be expressed through specifications, guardrails, and evidence.
 
 These terms describe active conversations, not one established industry standard. The source article uses them to show how different framings overlap.
 
 ## Start with one task, then decide whether to expand
 
-Sherry recommends choosing a repetitive activity such as regression triage or test drafting, connecting it to existing requirements and test assets, and recording evidence from day one. Expand autonomy only when both outcomes and review records support it; reduce it when errors or risk increase.
+Sherry recommends choosing a repetitive activity such as regression triage or test drafting, connecting it to existing requirements and test assets, and recording evidence from day one. Low override rates can support expansion when outcomes are also good and review quality is sound; reduce autonomy when errors or risk increase.
 
 Teams can list their quality work and mark where people should lead with AI assistance and where AI might execute under review. Story kickoffs and risk analysis often need people to lead. Script drafting, test data, and summarizing an unfamiliar codebase may be candidates for assistance. The right split depends on the task and its risk.
+
+Ash Winter encourages people to choose their own AI transformation and keep AI in an assisting role. She also asks quality engineers to consider whether they will shape the agent loop, review work inside it, or do some of both. At team level, that means making the quality-work inventory together and testing one bounded change before expanding it.
 
 Questions to discuss with the team:
 
@@ -190,7 +199,9 @@ Questions to discuss with the team:
 
 ## Limits, questions, and summary
 
-Small teams may find the process heavier than the risk justifies. Ownership can be unclear, unreviewed feedback can drift, and there is no ready-made platform that implements the whole model.
+Small teams may find the process heavier than the risk justifies. A team of two testers with a working CI pipeline may reasonably ask whether another layer of governance will help or recreate “quality theatre.” Match the process to the cost of error. Ownership can be unclear, unreviewed feedback can drift, and there is no ready-made platform that implements the whole model.
+
+In regulated settings, traceable defect and release decisions carry more weight; Pandit’s fintech example illustrates why named human sign-off remains important. The Ministry of Testing’s AI Risk List spans human-computer interaction, socioeconomic effects, and system safety. Its AI in Testing Worry List can help teams identify questions their local policy should answer, while the TRAPS Model offers a migration-risk checklist for teams moving existing work onto agents.
 
 Rosie Sherry cites a Gartner forecast from 2025 that more than 40% of agentic AI projects could be cancelled by the end of 2027 because of rising costs, unclear business value, or inadequate risk controls. This is a forecast, not an observed outcome. Gartner press release: https://www.gartner.com/en/newsroom/press-releases/2025-06-25-gartner-predicts-over-40-percent-of-agentic-ai-projects-will-be-canceled-by-end-of-2027
 
@@ -216,13 +227,23 @@ Rosie Sherry cites a Gartner forecast from 2025 that more than 40% of agentic AI
 **References**
 
 - Ministry of Testing, “AI quality orchestration”: https://www.ministryoftesting.com/insights/ai-quality-orchestration-how-testing-and-quality-engineering-teams-coordinate-people-agents-evidence-and-decisions
+- Dan Faulkner and Rosie Sherry, “Coding velocity is not delivery velocity,” 3 June 2026: https://www.ministryoftesting.com/media-sessions/coding-velocity-is-not-delivery-velocity-we-explore-why
+- Katalon, “How to Build an Agentic QA Operating Model for Your Team” (vendor perspective): https://katalon.com/resources-center/blog/agentic-qa-as-a-quality-operating-model
+- Dragan Spiridonov, “Agentic QE: From AI Assistant to AI Workforce”: https://www.ministryoftesting.com/media-sessions/agentic-qe-from-ai-assistant-to-ai-workforce
+- Pranav Pandit, “Orchestrating AI-driven quality engineering”: https://www.ministryoftesting.com/media-sessions/pranav-pandit-orchestrating-ai-driven-quality-engineering
+- Ash Winter, “Your AI transformation is yours to drive”: https://www.ministryoftesting.com/insights/your-ai-transformation-is-yours-to-drive
+- Katalon, “AI Testing Metrics That Actually Matter”: https://katalon.com/resources-center/blog/metrics-that-matter-for-agentic-testing
+- Ministry of Testing, “The AI Risk List”: https://www.ministryoftesting.com/collections/the-ai-risk-list
+- Ministry of Testing, “The AI in testing worry list”: https://www.ministryoftesting.com/insights/the-ai-in-testing-worry-list
+- Ministry of Testing, “The TRAPS Model for AI migrations”: https://www.ministryoftesting.com/insights/the-traps-model-for-ai-migrations
 - Gartner, “Gartner Predicts Over 40% of Agentic AI Projects Will Be Canceled by End of 2027”: https://www.gartner.com/en/newsroom/press-releases/2025-06-25-gartner-predicts-over-40-percent-of-agentic-ai-projects-will-be-canceled-by-end-of-2027
 
 ## More Resources
 
-- Personal website: [https://inaodeng.com/en/](https://inaodeng.com/en/)
-- AI-generated test detection project: [https://github.com/AI-Native-QA-Lab/ai-test-auditor](https://github.com/AI-Native-QA-Lab/ai-test-auditor)
-- DeepSeek QA Workbench: [https://github.com/naodeng/dsh-qa](https://github.com/naodeng/dsh-qa)
-- More AI testing skills: [https://inaodeng.com/en/qaskills/](https://inaodeng.com/en/qaskills/)
-- More testing wiki: [https://inaodeng.com/en/wiki/](https://inaodeng.com/en/wiki/)
-- More AI Wiki: [https://inaodeng.com/en/AIWiki/](https://inaodeng.com/en/AIWiki/)
+- Personal website: https://inaodeng.com/en/
+- AI-generated test detection project: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- More AI testing skills: https://inaodeng.com/en/qaskills/
+- More testing wiki: https://inaodeng.com/en/wiki/
+- More AI Wiki: https://inaodeng.com/en/AIWiki/
+- Related site article, “From Test Management to Quality Management Systems”: https://inaodeng.com/en/blog/ai-testing/from-test-management-to-quality-management-systems/

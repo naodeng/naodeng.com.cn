@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1350 1200" role="img" aria-labelledby="svg-title">
+<title id="svg-title">AI testing pilot decision flow</title>
+<style>
+:root {
+    --bg: #0f172a;
+    --bg-grid: #1e293b;
+    --mask: #0f172a;
+    --text: #ffffff;
+    --text-muted: #94a3b8;
+    --arrow: #64748b;
+    --color-primary-fill: rgba(8,51,68,0.4);
+    --color-primary-stroke: #22d3ee;
+    --color-secondary-fill: rgba(6,78,59,0.4);
+    --color-secondary-stroke: #34d399;
+    --color-tertiary-fill: rgba(76,29,149,0.4);
+    --color-tertiary-stroke: #a78bfa;
+    --color-accent-fill: rgba(120,53,15,0.3);
+    --color-accent-stroke: #fbbf24;
+    --color-alert-fill: rgba(136,19,55,0.4);
+    --color-alert-stroke: #fb7185;
+    --color-connector-fill: rgba(251,146,60,0.3);
+    --color-connector-stroke: #fb923c;
+    --color-neutral-fill: rgba(30,41,59,0.5);
+    --color-neutral-stroke: #94a3b8;
+    --color-highlight-fill: rgba(59,130,246,0.3);
+    --color-highlight-stroke: #60a5fa;
+}
+text { font-family: 'JetBrains Mono','SF Mono','Cascadia Code','Noto Sans SC','PingFang SC',sans-serif; fill:var(--text); }
+.title { font-size:18px; font-weight:700; }
+.label { font-size:14px; font-weight:600; }
+.decision { font-size:14px; font-weight:700; }
+.branch { font-size:12px; font-weight:700; fill:var(--color-accent-stroke); }
+.branch-alert { font-size:12px; font-weight:700; fill:var(--color-alert-stroke); }
+</style>
+<defs><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0 L0 0 0 40" fill="none" stroke="var(--bg-grid)" stroke-width="0.7"/></pattern>
+<marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0,10 4,0 8" fill="var(--arrow)"/></marker>
+<marker id="arrow-alert" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0,10 4,0 8" fill="var(--color-alert-stroke)"/></marker>
+<marker id="arrow-accent" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0,10 4,0 8" fill="var(--color-accent-stroke)"/></marker>
+<marker id="arrow-secondary" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0,10 4,0 8" fill="var(--color-secondary-stroke)"/></marker></defs>
+<rect width="1350" height="1200" fill="var(--bg)"/>
+<rect width="1350" height="1200" fill="url(#grid)" opacity="0.42"/>
+<path d="M 550 165 V 205" fill="none" stroke="var(--arrow)" stroke-width="2.5" marker-end="url(#arrow)"/><path d="M 550 280 V 315" fill="none" stroke="var(--arrow)" stroke-width="2.5" marker-end="url(#arrow)"/><path d="M 550 390 V 425" fill="none" stroke="var(--arrow)" stroke-width="2.5" marker-end="url(#arrow)"/><path d="M 550 500 V 535" fill="none" stroke="var(--arrow)" stroke-width="2.5" marker-end="url(#arrow)"/><path d="M 550 610 V 615" fill="none" stroke="var(--arrow)" stroke-width="2.5" marker-end="url(#arrow)"/><path d="M 550 745 V 815" fill="none" stroke="var(--color-secondary-stroke)" stroke-width="2.5" marker-end="url(#arrow-secondary)"/><path d="M 710 680 H 790 V 700 H 870" fill="none" stroke="var(--color-alert-stroke)" stroke-width="2.5" marker-end="url(#arrow-alert)"/><path d="M 550 895 V 940" fill="none" stroke="var(--arrow)" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="400" y="90" width="300" height="75" rx="12" fill="var(--mask)"/><rect x="400" y="90" width="300" height="75" rx="12" class="node node-highlight" fill="var(--color-highlight-fill)" stroke="var(--color-highlight-stroke)" stroke-width="2"/><rect x="400" y="205" width="300" height="75" rx="12" fill="var(--mask)"/><rect x="400" y="205" width="300" height="75" rx="12" class="node node-primary" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="2"/><rect x="400" y="315" width="300" height="75" rx="12" fill="var(--mask)"/><rect x="400" y="315" width="300" height="75" rx="12" class="node node-primary" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="2"/><rect x="400" y="425" width="300" height="75" rx="12" fill="var(--mask)"/><rect x="400" y="425" width="300" height="75" rx="12" class="node node-secondary" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="2"/><rect x="400" y="535" width="300" height="75" rx="12" fill="var(--mask)"/><rect x="400" y="535" width="300" height="75" rx="12" class="node node-primary" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="2"/><polygon points="550,615 710,680 550,745 390,680" fill="var(--mask)"/><polygon points="550,615 710,680 550,745 390,680" fill="var(--color-accent-fill)" stroke="var(--color-accent-stroke)" stroke-width="2"/><rect x="870" y="650" width="380" height="100" rx="12" fill="var(--mask)"/><rect x="870" y="650" width="380" height="100" rx="12" class="node node-alert" fill="var(--color-alert-fill)" stroke="var(--color-alert-stroke)" stroke-width="2"/><rect x="400" y="815" width="300" height="80" rx="12" fill="var(--mask)"/><rect x="400" y="815" width="300" height="80" rx="12" class="node node-highlight" fill="var(--color-highlight-fill)" stroke="var(--color-highlight-stroke)" stroke-width="2"/><rect x="400" y="940" width="300" height="80" rx="12" fill="var(--mask)"/><rect x="400" y="940" width="300" height="80" rx="12" class="node node-secondary" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="2"/>
+<text x="584" y="785" class="branch" text-anchor="middle">Yes</text><text x="758" y="664" class="branch-alert" text-anchor="middle">No</text><text x="550.0" y="122.5" class="label" text-anchor="middle">Choose a concrete</text><text x="550.0" y="142.5" class="label" text-anchor="middle">pain point</text><text x="550.0" y="237.5" class="label" text-anchor="middle">Set baseline</text><text x="550.0" y="257.5" class="label" text-anchor="middle">measures</text><text x="550.0" y="357.5" class="label" text-anchor="middle">Run a small AI pilot</text><text x="550.0" y="457.5" class="label" text-anchor="middle">Review and run</text><text x="550.0" y="477.5" class="label" text-anchor="middle">the tests</text><text x="550.0" y="567.5" class="label" text-anchor="middle">Collect quality and</text><text x="550.0" y="587.5" class="label" text-anchor="middle">efficiency data</text><text x="550" y="675.0" class="decision" text-anchor="middle">Did the pilot</text><text x="550" y="695.0" class="decision" text-anchor="middle">show real value?</text><text x="1060.0" y="695.0" class="label" text-anchor="middle">Adjust the approach</text><text x="1060.0" y="715.0" class="label" text-anchor="middle">or stop using it</text><text x="550.0" y="860.0" class="label" text-anchor="middle">Expand the use case</text><text x="550.0" y="975.0" class="label" text-anchor="middle">Keep monitoring</text><text x="550.0" y="995.0" class="label" text-anchor="middle">and governing use</text>
+<text x="42" y="48" class="title">AI testing pilot decision flow</text>
+</svg>

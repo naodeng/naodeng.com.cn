@@ -1,6 +1,6 @@
 ---
 title: "How to Test Role-Based Access Control"
-description: "Build risk-focused RBAC tests across identity, roles, resource ownership, actions, and state, with evidence from server-side authorization decisions."
+description: "Test RBAC allow and deny decisions across roles, resource scope, and changing state, then verify server enforcement and data side effects."
 date: 2027-01-05T09:00:00.000Z
 draft: true
 author: "nao.deng"
@@ -12,82 +12,297 @@ tags: ["Security Testing", "Authorization Testing", "API Testing"]
 
 ## Article Positioning
 
-This guide covers role-based authorization for human users and business resources in a web application or API.
+This article explains how to design RBAC tests for web applications and APIs, including permission matrices, resource scope, changing permissions, server and data-layer verification, automation, and release governance. The source article’s core ideas come from Emily O’Connor’s WonderProxy post. The permission matrix, multi-tenant example, code, metrics, and checklist are practical extensions in the package supplied by the user.
 
 ## Overview
 
-Authentication identifies who is making a request. Authorization checks whether that identity may perform a particular action on a resource under the current policy and context.
+Authentication answers “Who is making the request?” Authorization answers “May this identity perform this action on this resource in the current context?” Successful login confirms that an identity was recognized; it does not grant access to every resource.
 
-RBAC assigns permissions through roles, while the decision may also depend on resource ownership, tenant or region, workflow state, delegation, and other attributes. If users can hold multiple roles or inherit permissions, include the documented precedence rules. Ask the policy owner to resolve undefined cases.
+Role-based access control (RBAC) assigns permissions to users through roles. The actual decision may also depend on resource ownership, team or organization scope, tenant, region, business state, delegation, and role-conflict rules. Test beyond role-based sign-ins and button visibility. Verify expected allow and deny decisions, server enforcement, and resulting data state.
 
-Review the policy's default behavior too. If it adopts deny by default, test actions with no explicit grant, unrecognized roles, and authorization checks that cannot resolve a policy.
+<figure>
+  <img src="/images/blog/testing-role-based-access-control/rbac-authorization-inputs-en.svg" alt="User and role, resource type, action type, access scope, permission state, and business state feed the authorization decision, which returns Allow or Deny." width="1200" height="800" loading="lazy" decoding="async" />
+  <figcaption>The six inputs and Allow/Deny outcomes preserve the source decision model. The checks under each outcome are editorial testing guidance.</figcaption>
+</figure>
 
-## Model the authorization decision
+| Aspect | Authentication | Authorization |
+| --- | --- | --- |
+| Core question | Who are you? | What may you access or do? |
+| Common functions | Sign-in and identity verification | Permission checks and resource access |
+| Example mechanisms | Password, MFA, SSO | RBAC, ABAC, ACL |
+| Test focus | Whether the identity and credentials are valid | Whether access is allowed for this action and resource |
+| Failure example | Invalid credentials still sign in | An ordinary user deletes another person’s data |
 
-Start with a compact matrix. Include role, resource and scope, business action, relevant state or context, expected decision, and evidence. A role with access to a project may still be limited to its own tenant, draft records, or a subset of actions.
+## Model roles, permissions, and scope
 
-| Role or subject | Resource and scope | Action | Context | Expected decision |
-| --- | --- | --- | --- | --- |
-| Project editor | Draft in the editor's project | Update forecast | Project is active | Allow, if the policy grants this scope |
-| Project editor | Draft in another tenant | Read forecast | Same action, changed tenant | Deny, if tenant isolation is required |
-| Viewer | Own project | Approve forecast | Approval is a privileged action | Deny, if viewer has no approval permission |
-| Project editor | Own project | Export report | Export may expose sensitive data | Confirm the rule with the policy owner |
-| Regional reviewer | EU customer records | Export report | Request comes from outside the permitted region | Deny, if the regional policy restricts export |
+RBAC groups permissions into roles and assigns one or more roles to a user. A permission describes what action is possible; scope describes which resources it applies to. A user may hold multiple roles, and a role may include several permissions.
 
-These rows are examples, not universal rules. The product's authorization contract determines the expected outcome. If the policy does not define a combination, record it as unknown and resolve it before treating a test as pass or fail.
+<figure>
+  <img src="/images/blog/testing-role-based-access-control/rbac-role-permission-model-en.svg" alt="User A maps to Viewer with read permission; User B maps to Editor with read, create, and update; User C maps to Administrator with read, create, update, delete, and manage." width="1200" height="600" loading="lazy" decoding="async" />
+  <figcaption>These role mappings are examples from the supplied material; actual permissions must follow the product policy.</figcaption>
+</figure>
 
-## Cover allowed and denied paths
+CRUD (create, read, update, and delete) is a starting point. Real systems may also have approvals, publication, export, member invitations, role assignment, task execution, and audit-log access. These operations can have higher business risk.
 
-Choose high-risk combinations first rather than attempting every possible role, resource, state, and action combination. Vary one important boundary at a time so the result has a clear explanation:
+| Concept | Question for testing |
+| --- | --- |
+| Identity and role | Who is requesting access? Which role or roles do they hold? |
+| Resource and scope | Who owns the resource? Which project, organization, or tenant is it in? |
+| Action | Is the user reading, updating, exporting, approving, or assigning access? |
+| State and context | What is the current account, resource, session, region, or grant state? |
+| Expected decision | Should the confirmed product policy allow or deny the request? |
 
-- Keep the action and role the same, then change the resource owner or tenant.
-- Keep the resource and action the same, then change the user's privilege.
-- Keep the user and resource the same, then change the action or workflow state.
-- Change one relevant context such as an expired delegation, disabled account, or revoked role.
+A short scenario can be decomposed into Who, What, Action, Scope, and Context. The user’s notes also use “Mary had a little lamb” as a memory aid: Mary represents the actor, had prompts a state question, a suggests quantity, little suggests a property, and lamb suggests the object or function. This is a way to prompt questions, not a formal authorization standard.
 
-For each case, verify both the response and the resulting state. A denied request should not update protected data, trigger a prohibited side effect, or disclose sensitive fields. Test the ordinary allowed path as well; an authorization fix that blocks all users is still a defect.
+For example, permission to read a project does not imply permission to read every project. An organization administrator may be limited to their organization. If a user holds multiple roles, confirm whether permissions combine, inherit, deny by priority, or follow another rule. Testers should not invent that policy.
 
-## Check object and function boundaries
+## Why RBAC testing matters and why it is difficult
 
-Horizontal privilege escalation occurs when a user accesses another user's resource at a similar privilege level, such as changing a record identifier to view another customer's order. Vertical privilege escalation occurs when a lower-privileged user invokes an action reserved for a higher role, such as approving a payment.
+RBAC can simplify bulk permission management, support least privilege, and reduce the risk of data exposure. But authorization defects often do not crash an application: an ordinary user may read another person’s order, a viewer may change data, a member may assign themselves an administrator role, a former employee may retain access, or tenant A may see tenant B’s information. Such issues affect privacy, data integrity, customer trust, and audits.
 
-These checks often appear at API boundaries. Try the same request with resources owned by another user or tenant, and try privileged actions with a lower role, in an authorized test environment. Verify the server-side decision and the stored data. These tests can expose broken object-level authorization or insecure direct object references. Use the term that matches the policy and the evidence in the finding.
+The number of possible combinations grows with users, roles, resource types, actions, scopes, permission states, and business states. QA does not need to execute every combination manually. Use a permission matrix, equivalence classes, boundary-value analysis, decision tables, state transitions, combinatorial testing, and risk analysis. However, high-risk boundaries such as cross-tenant access, privilege escalation, and sensitive-data reads should not rely only on sampled combinations.
 
-## Test the enforcement point and session changes
+## Turn authorization rules into a testable matrix
 
-UI behavior matters for usability: controls should reflect what a user can do. Hiding a button, route, or menu does not enforce access. Send a direct request to the API and confirm the service and data layer apply the policy. Check list, search, export, and bulk operations as well as single-record pages, because each can expose a different access path.
+Product, development, security, and QA should confirm the permission matrix together and maintain it as a business contract. Update it alongside tests when APIs, page routes, or business features change.
 
-In a controlled environment, test that modified or invalid client-side role claims, cookies, or tokens do not grant access. A server should verify token integrity and apply its trusted authorization rules rather than accepting a role value supplied by the browser. Also test role removal, disabled accounts, expired grants, and policy changes against existing sessions and caches according to the documented propagation behavior.
+| Action | No permission | Viewer | Editor | Administrator |
+| --- | ---: | ---: | ---: | ---: |
+| Read project | Deny | Allow | Allow | Allow |
+| Create project | Deny | Deny | Allow | Allow |
+| Update project | Deny | Deny | Allow | Allow |
+| Delete project | Deny | Deny | Deny | Allow |
+| Manage members | Deny | Deny | Deny | Allow |
+| Assign roles | Deny | Deny | Deny | Allow |
 
-## Interpret denials and keep useful evidence
+Also define object ownership and scope. If an editor can modify only authorized projects, cover a project they own, an authorized shared team project, an unauthorized project, a project from another organization, and a project in another tenant. Expected results come from the product’s documented authorization rules.
 
-The correct HTTP response depends on the application's contract and disclosure policy. A system may use 403 or choose 404 to avoid revealing whether a resource exists. Test the documented behavior and confirm that neither response exposes protected data or causes an unauthorized state change.
+For regional features, include scope in the policy. For example, the supplied notes mention an EU-region flag. First confirm how region is determined, which resource the flag applies to, and who may change it. Then verify the documented behavior for users inside and outside the region. A region label by itself does not establish a regulatory requirement.
 
-Keep a redacted record with the acting identity and role, resource owner and tenant or region, action, relevant state, policy version, request identifier, expected decision, observed server response, resulting data state, and audit evidence. Logs should support investigation while following the system's data-retention and privacy rules.
+## Design allow, deny, and boundary cases
 
-Once policy expectations are stable, automate deterministic cases in CI. Use isolated test identities and synthetic records, and keep tokens and sensitive values out of logs and reports.
+Prioritize higher-risk combinations and change one important boundary at a time so the outcome is easy to explain:
 
-The OWASP Authorization Cheat Sheet recommends enforcing access control in trusted server-side code and checking authorization on each request. Use it with the OWASP Web Security Testing Guide's authorization testing material to shape an application-specific review:
+- Keep role and action constant, then change resource owner or tenant.
+- Keep resource and action constant, then change the user’s privilege.
+- Keep user and resource constant, then change action or workflow state.
+- Change context such as delegation expiry, account suspension, or role revocation.
 
-- OWASP Authorization Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
-- OWASP Web Security Testing Guide, Testing for Bypassing Authorization Schema: https://owasp.org/www-project-web-security-testing-guide/latest/09-Authorization/02-Bypassing_Authorization_Schema/
+For each rule, consider the normal allow path, unauthorized deny path, resource-scope boundary, state change, data outcome, and regression impact. A response status alone cannot prove that authorization is correct. A denied request must not change data, trigger a prohibited side effect, or expose sensitive fields. Keep ordinary allowed paths too; a fix that blocks all users is still a defect.
+
+## Check common authorization risks
+
+### Vertical privilege escalation
+
+A lower-privilege user attempts an action reserved for a higher-privilege role, such as a viewer invoking a delete operation or an ordinary member calling an administrator endpoint. Confirm that the request is denied and the sensitive action did not happen.
+
+### Horizontal privilege escalation
+
+A user with a similar privilege level accesses a resource outside their scope. For example, editor A reads or changes editor B’s private project. Cover personal, team, organization, and tenant boundaries.
+
+### IDOR and broken object-level authorization
+
+When a system locates a record by an order ID, project ID, or other object reference, the server still needs to verify that the current user may access it. Insecure direct object references (IDOR) and broken object-level authorization (BOLA) are not prevented by using hard-to-guess UUIDs.
+
+| Resource relationship | Expected check |
+| --- | --- |
+| Resource owned by the user | Allow or deny according to role |
+| Shared resource granted to the user | Allow according to the sharing scope |
+| Private resource of another user | Deny |
+| Resource in another tenant | Deny |
+| Non-existent resource | Return the secure error defined by the API contract |
+
+### Overreliance on the client
+
+If client state, cookies, or tokens carry role information, the server still needs to validate credential integrity and apply trusted authorization rules. In a controlled environment, test modified, expired, or invalid role claims and credentials to confirm they cannot elevate access. A browser displaying an administrator identity is not server-side authorization evidence.
+
+### Access that remains after revocation
+
+After a permission is revoked, check existing sessions, multi-device logins, old JWTs, permission caches, WebSocket connections, delayed background jobs, and notification services according to the system’s contract. Permission changes do not have to propagate instantly in every architecture. The product must define an allowed propagation time and whether sensitive operations require a real-time authorization check.
+
+## Cover changes to roles and permissions
+
+Define state transitions from unauthorized to granted, role adjustment, revocation, and re-grant. Test both individual and bulk role assignment or removal. For bulk changes, verify the policy outcome for every affected user and the documented behavior when some records fail. At minimum, check: a user receiving viewer access; a viewer becoming an editor; an editor being downgraded to viewer; administrator access being removed; an account being disabled; a user leaving an organization; a revocation during an active session; revocation across multiple devices; a restored role; and combinations of multiple roles.
+
+<figure>
+  <img src="/images/blog/testing-role-based-access-control/rbac-permission-state-changes-en.svg" alt="Permission states transition from unauthorized to authorized, role changed, and revoked; re-authorization returns to the authorized state." width="1200" height="570" loading="lazy" decoding="async" />
+  <figcaption>The return path from revoked access to authorization represents re-granting permission.</figcaption>
+</figure>
+
+There is no universal policy for role conflicts. The product’s security contract should state whether viewer plus editor permissions combine, whether editor plus administrator privileges inherit, how a management role conflicts with a restricted role, and how project and organization scopes interact. Test confirmed policy. Record undefined cases for the policy owner rather than guessing.
+
+## Verify enforcement in the UI, API, and data layer
+
+The UI should display actions and route restrictions consistently with the user’s permissions, but hiding a button, menu, or page is not a security boundary. Call the API directly and check whether the server and data layer enforce the policy.
+
+<figure>
+  <img src="/images/blog/testing-role-based-access-control/rbac-ui-api-data-layers-en.svg" alt="Authorization checks cover the UI layer, API and service layer, and data layer, including tenant and field protection." width="1200" height="500" loading="lazy" decoding="async" />
+  <figcaption>The layers are ordered as in the source. Each boundary needs checks appropriate to its responsibility.</figcaption>
+</figure>
+
+API tests are suitable for systematically covering identities, objects, actions, tenants, states, data reads, error responses, and batch requests. Data-layer checks confirm that denied requests did not modify or delete business records, trigger messages or background work, expose fields, pollute search results or exports, or miss required audit events.
+
+Even if an API returns 403, verify that no side effect occurred. Some interfaces use 404 to avoid disclosing whether a resource exists. Test the status code defined by the API contract and disclosure policy; the key is that a denial reveals no protected data and causes no unauthorized state change.
+
+UI automation can verify important role interactions, the user experience after visiting a restricted route directly, and filtered page states. Avoid brittle assertions such as “this role cannot see this element” as a substitute for server-side security tests. Design visual snapshot checks separately from authorization-rule tests. The package’s suggested split of 65% API, 25% data and authorization components, and 10% UI/E2E is illustrative. It is not an industry standard or fixed ratio. Allocate effort based on architecture and risk.
+
+## Walk through a multi-tenant example
+
+Assume a project-management platform has two isolated organizations, each with an administrator, editor, viewer, and two projects. Example rules: an administrator manages projects in their organization; an editor reads and updates authorized projects; a viewer is read-only; and no role can access another organization’s data by default. These are example rules, not universal RBAC behavior.
+
+| User | Action | Target | Example expectation |
+| --- | --- | --- | --- |
+| Admin A | Read or delete | Project A1 | Allow |
+| Editor A | Update | Authorized Project A1 | Allow |
+| Editor A | Delete | Project A1 | Deny |
+| Viewer A | Read | Project A1 | Allow |
+| Viewer A | Update or delete | Project A1 | Deny |
+| Editor A | Update | Unauthorized Project A2 | Deny |
+| Admin A | Read | Project B1 | Deny |
+| Editor A | Update | Project B1 | Deny |
+| Anonymous user | Read | Project A1 | Deny |
+| Revoked user | Update | Project A1 | Deny |
+| Viewer A | Assign roles | Organization A | Deny |
+| Admin A | Export | Organization B | Deny |
+| Editor A | Bulk update | A mix of authorized and unauthorized resources | Follow the contract |
+
+For a mixed batch request, first establish whether the product rejects the entire batch or partially succeeds. Either behavior must leave unauthorized resources unchanged. For each denial, verify the HTTP response, body, data state, messages and notifications, side effects, audit events, and whether the error leaks sensitive information.
+
+## Turn permissions into automation
+
+Run these checks only in an authorized test environment, with controlled test accounts and synthetic data. Test and pre-release environments should not be exposed publicly.
+
+RBAC is well suited to data-driven tests. Keep authorization rules in independent test data or a matrix and run them through shared logic. This avoids copying a script for every role and makes coverage easier to review. A project might organize tests by permissions, resource access, tenant isolation, revocation, role combinations, and audit logs, with users, resources, and the authorization matrix maintained centrally.
+
+The following Playwright API example is simplified. The request, sensitive-data checks, and data-change verification helpers must be implemented for the actual API and test-data system. This is not a directly runnable test:
+
+~~~typescript
+import { test, expect } from '@playwright/test';
+
+const scenarios = [
+  { role: 'viewer', action: 'read', resource: 'authorized-project', expectedStatus: 200 },
+  { role: 'viewer', action: 'update', resource: 'authorized-project', expectedStatus: 403 },
+  { role: 'editor', action: 'read', resource: 'other-tenant-project', expectedStatus: 404 },
+];
+
+for (const scenario of scenarios) {
+  test(
+    scenario.role + ': ' + scenario.action + ' ' + scenario.resource,
+    async ({ request }) => {
+      const response = await executeAuthorizedTestRequest(request, scenario);
+      expect(response.status()).toBe(scenario.expectedStatus);
+
+      if (scenario.expectedStatus >= 400) {
+        await verifyNoSensitiveData(response);
+        await verifyNoUnauthorizedChanges(scenario);
+      }
+    }
+  );
+}
+~~~
+
+Centralized rules make it easier to update cases and trace coverage when authorization changes. Use isolated identities and synthetic data; keep tokens and sensitive values out of logs and reports. Only deterministic allow and deny cases with stable policy expectations should run in CI.
+
+| Metric | Calculation |
+| --- | --- |
+| Authorization-rule coverage | Rules verified ÷ rules defined |
+| Negative-scenario coverage | Negative cases verified ÷ negative cases identified |
+| High-risk boundary coverage | High-risk boundaries verified ÷ high-risk boundaries identified |
+| Permission-change coverage | State transitions verified ÷ state transitions defined |
+| Endpoint authorization coverage | Authorized endpoints verified ÷ endpoints requiring authorization |
+
+Metrics need a clear scope and denominator. A 100% test pass rate does not mean 100% authorization-rule coverage.
+
+## Put authorization checks throughout the delivery lifecycle
+
+Authorization testing should not happen only during system testing or just before release. Identify roles, resources, actions, and scopes during requirements work; review default behavior and conflict rules during design; test authorization components and business rules during development; run API, object-level, and tenant-isolation checks in CI; verify high-risk boundaries and gates at release; and monitor abnormal access, permission changes, and audit events in production.
+
+<figure>
+  <img src="/images/blog/testing-role-based-access-control/rbac-delivery-lifecycle-en.svg" alt="Authorization testing moves from requirements analysis through design, implementation, continuous integration, release validation, and production monitoring, then loops back to requirements." width="1200" height="760" loading="lazy" decoding="async" />
+  <figcaption>The lifecycle loop returns production observations to requirements analysis.</figcaption>
+</figure>
+
+Release gates can follow organizational risk policy. Confirmed cross-tenant exposure, illegal privilege escalation, unauthorized sensitive-data access or modification, and failures of high-risk authorization rules should normally block release. Missing evidence for a high-risk boundary should trigger manual review and default to no release. The organization’s security policy determines exact severity and approval rules.
+
+In practice: deny requests with no explicit grant by default; perform an appropriate server-side authorization check on every request; test both function-level and object-level access; focus on revocation, downgrades, inheritance, and disabled accounts; run systematic negative tests at the API and service layers; cover search, export, bulk actions, downloads, notifications, reports, and background jobs; separate security rules from page-layout testing; keep traceability from rules to tests, evidence, and release decisions; and protect test and pre-release environments.
+
+## RBAC pre-release checklist
+
+### Authorization requirements and design
+
+- [ ] Role responsibilities and permission matrix are confirmed
+- [ ] Resource ownership, organization, and tenant scopes are defined
+- [ ] Multiple-role conflict and inheritance rules are defined
+- [ ] Default-deny behavior is documented
+- [ ] Permission-revocation propagation time is defined
+
+### API and data security
+
+- [ ] Allowed paths for valid roles are verified
+- [ ] Unauthorized requests are denied
+- [ ] Vertical, horizontal, and object-level escalation are covered
+- [ ] Cross-tenant isolation is verified
+- [ ] Invalid and expired credentials and sessions are tested
+- [ ] Search, batch operations, and exports are covered
+- [ ] Sensitive-field and error-message disclosure are checked
+- [ ] Denied requests cause no unauthorized data changes or side effects
+
+### Permission changes
+
+- [ ] Grants, revocations, upgrades, and downgrades are verified
+- [ ] Existing sessions and multiple devices are checked
+- [ ] Cache, WebSocket, and asynchronous-job risks are checked
+- [ ] Multiple roles and scope isolation are covered
+
+### UI, automation, and release governance
+
+- [ ] Important permission interactions and restricted-route experience are verified
+- [ ] High-risk authorization cases run in CI
+- [ ] Authorization rules can be traced to test evidence
+- [ ] Audit logs and abnormal-access alerts follow policy
+- [ ] Tests use authorized environments, controlled accounts, and synthetic data
+- [ ] Test and pre-release environments are not exposed publicly
+- [ ] Release blocks and risk-acceptance processes are clear
+
+A completed checklist does not prove that a system is secure or replace test evidence and risk analysis.
+
+## Frequently asked questions
+
+**Is authorization testing functional testing or security testing?** Both. Verify that authorized users can perform expected actions and that users cannot perform unauthorized actions.
+
+**Must every role combination be tested?** Not necessarily. Risk analysis, equivalence classes, decision tables, and combinatorial testing can reduce duplication. High-risk rules and tenant boundaries still need explicit verification.
+
+**Are hidden buttons enough?** No. The UI constrains normal interactions; trusted server-side components must enforce authorization.
+
+**Why test negative paths for administrators?** An administrator may be limited to one project, organization, or tenant. Do not assume they can access the entire system.
+
+**Must tests query the database?** Not always. Trusted read-only APIs, audit events, or test infrastructure may provide evidence. The essential check is that unauthorized requests caused no illegal changes or side effects.
+
+**How does RBAC testing differ from penetration testing?** RBAC testing checks defined authorization rules. Penetration testing looks more broadly for security weaknesses, including attack paths not specified in advance. The practices complement each other.
+
+**Can AI help with RBAC testing?** It can extract roles and actions, draft a matrix, suggest negative cases, generate test code, and analyze regression scope. AI should not decide business authorization rules or declare a system secure from generated tests. Rules must be confirmed, and conclusions need real execution evidence.
 
 ## Summary
 
-Useful RBAC testing starts with an explicit policy and checks both allowed and denied decisions across roles, resource scope, actions, and state. Verify enforcement at the server, check side effects and data changes, and keep unknown policy cases visible. Run security tests only against systems and environments you are authorized to test.
+RBAC tests should verify server-side decisions across identity, role, action, resource, scope, and changing state. Check both the expected permissions and the limits: which resources can the user access, and which actions are outside their grant? Record evidence that others can review.
 
 ## References
 
+- Emily O’Connor, “How to Test Role-Based Access Controls,” WonderProxy Blog; the supplied package lists December 2, 2026: https://wonderproxy.com/blog/how-to-test-role-based-access-controls/
 - OWASP Authorization Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
-- OWASP Web Security Testing Guide, Testing for Bypassing Authorization Schema: https://owasp.org/www-project-web-security-testing-guide/latest/09-Authorization/02-Bypassing_Authorization_Schema/
-- Emily O’Connor, “How to Test Role-Based Access Controls,” WonderProxy Blog: https://wonderproxy.com/blog/how-to-test-role-based-access-controls/
-- Authorization Testing Skill, for policy review and isolated validation proposals: https://inaodeng.com/en/qaskills/authorization-testing/
+- OWASP Web Security Testing Guide: https://owasp.org/www-project-web-security-testing-guide/
+- OWASP API Security Project: https://owasp.org/www-project-api-security/
+- NIST Role Based Access Control: https://csrc.nist.gov/projects/role-based-access-control
+- Playwright API Testing: https://playwright.dev/docs/api-testing
+- Authorization Testing Skill: https://inaodeng.com/en/qaskills/authorization-testing/
+
+The permission matrix, multi-tenant example, automation sample, metrics, and release gates are practical extensions, not measured results from the source article. The code is illustrative and has not been run against a real system.
 
 ## More Resources
 
-- Personal website: https://inaodeng.com/en/
+- Website home: https://inaodeng.com/en/
 - AI-generated test detection project: https://github.com/AI-Native-QA-Lab/ai-test-auditor
 - DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
-- More AI testing skills: https://inaodeng.com/en/qaskills/
-- More testing wiki: https://inaodeng.com/en/wiki/
-- More AI Wiki: https://inaodeng.com/en/AIWiki/
+- QA Skills: https://inaodeng.com/en/qaskills/
+- Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/

@@ -1,77 +1,201 @@
 ---
-title: "Capture the Bugs: Learning Software Testing Through Feedback"
-description: "Explore Capture the Bugs as a feedback-based testing exercise, what its reported coverage model can teach, and what its benchmark numbers do not prove."
+title: "Capture the Bugs: Learning to Test Through Feedback"
+description: "Explore the input coverage and result feedback in Capture the Bugs, and use missed findings to design better practice and transfer testing skills."
 date: 2027-01-03T09:00:00.000Z
 draft: true
 author: "nao.deng"
 categories: ["AI Testing"]
-tags: ["Testing Challenge", "Testing Practice"]
+tags: ["Testing Challenges", "Testing Practice"]
 ---
 
-# Capture the Bugs: Learning Software Testing Through Feedback
+# Capture the Bugs: Learning to Test Through Feedback
 
 ## Article Positioning
 
-Maaret Pyhäjärvi and Ru Cindrea describe this learning approach in “Capture the Bugs: Feedback on Learning How to Test,” published July 29, 2026. The challenge and feedback loop supports practice; its score cannot certify testing skill.
+Based on Maaret Pyhäjärvi and Ru Cindrea’s “Capture the Bugs: Feedback on Learning How to Test” and the article package supplied by the user, this article explains the learning exercise, its feedback perspectives, and ways teams can adapt its practice model. The training plan, capability model, and comparison experiment are editorial suggestions, not research conducted by the authors.
 
 ## Overview
 
-Capture the Bugs borrows the challenge-and-discovery feel of Capture the Flag, but applies it to exploratory testing beyond security puzzles. A participant explores an application, reports observed problems, and receives feedback that can guide the next round of learning.
+Testers may have studied equivalence partitioning, boundary values, state transitions, and exploratory testing, yet still struggle to know what they missed while exploring an unfamiliar system. Capture the Bugs gives learners a practice application with a reference baseline: explore, submit findings, and use feedback to guide another round.
 
-A session can use a short loop: observe, form a test idea, try it, describe the behavior, and compare the report with feedback. Learners can then discuss how their choices affected what they discovered instead of treating issue count as the goal.
+That feedback can support reflection, but a practice score does not certify testing ability. Input coverage, matching known issues, and judging risk in a real product are different things.
 
-## How the reported exercise provides feedback
+## From Capture the Flag to Capture the Bugs
 
-The July 29 article describes an e-primer target and a coverage model with two sides:
+Capture the Bugs borrows a useful feature of Capture the Flag (CTF) security exercises: learners explore a prepared target, find issues through practice, and receive feedback. It extends this approach to broader functional testing rather than focusing only on security vulnerabilities.
 
-| Coverage view | What it asks | Levels described in the article |
+The idea is to learn testing by testing: explore an application, record observations, and compare results with prior testing on the same target. Compared with theory alone or subjective feedback, a known-issue baseline helps learners see some omissions. The baseline still represents only what is known in that exercise.
+
+The supplied notes describe the authors’ wider training context: the e-primer had been tried with hundreds of testers in interviews, online pairing, and classes, building reference answers and course materials. The notes also say the article’s author was entering a thirtieth year of testing work and wanted to help more people enjoy testing and pass on practical methods. They connect the work to a concern that the industry has yet to realize the value of quality engineering. These details come from the supplied package and have not been independently verified.
+
+| Dimension | Common theory-based learning | Capture the Bugs-style practice |
 | --- | --- | --- |
-| Input coverage | Which kinds of input did the tester try? | No hints, input classes, or specific examples |
-| Results coverage | Which known issues did the submitted findings identify? | Comparison with a baseline of 65 known issues |
+| Learning activity | Read theory or watch a course | Explore an application |
+| Test target | Textbook examples | A practice target with known issues |
+| Feedback | Assignment or subjective review | Coverage information for inputs and findings |
+| Reflection | Study more theory | Identify omissions and practice again |
 
-The article reports 35 input kinds and says an in-browser AI model compares reports against the known-issue baseline. Those figures describe the tool at the time of publication. Check the live exercise for its current behavior before using it in a workshop.
+## Understand the feedback in the exercise
 
-The two views answer different questions. Trying many input classes shows breadth of exploration, while finding a known issue shows a match with that exercise's baseline. They do not measure how well a tester reasons about an unfamiliar product, communicates impact to a team, or identifies defects outside the prepared target.
+The source article, dated July 29, 2026, describes an initial e-primer target. The supplied materials record 35 input types and 65 known issues for that version. Input coverage included several hint levels: no hints, input categories, or concrete examples. Result coverage used an in-browser AI model to try to match issue reports against known issues.
 
-## Turn a challenge into a learning session
+These figures and feature descriptions apply to the version described at that time; they do not establish that the current tool is unchanged. Before running a workshop, check the current target and confirm which hints and feedback features it offers. The source notes also say that the described version did not offer a way to observe another tester or report results to others. This is not a claim about the tool’s current state.
 
-An instructor or team can make the exercise more useful by asking learners to keep a compact record:
+| Feedback view | Question | What it can show | What it cannot show |
+| --- | --- | --- | --- |
+| Input coverage | Which input types were tried? | Whether the exploration touched multiple input dimensions | Whether important issues were found |
+| Result coverage | Which reports matched known issues? | Matching against the current practice baseline | Complete real-world testing capability |
 
-- What behavior or risk made you choose this test?
-- What input, state, or interaction did you change?
-- What did you observe, and what evidence supports the report?
-- What remains uncertain, and what would you try next?
+If 13 of 65 reference issues match a learner’s reports, result coverage can be stated as 13 ÷ 65 = 20%. This describes matches to known issues. It does not mean the learner found 20% of all issues or measure unknown findings.
 
-If the platform offers different hint levels, start with the least specific hint appropriate for the learner, then compare how additional guidance changes exploration. Use hints to support reflection. A debrief can compare test ideas and evidence without treating one participant's issue count as a measure of professional ability.
+## Expand input imagination
 
-## Interpret numbers and AI feedback carefully
+For a search field, testers can go beyond ordinary keywords:
 
-The July article also refers to a separate Todo-application benchmark in which professional testers found about 18% of the issues under a particular open schedule and reporting setup. That result is not the Capture the Bugs or e-primer score. It is tied to a different target and study setup, so it should not be presented as an industry average or as evidence that the challenge's participants find only that share.
+| Dimension | Examples |
+| --- | --- |
+| Normal input | “software testing,” Hello World |
+| Empty values | Empty string, spaces only |
+| Boundaries | Minimum length, maximum length, overlong content |
+| Special characters | Punctuation, newline, tab |
+| Unicode | Emoji, combining characters, different languages |
+| Formatting | Uppercase and lowercase, leading or trailing spaces |
+| Input method | Keyboard, paste, input method editor |
+| Timing | Rapid typing, repeated searches |
+| Environment | Weak network, timeout, service failure |
+| State | Login status, permission changes |
+| Results | No result, one result, many results |
+| History | Repeated searches, cache, search history |
 
-A matcher can speed up feedback; its results still depend on the baseline, report wording, and matching behavior. Instructors should review ambiguous matches, let learners challenge a mismatch, and distinguish “not matched to this list” from “not a bug.” The baseline can support a conversation, while valid observations may extend beyond it.
+This is an independent teaching example, not the tool’s official answer. Hints can be offered at three levels: no hint helps establish an initial independent baseline; category hints can expose blind spots; concrete examples can teach new approaches. Learners do not need to memorize every category. They should be able to explain why an input is worth trying and which risk it might reveal.
 
-The authors also describe a future-facing idea in which AI could help fix a reported bug and leave behind automation that captures the expected behavior. This is a vision; verify separately whether a current exercise offers such a feature.
+## Relate coverage to finding defects
 
-## Connect the exercise to real testing work
+The supplied article package mentions a separate Todo application benchmark in which professional testers found about 18% of known issues during open-ended testing under the benchmark’s reporting conditions. That result came from one application. It is not a Capture the Bugs or e-primer score, or an industry average. The material does not provide enough methodological detail for broader conclusions.
 
-After the challenge, ask learners to transfer one discovery habit to a product they are authorized to test: vary one input dimension, observe the state change, retain evidence, and explain why the behavior matters. Use a sandbox or deliberately provided training target. Do not probe a live system without permission.
+The article also uses input and result coverage to show that the two are not interchangeable. The following figures are a fictional teaching example, not platform results:
 
-For a related discussion of AI as a partner during exploratory testing, see AI Exploratory Testing: https://inaodeng.com/en/blog/ai-testing/ai-testing-2026-evidence-update/04-ai-exploratory-testing/
+| Tester | Input coverage | Result coverage | Example reflection |
+| --- | ---: | ---: | --- |
+| A | 80% | 20% | Review observation and judgment |
+| B | 30% | 25% | Expand exploration |
+| C | 80% | 70% | Investigate more complex risks |
+| D | 25% | 10% | Improve both design and observation |
+
+These combinations are prompts for discussion, not individual rankings. Even 100% requirement coverage, execution, and pass rate only show that defined activities were completed. If test design omitted a risk, complete execution may still fail to expose it.
+
+A test oracle is the basis used to judge whether observed behavior is correct. It can come from requirements, business rules, user scenarios, API contracts, historical behavior, data constraints, or applicable standards. For example, a payment screen may say a $100 payment succeeded even though the account was charged $200. Checking only the success message would miss a serious issue. Testing ability includes designing inputs, observing, comparing, judging, and explaining results.
+
+## Turn missed findings into another practice cycle
+
+<figure>
+  <img src="/images/blog/capture-the-bugs-learning-testing/testing-feedback-loop-en.svg" alt="Choose a target, explore independently, record findings, receive coverage feedback, analyze omissions, learn new testing methods, and retest or change targets before returning to exploration." width="1200" height="610" loading="lazy" decoding="async" />
+  <figcaption>The source loop includes target selection, independent exploration, findings, coverage feedback, omission analysis, new methods, and another test cycle.</figcaption>
+</figure>
+
+During review, separate different reasons for a missed finding so the next learning step is clearer:
+
+| Why a finding may be missed | Possible improvement |
+| --- | --- |
+| The input was never considered | Broaden test-design ideas |
+| It was considered but not tried | Improve exploration strategy and time allocation |
+| It was tried but the behavior was not noticed | Improve observation and evidence collection |
+| An anomaly was noticed but judged normal | Revisit the test oracle and business rules |
+| An issue was found but not documented | Improve reproduction steps and reporting |
+| Time or environment was constrained | Adjust priorities and practice conditions |
+
+A learner can save a review as a “testing thought card”:
+
+- Test dimension: operation timing
+- Triggering situations: duplicate submission, rapid repeated actions, cancellation during an action, or navigating away before a request completes
+- Potential risks: duplicate records, inconsistent state, response overwrites, and data loss
+- Evidence to check: UI result, API response, data state, logs, and events
+
+Repeating the same target may lead to answer recall rather than transferable skill. Use a new application to see whether the learner can apply the idea in a different context.
+
+## Move from finding bugs to resultful testing
+
+Resultful Testing focuses on the information a testing activity provides to the team, not just the activity count:
+
+| Activity-focused report | Result-focused question |
+| --- | --- |
+| Executed 100 cases | Which key risks were verified? |
+| Completed regression | Which business capabilities have credible evidence? |
+| Wrote 500 scripts | Which important behaviors can be verified continuously? |
+| Filed 20 bugs | Which issues have material business impact? |
+| All tests passed | Which risks remain insufficiently verified? |
+| Task completed | Does the team have enough information to decide? |
+
+Testers can initiate a risk discussion. Instead of reporting only “all 100 cases passed,” explain: “The normal payment flow is verified, but order-state consistency after a payment timeout is not sufficiently verified; consider limiting the rollout and adding monitoring.” Test results inform the team but do not replace approval by the release owner.
+
+## Build judgment in the AI era
+
+AI can assist with requirements analysis, scenario expansion, exploratory ideas, automation scripts, and report organization. People still need to confirm business rules, observe actual behavior, verify assertions, judge business impact, and state the limits of the evidence.
+
+The authors also describe a future aspiration: connecting a defect report to its repair and to continuous automated verification of expected behavior. This is a vision, not evidence that the current Capture the Bugs tool can repair defects or generate automation.
+
+<figure>
+  <img src="/images/blog/capture-the-bugs-learning-testing/bug-to-regression-en.svg" alt="Observe an anomaly, verify evidence, confirm the defect, create a failing regression test, fix it, verify the fix, run related regression tests, and keep the test and evidence only if the quality check passes." width="1200" height="790" loading="lazy" decoding="async" />
+  <figcaption>The source distinguishes the regression test, fix, fix verification, related regression checks, and the quality decision.</figcaption>
+</figure>
+
+A team that wants to compare practice approaches could design a controlled experiment with three groups: human-only, human-assisted by AI, and an agent exploring within an authorized scope. Compare input coverage, known-issue matches, high-risk findings, false positives and duplicate reports, report quality, time, and human intervention. Control the target, time, environment, information, permissions, and answer leakage; use a new target to check transfer. This is a proposed experiment, not a completed study.
+
+## Plan individual and team practice
+
+| Week | Goal | Practice | Review output |
+| --- | --- | --- | --- |
+| 1 | Establish a baseline | Explore independently without hints | Initial report |
+| 2 | Broaden ideas | Learn input categories and test-design approaches | Testing-thought checklist |
+| 3 | Improve observation | Analyze misses and test oracles | Miss analysis |
+| 4 | Check transfer | Switch to a new app and compare human and AI-assisted practice | Growth review |
+
+Run two or three sessions per week, each around 30 to 60 minutes. A team can also hold a 90-minute bug-hunting workshop:
+
+| Activity | Suggested time |
+| --- | ---: |
+| Explain the target and rules | 5 minutes |
+| Independent exploration | 25 minutes |
+| Pair or AI-assisted exploration | 20 minutes |
+| Consolidate and verify findings | 10 minutes |
+| Analyze omissions | 20 minutes |
+| Save improvement ideas | 10 minutes |
+
+Use a dedicated practice application or an authorized test environment. Do not use bug counts or one-off scores as direct performance measures; that can reward low-value or duplicate reports.
+
+A capability review can cover exploration breadth and depth, observation, judgment, risk, evidence, communication, improvement, and AI collaboration. This is a growth discussion model, not a standardized professional certification.
+
+## Frequently asked questions
+
+**Is this suitable for beginners?** Yes. Start independently, then use category and example hints. A low first result does not mean someone lacks testing ability.
+
+**Should experienced testers practice too?** Yes. Years on the job do not prove breadth or depth of thought.
+
+**Does finding more bugs mean greater skill?** Not necessarily. Severity, business impact, report quality, discovery cost, and the testing objective also matter.
+
+**Is finding every known issue enough?** No. A 100% match covers only the current reference baseline; unknown issues may remain.
+
+**Are AI matching results always accurate?** No. Similar reports can be mismatched and different wording can lead to missed matches. A person should review disputed results.
+
+**Can a company adapt this approach?** Yes. Use authorized environments, historical defects, seeded issues, and expert review to create a feedback baseline. Do not convert practice results directly into real-world defect-detection rates.
 
 ## Summary
 
-Capture the Bugs can structure practice when learners understand the scope of its feedback. Input coverage, matched findings, and professional testing judgment measure different things. Discuss the evidence and help learners carry their reasoning into authorized real-world work.
+Capture the Bugs gives testers a way to compare findings with a practice baseline and use the gaps to plan another round. Input coverage does not measure known-issue matches, and a match rate says nothing about unknown risks. Completing test activities also does not mean a team has enough quality evidence.
+
+Testers can explore, receive feedback, understand omissions, and then transfer their approach to a new target. In the AI era, generating cases and reports is easier, but identifying important issues, judging evidence, and starting useful risk discussions remain skills worth developing.
 
 ## References
 
 - Maaret Pyhäjärvi and Ru Cindrea, “Capture the Bugs: Feedback on Learning How to Test,” July 29, 2026: https://visible-quality.blogspot.com/2026/07/capture-bugs-feedback-on-learning-how.html
-- Capture the Bugs exercise: https://exploratory-testing-academy.github.io/capture-the-bugs/
+- Capture the Bugs practice: https://exploratory-testing-academy.github.io/capture-the-bugs/
+- Exploratory testing course materials: https://qe-at-cgi-fi.github.io/material-portal/cetf/index.html
 
 ## More Resources
 
-- Personal website: https://inaodeng.com/en/
+- Website home: https://inaodeng.com/en/
 - AI-generated test detection project: https://github.com/AI-Native-QA-Lab/ai-test-auditor
 - DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
-- More AI testing skills: https://inaodeng.com/en/qaskills/
-- More testing wiki: https://inaodeng.com/en/wiki/
-- More AI Wiki: https://inaodeng.com/en/AIWiki/
+- QA Skills: https://inaodeng.com/en/qaskills/
+- Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/

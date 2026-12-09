@@ -1,6 +1,6 @@
 ---
 title: "Ten Practical Ways to Use AI in Testing"
-description: "A task-by-task guide to using AI for learning, test design, investigation, dashboards, and automation while keeping evidence and human review in the loop."
+description: "Explore ten AI-assisted testing tasks, from learning and test design to data analysis, automation development, and maintenance, with ways to verify the results."
 date: 2027-01-03T09:00:00.000Z
 draft: true
 author: "nao.deng"
@@ -12,69 +12,237 @@ tags: ["AI Testing", "Testing Practice"]
 
 ## Article Positioning
 
-This guide is for testers who want concrete starting points for using AI in day-to-day work. It covers ten tasks described by Kristin Jackvony in “Ten Ways to Use AI in Testing,” published on November 28, 2026. The examples below are editorial adaptations, not measured claims about accuracy or time saved.
+This article outlines ten ways testers can try AI in their day-to-day work. It draws on Kristin Jackvony’s “Ten Ways to Use AI in Testing” and the article package supplied by the user. The prompts, examples, and engineering advice below are practical extensions, not industry measurement results from the original article.
 
 ## Overview
 
-AI can help explain unfamiliar material, organize ideas, draft test assets, and investigate failures. Each output is a candidate. The tester still needs to check it against product behavior, source evidence, data rules, and the test environment.
+“AI can do a lot” does not answer the practical question testers face: which tasks can it help with today, and how should its output be checked?
 
-## Learn a concept and plan the next step
+When someone says “this one-line change needs no testing” or “the tool works out of the box,” testers still need to check the assumptions. Apply the same judgment to AI. Its limitations do not mean it should be avoided, and fast generation does not prove reliability. The ten uses below move from easier-to-check learning and test thinking toward code, automation, and maintenance.
 
-Two useful learning tasks are asking for an explanation of an unfamiliar concept and turning a learning goal into a study plan. Give the tool your current level and the specific context: for example, ask it to explain contract testing for a service that publishes events, then ask for a short sequence of exercises using your team's approved stack.
+## Move from learning to test engineering
 
-Check definitions against official documentation and run examples in a safe environment. For current learning resources, the tool needs search or source access. Verify links and publication dates before using them.
+The ten uses can be grouped by task risk and verification effort. Start with concepts, learning plans, and broader test ideas; move on to data and quality analysis; then consider frameworks, test code, and flaky-test maintenance. These groups are a learning aid, not an industry maturity scale.
 
-## Explore risks and prepare data
-
-AI can brainstorm test cases from a requirement and suggest data values for boundary conditions. These are two distinct uses: one expands the questions to ask, while the other helps populate test inputs.
-
-First separate confirmed rules from assumptions. Ask for candidate scenarios around roles, state changes, limits, dependencies, and failure paths. Then compare every expected result with the requirement or an accountable product decision. For test data, specify the schema and constraints, request synthetic values, and validate them before use. Do not paste production records or secrets into a tool that is not approved to receive them.
-
-Neither a long list of scenarios nor a large data set proves coverage. Keep the requirement-to-test links and identify the risks that remain untested.
-
-## Investigate bugs, results, and code
-
-Three related uses can help with investigation:
-
-- Search recent bug reports for patterns that may affect the current change.
-- Turn test outcomes into a dashboard or concise summary.
-- Explain unfamiliar code or locate the code path relevant to a behavior.
-
-These tasks depend on the quality and access of the underlying sources. A bug search is only as complete as the repository or tracker it can read. A dashboard should retain the definition, time window, and source for each metric; a generated chart can make an incorrect aggregation look convincing. For code questions, follow the explanation back to the actual implementation and tests before relying on it.
-
-Treat AI output as an investigation lead. Reproduce the failure, inspect the original logs or records, and record what evidence supports or contradicts the suggestion.
-
-## Build and troubleshoot automation
-
-AI may scaffold an automation framework, generate candidate tests, and help investigate flaky tests. Keep these as three separate steps:
-
-| Task | Useful candidate output | What to verify |
+| Stage | Uses | Verification focus |
 | --- | --- | --- |
-| Scaffold a framework | Project structure, configuration, and a first example | Dependencies, secrets handling, isolation, and the team's conventions |
-| Generate automated tests | Test code for a specified behavior | Assertions, negative cases, data setup, cleanup, and a real run |
-| Troubleshoot flaky tests | Possible causes and a diagnostic plan | Reproduction evidence, timing, shared state, retries, and environment behavior |
+| Beginner | Explain concepts, plan learning, brainstorm test scenarios | Facts, sources, and business rules |
+| Intermediate | Prepare test data, analyze defects, build quality dashboards | Data constraints, source records, and calculation rules |
+| Advanced | Understand code, scaffold frameworks, generate tests, maintain flaky tests | Execution, assertion effectiveness, and regression evidence |
 
-For generated tests, review the oracle as carefully as the syntax. A test that passes because it repeats the implementation's mistaken assumption can reduce confidence. For flakiness, retries can hide a symptom; preserve the original failure and determine whether the cause is timing, state leakage, test data, a dependency, or infrastructure.
+<figure>
+  <img src="/images/blog/ten-ways-to-use-ai-in-testing/testing-use-progression-en.svg" alt="Five connected directions: assist learning, assist test thinking, assist data processing, assist test development, and assist test maintenance." width="1200" height="450" loading="lazy" decoding="async" />
+  <figcaption>This five-step path reproduces the source sequence and does not require every team to adopt AI in that order.</figcaption>
+</figure>
 
-## Put a review loop around each use
+## Learn concepts and plan your development
 
-Before adopting a use case, define the input the tool may see, the output you need, and a check that does not depend on the model agreeing with itself. Keep sensitive data within approved systems. Record useful suggestions, incorrect claims, omissions, review effort, and any change to the final test decision.
+### Explain an unfamiliar technical concept
 
-Start with a reversible, low-risk task. Expand only when the output is consistently useful and the review cost is acceptable. For a broader view of current use patterns and evidence limits, see How Are Testers Using AI in 2026?: https://inaodeng.com/en/blog/ai-testing/ai-testing-2026-evidence-update/01-how-testers-use-ai/
+Concepts such as message queues, cache consistency, idempotency, and distributed transactions are easier to understand when tied to a business scenario. Ask more than for a definition: ask how the system could fail, what users might experience, and what a tester could observe.
+
+For example, after an e-commerce order is paid, the inventory service may receive a payment event. If the message is lost, inventory might not be deducted. If it is consumed twice, inventory might be deducted twice. If it is delayed, order and inventory states may temporarily disagree. This example moves the discussion from mechanism to testable risk.
+
+<figure>
+  <img src="/images/blog/ten-ways-to-use-ai-in-testing/message-queue-risk-en.svg" alt="A payment event moves through a message queue to the inventory service; three failure branches show lost messages, duplicate consumption, and delayed delivery." width="1200" height="560" loading="lazy" decoding="async" />
+  <figcaption>The failure branches are test risks from the supplied source: lost, duplicate, or delayed messages can leave order and inventory behavior inconsistent.</figcaption>
+</figure>
+
+A useful prompt is: explain how a message queue works through a business example, describe possible failures and user impact, and suggest how a tester could observe and verify those failures.
+
+Then check terminology and system behavior against technical documentation. Ask how the failure becomes visible and how recovery works. Do not treat an AI analogy as an architectural fact.
+
+### Create a personalized learning plan
+
+For goals such as Python, Playwright, performance testing, or agents, AI can break a learning route down around prior experience, available time, and a target. Someone with functional testing experience but little automation development experience could ask for a 30-day Playwright plan with 30 minutes of practice each day, including concepts, coding exercises, practical tasks, and acceptance criteria.
+
+A plan might cover TypeScript and Playwright basics, locators and assertions, fixtures and data isolation, CI and failure diagnosis, then reserve the final two days for an integrated exercise and review. Acceptance criteria are more useful than a list of course links; verify framework versions, course links, and APIs against official documentation.
+
+## Expand test ideas and prepare data
+
+### Brainstorm test scenarios
+
+AI can offer a second perspective during test design. For a coupon feature, go beyond the normal claim and redemption flow: consider the minimum-spend boundary, multiple users competing for the last coupon, expiry during payment, whether a coupon returns after payment failure, data consistency after order cancellation, and whether one user can redeem another user’s coupon.
+
+Ask the model to separate confirmed rules, inferred risks, and questions that need clarification. Its scenarios are candidates, not product requirements. Confirm business rules against requirements, API contracts, or an accountable product owner.
+
+### Generate test data with a purpose
+
+AI can help produce CSV, JSON, SQL, or data-generation scripts. The useful question is not how many rows it can produce, but which test objective each row supports. For registration, the set might include valid values, empty fields, overlong strings, special characters, duplicate email addresses, and age boundaries.
+
+| Username | Email | Age | Test objective |
+| --- | --- | ---: | --- |
+| test_user_01 | user01@example.com | 25 | Normal registration |
+| test_user_02 | invalid-email | 25 | Email format validation |
+| Empty | user03@example.com | 25 | Required-field validation |
+| test_user_04 | user04@example.com | 17 | Age boundary |
+| test_user_05 | user01@example.com | 30 | Duplicate email |
+
+Expected outcomes depend on the actual product rules. For bulk generation, prefer repeatable scripts, a fixed random seed, schema validation, and database constraints. Do not send production user information, passwords, or secrets to an unapproved tool.
+
+## Analyze defects and quality data
+
+### Analyze recent defects
+
+With authorized access to an issue tracker such as Jira, AI can group defects by module, severity, discovery phase, and type, then identify areas worth investigating. Ask it to return source defect IDs, counting rules, calculations, and follow-up test ideas rather than an untraceable summary.
+
+For example, a fictional 30-day sample could contain 36 order defects, 28 payment defects, 17 user defects, 12 reporting defects, and 7 others. Order and payment account for 64 of 100 defects, so their regression coverage, API contracts, and error handling may deserve review first. These are illustrative numbers only.
+
+A higher defect count does not prove that a module is lower quality. It may have changed more often, serve more users, or receive more testing. Consider severity, change volume, usage, and testing effort together; correlation is not causation.
+
+### Build a quality dashboard
+
+AI can help organize data, calculate metrics, and draft charts or reports. A dashboard is useful only when its metrics and sources are clear. The supplied package includes teaching examples of 72% automation coverage, a 96% regression pass rate, an 8.2% flaky-test rate, and 12 production defects that month. Every number is fictional and is not a project result or industry benchmark.
+
+Before using automation coverage, pass rate, or production-defect trends, define the denominator, time window, source data, and known limitations. Use deterministic tools such as SQL or Python for repeatable calculations. An increase in coverage or pass rate alone does not show that testing is more effective.
+
+## Understand code and develop automation
+
+### Understand and find code
+
+An AI with approved repository access can help trace call paths, error handling, and existing tests. Ask it to follow a behavior from the API entry point and identify file paths, functions, state changes, data operations, and test locations. Anything it cannot establish from code should be marked as unknown rather than guessed.
+
+Return to the actual implementation and tests before choosing a test approach. A model-generated code summary is not enough to claim coverage.
+
+<figure>
+  <img src="/images/blog/ten-ways-to-use-ai-in-testing/code-to-test-design-en.svg" alt="Trace an API through business logic, data access, and existing tests before forming an evidence-based test design." width="1200" height="470" loading="lazy" decoding="async" />
+  <figcaption>The path preserves the source sequence from the API entry point to test design grounded in code evidence.</figcaption>
+</figure>
+
+### Scaffold an automation framework
+
+Starting an automation project involves directories, dependencies, configuration, environments, test data, reports, and CI. AI can create a runnable skeleton. For example, it could set up a TypeScript project with Playwright configuration, a login sample, fixtures, failure screenshots and traces, an HTML report, a GitHub Actions workflow, an environment-variable example, and a README.
+
+Start with a minimal loop: install dependencies, run one test, obtain useful failure evidence, and execute it in CI. Add abstractions only after confirming the real need; avoid introducing a structure the team cannot maintain. Supply secrets through environment variables or the team’s approved secret-management approach.
+
+### Generate automated tests
+
+Ask AI to use confirmed acceptance criteria and the project’s existing conventions. Specify fixture reuse, stable locators, and meaningful business assertions. Login tests might cover successful login, an empty username or password, an invalid username, and an incorrect password. Negative paths should assert what the user sees and whether system state remains unchanged.
+
+The following Playwright snippet is illustrative. Adjust locators and messages for the real product; it has not been run in a real project:
+
+~~~typescript
+import { test, expect } from '@playwright/test';
+
+test('an incorrect password shows a login error', async ({ page }) => {
+  await page.goto('/login');
+  await page.getByLabel('Username').fill('test_user');
+  await page.getByLabel('Password').fill('wrong_password');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page.getByRole('alert')).toHaveText('Incorrect username or password');
+  await expect(page).toHaveURL(/\/login$/);
+});
+~~~
+
+Review whether requirements are covered, assertions would fail if the product were wrong, tests are isolated, data can be restored, and existing project capabilities are reused. Controlled counterexamples, fault injection, or mutation testing can help check assertion strength. Do not delete assertions or weaken expectations just to make generated tests pass. More tests do not automatically mean better assurance.
+
+### Diagnose and repair flaky tests
+
+A test that passes and fails under similar conditions weakens confidence in the suite. AI can help organize logs, screenshots, traces, network requests, and run history. In a controlled environment, ask it to run the test at least ten times while preserving the original failure, then propose evidence-backed hypotheses involving asynchronous loading, element state, networking, data, product behavior, or infrastructure.
+
+Fixed waits, unlimited retries, skipped tests, removed assertions, changed expected behavior, and unverified locator replacement can hide the problem. After a fix, confirm that the original test intent remains, run targeted regression checks, and monitor failures over time. Ten runs can aid diagnosis; ten passes do not prove the flakiness is gone.
+
+<figure>
+  <img src="/images/blog/ten-ways-to-use-ai-in-testing/flaky-test-repair-en.svg" alt="Reproduce and preserve evidence, analyze logs and traces, verify a root-cause hypothesis, make a minimal fix, rerun regression checks, and monitor over time." width="1200" height="480" loading="lazy" decoding="async" />
+  <figcaption>The sequence mirrors the supplied troubleshooting flow. Repeated success is evidence to review, not proof by itself that the flake is gone.</figcaption>
+</figure>
+
+## Choose by risk and make useful work reusable
+
+| Use | Implementation complexity | Verification effort |
+| --- | --- | --- |
+| Concept explanations and learning plans | Low | Check facts and sources |
+| Test-scenario brainstorming | Low | Confirm rules and risks |
+| Test-data generation | Low to moderate | Validate schema, constraints, and privacy |
+| Defect analysis and dashboards | Moderate | Trace records and calculation rules |
+| Code understanding | Moderate | Check the code and tests |
+| Framework setup | Higher | Install, execute, and verify in CI |
+| Test generation and flaky-test repair | High | Validate assertions, intent, and regression evidence |
+
+A reusable QA prompt usually specifies a role, business context, task, constraints, output format, and validation approach. Ask the model to distinguish facts, assumptions, and open questions; avoid inventing business rules or crossing data and system boundaries; and identify what has not been verified.
+
+| Prompt element | Information to provide |
+| --- | --- |
+| Role | The professional perspective needed |
+| Context | Business, technical, and system background |
+| Task | The specific work to complete |
+| Constraints | Allowed and prohibited behavior |
+| Output | Content and format requirements |
+| Validation | How to check that the result is valid |
+
+When a task recurs and its inputs, outputs, and verification criteria become stable, the approach can become a reusable prompt, Skill, or workflow. Not every task needs an agent; a one-off conversation may be simpler.
+
+<figure>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcSet="/images/blog/ten-ways-to-use-ai-in-testing/chat-to-quality-agent-en.svg" type="image/svg+xml" />
+    <source srcSet="/images/blog/ten-ways-to-use-ai-in-testing/chat-to-quality-agent-en.light.svg" type="image/svg+xml" />
+    <img src="/images/blog/ten-ways-to-use-ai-in-testing/chat-to-quality-agent-en.light.svg" alt="A progression from a one-off chat to a reusable prompt, a specialized Skill, a coordinated workflow, and a Quality Agent with tools, evidence, and approvals." width="1200" height="570" loading="lazy" decoding="async" />
+  </picture>
+  <figcaption>This is an optional progression. Reuse, verification needs, and governance determine how far to formalize a task.</figcaption>
+</figure>
+
+| Task from the source | Reusable capability direction |
+| --- | --- |
+| Technical explanation | Learn the technology and understand its risks |
+| Learning plan | Plan QA learning |
+| Scenario exploration | Analyze requirements and design test cases |
+| Test-data generation | Generate test data |
+| Defect analysis | Analyze defect trends |
+| Dashboard work | Design quality dashboards |
+| Code understanding | Review code quality |
+| Framework setup | Set up test automation |
+| Test generation | Generate automated tests |
+| Flaky tests | Analyze flaky-test causes |
+
+These are capability directions, not claims that particular repository Skills exist or are implemented.
+
+| Risk profile | Examples | Suggested controls |
+| --- | --- | --- |
+| Low risk and easy to check | Learning, document organization, synthetic data, test ideas | Review before use |
+| Moderate risk | Requirements analysis, script generation, defect attribution, failure diagnosis | Limit context and run verification |
+| High risk or hard to reverse | Cross-system autonomous actions, unreviewed fixes, production operations, release decisions | Restrict access and require approval and quality gates |
+
+## A practical 30-day exercise plan
+
+| Period | Practice | Review output |
+| --- | --- | --- |
+| Week 1 | Learn a concept, create a plan, brainstorm cases for a real requirement | Test ideas selected by a human |
+| Week 2 | Generate purposeful data, analyze defect history, draft a quality report | Data constraints and metric definitions |
+| Week 3 | Understand a code module, build or improve automation, generate and run tests | Assertions and execution evidence |
+| Week 4 | Investigate a failure, verify the fix, save a reusable prompt or Skill | Time saved, review effort, and rework cost |
+
+Use the final two days to review time spent, review and rework costs, test effectiveness, and which use cases merit a team pilot.
+
+## Frequently asked questions
+
+**Can testers use AI without a programming background?** Yes. Start with concepts, requirements, test ideas, and documentation, and learn to check the output.
+
+**Can AI-generated test cases be used as-is?** No. Check their rule sources, coverage, expected results, duplicates, and feasibility.
+
+**Can AI fully replace automation test engineers?** AI can help write and maintain code, but test architecture, risk judgment, effectiveness checks, and quality decisions still require engineering skill.
+
+**Do I need an agent or Skill?** No. Reuse needs, task consistency, and governance requirements determine whether to package a workflow.
+
+**How should I measure productivity gains?** Include generation speed and volume alongside task time, review time, rework cost, test effectiveness, and quality outcomes.
 
 ## Summary
 
-Teams can choose tasks that fit their workflow. Practical value depends on approved context, independent checks, and a tester who remains accountable for the decision.
+AI can help testers learn unfamiliar technology, expand risk ideas, process data, understand code, and develop automation. Its output becomes useful work only after checking requirements, validating data, executing code, and reviewing evidence. Start with tasks that are easy to verify, and keep responsibility for final quality judgments with the testing team.
 
 ## References
 
-- Kristin Jackvony, “Ten Ways to Use AI in Testing,” November 28, 2026: https://thinkingtester.com/ten-ways-to-use-ai-in-testing/
+- Kristin Jackvony, “Ten Ways to Use AI in Testing”: https://thinkingtester.com/ten-ways-to-use-ai-in-testing/
+- Awesome QA Skills: https://github.com/naodeng/awesome-qa-skills
+- Playwright documentation: https://playwright.dev/docs/intro
+- Agent Skills Specification: https://agentskills.io/
+
+The supplied package lists the original article date as November 28, 2026; that date was not independently checked. The practice tiers, prompts, learning plan, and examples are editorial extensions. Example data is fictional, and the code has not been run in a real project.
 
 ## More Resources
 
-- Personal website: https://inaodeng.com/en/
+- Website home: https://inaodeng.com/en/
 - AI-generated test detection project: https://github.com/AI-Native-QA-Lab/ai-test-auditor
 - DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
-- More AI testing skills: https://inaodeng.com/en/qaskills/
-- More testing wiki: https://inaodeng.com/en/wiki/
-- More AI Wiki: https://inaodeng.com/en/AIWiki/
+- QA Skills: https://inaodeng.com/en/qaskills/
+- Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/

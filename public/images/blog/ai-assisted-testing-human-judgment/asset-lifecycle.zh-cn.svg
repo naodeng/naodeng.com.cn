@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 1540" role="img" aria-labelledby="svg-title">
+<title id="svg-title">AI 测试资产状态流转</title>
+<style>
+:root {
+    --bg: #0f172a;
+    --bg-grid: #1e293b;
+    --mask: #0f172a;
+    --text: #ffffff;
+    --text-muted: #94a3b8;
+    --arrow: #64748b;
+    --color-primary-fill: rgba(8,51,68,0.4);
+    --color-primary-stroke: #22d3ee;
+    --color-secondary-fill: rgba(6,78,59,0.4);
+    --color-secondary-stroke: #34d399;
+    --color-tertiary-fill: rgba(76,29,149,0.4);
+    --color-tertiary-stroke: #a78bfa;
+    --color-accent-fill: rgba(120,53,15,0.3);
+    --color-accent-stroke: #fbbf24;
+    --color-alert-fill: rgba(136,19,55,0.4);
+    --color-alert-stroke: #fb7185;
+    --color-connector-fill: rgba(251,146,60,0.3);
+    --color-connector-stroke: #fb923c;
+    --color-neutral-fill: rgba(30,41,59,0.5);
+    --color-neutral-stroke: #94a3b8;
+    --color-highlight-fill: rgba(59,130,246,0.3);
+    --color-highlight-stroke: #60a5fa;
+}
+text { font-family: 'JetBrains Mono','SF Mono','Cascadia Code','Noto Sans SC','PingFang SC',sans-serif; fill:var(--text); }
+.title { font-size:18px; font-weight:700; }
+.label { font-size:14px; font-weight:600; }
+.decision { font-size:14px; font-weight:700; }
+.branch { font-size:12px; font-weight:700; fill:var(--color-accent-stroke); }
+.branch-alert { font-size:12px; font-weight:700; fill:var(--color-alert-stroke); }
+</style>
+<defs><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0 L0 0 0 40" fill="none" stroke="var(--bg-grid)" stroke-width="0.7"/></pattern>
+<marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0,10 4,0 8" fill="var(--arrow)"/></marker>
+<marker id="arrow-alert" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0,10 4,0 8" fill="var(--color-alert-stroke)"/></marker>
+<marker id="arrow-accent" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0,10 4,0 8" fill="var(--color-accent-stroke)"/></marker>
+<marker id="arrow-secondary" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0,10 4,0 8" fill="var(--color-secondary-stroke)"/></marker></defs>
+<rect width="1300" height="1540" fill="var(--bg)"/>
+<rect width="1300" height="1540" fill="url(#grid)" opacity="0.42"/>
+<path d="M 500 155 V 195" fill="none" stroke="var(--arrow)" stroke-width="2.5" marker-end="url(#arrow)"/><path d="M 500 267 V 300" fill="none" stroke="var(--arrow)" stroke-width="2.5" marker-end="url(#arrow)"/><path d="M 500 420 V 520" fill="none" stroke="var(--color-secondary-stroke)" stroke-width="2.5" marker-end="url(#arrow-secondary)"/><path d="M 650 360 H 735 V 380 H 820" fill="none" stroke="var(--color-alert-stroke)" stroke-width="2.5" marker-end="url(#arrow-alert)"/><path d="M 1180 380 H 1260 V 231 H 650" fill="none" stroke="var(--arrow)" stroke-width="2.5" marker-end="url(#arrow)"/><path d="M 500 592 V 640" fill="none" stroke="var(--arrow)" stroke-width="2.5" marker-end="url(#arrow)"/><path d="M 500 712 V 770" fill="none" stroke="var(--arrow)" stroke-width="2.5" marker-end="url(#arrow)"/><path d="M 500 890 V 980" fill="none" stroke="var(--color-secondary-stroke)" stroke-width="2.5" marker-end="url(#arrow-secondary)"/><path d="M 650 830 H 735 V 835 H 820" fill="none" stroke="var(--color-alert-stroke)" stroke-width="2.5" marker-end="url(#arrow-alert)"/><path d="M 1180 835 H 1260 V 676 H 650" fill="none" stroke="var(--arrow)" stroke-width="2.5" marker-end="url(#arrow)"/><path d="M 500 1064 V 1125" fill="none" stroke="var(--arrow)" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="350" y="80" width="300" height="75" rx="12" fill="var(--mask)"/><rect x="350" y="80" width="300" height="75" rx="12" class="node node-primary" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="2"/><rect x="350" y="195" width="300" height="72" rx="12" fill="var(--mask)"/><rect x="350" y="195" width="300" height="72" rx="12" class="node node-highlight" fill="var(--color-highlight-fill)" stroke="var(--color-highlight-stroke)" stroke-width="2"/><polygon points="500,300 650,360 500,420 350,360" fill="var(--mask)"/><polygon points="500,300 650,360 500,420 350,360" fill="var(--color-accent-fill)" stroke="var(--color-accent-stroke)" stroke-width="2"/><rect x="820" y="330" width="360" height="100" rx="12" fill="var(--mask)"/><rect x="820" y="330" width="360" height="100" rx="12" class="node node-alert" fill="var(--color-alert-fill)" stroke="var(--color-alert-stroke)" stroke-width="2"/><rect x="350" y="520" width="300" height="72" rx="12" fill="var(--mask)"/><rect x="350" y="520" width="300" height="72" rx="12" class="node node-secondary" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="2"/><rect x="350" y="640" width="300" height="72" rx="12" fill="var(--mask)"/><rect x="350" y="640" width="300" height="72" rx="12" class="node node-primary" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="2"/><polygon points="500,770 650,830 500,890 350,830" fill="var(--mask)"/><polygon points="500,770 650,830 500,890 350,830" fill="var(--color-accent-fill)" stroke="var(--color-accent-stroke)" stroke-width="2"/><rect x="820" y="780" width="360" height="110" rx="12" fill="var(--mask)"/><rect x="820" y="780" width="360" height="110" rx="12" class="node node-alert" fill="var(--color-alert-fill)" stroke="var(--color-alert-stroke)" stroke-width="2"/><rect x="350" y="980" width="300" height="84" rx="12" fill="var(--mask)"/><rect x="350" y="980" width="300" height="84" rx="12" class="node node-highlight" fill="var(--color-highlight-fill)" stroke="var(--color-highlight-stroke)" stroke-width="2"/><rect x="350" y="1125" width="300" height="80" rx="12" fill="var(--mask)"/><rect x="350" y="1125" width="300" height="80" rx="12" class="node node-secondary" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="2"/>
+<text x="538" y="485" class="branch" text-anchor="middle">通过</text><text x="690" y="344" class="branch-alert" text-anchor="middle">未通过</text><text x="538" y="940" class="branch" text-anchor="middle">通过</text><text x="740" y="808" class="branch-alert" text-anchor="middle">失败 / 证据不足</text><text x="500.0" y="122.5" class="label" text-anchor="middle">AI 生成测试资产</text><text x="500.0" y="226.0" class="label" text-anchor="middle">Proposed</text><text x="500.0" y="246.0" class="label" text-anchor="middle">待审核</text><text x="500" y="365.0" class="decision" text-anchor="middle">人工审核</text><text x="1000.0" y="375.0" class="label" text-anchor="middle">修改 / 补充上下文</text><text x="1000.0" y="395.0" class="label" text-anchor="middle">重新生成候选</text><text x="500.0" y="551.0" class="label" text-anchor="middle">Reviewed</text><text x="500.0" y="571.0" class="label" text-anchor="middle">已审核</text><text x="500.0" y="681.0" class="label" text-anchor="middle">执行测试</text><text x="500" y="825.0" class="decision" text-anchor="middle">执行与证据</text><text x="500" y="845.0" class="decision" text-anchor="middle">检查</text><text x="1000.0" y="830.0" class="label" text-anchor="middle">调查 / 修复 /</text><text x="1000.0" y="850.0" class="label" text-anchor="middle">重新验证</text><text x="500.0" y="1017.0" class="label" text-anchor="middle">Executed &amp; Evidenced</text><text x="500.0" y="1037.0" class="label" text-anchor="middle">已执行并留证据</text><text x="500.0" y="1170.0" class="label" text-anchor="middle">质量分析与发布评估</text>
+<text x="42" y="48" class="title">AI 测试资产状态流转</text>
+</svg>

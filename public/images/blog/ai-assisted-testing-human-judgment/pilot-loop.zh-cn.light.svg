@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1350 1200" role="img" aria-labelledby="svg-title">
+<title id="svg-title">AI 测试试点的决策流程</title>
+<style>
+:root {
+    --bg: #f8fafc;
+    --bg-grid: #e2e8f0;
+    --mask: #f8fafc;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --arrow: #64748b;
+    --color-primary-fill: rgba(6,182,212,0.12);
+    --color-primary-stroke: #0891b2;
+    --color-secondary-fill: rgba(5,150,105,0.12);
+    --color-secondary-stroke: #059669;
+    --color-tertiary-fill: rgba(124,58,237,0.12);
+    --color-tertiary-stroke: #7c3aed;
+    --color-accent-fill: rgba(217,119,6,0.12);
+    --color-accent-stroke: #d97706;
+    --color-alert-fill: rgba(225,29,72,0.12);
+    --color-alert-stroke: #e11d48;
+    --color-connector-fill: rgba(234,88,12,0.12);
+    --color-connector-stroke: #ea580c;
+    --color-neutral-fill: rgba(100,116,139,0.12);
+    --color-neutral-stroke: #64748b;
+    --color-highlight-fill: rgba(59,130,246,0.12);
+    --color-highlight-stroke: #3b82f6;
+}
+text { font-family: 'JetBrains Mono','SF Mono','Cascadia Code','Noto Sans SC','PingFang SC',sans-serif; fill:var(--text); }
+.title { font-size:18px; font-weight:700; }
+.label { font-size:14px; font-weight:600; }
+.decision { font-size:14px; font-weight:700; }
+.branch { font-size:12px; font-weight:700; fill:var(--color-accent-stroke); }
+.branch-alert { font-size:12px; font-weight:700; fill:var(--color-alert-stroke); }
+</style>
+<defs><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0 L0 0 0 40" fill="none" stroke="var(--bg-grid)" stroke-width="0.7"/></pattern>
+<marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0,10 4,0 8" fill="var(--arrow)"/></marker>
+<marker id="arrow-alert" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0,10 4,0 8" fill="var(--color-alert-stroke)"/></marker>
+<marker id="arrow-accent" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0,10 4,0 8" fill="var(--color-accent-stroke)"/></marker>
+<marker id="arrow-secondary" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0,10 4,0 8" fill="var(--color-secondary-stroke)"/></marker></defs>
+<rect width="1350" height="1200" fill="var(--bg)"/>
+<rect width="1350" height="1200" fill="url(#grid)" opacity="0.42"/>
+<path d="M 550 165 V 205" fill="none" stroke="var(--arrow)" stroke-width="2.5" marker-end="url(#arrow)"/><path d="M 550 280 V 315" fill="none" stroke="var(--arrow)" stroke-width="2.5" marker-end="url(#arrow)"/><path d="M 550 390 V 425" fill="none" stroke="var(--arrow)" stroke-width="2.5" marker-end="url(#arrow)"/><path d="M 550 500 V 535" fill="none" stroke="var(--arrow)" stroke-width="2.5" marker-end="url(#arrow)"/><path d="M 550 610 V 615" fill="none" stroke="var(--arrow)" stroke-width="2.5" marker-end="url(#arrow)"/><path d="M 550 745 V 815" fill="none" stroke="var(--color-secondary-stroke)" stroke-width="2.5" marker-end="url(#arrow-secondary)"/><path d="M 710 680 H 790 V 700 H 870" fill="none" stroke="var(--color-alert-stroke)" stroke-width="2.5" marker-end="url(#arrow-alert)"/><path d="M 550 895 V 940" fill="none" stroke="var(--arrow)" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="400" y="90" width="300" height="75" rx="12" fill="var(--mask)"/><rect x="400" y="90" width="300" height="75" rx="12" class="node node-highlight" fill="var(--color-highlight-fill)" stroke="var(--color-highlight-stroke)" stroke-width="2"/><rect x="400" y="205" width="300" height="75" rx="12" fill="var(--mask)"/><rect x="400" y="205" width="300" height="75" rx="12" class="node node-primary" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="2"/><rect x="400" y="315" width="300" height="75" rx="12" fill="var(--mask)"/><rect x="400" y="315" width="300" height="75" rx="12" class="node node-primary" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="2"/><rect x="400" y="425" width="300" height="75" rx="12" fill="var(--mask)"/><rect x="400" y="425" width="300" height="75" rx="12" class="node node-secondary" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="2"/><rect x="400" y="535" width="300" height="75" rx="12" fill="var(--mask)"/><rect x="400" y="535" width="300" height="75" rx="12" class="node node-primary" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="2"/><polygon points="550,615 710,680 550,745 390,680" fill="var(--mask)"/><polygon points="550,615 710,680 550,745 390,680" fill="var(--color-accent-fill)" stroke="var(--color-accent-stroke)" stroke-width="2"/><rect x="870" y="650" width="380" height="100" rx="12" fill="var(--mask)"/><rect x="870" y="650" width="380" height="100" rx="12" class="node node-alert" fill="var(--color-alert-fill)" stroke="var(--color-alert-stroke)" stroke-width="2"/><rect x="400" y="815" width="300" height="80" rx="12" fill="var(--mask)"/><rect x="400" y="815" width="300" height="80" rx="12" class="node node-highlight" fill="var(--color-highlight-fill)" stroke="var(--color-highlight-stroke)" stroke-width="2"/><rect x="400" y="940" width="300" height="80" rx="12" fill="var(--mask)"/><rect x="400" y="940" width="300" height="80" rx="12" class="node node-secondary" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="2"/>
+<text x="584" y="785" class="branch" text-anchor="middle">是</text><text x="758" y="664" class="branch-alert" text-anchor="middle">否</text><text x="550.0" y="132.5" class="label" text-anchor="middle">选择具体痛点</text><text x="550.0" y="247.5" class="label" text-anchor="middle">确定基线指标</text><text x="550.0" y="357.5" class="label" text-anchor="middle">开展小范围 AI 试点</text><text x="550.0" y="467.5" class="label" text-anchor="middle">人工审核并实际执行</text><text x="550.0" y="577.5" class="label" text-anchor="middle">收集质量与效率数据</text><text x="550" y="675.0" class="decision" text-anchor="middle">是否产生</text><text x="550" y="695.0" class="decision" text-anchor="middle">真实收益？</text><text x="1060.0" y="695.0" class="label" text-anchor="middle">调整方案</text><text x="1060.0" y="715.0" class="label" text-anchor="middle">或停止使用</text><text x="550.0" y="860.0" class="label" text-anchor="middle">扩大适用范围</text><text x="550.0" y="985.0" class="label" text-anchor="middle">持续监控与治理</text>
+<text x="42" y="48" class="title">AI 测试试点的决策流程</text>
+</svg>
