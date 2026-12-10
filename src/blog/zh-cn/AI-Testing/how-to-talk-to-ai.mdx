@@ -10,7 +10,7 @@ categories: ["AI 测试", "测试实践"]
 
 # 怎样和 AI 一起做测试：从清晰提问到安全边界
 
-> 演讲：Kristin Jackvony，Ministry of Testing AI Chapter，2026-11-12。本文根据用户提供的逐字稿、中文学习笔记和官方简介整理，并加入 QA 实践扩展。官方页面：https://www.ministryoftesting.com/media-sessions/how-to-talk-to-ai
+> 演讲：Kristin Jackvony，Ministry of Testing AI Chapter，2026-11-12。本文根据用户提供的演讲转录、中文学习笔记和官方简介整理，并加入 QA 实践扩展；本文不是逐字稿。官方页面：https://www.ministryoftesting.com/media-sessions/how-to-talk-to-ai
 
 ## 目录
 
@@ -42,7 +42,7 @@ categories: ["AI 测试", "测试实践"]
 
 ## AI 不会因为客气就更懂你的意思
 
-在《Galaxy's Child》中，Geordi 模糊地要求把灯调暗“营造氛围”，计算机直接关灯。双方反复调整才得到目标亮度。与之相反，《Identity Crisis》中 Geordi 指定音频时间索引 1447–1558 和需要寻找的异常类型，任务便明确了。
+在《Galaxy's Child》中，Geordi 模糊地要求把灯调暗“营造氛围”，计算机直接关灯。双方反复调整才得到目标亮度。《Identity Crisis》中，Geordi 指定音频时间索引 1447–1558，并要求列出异常；第二个请求足够明确，可以直接执行。
 
 用于测试，可以直接说：
 
@@ -123,7 +123,7 @@ Kristin 建议结合常识、追问依据，必要时让第二个 AI 检查一�
 
 ## 先问能缩小排查范围的问题
 
-《Remember Me》中，Crusher 医生问出“宇宙的本质是什么”，得到一个直径 705 米的球体的答案，才意识到自己处于异常的空间环境中。
+《Remember Me》中，Crusher 医生询问宇宙的本质，计算机回答那是一个直径 705 米的椭球区域。这个答案让她意识到自己所处空间的边界。
 
 测试失败也可能来自意料外的环境和身份：
 
@@ -145,16 +145,13 @@ cy.get('[data-testid="confirm-button"]').click();
 
 不要立即要求 Agent “修好这个脚本”。应让它读取当前日志和 DOM，依次检查：元素存在/可见/禁用/遮挡，iframe，待完成的 API 请求，环境、账号、数据及前端错误。输出假设与证据，不准先改文件。若确认后端 403，就该解决凭证和权限问题，而非加入固定等待或 force click。修复完成后还需验证原始断言保留、业务行为正确、重复运行结果稳定。
 
-```mermaid
-flowchart TD
- A[明确故障] --> B[核对环境与账号]
- B --> C[读取 DOM 日志和网络证据]
- C --> D[AI 提出候选原因]
- D --> E{证据足够?}
- E -->|否| C
- E -->|是| F[人工批准最小修改]
- F --> G[执行并验证]
-```
+<figure>
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="/images/blog/how-to-talk-to-ai/investigate-before-changing.zh-cn.light.svg 1x, /images/blog/how-to-talk-to-ai/investigate-before-changing.zh-cn.light@2x.png 2x" />
+    <img src="/images/blog/how-to-talk-to-ai/investigate-before-changing.zh-cn.svg" srcset="/images/blog/how-to-talk-to-ai/investigate-before-changing.zh-cn.svg 1x, /images/blog/how-to-talk-to-ai/investigate-before-changing.zh-cn@2x.png 2x" alt="先描述故障，核对环境和身份，检查 DOM、日志与网络证据，再让 AI 提出可能原因。证据不足时返回继续查证；证据充分后，由人批准最小修改并执行验证。" width="1300" height="1580" loading="lazy" decoding="async" />
+  </picture>
+  <figcaption>QA 实践示例：证据不足时，返回日志和网络证据继续调查。</figcaption>
+</figure>
 
 ## Q&A 补充的实用经验
 
@@ -208,14 +205,14 @@ Kristin 最后的比喻非常鲜明：**AI 是锤子，人是建筑师。** 不�
 
 - Ministry of Testing 分享页面：https://www.ministryoftesting.com/media-sessions/how-to-talk-to-ai
 - Melissa Fisher 会议笔记：https://www.ministryoftesting.com/moments/learning-about-how-to-talk-to-ai-ai-chapter-event
-- The Thinking Tester：https://thinkingtester.com/
+- Kristin Jackvony，《How to Talk to AI》：https://thinkingtester.com/how-to-talk-to-ai/
 
 ## 更多参考
 
-- 个人网站链接：[https://inaodeng.com/zh-cn/](https://inaodeng.com/zh-cn/)
+- 个人网站: https://inaodeng.com/zh-cn/
 - 微信公众号：软件测试同学
-- AI 生成测试检测项目：[https://github.com/AI-Native-QA-Lab/ai-test-auditor](https://github.com/AI-Native-QA-Lab/ai-test-auditor)
-- DeepSeek QA 工作台项目：[https://github.com/naodeng/dsh-qa](https://github.com/naodeng/dsh-qa)
-- 更多 AI 测试技能：[https://inaodeng.com/zh-cn/qaskills/](https://inaodeng.com/zh-cn/qaskills/)
-- 更多测试百科：[https://inaodeng.com/zh-cn/wiki/](https://inaodeng.com/zh-cn/wiki/)
-- 更多 AI 百科：[https://inaodeng.com/zh-cn/AIWiki/](https://inaodeng.com/zh-cn/AIWiki/)
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA 工作台: https://github.com/naodeng/dsh-qa
+- QA Skills: https://inaodeng.com/zh-cn/qaskills/
+- 测试百科: https://inaodeng.com/zh-cn/wiki/
+- AI 百科: https://inaodeng.com/zh-cn/AIWiki/

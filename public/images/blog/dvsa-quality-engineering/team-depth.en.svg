@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 820" role="img" aria-labelledby="svg-title svg-desc">
+<title id="svg-title">Why deep testing time shrinks</title>
+<desc id="svg-desc">A traditional test team faces broad responsibilities, development handoffs, and repeated automation repair. These three pressures converge on less time for deep testing.</desc>
+<style>
+:root {
+  --bg: #0f172a;
+  --bg-grid: #1e293b;
+  --mask: #0f172a;
+  --text: #ffffff;
+  --text-muted: #cbd5e1;
+  --arrow: #94a3b8;
+  --color-primary-fill: rgba(8,51,68,0.55);
+  --color-primary-stroke: #22d3ee;
+  --color-secondary-fill: rgba(6,78,59,0.5);
+  --color-secondary-stroke: #34d399;
+  --color-tertiary-fill: rgba(76,29,149,0.5);
+  --color-tertiary-stroke: #a78bfa;
+  --color-accent-fill: rgba(120,53,15,0.45);
+  --color-accent-stroke: #fbbf24;
+  --color-alert-fill: rgba(136,19,55,0.5);
+  --color-alert-stroke: #fb7185;
+  --color-connector-fill: rgba(124,45,18,0.45);
+  --color-connector-stroke: #fb923c;
+  --color-neutral-fill: rgba(30,41,59,0.8);
+  --color-neutral-stroke: #94a3b8;
+  --color-highlight-fill: rgba(59,130,246,0.3);
+  --color-highlight-stroke: #60a5fa;
+}
+text { font-family: 'JetBrains Mono','SF Mono','Cascadia Code','Noto Sans SC','PingFang SC',sans-serif; fill:var(--text); }
+.title { font-size:30px; font-weight:700; }
+.label { font-size:25px; font-weight:600; text-anchor:middle; }
+.line { fill:none; stroke:var(--arrow); stroke-width:3; }
+.card { stroke-width:2.5; }
+.start { fill:var(--color-highlight-fill); stroke:var(--color-highlight-stroke); }
+.cause-a { fill:var(--color-primary-fill); stroke:var(--color-primary-stroke); }
+.cause-b { fill:var(--color-secondary-fill); stroke:var(--color-secondary-stroke); }
+.cause-c { fill:var(--color-neutral-fill); stroke:var(--color-neutral-stroke); }
+.result { fill:var(--color-alert-fill); stroke:var(--color-alert-stroke); }
+</style>
+<defs>
+  <marker id="arrow" markerWidth="12" markerHeight="10" refX="10" refY="5" orient="auto"><polygon points="0 0,12 5,0 10" fill="var(--arrow)"/></marker>
+</defs>
+<rect width="1200" height="820" fill="var(--bg)"/>
+<text x="60" y="64" class="title">Why deep testing time shrinks</text>
+<path class="line" d="M600 220 V270 H200 M600 270 H1000"/>
+<path class="line" d="M200 270 V320" marker-end="url(#arrow)"/>
+<path class="line" d="M600 270 V320" marker-end="url(#arrow)"/>
+<path class="line" d="M1000 270 V320" marker-end="url(#arrow)"/>
+<path class="line" d="M200 500 V575 M600 500 V575 M1000 500 V575 M200 575 H1000"/>
+<path class="line" d="M600 575 V645" marker-end="url(#arrow)"/>
+<rect x="385" y="120" width="430" height="100" rx="24" class="card start"/>
+<text x="600" y="180" class="label">Traditional test team</text>
+<rect x="50" y="335" width="300" height="165" rx="18" class="card cause-a"/>
+<text x="200" y="400" class="label"><tspan x="200">Responsibilities</tspan><tspan x="200" dy="38">stretch too wide</tspan></text>
+<rect x="450" y="335" width="300" height="165" rx="18" class="card cause-b"/>
+<text x="600" y="400" class="label"><tspan x="600">Development hands</tspan><tspan x="600" dy="38">work over</tspan></text>
+<rect x="850" y="335" width="300" height="165" rx="18" class="card cause-c"/>
+<text x="1000" y="400" class="label"><tspan x="1000">Automation needs</tspan><tspan x="1000" dy="38">repeated repair</tspan></text>
+<rect x="360" y="660" width="480" height="100" rx="24" class="card result"/>
+<text x="600" y="720" class="label">Less time for deep testing</text>
+</svg>

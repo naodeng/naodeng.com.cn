@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 1580" role="img" aria-labelledby="svg-title svg-desc">
+<title id="svg-title">先调查，再修改失败的测试</title>
+<desc id="svg-desc">先描述故障，核对环境和身份，检查 DOM、日志与网络证据，再让 AI 提出可能原因。证据不足时返回继续查证；证据充分后，由人批准最小修改并执行验证。</desc>
+<style>
+:root {
+    --bg: #f8fafc;
+    --bg-grid: #e2e8f0;
+    --mask: #f8fafc;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --arrow: #64748b;
+    --color-primary-fill: rgba(6,182,212,0.12);
+    --color-primary-stroke: #0891b2;
+    --color-secondary-fill: rgba(5,150,105,0.12);
+    --color-secondary-stroke: #059669;
+    --color-tertiary-fill: rgba(124,58,237,0.12);
+    --color-tertiary-stroke: #7c3aed;
+    --color-accent-fill: rgba(217,119,6,0.12);
+    --color-accent-stroke: #d97706;
+    --color-alert-fill: rgba(225,29,72,0.12);
+    --color-alert-stroke: #e11d48;
+    --color-connector-fill: rgba(234,88,12,0.12);
+    --color-connector-stroke: #ea580c;
+    --color-neutral-fill: rgba(100,116,139,0.12);
+    --color-neutral-stroke: #64748b;
+    --color-highlight-fill: rgba(59,130,246,0.12);
+    --color-highlight-stroke: #3b82f6;
+}
+text { font-family: 'JetBrains Mono','Noto Sans SC','PingFang SC','SF Mono',sans-serif; fill:var(--text); }
+.title { font-size:30px; font-weight:700; }
+.label { font-size:30px; font-weight:600; text-anchor:middle; }
+.branch { font-size:25px; font-weight:700; }
+.line { fill:none; stroke:var(--arrow); stroke-width:3; }
+.loop { fill:none; stroke:var(--color-alert-stroke); stroke-width:3; stroke-dasharray:10 8; }
+.card { stroke-width:2.5; }
+.start { fill:var(--color-highlight-fill); stroke:var(--color-highlight-stroke); }
+.process-a { fill:var(--color-primary-fill); stroke:var(--color-primary-stroke); }
+.process-b { fill:var(--color-secondary-fill); stroke:var(--color-secondary-stroke); }
+.process-c { fill:var(--color-connector-fill); stroke:var(--color-connector-stroke); }
+.decision { fill:var(--color-accent-fill); stroke:var(--color-accent-stroke); }
+.approval { fill:var(--color-secondary-fill); stroke:var(--color-secondary-stroke); }
+.finish { fill:var(--color-highlight-fill); stroke:var(--color-highlight-stroke); }
+</style>
+<defs>
+  <marker id="arrow" markerWidth="12" markerHeight="10" refX="10" refY="5" orient="auto"><polygon points="0 0,12 5,0 10" fill="var(--arrow)"/></marker>
+  <marker id="arrow-alert" markerWidth="12" markerHeight="10" refX="10" refY="5" orient="auto"><polygon points="0 0,12 5,0 10" fill="var(--color-alert-stroke)"/></marker>
+</defs>
+<rect width="1300" height="1580" fill="var(--bg)"/>
+<text x="60" y="64" class="title">先调查，再修改失败的测试</text>
+<path class="line" d="M540 205 V255" marker-end="url(#arrow)"/>
+<path class="line" d="M540 380 V425" marker-end="url(#arrow)"/>
+<path class="line" d="M540 565 V615" marker-end="url(#arrow)"/>
+<path class="line" d="M540 740 V810" marker-end="url(#arrow)"/>
+<path class="line" d="M540 985 V1055" marker-end="url(#arrow)"/>
+<path class="line" d="M540 1180 V1255" marker-end="url(#arrow)"/>
+<path class="loop" d="M690 905 H1110 V502 H915" marker-end="url(#arrow-alert)"/>
+<text x="585" y="1035" class="branch" fill="var(--color-secondary-stroke)">是</text>
+<text x="1135" y="720" class="branch" fill="var(--color-alert-stroke)">否</text>
+<rect x="210" y="95" width="660" height="110" rx="28" class="card start"/>
+<text x="540" y="162" class="label">描述故障</text>
+<rect x="210" y="270" width="660" height="110" rx="18" class="card process-a"/>
+<text x="540" y="337" class="label">核对环境与身份</text>
+<rect x="210" y="440" width="690" height="125" rx="18" class="card process-b"/>
+<text x="555" y="495" class="label"><tspan x="555">查看 DOM、日志</tspan><tspan x="555" dy="38">和网络证据</tspan></text>
+<rect x="210" y="630" width="660" height="110" rx="18" class="card process-c"/>
+<text x="540" y="697" class="label">AI 提出可能原因</text>
+<polygon points="540,825 690,905 540,985 390,905" class="card decision"/>
+<text x="540" y="898" class="label"><tspan x="540">证据</tspan><tspan x="540" dy="38">足够吗？</tspan></text>
+<rect x="210" y="1070" width="660" height="110" rx="18" class="card approval"/>
+<text x="540" y="1137" class="label">人工批准最小修改</text>
+<rect x="210" y="1270" width="660" height="110" rx="28" class="card finish"/>
+<text x="540" y="1337" class="label">执行并验证</text>
+</svg>
