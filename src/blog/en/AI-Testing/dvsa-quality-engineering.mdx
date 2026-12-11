@@ -2,7 +2,6 @@
 title: "Quality Engineering at the DVSA: Build Depth and Share Quality Ownership"
 description: "What the DVSA interview shows about SDETs, test engineers, shared quality, test layers, and finding delivery bottlenecks with flow data."
 date: 2026-12-10T09:00:00.000Z
-draft: true
 author: "nao.deng"
 tags: ["DVSA", "SDET", "Quality Engineering"]
 categories: ["Software Testing", "Quality Engineering"]
@@ -29,7 +28,7 @@ categories: ["Software Testing", "Quality Engineering"]
 
 ## From outsourced delivery to in-house capability
 
-The Driver and Vehicle Standards Agency (DVSA) is responsible for services such as vehicle MOT testing and driving tests. Sam Webb, its Lead Test Engineer, describes a shift from years of relying on vendors and contractors toward building more software engineering capability in-house. He had about 18 years of testing experience when he joined the agency. In roughly two years, the quality engineering team had grown to nearly twice its size and was expected to keep growing.
+The Driver and Vehicle Standards Agency (DVSA) is responsible for services such as vehicle MOT testing and driving tests. Sam Webb, its Lead Test Engineer, describes a shift from years of relying on vendors and contractors toward building more software engineering capability in-house. His testing background includes work on the Welsh Government’s e-learning platform, brand protection, and counterfeit detection. He joined the agency with about 18 years of testing experience. In roughly two years, the quality engineering team had grown to nearly twice its size and was expected to keep growing.
 
 Sam observed that some contractor work is strongly shaped by delivery deadlines and sprint commitments. An in-house team also has to live with the maintenance cost of the systems it builds. That does not mean every contractor delivers poor quality; incentives and long-term ownership can affect which engineering work receives attention.
 
@@ -43,15 +42,13 @@ He also sees an unfinished sprint as a possible learning opportunity. Protecting
 
 **The job description expected one person to do everything.** Sam called this the “ninja unicorn” role: analysis, exploration, frameworks, scripts, test data, and tooling all on one person. That breadth leaves little room to build depth.
 
-```mermaid
-flowchart TD
- A[Traditional test team] --> B[Responsibilities too broad]
- A --> C[Development hands work over]
- A --> D[Automation repeatedly repaired]
- B --> E[Little time for deep testing]
- C --> E
- D --> E
-```
+<figure>
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="/images/blog/dvsa-quality-engineering/team-depth.en.light.svg 1x, /images/blog/dvsa-quality-engineering/team-depth.en.light@2x.png 2x" />
+    <img src="/images/blog/dvsa-quality-engineering/team-depth.en.svg" srcset="/images/blog/dvsa-quality-engineering/team-depth.en.svg 1x, /images/blog/dvsa-quality-engineering/team-depth.en@2x.png 2x" alt="A traditional test team faces broad responsibilities, development handoffs, and repeated automation repairs. These three pressures leave less time for deep testing." width="1200" height="820" loading="lazy" decoding="async" />
+  </picture>
+  <figcaption>Conceptual diagram based on Sam’s account of team structure, handoffs, and automation maintenance.</figcaption>
+</figure>
 
 ## How SDETs and test engineers complement each other
 
@@ -99,13 +96,13 @@ Teams often say they do not have enough QA capacity. Sam used Jira cumulative fl
 
 That pattern raises questions beyond how quickly QA can test. If many items arrive at the end of a sprint, is there still time to fix and retest defects? Adding capacity may relieve a peak, but it does not automatically remove batch handoffs.
 
-```mermaid
-flowchart LR
- A[Development work builds up] --> B[Items enter testing around days 4 and 7]
- B --> C[Large arrival around days 9 and 10]
- C --> D[QA queue, fixes, and retesting]
- D --> E[Discuss a more continuous flow]
-```
+<figure>
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="/images/blog/dvsa-quality-engineering/flow-bottleneck.en.light.svg 1x, /images/blog/dvsa-quality-engineering/flow-bottleneck.en.light@2x.png 2x" />
+    <img src="/images/blog/dvsa-quality-engineering/flow-bottleneck.en.svg" srcset="/images/blog/dvsa-quality-engineering/flow-bottleneck.en.svg 1x, /images/blog/dvsa-quality-engineering/flow-bottleneck.en@2x.png 2x" alt="Development work builds up; items enter testing around days 4 and 7; a larger batch arrives on days 9 and 10; QA then handles the queue, fixes, and retesting; the team discusses a more continuous flow." width="1200" height="1440" loading="lazy" decoding="async" />
+  </picture>
+  <figcaption>Illustration of the cumulative-flow pattern Sam described across several sprints; it is not the original Jira chart.</figcaption>
+</figure>
 
 Teams can use cumulative flow data to discuss work in progress, queue size, arrival time, retesting, and end-to-end lead time. One chart cannot prove that a team will never need to hire; it can help replace “we need more people” with a discussion about where work is waiting.
 
@@ -128,7 +125,7 @@ Sam recalls a community speaker suggesting that a test which has passed for six 
 
 ## Build support and show the value of quality
 
-Sam says a quality leader sometimes has to tell a story and show data. The garden-wall analogy explains quality built into work; the cumulative flow chart helps people see when work is arriving. Defects can also reveal gaps in acceptance criteria, shared understanding, or development assumptions.
+Sam describes quality leadership as a sales job: stories, analogies, and Jira data can help build support among developers, product owners, and business analysts. He recalls developers looking at him “as if he had six heads” when he made the case for change. The garden-wall analogy explains quality built into work; the cumulative flow chart helps people see when work is arriving. Sam also makes the case for embracing bugs: defects can expose gaps in acceptance criteria, shared understanding, or development assumptions.
 
 He has seen companies remove test engineers and invest heavily in automation without maintaining a quality feedback loop; other organizations later hired test engineers again. This is his industry observation, not a statistic about every company. Automation can repeat checks, but it does not replace deep exploration and quality judgment.
 
@@ -183,9 +180,9 @@ The material is a case study, not a blueprint every organization should copy. Te
 
 ## More Resources
 
-- Personal website: [https://inaodeng.com/en/](https://inaodeng.com/en/)
-- AI-generated test detection project: [https://github.com/AI-Native-QA-Lab/ai-test-auditor](https://github.com/AI-Native-QA-Lab/ai-test-auditor)
-- DeepSeek QA Workbench: [https://github.com/naodeng/dsh-qa](https://github.com/naodeng/dsh-qa)
-- More AI testing skills: [https://inaodeng.com/en/qaskills/](https://inaodeng.com/en/qaskills/)
-- More testing wiki: [https://inaodeng.com/en/wiki/](https://inaodeng.com/en/wiki/)
-- More AI Wiki: [https://inaodeng.com/en/AIWiki/](https://inaodeng.com/en/AIWiki/)
+- Personal website: https://inaodeng.com/en/
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- QA Skills: https://inaodeng.com/en/qaskills/
+- Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1440" role="img" aria-labelledby="svg-title svg-desc">
+<title id="svg-title">A delivery bottleneck seen in sprint flow</title>
+<desc id="svg-desc">Development work builds up, items enter testing around days four and seven, a larger batch arrives on days nine and ten, and the QA queue leaves time for fixes and retesting. The team can use this pattern to discuss more continuous delivery.</desc>
+<style>
+:root {
+  --bg: #0f172a; --bg-grid: #1e293b; --mask: #0f172a; --text: #ffffff; --text-muted: #cbd5e1; --arrow: #94a3b8;
+  --color-primary-fill: rgba(8,51,68,0.55); --color-primary-stroke: #22d3ee;
+  --color-secondary-fill: rgba(6,78,59,0.5); --color-secondary-stroke: #34d399;
+  --color-tertiary-fill: rgba(76,29,149,0.5); --color-tertiary-stroke: #a78bfa;
+  --color-accent-fill: rgba(120,53,15,0.45); --color-accent-stroke: #fbbf24;
+  --color-alert-fill: rgba(136,19,55,0.5); --color-alert-stroke: #fb7185;
+  --color-connector-fill: rgba(124,45,18,0.45); --color-connector-stroke: #fb923c;
+  --color-neutral-fill: rgba(30,41,59,0.8); --color-neutral-stroke: #94a3b8;
+  --color-highlight-fill: rgba(59,130,246,0.3); --color-highlight-stroke: #60a5fa;
+}
+text { font-family: 'JetBrains Mono','SF Mono','Cascadia Code','Noto Sans SC','PingFang SC',sans-serif; fill:var(--text); }
+.title { font-size:30px; font-weight:700; }
+.label { font-size:27px; font-weight:600; text-anchor:middle; }
+.line { fill:none; stroke:var(--arrow); stroke-width:3; }
+.card { stroke-width:2.5; }
+.step1 { fill:var(--color-primary-fill); stroke:var(--color-primary-stroke); }
+.step2 { fill:var(--color-secondary-fill); stroke:var(--color-secondary-stroke); }
+.step3 { fill:var(--color-connector-fill); stroke:var(--color-connector-stroke); }
+.step4 { fill:var(--color-alert-fill); stroke:var(--color-alert-stroke); }
+.step5 { fill:var(--color-highlight-fill); stroke:var(--color-highlight-stroke); }
+</style>
+<defs><marker id="arrow" markerWidth="12" markerHeight="10" refX="10" refY="5" orient="auto"><polygon points="0 0,12 5,0 10" fill="var(--arrow)"/></marker></defs>
+<rect width="1200" height="1440" fill="var(--bg)"/>
+<text x="60" y="64" class="title">A delivery bottleneck seen in sprint flow</text>
+<path class="line" d="M600 235 V310" marker-end="url(#arrow)"/>
+<path class="line" d="M600 480 V550" marker-end="url(#arrow)"/>
+<path class="line" d="M600 720 V790" marker-end="url(#arrow)"/>
+<path class="line" d="M600 960 V1030" marker-end="url(#arrow)"/>
+<rect x="260" y="105" width="680" height="130" rx="24" class="card step1"/>
+<text x="600" y="183" class="label">Development work builds up</text>
+<rect x="260" y="325" width="680" height="155" rx="18" class="card step2"/>
+<text x="600" y="388" class="label"><tspan x="600">Items enter testing around</tspan><tspan x="600" dy="40">days 4 and 7</tspan></text>
+<rect x="260" y="565" width="680" height="155" rx="18" class="card step3"/>
+<text x="600" y="628" class="label"><tspan x="600">A larger arrival appears</tspan><tspan x="600" dy="40">on days 9 and 10</tspan></text>
+<rect x="260" y="805" width="680" height="155" rx="18" class="card step4"/>
+<text x="600" y="868" class="label"><tspan x="600">QA queue, fixes,</tspan><tspan x="600" dy="40">and retesting</tspan></text>
+<rect x="260" y="1045" width="680" height="155" rx="24" class="card step5"/>
+<text x="600" y="1108" class="label"><tspan x="600">Discuss a more</tspan><tspan x="600" dy="40">continuous flow</tspan></text>
+</svg>

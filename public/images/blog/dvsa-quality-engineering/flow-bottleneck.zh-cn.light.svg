@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1440" role="img" aria-labelledby="svg-title svg-desc">
+<title id="svg-title">从 Sprint 流动中看到交付瓶颈</title>
+<desc id="svg-desc">开发工作逐渐积压，第 4 天和第 7 天有工作进入测试，第 9 天和第 10 天出现更大高峰，随后形成 QA 排队、修复和重测压力。团队可据此讨论如何更连续地交付。</desc>
+<style>
+:root {
+    --bg: #f8fafc;
+    --bg-grid: #e2e8f0;
+    --mask: #f8fafc;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --arrow: #64748b;
+    --color-primary-fill: rgba(6,182,212,0.12);
+    --color-primary-stroke: #0891b2;
+    --color-secondary-fill: rgba(5,150,105,0.12);
+    --color-secondary-stroke: #059669;
+    --color-tertiary-fill: rgba(124,58,237,0.12);
+    --color-tertiary-stroke: #7c3aed;
+    --color-accent-fill: rgba(217,119,6,0.12);
+    --color-accent-stroke: #d97706;
+    --color-alert-fill: rgba(225,29,72,0.12);
+    --color-alert-stroke: #e11d48;
+    --color-connector-fill: rgba(234,88,12,0.12);
+    --color-connector-stroke: #ea580c;
+    --color-neutral-fill: rgba(100,116,139,0.12);
+    --color-neutral-stroke: #64748b;
+    --color-highlight-fill: rgba(59,130,246,0.12);
+    --color-highlight-stroke: #3b82f6;
+}
+text { font-family: 'JetBrains Mono','Noto Sans SC','PingFang SC','SF Mono',sans-serif; fill:var(--text); }
+.title { font-size:30px; font-weight:700; }
+.label { font-size:29px; font-weight:600; text-anchor:middle; }
+.line { fill:none; stroke:var(--arrow); stroke-width:3; }
+.card { stroke-width:2.5; }
+.step1 { fill:var(--color-primary-fill); stroke:var(--color-primary-stroke); }
+.step2 { fill:var(--color-secondary-fill); stroke:var(--color-secondary-stroke); }
+.step3 { fill:var(--color-connector-fill); stroke:var(--color-connector-stroke); }
+.step4 { fill:var(--color-alert-fill); stroke:var(--color-alert-stroke); }
+.step5 { fill:var(--color-highlight-fill); stroke:var(--color-highlight-stroke); }
+</style>
+<defs><marker id="arrow" markerWidth="12" markerHeight="10" refX="10" refY="5" orient="auto"><polygon points="0 0,12 5,0 10" fill="var(--arrow)"/></marker></defs>
+<rect width="1200" height="1440" fill="var(--bg)"/>
+<text x="60" y="64" class="title">从 Sprint 流动中看到交付瓶颈</text>
+<path class="line" d="M600 235 V310" marker-end="url(#arrow)"/>
+<path class="line" d="M600 480 V550" marker-end="url(#arrow)"/>
+<path class="line" d="M600 720 V790" marker-end="url(#arrow)"/>
+<path class="line" d="M600 960 V1030" marker-end="url(#arrow)"/>
+<rect x="260" y="105" width="680" height="130" rx="24" class="card step1"/>
+<text x="600" y="183" class="label">开发工作逐渐积压</text>
+<rect x="260" y="325" width="680" height="155" rx="18" class="card step2"/>
+<text x="600" y="388" class="label"><tspan x="600">第 4 天和第 7 天</tspan><tspan x="600" dy="42">有工作进入测试</tspan></text>
+<rect x="260" y="565" width="680" height="155" rx="18" class="card step3"/>
+<text x="600" y="628" class="label"><tspan x="600">第 9 天和第 10 天</tspan><tspan x="600" dy="42">出现更大高峰</tspan></text>
+<rect x="260" y="805" width="680" height="155" rx="18" class="card step4"/>
+<text x="600" y="868" class="label"><tspan x="600">QA 排队、修复</tspan><tspan x="600" dy="42">与重测</tspan></text>
+<rect x="260" y="1045" width="680" height="155" rx="24" class="card step5"/>
+<text x="600" y="1108" class="label"><tspan x="600">讨论如何实现</tspan><tspan x="600" dy="42">更连续的交付</tspan></text>
+</svg>

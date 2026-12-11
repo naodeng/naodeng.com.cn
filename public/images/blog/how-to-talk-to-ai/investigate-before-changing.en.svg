@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 1580" role="img" aria-labelledby="svg-title svg-desc">
+<title id="svg-title">Investigate before changing a failing test</title>
+<desc id="svg-desc">Describe the failure, check the environment and identity, inspect DOM, logs and network evidence, then ask AI for possible causes. If evidence is insufficient, return to evidence review. If it is sufficient, a person approves a minimal change and the team runs and verifies it.</desc>
+<style>
+:root {
+  --bg: #0f172a; --bg-grid: #1e293b; --mask: #0f172a; --text: #ffffff; --text-muted: #cbd5e1; --arrow: #94a3b8;
+  --color-primary-fill: rgba(8,51,68,0.55); --color-primary-stroke: #22d3ee;
+  --color-secondary-fill: rgba(6,78,59,0.5); --color-secondary-stroke: #34d399;
+  --color-tertiary-fill: rgba(76,29,149,0.5); --color-tertiary-stroke: #a78bfa;
+  --color-accent-fill: rgba(120,53,15,0.45); --color-accent-stroke: #fbbf24;
+  --color-alert-fill: rgba(136,19,55,0.5); --color-alert-stroke: #fb7185;
+  --color-connector-fill: rgba(124,45,18,0.45); --color-connector-stroke: #fb923c;
+  --color-neutral-fill: rgba(30,41,59,0.8); --color-neutral-stroke: #94a3b8;
+  --color-highlight-fill: rgba(59,130,246,0.3); --color-highlight-stroke: #60a5fa;
+}
+text { font-family: 'JetBrains Mono','SF Mono','Cascadia Code','Noto Sans SC','PingFang SC',sans-serif; fill:var(--text); }
+.title { font-size:30px; font-weight:700; }
+.label { font-size:27px; font-weight:600; text-anchor:middle; }
+.branch { font-size:24px; font-weight:700; }
+.line { fill:none; stroke:var(--arrow); stroke-width:3; }
+.loop { fill:none; stroke:var(--color-alert-stroke); stroke-width:3; stroke-dasharray:10 8; }
+.card { stroke-width:2.5; }
+.start { fill:var(--color-highlight-fill); stroke:var(--color-highlight-stroke); }
+.process-a { fill:var(--color-primary-fill); stroke:var(--color-primary-stroke); }
+.process-b { fill:var(--color-secondary-fill); stroke:var(--color-secondary-stroke); }
+.process-c { fill:var(--color-connector-fill); stroke:var(--color-connector-stroke); }
+.decision { fill:var(--color-accent-fill); stroke:var(--color-accent-stroke); }
+.approval { fill:var(--color-secondary-fill); stroke:var(--color-secondary-stroke); }
+.finish { fill:var(--color-highlight-fill); stroke:var(--color-highlight-stroke); }
+.muted { fill:var(--text-muted); }
+</style>
+<defs>
+  <marker id="arrow" markerWidth="12" markerHeight="10" refX="10" refY="5" orient="auto"><polygon points="0 0,12 5,0 10" fill="var(--arrow)"/></marker>
+  <marker id="arrow-alert" markerWidth="12" markerHeight="10" refX="10" refY="5" orient="auto"><polygon points="0 0,12 5,0 10" fill="var(--color-alert-stroke)"/></marker>
+</defs>
+<rect width="1300" height="1580" fill="var(--bg)"/>
+<text x="60" y="64" class="title">Investigate before changing a failing test</text>
+<path class="line" d="M540 205 V255" marker-end="url(#arrow)"/>
+<path class="line" d="M540 380 V425" marker-end="url(#arrow)"/>
+<path class="line" d="M540 565 V615" marker-end="url(#arrow)"/>
+<path class="line" d="M540 740 V810" marker-end="url(#arrow)"/>
+<path class="line" d="M540 985 V1055" marker-end="url(#arrow)"/>
+<path class="line" d="M540 1180 V1255" marker-end="url(#arrow)"/>
+<path class="loop" d="M690 905 H1110 V502 H915" marker-end="url(#arrow-alert)"/>
+<text x="585" y="1035" class="branch" fill="var(--color-secondary-stroke)">Yes</text>
+<text x="1135" y="720" class="branch" fill="var(--color-alert-stroke)">No</text>
+<rect x="210" y="95" width="660" height="110" rx="28" class="card start"/>
+<text x="540" y="162" class="label">Describe the failure</text>
+<rect x="210" y="270" width="660" height="110" rx="18" class="card process-a"/>
+<text x="540" y="337" class="label">Check environment and identity</text>
+<rect x="210" y="440" width="690" height="125" rx="18" class="card process-b"/>
+<text x="555" y="495" class="label"><tspan x="555">Read DOM, logs,</tspan><tspan x="555" dy="36">and network evidence</tspan></text>
+<rect x="210" y="630" width="660" height="110" rx="18" class="card process-c"/>
+<text x="540" y="697" class="label">AI suggests possible causes</text>
+<polygon points="540,825 690,905 540,985 390,905" class="card decision"/>
+<text x="540" y="898" class="label"><tspan x="540">Enough</tspan><tspan x="540" dy="34">evidence?</tspan></text>
+<rect x="210" y="1070" width="660" height="110" rx="18" class="card approval"/>
+<text x="540" y="1137" class="label">Person approves a minimal change</text>
+<rect x="210" y="1270" width="660" height="110" rx="28" class="card finish"/>
+<text x="540" y="1337" class="label">Run and verify</text>
+</svg>

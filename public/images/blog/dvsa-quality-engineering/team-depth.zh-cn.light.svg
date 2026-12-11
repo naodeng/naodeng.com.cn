@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 820" role="img" aria-labelledby="svg-title svg-desc">
+<title id="svg-title">深度测试时间为何变少</title>
+<desc id="svg-desc">传统测试团队同时面对职责过宽、开发交接和自动化反复返修，三种压力共同挤压深度测试时间。</desc>
+<style>
+:root {
+    --bg: #f8fafc;
+    --bg-grid: #e2e8f0;
+    --mask: #f8fafc;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --arrow: #64748b;
+    --color-primary-fill: rgba(6,182,212,0.12);
+    --color-primary-stroke: #0891b2;
+    --color-secondary-fill: rgba(5,150,105,0.12);
+    --color-secondary-stroke: #059669;
+    --color-tertiary-fill: rgba(124,58,237,0.12);
+    --color-tertiary-stroke: #7c3aed;
+    --color-accent-fill: rgba(217,119,6,0.12);
+    --color-accent-stroke: #d97706;
+    --color-alert-fill: rgba(225,29,72,0.12);
+    --color-alert-stroke: #e11d48;
+    --color-connector-fill: rgba(234,88,12,0.12);
+    --color-connector-stroke: #ea580c;
+    --color-neutral-fill: rgba(100,116,139,0.12);
+    --color-neutral-stroke: #64748b;
+    --color-highlight-fill: rgba(59,130,246,0.12);
+    --color-highlight-stroke: #3b82f6;
+}
+text { font-family: 'JetBrains Mono','Noto Sans SC','PingFang SC','SF Mono',sans-serif; fill:var(--text); }
+.title { font-size:30px; font-weight:700; }
+.label { font-size:28px; font-weight:600; text-anchor:middle; }
+.line { fill:none; stroke:var(--arrow); stroke-width:3; }
+.card { stroke-width:2.5; }
+.start { fill:var(--color-highlight-fill); stroke:var(--color-highlight-stroke); }
+.cause-a { fill:var(--color-primary-fill); stroke:var(--color-primary-stroke); }
+.cause-b { fill:var(--color-secondary-fill); stroke:var(--color-secondary-stroke); }
+.cause-c { fill:var(--color-neutral-fill); stroke:var(--color-neutral-stroke); }
+.result { fill:var(--color-alert-fill); stroke:var(--color-alert-stroke); }
+</style>
+<defs>
+  <marker id="arrow" markerWidth="12" markerHeight="10" refX="10" refY="5" orient="auto"><polygon points="0 0,12 5,0 10" fill="var(--arrow)"/></marker>
+</defs>
+<rect width="1200" height="820" fill="var(--bg)"/>
+<text x="60" y="64" class="title">深度测试时间为何变少</text>
+<path class="line" d="M600 220 V270 H200 M600 270 H1000"/>
+<path class="line" d="M200 270 V320" marker-end="url(#arrow)"/>
+<path class="line" d="M600 270 V320" marker-end="url(#arrow)"/>
+<path class="line" d="M1000 270 V320" marker-end="url(#arrow)"/>
+<path class="line" d="M200 500 V575 M600 500 V575 M1000 500 V575 M200 575 H1000"/>
+<path class="line" d="M600 575 V645" marker-end="url(#arrow)"/>
+<rect x="385" y="120" width="430" height="100" rx="24" class="card start"/>
+<text x="600" y="180" class="label">传统测试团队</text>
+<rect x="50" y="335" width="300" height="165" rx="18" class="card cause-a"/>
+<text x="200" y="400" class="label"><tspan x="200">职责范围</tspan><tspan x="200" dy="42">不断扩大</tspan></text>
+<rect x="450" y="335" width="300" height="165" rx="18" class="card cause-b"/>
+<text x="600" y="400" class="label"><tspan x="600">开发完成后</tspan><tspan x="600" dy="42">交给测试</tspan></text>
+<rect x="850" y="335" width="300" height="165" rx="18" class="card cause-c"/>
+<text x="1000" y="400" class="label"><tspan x="1000">自动化反复</tspan><tspan x="1000" dy="42">返工修复</tspan></text>
+<rect x="360" y="660" width="480" height="100" rx="24" class="card result"/>
+<text x="600" y="720" class="label">深度测试时间被挤压</text>
+</svg>

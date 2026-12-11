@@ -2,7 +2,6 @@
 title: "How to Work with AI on Testing: Clear Prompts, Evidence, and Boundaries"
 description: "Six lessons from a Star Trek talk, adapted for QA: clarify the task, check evidence, limit permissions, and keep human judgment involved."
 date: 2026-12-10T09:00:00.000Z
-draft: true
 author: "nao.deng"
 tags: ["AI Testing", "Testing Practice", "AI Collaboration"]
 categories: ["AI Testing", "Testing Practice"]
@@ -42,7 +41,7 @@ categories: ["AI Testing", "Testing Practice"]
 
 ## AI does not understand you better because you are polite
 
-In “Galaxy’s Child,” Geordi asks the Enterprise computer to dim the lights to create a mood. The computer turns them off, so he has to keep refining the request. In “Identity Crisis,” he gives it an audio time range and a list of anomalies to find. The second request is specific enough to act on.
+In “Galaxy’s Child,” Geordi asks the Enterprise computer to dim the lights to create a mood. The computer turns them off, so he has to keep refining the request. In “Identity Crisis,” he gives it the audio time index 1447–1558 and asks it to list anomalies. The second request is specific enough to act on.
 
 For QA work, that might mean asking an assistant to:
 
@@ -123,7 +122,7 @@ Prompts help express boundaries, but permissions should be enforced by the envir
 
 ## Ask questions that narrow the investigation
 
-In “Remember Me,” Dr. Crusher asks what the universe is and gets an answer that reveals she is inside a much smaller simulated space. She needs the right question to expose the actual situation.
+In “Remember Me,” Dr. Crusher asks about the nature of the universe and the computer describes a spheroid 705 meters in diameter. The answer helps her recognize the limits of the space she is in.
 
 When an automated test fails, useful questions include:
 
@@ -147,16 +146,13 @@ Do not immediately ask an agent to “fix the script.” Ask it to inspect the f
 
 If the request failed with a 403, fix the identity or permission problem. A fixed wait or forced click would hide the cause. After a fix, preserve the original assertion and check the business behavior with a repeatable run. This is an editorial QA example, not a case from the talk.
 
-```mermaid
-flowchart TD
- A[Describe the failure] --> B[Check environment and identity]
- B --> C[Read DOM, logs, and network evidence]
- C --> D[AI suggests possible causes]
- D --> E{Is there enough evidence?}
- E -->|No| C
- E -->|Yes| F[Person approves a minimal change]
- F --> G[Run and verify]
-```
+<figure>
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="/images/blog/how-to-talk-to-ai/investigate-before-changing.en.light.svg 1x, /images/blog/how-to-talk-to-ai/investigate-before-changing.en.light@2x.png 2x" />
+    <img src="/images/blog/how-to-talk-to-ai/investigate-before-changing.en.svg" srcset="/images/blog/how-to-talk-to-ai/investigate-before-changing.en.svg 1x, /images/blog/how-to-talk-to-ai/investigate-before-changing.en@2x.png 2x" alt="Describe the failure, check the environment and identity, inspect DOM, logs, and network evidence, then ask AI for possible causes. If evidence is insufficient, return to evidence review. If it is sufficient, a person approves a minimal change and the team runs and verifies it." width="1300" height="1580" loading="lazy" decoding="async" />
+  </picture>
+  <figcaption>Editorial QA example: the “No” branch returns to reviewing logs and network evidence.</figcaption>
+</figure>
 
 ## Practical lessons from the Q&A
 
@@ -214,13 +210,13 @@ Jackvony compares AI to a hammer and people to architects. QA teams should decid
 
 - Ministry of Testing, “How to talk to AI”: https://www.ministryoftesting.com/media-sessions/how-to-talk-to-ai
 - Melissa Fisher, “Learning how to talk to AI”: https://www.ministryoftesting.com/moments/learning-about-how-to-talk-to-ai-ai-chapter-event
-- The Thinking Tester: https://thinkingtester.com/
+- Kristin Jackvony, “How to Talk to AI”: https://thinkingtester.com/how-to-talk-to-ai/
 
 ## More Resources
 
-- Personal website: [https://inaodeng.com/en/](https://inaodeng.com/en/)
-- AI-generated test detection project: [https://github.com/AI-Native-QA-Lab/ai-test-auditor](https://github.com/AI-Native-QA-Lab/ai-test-auditor)
-- DeepSeek QA Workbench: [https://github.com/naodeng/dsh-qa](https://github.com/naodeng/dsh-qa)
-- More AI testing skills: [https://inaodeng.com/en/qaskills/](https://inaodeng.com/en/qaskills/)
-- More testing wiki: [https://inaodeng.com/en/wiki/](https://inaodeng.com/en/wiki/)
-- More AI Wiki: [https://inaodeng.com/en/AIWiki/](https://inaodeng.com/en/AIWiki/)
+- Personal website: https://inaodeng.com/en/
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- QA Skills: https://inaodeng.com/en/qaskills/
+- Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/
