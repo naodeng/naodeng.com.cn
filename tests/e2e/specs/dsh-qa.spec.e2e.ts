@@ -2,7 +2,7 @@ import { test } from "@e2e-dev/web";
 import { expect } from "e2e";
 
 for (const locale of ["en", "zh-cn"] as const) {
-  const latestVersion = "v0.8.0";
+  const latestVersion = "v0.8.1";
   const copiedLabel = locale === "zh-cn" ? "已复制" : "Copied";
   const copyFailedLabel = locale === "zh-cn"
     ? "复制失败，请手动选择命令"
@@ -43,6 +43,11 @@ for (const locale of ["en", "zh-cn"] as const) {
 
     const releaseVersion = (await browser.locator("[data-dsh-current-release] .release-meta strong").textContent())?.trim();
     expect(releaseVersion).toBe(latestVersion);
+    const release = browser.locator("[data-dsh-current-release]");
+    await expect(release).toContainText("models/catalog");
+    await expect(release).toContainText("0.3.0-rc.1");
+    await expect(release).toContainText("2026-12-13");
+    await expect(browser.locator(`.ecosystem-links a[href="/${locale}/blog/ai-testing/dsh-qa-harness-model-catalog-404-pure-chat/"]`)).toBeVisible();
     await expect(badge).toContainText(releaseVersion!);
     expect(await browser.locator("[data-release-note]").count()).toBeGreaterThan(0);
     await expect(browser.locator(".ecosystem-links a")).toHaveCount(4);
@@ -160,6 +165,7 @@ for (const locale of ["en", "zh-cn"] as const) {
     await historySummary.click();
     await expect(history).toHaveAttribute("open");
     const firstRelease = browser.locator("[data-release-note]").first();
+    await expect(firstRelease).toContainText("v0.8.0");
     await expect(firstRelease).toBeVisible();
     await browser.locator("[data-release-note] > summary").first().click();
     await expect(firstRelease).toHaveAttribute("open");
