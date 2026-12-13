@@ -18,6 +18,12 @@ Welcome to my blog! This blog is dedicated to sharing my thoughts and ideas on v
 
 欢迎来到我的博客！这个博客致力于分享我在软件测试、自动化、开发实践等各个主题上的想法和见解。
 
+### QA Skills
+
+[技能目录](https://inaodeng.com/zh-cn/qaskills/)在浏览器中按中英文名称、任务别名和简介匹配技能。快捷任务、专项技能摘要和关联关键词维护在 `src/data/qaSkillTaskPaths.ts`。筛选和视图保存在网址中，收藏和最近浏览只保存在本机浏览器。
+
+The [skill directory](https://inaodeng.com/en/qaskills/) searches bilingual names, task aliases and descriptions locally. Maintain shortcuts, specialist summaries and related keywords in `src/data/qaSkillTaskPaths.ts`. Filters and views are shareable by URL. Saved and recently opened skills stay in the current browser.
+
 ## 🚀 技术栈 | Tech Stack
 
 <div align="center">

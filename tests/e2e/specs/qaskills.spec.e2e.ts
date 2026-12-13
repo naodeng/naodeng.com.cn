@@ -175,7 +175,8 @@ test("QA Skills lifecycle filters remain readable and reachable on mobile", asyn
       style.textContent = "*, *::before, *::after { transition: none !important; }";
       document.head.append(style);
     });
-    await browser.locator(".more-filter-details > summary").click();
+    await browser.locator("#open-filters").click();
+    await expect(browser.locator("#filter-drawer")).toBeVisible();
 
     const heights = await browser.evaluate(() =>
       Array.from(document.querySelectorAll(".chips-lifecycle [data-lifecycle-filter]"), (element) =>
@@ -262,6 +263,7 @@ for (const item of [
 ] as const) {
   test(`${item.locale} lifecycle path opens a localized skill detail`, async ({ app, browser }) => {
     await app.open(`/${item.locale}/qaskills/`);
+    await browser.locator('[data-view="stages"]').click();
     const link = browser.locator(`#lifecycle-path a.lifecycle-skill[data-slug="${item.slug}"]`);
     await expect(link).toBeVisible();
     await link.click();
@@ -330,5 +332,176 @@ for (const item of [
     await installCopy.click();
     await expect.poll(() => browser.evaluate(() => (window as Window & { __e2eCopyFeedbackSeen?: boolean }).__e2eCopyFeedbackSeen === true)).toBe(true);
     expect(await browser.evaluate(() => (window as Window & { __e2eClipboard?: string }).__e2eClipboard ?? "")).toBe(installCommand);
+  });
+}
+
+for (const locale of ["zh-cn", "en"] as const) {
+  test(`${locale} directory ranks bilingual tasks and restores a shared list`, async ({ app, browser }) => {
+    await app.open(`/${locale}/qaskills/`);
+    const search = browser.locator("#qaskills-search");
+    const first = browser.locator(".cards li:not([hidden]) a").first();
+    for (const [query, slug] of [
+      ["写用例", "test-case-writing"], ["编写测试用例", "test-case-writing"],
+      ["test case", "test-case-writing"], ["write test cases", "test-case-writing"],
+      ["提 bug", "bug-reporting"], ["接口测试", "api-testing"],
+    ]) {
+      await search.fill(query);
+      await expect(first).toHaveAttribute("data-slug", slug);
+    }
+    await browser.locator("#list-toggle").click();
+    await browser.locator('[data-filter="type"]').click();
+    await expect(browser).toHaveURL(/layout=list/);
+    const path = await browser.evaluate(() => location.pathname + location.search);
+    await app.open(path);
+    await expect(search).toHaveValue("接口测试");
+    await expect(browser.locator(".cards.list")).toBeVisible();
+    await expect(browser.locator('[data-filter="type"]')).toHaveAttribute("aria-pressed", "true");
+    await search.press("Enter");
+    await expect(browser).toHaveURL(/qaskills\/api-testing\/$/);
+    await app.open(`/${locale}/qaskills/`);
+    await browser.locator('[data-view="recent"]').click();
+    await expect(first).toHaveAttribute("data-slug", "api-testing");
+  });
+  test(`${locale} mobile tasks, saved skills and filters`, async ({ app, browser }) => {
+    await browser.setViewport({ width: 390, height: 844 });
+    await app.open(`/${locale}/qaskills/`);
+    expect(await browser.evaluate(() => document.querySelector(".cards li")!.getBoundingClientRect().top)).toBeLessThan(450);
+    await browser.locator('[data-view="tasks"]').click();
+    await browser.locator('[data-task="test-case-writing"]').click();
+    await expect(browser.locator('[data-output="test-case-writing"]')).toBeVisible();
+    await expect(browser.locator("#qaskills-results")).toContainText(locale === "en" ? /^1 skill$/ : /^1 个技能$/);
+    const star = browser.locator('[data-skill-item="test-case-writing"] .star');
+    await star.click();
+    await app.open(`/${locale}/qaskills/?view=saved`);
+    await expect(star).toHaveAttribute("aria-pressed", "true");
+    await star.click();
+    await expect(browser.locator("#no-saved")).toBeVisible();
+    await browser.locator('[data-view="all"]').click();
+    await browser.locator("#open-filters").click();
+    await browser.locator('[data-lifecycle-filter="api-automation"]').click();
+    await browser.locator("#show-results").click();
+    await expect(browser.locator("#filter-drawer")).toBeHidden();
+    await expect(browser.locator('.cards li:not([hidden])')).toHaveCount(2);
+    await browser.locator("#qaskills-active-filters button").click();
+    await expect(star).toBeVisible();
+  });
+}
+
+test("directory shortcuts support keyboard navigation and returning from detail", async ({ app, browser }) => {
+  await browser.setViewport({width: 1440, height: 900});
+  await app.open("/zh-cn/qaskills/");
+  expect(await browser.evaluate(() => document.querySelector(".cards li")!.getBoundingClientRect().top)).toBeLessThan(450);
+  await browser.locator('[data-recommended-skill="api-testing"]').click();
+  const search = browser.locator("#qaskills-search");
+  await expect(search).toHaveValue("接口测试");
+  await search.press("ArrowDown");
+  const api = browser.locator('a.card[data-slug="api-testing"]');
+  await expect(api).toBeFocused();
+  await api.press("ArrowUp");
+  await expect(search).toBeFocused();
+  await search.press("ArrowDown");
+  await api.press("Escape");
+  await expect(search).toBeFocused();
+  await api.click();
+  await expect(browser).toHaveURL(/qaskills\/api-testing\/$/);
+  await browser.evaluate(() => history.back());
+  await expect(search).toHaveValue("接口测试");
+  await expect(api).toBeVisible();
+  await browser.locator("#qaskills-clear").click();
+  await browser.locator('[data-view="stages"]').click();
+  await browser.locator('[data-stage-choice="api-automation"]').click();
+  await expect(browser.locator('.cards li:not([hidden])')).toHaveCount(2);
+  await expect(browser).toHaveURL(/stage=api-automation/);
+});
+
+test("directory ignores stale links and keeps filters usable with empty results", async ({ app, browser }) => {
+  await browser.setViewport({width: 390, height: 844});
+  await app.open("/en/qaskills/?view=unknown&category=old&stage=gone&group=missing&sort=name");
+  await expect(browser.locator('[data-view="all"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(browser.locator("#sort")).toHaveValue("name");
+  const names = await browser.evaluate(() => Array.from(document.querySelectorAll(".cards h3"), node => node.textContent!));
+  expect(names).toEqual([...names].sort((a,b) => a.localeCompare(b, "en")));
+  await browser.locator("#open-filters").click();
+  await browser.locator('[data-filter="plus"]').click();
+  await browser.locator("#reset-filters").click();
+  await expect(browser.locator('[data-filter="all"]')).toHaveAttribute("aria-pressed", "true");
+  await browser.locator("#show-results").click();
+  await browser.locator("#qaskills-search").fill("missing-no-such-skill");
+  await browser.locator("#browse-tasks").click();
+  await expect(browser.locator("#task-guide")).toBeVisible();
+  await expect(browser.locator("#qaskills-search")).toHaveValue("");
+});
+
+test("directory keeps search and in-page stars usable without local storage", async ({ app, browser }) => {
+  await browser.addInitScript(() => {
+    for (const key of ["getItem", "setItem"] as const) {
+      const original = Storage.prototype[key];
+      Object.defineProperty(Storage.prototype, key, {
+        value(this: Storage, name: string, ...args: string[]) {
+          if (name.startsWith("qa.")) throw new DOMException("Storage blocked", "SecurityError");
+          return Reflect.apply(original, this, [name, ...args]);
+        },
+      });
+    }
+  });
+  await app.open("/en/qaskills/");
+  await browser.locator('[data-recommended-skill="bug-reporting"]').click();
+  const star = browser.locator('[data-skill-item="bug-reporting"] .star');
+  await star.click();
+  await browser.locator('[data-view="saved"]').click();
+  await expect(star).toHaveAttribute("aria-pressed", "true");
+  await expect(browser.locator("#qaskills-results")).toContainText(/^1 skill$/);
+  await star.click();
+  await expect(browser.locator("#no-saved")).toBeVisible();
+});
+
+test("directory restores a stage link, resets the drawer and supports quick keyboard search", async ({ app, browser }) => {
+  await browser.setViewport({width: 390, height: 844});
+  await app.open("/zh-cn/qaskills/#lifecycle-path");
+  await expect(browser.locator("#lifecycle-path")).toBeVisible();
+  await browser.locator('[data-view="all"]').click();
+  await browser.locator("#open-filters").click();
+  await browser.setViewport({width: 1440, height: 900});
+  await expect(browser.locator("#filter-drawer")).toBeHidden();
+  await expect(browser.locator("#filter-home aside")).toBeVisible();
+  await browser.locator('[data-filter="all"]').press("/");
+  await expect(browser.locator("#qaskills-search")).toBeFocused();
+  await browser.locator("#qaskills-search").fill("生成测试用例");
+  await expect(browser.locator(".cards li:not([hidden]) a").first()).toHaveAttribute("data-slug", "test-case-writing");
+});
+
+for (const locale of ["zh-cn", "en"] as const) {
+  test(`${locale} directory finds tool-specific skills and recovers a filtered search`, async ({ app, browser }) => {
+    await browser.setViewport({width: 390, height: 844});
+    await app.open(`/${locale}/qaskills/`);
+    const search = browser.locator("#qaskills-search");
+    const first = browser.locator(".cards li:not([hidden]) a").first();
+    for (const [query, slug] of [
+      ["k6 压测", "performance-test-k6"],
+      ["JMeter压力测试", "performance-test-jmeter"],
+      ["Cypress端到端测试", "ui-test-cypress"],
+      ["Newman", "api-test-postman"],
+      ["Postman 接口测试", "api-test-postman"],
+    ]) {
+      await search.fill(query);
+      await expect(first).toHaveAttribute("data-slug", slug);
+    }
+    await expect(first).toContainText("Newman");
+    await browser.locator("#open-filters").click();
+    await browser.locator('[data-filter="plus"]').click();
+    await browser.locator("#show-results").click();
+    const expand = browser.locator("#expand-search");
+    await expect(expand).toBeVisible();
+    await expect(expand).toContainText("(1)");
+    await expand.click();
+    await expect(search).toHaveValue("Postman 接口测试");
+    await expect(first).toHaveAttribute("data-slug", "api-test-postman");
+    await expect(browser.locator("#qaskills-empty")).toBeHidden();
+    await search.fill("写用例");
+    await expect(first).toHaveAttribute("data-slug", "test-case-writing");
+    await expect(browser.locator('a.card[data-slug="testcase-writer-plus"]')).toBeVisible();
+    await search.fill("zzzz-no-skill-match");
+    await expect(browser.locator("#qaskills-empty")).toBeVisible();
+    await expect(expand).toBeHidden();
   });
 }
