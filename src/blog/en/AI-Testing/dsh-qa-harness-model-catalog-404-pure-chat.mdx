@@ -1,0 +1,254 @@
+---
+title: "From a Model Catalog 404 to Pure Chat: dsh-qa v0.8.1 and DeepSeek Harness 0.3.0-rc.1"
+description: "How dsh-qa v0.8.1 fixes a model catalog 404 in DeepSeek Harness 0.3.0-rc.1, how we tested the fix, and what Pure Chat could change in the v6 workbench."
+date: 2026-12-13T10:00:00.000Z
+author: "nao.deng"
+tags: ["AI in Testing", "DeepSeek Harness", "dsh-qa"]
+categories: ["AI Testing"]
+series: ["dsh-qa"]
+---
+
+# From a Model Catalog 404 to Pure Chat: dsh-qa v0.8.1 and DeepSeek Harness 0.3.0-rc.1
+
+After upgrading DeepSeek Harness (DSH) to `0.3.0-rc.1`, I opened the dsh-qa workbench. The console showed two 404s and an iframe warning.
+
+```text
+POST dsh-app://app/api/session/modelCatalog 404 (Not Found)
+GET  dsh-app://app/api/changes.summary?sessionId=...&seq=841 404 (Not Found)
+An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing.
+```
+
+The dashboard still showed my tasks, calendar and projects, so the failure was easy to miss. In the DSH session, I couldn’t select a model, use skills, run commands or chat.
+
+Which of the two 404s kept the workbench out of testing mode? The answer came from tracing how the dashboard loads its data.
+
+## Why the dashboard still worked
+
+DSH opens the workbench in a same-origin iframe. On startup, the workbench goes through four steps.
+
+1. Load local QA data, including projects, the board and the calendar.
+2. Find or create the DSH session bound to the project.
+3. Fetch the deployment-wide model catalog from DSH, then load Skills and Commands for the session.
+4. Connect to `session/follow` to sync conversation history.
+
+The first step uses dsh-qa’s local service, so project data loaded as usual. In step three, DSH returned a 404 for the catalog. Initialization stopped before the workbench could identify the active model, load skills and commands or switch to testing mode.
+
+## What DSH owns and what dsh-qa owns
+
+The dsh-qa plugin runs in two places.
+
+- **Inside the host**, it starts a local workbench service in the DSH process, registers `/api/dsh-qa` routes and proxies the workbench into a same-origin iframe.
+- **In the browser**, it registers a sidebar entry and a main panel with DSH. The page leaves session, model and permission management to the host.
+
+DSH manages sessions, models, skills, commands and permissions. dsh-qa manages test projects, requirements, test cases, runs, evidence and quality gates. The workbench uses DSH’s remote procedure calls (Remote RPC) for chat, model switching and slash commands.
+
+DSH exposes Remote methods at `/api/<namespace>/<method>`. Each request uses a `client-request` envelope. There’s no automatic compatibility layer. Callers have to adapt when method names, parameters, response shapes or streaming protocols change.
+
+Here’s how that contract has evolved across the versions we tested.
+
+| dsh-qa | DSH version tested | Compatibility milestone |
+| --- | --- | --- |
+| v0.3.1 | `dsh-v0.1.5-rc.2` | Moved from dotted RPC names to slash-separated namespaces |
+| v0.5.x | `dsh-v0.1.7-rc.x` | Adopted the official Panel/Slot integration |
+| v0.7.2 | `dsh-v0.2.0-rc.2` | Found and sorted historical sessions |
+| v0.8.0 | `dsh-v0.2.3-alpha.2` | The npm package before the fix still used `session/modelCatalog` |
+| v0.8.1 | `dsh-v0.3.0-rc.1` | Switched to `models/catalog` |
+
+Each row shows the pairing we tested at the time. **The 404 occurred with dsh-qa v0.8.0 on DSH `0.3.0-rc.1`.** We had tested v0.8.0 against the earlier `0.2.3-alpha.2` host.
+
+## The model catalog moved to a different namespace
+
+The migration was already in the DSH upgrade guide for `v0.2.3-alpha.3`. Clients and access policies must use the `models` Remote namespace both to read the catalog (`models/catalog`) and to initialize the default model after sign-in (`models/initializeDefaultModel`).
+
+```text
+Old: session/modelCatalog
+New: models/catalog
+```
+
+On the host, the implementation moved from the Session controller to `ModelController` under `models`. The response kept the same shape.
+
+```text
+{
+  default: { provider, model, reasoningEffort? },
+  routableProviders: [...],
+  groups: [{ id, name, models: [...] }],
+  failures: [...]
+}
+```
+
+The browser code in dsh-qa v0.8.0 still called the old method.
+
+```js
+models = await dshRpc('session/modelCatalog', {});
+```
+
+DSH `0.3.0-rc.1` no longer registers that route, so the request returned a 404. Here’s the change at each call site.
+
+```diff
+- models = await dshRpc('session/modelCatalog', {});
++ models = await dshRpc('models/catalog', {});
+```
+
+The three calls in `public/app.js` cover reusing a session, refreshing the catalog after a preset switch and creating a session. Each took a one-line change. I also updated the endpoint check in `public/dsh-rpc-contract.js`. The code that extracts response fields stayed the same.
+
+## Where the other two messages came from
+
+### The 404 for `changes.summary`
+
+DSH’s built-in changed-files card made this request. The host returns 200 from `/api/changes.summary` only while it still holds the relevant `workspace/changes` announcement in memory. After a restart or refresh, a card in an older conversation can request that summary again and get an expected 404. dsh-qa never calls this route.
+
+### The iframe sandbox warning
+
+The workbench needs the same origin as DSH to call `/api/*` and `/api/remote.mux`. Chrome warns when a sandboxed iframe has both `allow-scripts` and `allow-same-origin`. That warning didn’t cause the catalog request to fail.
+
+## Keeping the fix in the adapter
+
+The changes were confined to DSH session initialization and RPC response handling. The project, test case and gate screens needed no changes.
+
+- Switched all three catalog calls to `models/catalog`.
+- Updated the endpoint name in the `dshRpc()` response adapter.
+- Changed the DSH compatibility label in Settings to `dsh-v0.3.0-rc.1`.
+- Added `session/modelCatalog` to the retired methods in the unit tests and `models/catalog` to the active ones.
+- Updated the E2E fixtures and the list of host versions allowed in smoke tests.
+
+The patch touched three production files, plus tests and documentation. The PR added 154 lines and removed 25. It required no data migration and left QA records and gate workflows unchanged.
+
+## How we verified the fix
+
+### Contract tests and local regression tests
+
+- `dsh-compatibility.test.js` checks that retired RPC names are absent and current ones are present.
+- `dsh-rpc-contract.test.js` checks for `POST /api/models/catalog` and verifies the parameters in the `client-request` envelope.
+- 321 unit and API tests passed.
+- 192 standalone Chromium E2E tests passed.
+
+These checks catch mistakes in the plugin’s requests. To verify route registration in `0.3.0-rc.1`, we needed the real host.
+
+### Smoke tests on the real host
+
+I created a temporary profile from the `web` template shipped with DSH, mounted the local dsh-qa bundle using `link:` and set an isolated `QA_DATA_DIR` to keep my everyday data separate.
+
+The suite checked the Panel entry, workbench iframe, `qa` preset discovery, session creation and renaming, the `session/follow` snapshot, `models/catalog`, Skills, Commands, prompt queuing and session recovery after a refresh.
+
+**All six smoke tests passed on `dsh-v0.3.0-rc.1`.**
+
+Three details in the test setup could easily have looked like product failures.
+
+1. A new profile without credentials opens a “Get started” sign-in dialog. Its overlay intercepts clicks, so the script has to dismiss it on startup and after reloads.
+2. In DSH 0.3.0, the panel row uses icon buttons. The adjacent pin/unpin control has no visible text. Our old text filter could click Unpin by mistake.
+3. At a host width of 1280 pixels, the iframe gets only about 1000 CSS pixels. That triggers the compact drawer layout and moves the project sidebar off canvas. We used a 1600×1000 viewport for the desktop smoke tests.
+
+All three affected how the test interacted with the page. None required a runtime change in dsh-qa.
+
+### The v0.8.1 release
+
+The fix went to `develop` and CI passed on PR #28. After the isolated smoke tests, I pointed my local Desktop profile at the repository using `link:`. Once I refreshed the workbench, the catalog 404 was gone.
+
+**The fix shipped in dsh-qa v0.8.1.** If you’ve upgraded DSH to `0.3.0-rc.1`, update dsh-qa from v0.8.0 to v0.8.1. Refresh the workbench, check that `POST /api/models/catalog` succeeds and try switching to testing mode. The six smoke tests above ran against the locally linked bundle.
+
+## A look at the v6 workbench
+
+Released on December 1, 2026, dsh-qa `0.8.0` introduced the v6 interface. It reorganized the QA workflow for desktops, tablets and phones. The first thing you see on the home page is what needs your attention today.
+
+<img src="/images/projects/dsh-qa/home.webp?v=0.8.0" alt="The v6 dashboard with reminders on the left, a calendar on the right and a project overview below" width="1472" height="1000" loading="lazy" decoding="async" />
+
+- **Home** brings tasks, reminders, scheduled work, projects, iterations and recent activity into one view.
+- **Board and project details** show reports, gates awaiting approval, AI work in progress and recent activity on cards. The detail view combines an overview, requirements-to-test traceability, QA tasks, defects and risks, evidence and deliverables, activity and schedules.
+- **The command palette** opens with `⌘K` or `Ctrl+K` for navigation and actions.
+- **A shared creation flow** handles projects, iterations, test cases and defects.
+- **The DSH chat bar and action drawer** let you resume conversations from Home and collect items that need follow-up.
+- **The project risk inspector** flags overdue work, approaching deadlines and pending gate approvals.
+- **The calendar** supports month, week and day views.
+- **The Skills catalog** supports filtering and pagination.
+- **Interaction and accessibility updates** cover keyboard controls, focus management, empty states, information density and narrow-screen navigation.
+
+<img src="/images/projects/dsh-qa/board.webp?v=0.8.0" alt="The v6 project board with cards grouped by testing stage and risk indicators" width="1472" height="1000" loading="lazy" decoding="async" />
+
+We also fixed due dates that shifted when UTC dates were compared with browser-local dates, the sort order of recently overdue milestones, gate approval attribution and English accessibility labels.
+
+The workbench still uses plain HTML, CSS and JavaScript with zero production dependencies. Most visual overrides live in `public/v6.css`, so we can refine the interface incrementally and check it with UI contract tests.
+
+## Pure Chat in the design mockup
+
+In v6, reviewing a project, moving a milestone and checking a gate involve different panels. Pure Chat explores how all three might work in one conversation. It’s still a design concept and isn’t part of v0.8.1.
+
+<img src="/images/blog/dsh-qa-harness-model-catalog-404-pure-chat/pure-chat-concept.webp" alt="Pure Chat concept with project context on the left, tool calls in the conversation and live gate status on the right" width="2253" height="1860" loading="lazy" decoding="async" />
+
+The version label in the mockup is a placeholder. Let’s follow the example project in the image.
+
+### One conversation carries the workflow
+
+The left column replaces board navigation with a project switcher and recent workflow conversations. Project and iteration cards show the current stage, such as test design or requirements analysis, and the last update time.
+
+In the center, you describe what you want to do in plain language.
+
+> Check what’s blocking PRJ-2026-001, move the requirements freeze to December 1, then rerun the critical tests and update the gate.
+
+The proposed reply includes a structured card for each tool call.
+
+```text
+milestone_update  Requirements freeze   2026-11-24 → 2026-12-01
+testcase_run      Controlled local run  run_8f2a1c · passed (4/4)
+evidence_verify   evidence_9c4d2e       state: ready · integrity: verified
+gate_evaluate     Gate updated          BLOCK → WARN (medium-coverage)
+```
+
+You can trace each step, ask a follow-up question, add evidence or choose a quick action.
+
+- Add medium-risk tests to bring the check to PASS.
+- Request a waiver for `medium-coverage`.
+- Generate a test report.
+
+### Starting work from the message box
+
+Alongside free text, the composer offers shortcuts for commands, creating an iteration, generating tests, advancing a stage and filing a defect. You can attach a PRD or logs and press `Enter` to send.
+
+A shortcut starts a structured conversation, so you can continue by typing in the same thread.
+
+### Keeping the current state in view
+
+A long thread can make it hard to tell where the project stands. The proposed **LIVE** panel on the right keeps four things visible.
+
+- Stage progress from `intake → design → ... → closed`.
+- Individual passed or failed results for `stale-evidence`, `verified-evidence`, `critical-test-result`, `critical-risk` and `medium-coverage`.
+- Counts of requirements, test cases, defects and milestones, including overdue milestones.
+- A timestamped record of changes triggered in chat, including `gate_evaluate`, `testcase_run` and `milestone_update`.
+
+All four critical tests passed, so why did the gate only move from BLOCK to WARN? The panel shows that `medium-coverage` still failed. AI can prepare evidence and make recommendations. A person still approves the gate.
+
+### Switching back to the traditional view
+
+A switch at the top lets you move between Pure Chat and the traditional view. For frequent actions, you can stay in the thread. For a broader review, you can return to the v6 board and project details.
+
+### Design status
+
+The interaction model, live panel and tool cards have been defined. Implementation hasn’t started. The release number will be chosen before development begins.
+
+## What I’ll check on the next upgrade
+
+**Treat Remote method names as part of the public contract.** A switch from dots to slashes, a namespace move or a new parameter envelope can break a plugin. Reading `docs/upgrade-guide/` before upgrading is faster than guessing at a 404 in the console.
+
+**Trace each message to its owner.** A plugin error, a host retry and a browser warning can all appear on the same page. Identify the caller and check whether the route exists before changing code.
+
+**Check route registration on a real host.** Contract tests keep retired names from creeping back in. Run smoke tests against a pinned host version and record the temporary profile and isolated data configuration.
+
+**Keep the evidence separate.** Plugin tests, standalone workbench E2E tests, real-host smoke tests and npm publication each answer a different question.
+
+## Closing thoughts
+
+Each call site needed a one-line change. The most useful clue was the gap between the host versions we’d tested. On the next upgrade, I’ll use the compatibility table to decide which migration notes to read, then run the smoke tests on the real host. Keeping host calls in the adapter makes it easier to check every affected path.
+
+The v6 board and detail pages show how a project is progressing. Pure Chat would put frequent actions in one conversation. Either way, reviewers need to see which tests ran, whether the evidence is valid and why the gate changed before they make a decision.
+
+## More Resources
+
+- Personal website: https://inaodeng.com/en/
+- AI-generated test detection project: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- Product website: https://inaodeng.com/en/dsh-qa/
+- Fix in PR #28: https://github.com/naodeng/dsh-qa/pull/28
+- DSH model catalog migration guide: https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.1/docs/upgrade-guide/v0.2.3-alpha.3/models-remote/guide.md
+- dsh-qa releases: https://github.com/naodeng/dsh-qa/releases
+- AI testing skills: https://inaodeng.com/en/qaskills/
+- Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/
