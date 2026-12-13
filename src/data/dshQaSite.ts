@@ -69,6 +69,7 @@ export interface DshQaSiteCopy {
 }
 
 export const DSH_QA_RELEASE_FACTS: DshQaReleaseFact[] = [
+  { version: "v0.8.1", publishedAt: "2026-12-13", url: "https://github.com/naodeng/dsh-qa/releases/tag/v0.8.1" },
   { version: "v0.8.0", publishedAt: "2026-12-01", url: "https://github.com/naodeng/dsh-qa/releases/tag/v0.8.0" },
   { version: "v0.7.6", publishedAt: "2026-11-26", url: "https://github.com/naodeng/dsh-qa/releases/tag/v0.7.6" },
   { version: "v0.7.5", publishedAt: "2026-11-11", url: "https://github.com/naodeng/dsh-qa/releases/tag/v0.7.5" },
@@ -148,9 +149,18 @@ export const DSH_QA_SITE: Record<Lang, DshQaSiteCopy> = {
       { label: "dsh-qa on GitHub", href: "https://github.com/naodeng/dsh-qa", external: true },
       { label: "QA Skills", href: "/en/qaskills/" },
       { label: "QA Prompts", href: "/en/prompts/" },
-      { label: "Compatibility postmortem", href: "/en/blog/ai-testing/dsh-qa-harness-api-compatibility-404/" },
+      { label: "Model catalog 404 postmortem", href: "/en/blog/ai-testing/dsh-qa-harness-model-catalog-404-pure-chat/" },
     ],
     releases: releases([
+      {
+        summary: "Fixed the model catalog 404 on the home page in DeepSeek Harness 0.3.0-rc.1.",
+        changes: [
+          "Switched from the retired session/modelCatalog endpoint to models/catalog and updated the compatibility label in Settings.",
+          "Reorganized the English and Chinese READMEs and documented the compatibility review and real-host tests.",
+          "321 unit and API tests, 192 Chromium E2E tests and 6 QA smoke tests on dsh-v0.3.0-rc.1 passed.",
+          "npm pack --dry-run and git diff --check passed.",
+        ],
+      },
       { summary: "Redesigned the workbench for desktop, tablet, and mobile, with a command palette, unified creation, richer project context, and flexible calendar and Skills views.", changes: ["Redesigned the dashboard, board, calendar, Skills catalog, and project detail for desktop, tablet, and mobile interactions.", "Added a global command palette, unified creation flow, dashboard DSH chat rail and action drawer, and project risk inspector.", "Added month, week, and day calendar views plus Skills filtering and pagination; improved keyboard navigation, focus handling, empty states, and narrow-screen layouts.", "Fixed local-date handling for UTC-midnight API dates, gate-decision attribution, rejection behavior, and English accessibility labels.", "Verified 321 unit/API tests and 192 Chromium E2E tests; npm pack --dry-run and git diff --check passed."] },
       { summary: "Reworked project detail into a full workspace with requirement-to-test coverage, project actions, and quality summaries.", changes: ["Brought project overview, requirement and test case traceability, quality tasks, defects and risks, evidence and delivery, activity, and scheduling into one workspace.", "Added project-level action items and quality summaries, plus an expandable requirement-to-test case matrix with acceptance criteria, validation points, and case steps.", "Improved project navigation and return flows across desktop and narrow screens while keeping project execution and analysis records accessible.", "Verified 264 unit/API tests and 132 Chromium E2E tests; npm pack --dry-run and git diff --check passed."] },
       { summary: "Integrated the QA Skills catalog, image attachments in native DSH conversations, and session recovery, while refining the workbench and expanding automation coverage.", changes: ["Integrated the QA Skills catalog with bilingual descriptions, installed-state detection, and install/uninstall actions.", "Added image attachment selection, preview, validation, and sending to native DSH conversations.", "Added DSH session recovery interactions and improved slash-command search and Markdown message rendering.", "Refined the workbench home, project sidebar, and conversation layout, typography, and visual consistency; expanded browser/API automation coverage and isolated E2E test data.", "Verified 303 unit/API tests and 71 Chromium E2E tests; npm pack --dry-run and git diff --check passed."] },
@@ -225,9 +235,18 @@ export const DSH_QA_SITE: Record<Lang, DshQaSiteCopy> = {
       { label: "dsh-qa GitHub 仓库", href: "https://github.com/naodeng/dsh-qa", external: true },
       { label: "QA Skills", href: "/zh-cn/qaskills/" },
       { label: "QA Prompts", href: "/zh-cn/prompts/" },
-      { label: "兼容性复盘文章", href: "/zh-cn/blog/ai-testing/dsh-qa-harness-api-compatibility-404/" },
+      { label: "模型目录 404 复盘", href: "/zh-cn/blog/ai-testing/dsh-qa-harness-model-catalog-404-pure-chat/" },
     ],
     releases: releases([
+      {
+        summary: "修复 DeepSeek Harness 0.3.0-rc.1 下工作台首页读取模型目录时的 404 错误。",
+        changes: [
+          "模型目录请求从已退役的 session/modelCatalog 迁移到 models/catalog，并更新设置页的兼容版本标记。",
+          "重组中英文 README，补充兼容性评估和真实宿主验证记录。",
+          "321 项单元及 API 测试、192 项 Chromium E2E 测试和 6 项 dsh-v0.3.0-rc.1 真实宿主 QA 冒烟测试全部通过。",
+          "npm pack --dry-run 和 git diff --check 均通过。",
+        ],
+      },
       { summary: "全面改版工作台，适配桌面、平板与移动端，并新增命令面板、统一创建、项目上下文及灵活的日历和 Skills 视图。", changes: ["重新设计工作台首页、看板、日历、Skills 和项目详情，适配桌面、平板与移动端交互。", "新增全局命令面板、统一新建流程、首页 DSH 对话栏与行动抽屉，以及项目风险摘要检查器。", "日历新增月、周、日视图，Skills 目录新增筛选和分页；同时改进键盘操作、焦点管理、空状态和窄屏布局。", "修正 UTC 日期造成的本地截止日偏移、门禁审批归因、驳回行为说明及英文无障碍标签。", "验证通过 321 个单元/API 测试和 192 个 Chromium E2E 测试；npm pack --dry-run 与 git diff --check 通过。"] },
       { summary: "将项目详情改为完整工作区，新增需求到用例追溯、项目待办和质量摘要。", changes: ["在一个工作区中集中呈现项目概况、需求与用例追溯、质量任务、缺陷与风险、证据与交付、动态及排期。", "新增项目级待处理事项和质量摘要，并提供可展开的需求—用例覆盖矩阵，展示验收标准、验证点及用例步骤。", "改进桌面和窄屏下的项目导航与返回体验，并保留项目执行和分析记录的访问入口。", "验证通过 264 个单元/API 测试和 132 个 Chromium E2E 测试；npm pack --dry-run 与 git diff --check 通过。"] },
       { summary: "接入 QA Skills 目录、原生 DSH 对话图片附件与会话恢复，并改进工作台界面和自动化覆盖。", changes: ["接入 QA Skills 仓库目录，展示中英文技能说明、识别安装状态，并支持安装和卸载。", "为 DSH 原生对话增加图片附件选择、预览、校验和发送能力。", "增加 DSH 会话恢复交互，并改进斜杠命令搜索和 Markdown 消息呈现。", "优化工作台首页、项目侧栏和对话区域的布局、字体层级与视觉一致性；扩充浏览器/API 自动化覆盖并隔离 E2E 测试数据。", "验证通过 303 个单元/API 测试和 71 个 Chromium E2E 测试；npm pack --dry-run 与 git diff --check 通过。"] },
