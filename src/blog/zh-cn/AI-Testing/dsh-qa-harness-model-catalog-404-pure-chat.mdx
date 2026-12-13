@@ -1,0 +1,257 @@
+---
+title: "从模型目录 404 到 Pure Chat：dsh-qa v0.8.1 适配 DeepSeek Harness 0.3.0-rc.1 复盘"
+description: "升级 DeepSeek Harness 0.3.0-rc.1 后，dsh-qa 首页因模型目录 RPC 退役报 404。本文复盘 v0.8.1 的修复过程与真实宿主验证，并介绍 v0.8.0 的 v6 界面与进行中的 Pure Chat 设计。"
+date: 2026-12-13T10:00:00.000Z
+author: "nao.deng"
+tags: ["AI 测试", "DeepSeek Harness", "dsh-qa"]
+categories: ["AI 测试"]
+series: ["dsh-qa"]
+---
+
+# 从模型目录 404 到 Pure Chat：dsh-qa v0.8.1 适配 DeepSeek Harness 0.3.0-rc.1 复盘
+
+把 DeepSeek Harness（DSH）升级到 `0.3.0-rc.1` 后，我打开 dsh-qa 的「质量工作台」，在控制台里看到了两条 404 和一条 iframe 警告。
+
+```text
+POST dsh-app://app/api/session/modelCatalog 404 (Not Found)
+GET  dsh-app://app/api/changes.summary?sessionId=...&seq=841 404 (Not Found)
+An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing.
+```
+
+首页上的待办、日历和项目数据都在，DSH 会话里的模型选择、技能、命令和对话却都用不了。页面看起来一切正常，反倒让这个问题更难排查。
+
+控制台里有两个 404。要判断哪个影响了测试模式，得先看首页的数据从哪里来。
+
+## 现象：首页能打开，但模型目录读取失败
+
+dsh-qa 的工作台页面通过 DSH 的同源 iframe 打开。首页初始化时会做几件事：
+
+1. 读取项目列表、看板、日历等本地 QA 数据；
+2. 找到或创建项目绑定的 DSH 会话；
+3. 向 DSH 读取部署级模型目录，再按会话读取 Skills 和 Commands；
+4. 建立 `session/follow` 连接，同步对话历史。
+
+第一步由 dsh-qa 的本地服务处理，所以项目数据照常显示。第三步请求模型目录时，DSH 返回了 404。初始化在这里中断，工作台既无法确认当前模型，也没能继续加载技能和命令，因而无法切到「测试模式」。
+
+## 前因：dsh-qa 与 DSH 的分工
+
+dsh-qa 插件的一部分运行在 DSH 进程里，另一部分运行在浏览器里。
+
+- **宿主端**：在 DSH 进程内启动本地工作台服务，注册 `/api/dsh-qa` 路由，并把工作台代理到同源 iframe；
+- **浏览器端**：向 DSH 注册侧边栏入口和主面板，工作台页面本身不实现会话、模型或权限。
+
+DSH 管理会话、模型、技能、命令和权限。dsh-qa 管理测试项目、需求、用例、执行记录、证据和质量门禁。工作台通过 DSH 的远程过程调用（Remote RPC）发起对话、切换模型和执行斜杠命令。
+
+DSH 的 Remote RPC 通过 `/api/<namespace>/<method>` 暴露，请求体是 `client-request` 信封。插件和宿主之间没有自动兼容层：方法名、参数结构、返回值和流式协议，任何一层变化都需要调用方自己跟进。
+
+dsh-qa 过去几个版本一直在跟随这条契约演进：
+
+| dsh-qa 版本 | 已验证的 DSH 版本 | 关键兼容变化 |
+| --- | --- | --- |
+| v0.3.1 | `dsh-v0.1.5-rc.2` | 点式 RPC 迁移为斜杠命名空间 |
+| v0.5.x | `dsh-v0.1.7-rc.x` | 官方 Panel/Slot 集成 |
+| v0.7.2 | `dsh-v0.2.0-rc.2` | 历史会话发现与排序 |
+| v0.8.0 | `dsh-v0.2.3-alpha.2` | 修复前的 npm 版本，仍使用 `session/modelCatalog` |
+| v0.8.1 | `dsh-v0.3.0-rc.1` | 模型目录改用 `models/catalog` |
+
+表里列的是各版当时验证过的组合。**这次触发 404 的组合是 dsh-qa v0.8.0 和 DSH `0.3.0-rc.1`。** v0.8.0 发布时验证的是更早的宿主 `0.2.3-alpha.2`。
+
+## 根因：模型目录换了命名空间
+
+沿着两个宿主版本之间的升级记录往回查，DSH 在 `v0.2.3-alpha.3` 就写明了迁移要求。
+
+客户端和访问策略都要通过 `models` 命名空间读取模型目录（`models/catalog`）和初始化登录后的默认模型（`models/initializeDefaultModel`）。
+
+```text
+旧调用：session/modelCatalog
+新调用：models/catalog
+```
+
+对应的宿主实现也从 Session 控制器迁到了 `ModelController`，namespace 为 `models`。返回结构没有变，仍然是：
+
+```text
+{
+  default: { provider, model, reasoningEffort? },
+  routableProviders: [...],
+  groups: [{ id, name, models: [...] }],
+  failures: [...]
+}
+```
+
+而 dsh-qa 0.8.0 的浏览器端仍在用旧名字：
+
+```js
+models = await dshRpc('session/modelCatalog', {});
+```
+
+`0.3.0-rc.1` 不再注册 `session/modelCatalog` 这条路由，于是请求返回 404。修复本身很小：
+
+```diff
+- models = await dshRpc('session/modelCatalog', {});
++ models = await dshRpc('models/catalog', {});
+```
+
+`public/app.js` 里有三处调用，分别用于复用已有会话、切换预设后重新读取目录，以及创建新会话。每处只改了一行。`public/dsh-rpc-contract.js` 里也要更新识别模型目录响应的端点名，提取响应字段的逻辑保持不变。
+
+## 另外两条日志从哪里来
+
+### `changes.summary` 的 404
+
+这条请求来自 DSH 自带的文件改动卡片。只有内存里还保留着对应轮次的 `workspace/changes` 通知时，`/api/changes.summary` 才会返回 200。重启或刷新后，如果通知已经丢失，旧对话里的卡片再次请求摘要就会收到 404。dsh-qa 没有调用这个接口。
+
+### iframe 沙箱提示
+
+工作台必须与 DSH 同源，才能调用 `/api/*` 和 `/api/remote.mux`。Chrome 对「同时包含 `allow-scripts` 与 `allow-same-origin`」的 iframe 会给出这条提示，但它不是错误，也不是本次失败的原因。
+
+## 修复：把改动收在适配层
+
+这次改动集中在 DSH 会话初始化和 RPC 响应处理上。项目、用例和门禁页面都不需要改。
+
+- 三处模型目录调用改为 `models/catalog`；
+- `dshRpc()` 的响应适配器同步端点名；
+- 设置页「兼容 DSH」标记更新为 `dsh-v0.3.0-rc.1`；
+- 单元测试把 `session/modelCatalog` 加入退役清单，把 `models/catalog` 加入当前端点清单；
+- E2E 夹具和宿主冒烟版本白名单同步更新。
+
+PR 涉及 3 个生产文件以及相关测试和文档，共新增 154 行、删除 25 行。原有 QA 数据无需迁移，门禁流程也没有变化。
+
+## 怎样确认修复生效
+
+### 契约测试与本地回归
+
+- `dsh-compatibility.test.js`：断言旧 RPC 名称不再出现，当前名称必须存在；
+- `dsh-rpc-contract.test.js`：检查请求是否使用 `POST /api/models/catalog`，参数是否按 `client-request` 格式封装；
+- 单元/API：321 passed；
+- 独立工作台 Chromium E2E：192 passed。
+
+这些检查能发现插件拼错路径、传错参数，却无法证明 `0.3.0-rc.1` 真的注册了这条路由。
+
+### 真实宿主冒烟
+
+我用 DSH 安装包自带的 `web` 模板创建临时配置（profile），通过 `link:` 挂载本地 dsh-qa 插件包，并把 `QA_DATA_DIR` 指向单独的目录，避免影响日常数据。
+
+冒烟覆盖：Panel 入口、工作台 iframe、qa preset 发现、Session 创建与重命名、`session/follow` 快照、`models/catalog`、Skills、Commands、prompt 排队，以及刷新后的会话恢复。
+
+结果：**6 passed，目标版本 `dsh-v0.3.0-rc.1`。**
+
+过程中还遇到三个与产品无关、但很值得记录的测试问题：
+
+1. 没有登录凭据的新 profile 会弹出「Get started」登录框，遮罩会拦截点击。冒烟脚本在首次打开页面和每次刷新后都要关闭它。
+2. 0.3.0 的面板行是图标按钮，旁边的固定/取消固定按钮没有可见文字，原来按文本过滤会误点「取消固定」。
+3. 宿主 1280 宽时，工作台 iframe 只有约 1000 像素，工作台会切成紧凑抽屉布局，项目栏跑到画布外；冒烟改为 1600×1000 的桌面视口。
+
+这三个问题都出在脚本和页面的交互上，调整测试后就能继续验证，无需修改插件的运行逻辑。
+
+### v0.8.1 已发布
+
+修复已推送到 `develop`，PR #28 的 CI 已通过。临时环境的冒烟测试结束后，我又把本机 Desktop profile 改为通过 `link:` 指向仓库。刷新工作台，首页的模型目录 404 消失了。
+
+**dsh-qa v0.8.1 已发布，包含这次修复。** 如果你已经把 DSH 升到 `0.3.0-rc.1`，请将 dsh-qa 从 v0.8.0 升到 v0.8.1。刷新工作台后，检查 `POST /api/models/catalog` 是否成功，再确认能否进入测试模式。上面的 6 项冒烟测试使用的是本地挂载的插件包。
+
+## v6 工作台长什么样
+
+2026 年 12 月 1 日发布的 dsh-qa `0.8.0` 带来了 v6 界面，重新组织了桌面、平板和手机上的 QA 工作流。打开首页，就能看到今天要处理的事项和日程。
+
+<img src="/images/projects/dsh-qa/home.webp?v=0.8.0" alt="v6 测试首页，左侧为待办和提醒，右侧为日历，下方为项目概览" width="1472" height="1000" loading="lazy" decoding="async" />
+
+- **首页**：待办与提醒、日历排期、项目与迭代概览、最近动态集中在一个视图；
+- **看板与项目详情**：卡片补充报告、待审批门禁、AI 进行中状态和最近活动；项目详情整合概况、需求—用例追溯、质量任务、缺陷与风险、证据与交付、动态与排期；
+- **全局命令面板**：`⌘K` / `Ctrl+K` 快速跳转与执行；
+- **统一新建入口**：项目、迭代、用例、缺陷从同一个流程创建；
+- **DSH 对话栏与行动抽屉**：在首页就能继续 AI 对话，把需要处理的事项收进行动抽屉；
+- **项目风险检查器**：把逾期、临期、门禁待审批等信号集中展示；
+- **日历月/周/日视图**；
+- **Skills 目录**：筛选与分页；
+- **交互与无障碍**：键盘操作、焦点管理、空状态、信息密度和窄屏导航。
+
+<img src="/images/projects/dsh-qa/board.webp?v=0.8.0" alt="v6 项目看板按测试阶段分列展示项目卡片和风险提示" width="1472" height="1000" loading="lazy" decoding="async" />
+
+同时修复了几个容易被忽略但很影响信任的问题：UTC 日期与浏览器本地日期比较造成的截止日偏移、最近逾期里程碑的排序、门禁审批归因，以及英文无障碍标签。
+
+v6 仍用原生 HTML、CSS 和 JavaScript，没有生产依赖。大部分界面调整只需改 `public/v6.css` 里的覆盖样式，再跑界面契约测试检查改动。
+
+## Pure Chat 设计稿里的 QA 工作流
+
+在 v6 里，查看项目、调整里程碑和检查门禁要用到不同面板。Pure Chat 想试试把这些操作放进同一段对话。它还在设计中，未包含在 v0.8.1 中。
+
+<img src="/images/blog/dsh-qa-harness-model-catalog-404-pure-chat/pure-chat-concept.webp" alt="Pure Chat 概念稿：纯对话驱动的 QA 工作台" width="2253" height="1860" loading="lazy" decoding="async" />
+
+图中的版本号是占位符。下面用图里的项目走一遍这个设想。
+
+### 一个对话线程就是工作流
+
+左侧不再是看板导航，而是「切换项目上下文」和「最近流程对话」。项目、迭代以卡片形式列出，附带当前阶段（用例设计、需求分析）和最近更新时间。
+
+中间是完整对话流。用户用自然语言提出目标，例如：
+
+> 帮我看下 PRJ-2026-001 现在的阻断项，把「需求冻结」里程碑顺延到 12-01，然后重跑一遍关键用例更新门禁。
+
+概念稿用工具调用卡片展示 AI 执行的每一步。
+
+```text
+milestone_update  里程碑「需求冻结」   2026-11-24 → 2026-12-01
+testcase_run      受控本地运行          run_8f2a1c · passed (4/4)
+evidence_verify   evidence_9c4d2e       state: ready · integrity: verified
+gate_evaluate     门禁结论更新          BLOCK → WARN (medium-coverage)
+```
+
+每一步都可追溯，用户可以在对话里继续追问、补充证据，或者点快捷动作：
+
+- 补充中风险用例使其 PASS
+- 申请豁免 medium-coverage
+- 生成测试报告
+
+### 输入框变成流程入口
+
+底部输入框保留自然语言，同时把高频动作做成一排快捷入口：指令、新建迭代、生成用例、推进阶段、登记缺陷。附件支持 PRD 和日志，`Enter` 直接发送。
+
+点击快捷按钮也会发起一条结构化对话，后续可以直接在同一线程里追问。
+
+### 右侧保留实时状态镜像
+
+纯对话最容易失去的，是「现在到底发生了什么」。所以概念稿保留了右侧 **实时状态镜像（LIVE）**：
+
+- 当前阶段进度：`intake → design → ... → closed`；
+- 质量门禁结论：逐项列出 `stale-evidence`、`verified-evidence`、`critical-test-result`、`critical-risk`、`medium-coverage` 的 passed / failed；
+- 项目计数：需求、用例、缺陷、里程碑（含逾期数）；
+- 对话触发的变更记录：`gate_evaluate`、`testcase_run`、`milestone_update` 及时间。
+
+图中 4 条关键用例全部通过，门禁却只从 BLOCK 变成了 WARN。看右侧面板就能找到原因，`medium-coverage` 这一项仍未通过。AI 可以准备证据、提出建议，门禁仍由人审批。
+
+### 保留传统视图
+
+顶部可以在「纯对话驱动」和「传统视图」之间切换。高频操作可以留在对话里，需要浏览整个项目时，再切回 v6 的看板和项目详情。
+
+### 设计进度
+
+目前已确定交互框架、状态镜像和工具卡片，尚未开始开发。正式版本号会在实现前确定。
+
+## 这次升级留下的经验
+
+**第一，Remote 方法名就是公开契约。** 点号换斜杠、namespace 迁移、参数信封变化，都会直接打断插件。升级宿主前先读 `docs/upgrade-guide/`，比在控制台里猜 404 更快。
+
+**第二，日志要分清来源。** 同一个页面里，可能同时有插件的错误、宿主自身的重试和浏览器的安全提示。先确认每条请求是谁发的、路由是否存在，再决定改哪里。
+
+**第三，单元测试挡不住「路由被删除」。** 契约测试能防止旧名字回流，但只有真实宿主冒烟能证明「当前版本确实注册了这条路由」。冒烟要固定宿主版本，并记录隔离数据和临时 profile 的配置。
+
+**第四，证据要分层。** 插件自身测试、独立工作台 E2E、真实宿主冒烟、npm 发布状态，回答的是不同问题，不能互相替代。
+
+## 结语
+
+这次每处调用只改了一行，排查时最有用的线索却是两次验证之间的版本差。以后升级宿主，我会先对照兼容矩阵查升级指南，再用真实宿主跑一遍冒烟测试。把宿主调用集中在适配层，也方便逐一检查受影响的路径。
+
+v6 用看板和详情页呈现项目进展，Pure Chat 尝试把高频操作放进对话。无论从哪里发起操作，审批人都得能查清用例跑了哪些、证据是否有效、门禁为何改变，再作决定。
+
+## 更多参考
+
+- 个人网站链接: https://inaodeng.com/zh-cn/
+- 微信公众号: 软件测试同学
+- AI 生成测试检测项目: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA 工作台项目: https://github.com/naodeng/dsh-qa
+- 产品官网: https://inaodeng.com/zh-cn/dsh-qa/
+- 本次修复 PR: https://github.com/naodeng/dsh-qa/pull/28
+- DSH 模型目录迁移指南: https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.1/docs/upgrade-guide/v0.2.3-alpha.3/models-remote/guide.zh.md
+- dsh-qa 版本发布记录: https://github.com/naodeng/dsh-qa/releases
+- 更多 AI 测试技能: https://inaodeng.com/zh-cn/qaskills/
+- 更多测试百科: https://inaodeng.com/zh-cn/wiki/
+- 更多 AI 百科: https://inaodeng.com/zh-cn/AIWiki/
