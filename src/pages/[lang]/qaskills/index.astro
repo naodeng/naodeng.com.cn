@@ -1,15 +1,10 @@
 ---
 import Base from "@/layouts/Base.astro";
-import { type Lang } from "@/i18n";
 import { getRelativeLocaleUrl } from "astro:i18n";
-import { getQASkillAvatarSrc, getQASkillsGrouped, resolveLifecyclePath } from "@/utils/qaskills";
-import { shouldShowEvalsFilter } from "@/utils/qaskillsFilter";
-import { HOME_TASK_ENTRIES } from "@/data/homeTaskEntries";
-import { QA_SKILL_TASK_PATHS } from "@/data/qaSkillTaskPaths";
-import {
-  getQASkillCardIntro,
-  RECOMMENDED_QA_SKILL_SLUGS,
-} from "@/data/qaSkillLibrary";
+import { getQASkills, getQASkillAvatarSrc, getQASkillsGrouped, resolveLifecyclePath } from "@/utils/qaskills";
+import { SKILL_PAGE_SIZES, shouldShowEvalsFilter } from "@/utils/qaskillsFilter";
+import { directoryTitle, DIRECTORY_TASKS, QA_SKILL_TASK_PATHS, SPECIALIST_SUMMARIES, SPECIALIST_TERMS } from "@/data/qaSkillTaskPaths";
+import { getQASkillCardIntro } from "@/data/qaSkillLibrary";
 
 export function getStaticPaths() {
   return [
@@ -18,7 +13,7 @@ export function getStaticPaths() {
   ];
 }
 
-const lang = Astro.params.lang as Lang;
+const lang = Astro.params.lang as "zh-cn" | "en";
 const grouped = await getQASkillsGrouped(lang);
 const allSkills = [...grouped.testingTypes, ...grouped.testingWorkflows, ...grouped.plus];
 const lifecycleStages = resolveLifecyclePath(
@@ -33,64 +28,31 @@ lifecycleStages.forEach((stage) => {
 });
 const totalCount = allSkills.length;
 const evalsCount = allSkills.filter((s) => s.hasEvals).length;
-const latestSync = allSkills.map((s) => s.updatedAt).filter(Boolean).sort().at(-1) || "-";
-const recommendedSkills = RECOMMENDED_QA_SKILL_SLUGS
-  .map((slug) => allSkills.find((skill) => skill.slug === slug))
-  .filter((skill): skill is NonNullable<typeof skill> => Boolean(skill));
-const skillsBySlug = new Map(allSkills.map((skill) => [skill.slug, skill]));
-const qaskillTaskPaths = QA_SKILL_TASK_PATHS.flatMap((config) => {
-  const task = HOME_TASK_ENTRIES[lang].find((entry) => entry.key === config.taskKey);
-  const skill = skillsBySlug.get(config.skillSlug);
-  const nextSkill = skillsBySlug.get(config.nextSkillSlug);
-  const stage = lifecycleStages.find((item) => item.key === config.stageKey);
-  const taskIncludesSkill = task?.targets.some(
-    (target) => target.kind === "skill" && target.slug === config.skillSlug,
-  );
-  if (!task || !taskIncludesSkill || !skill || !nextSkill || !stage) return [];
-  return [{
-    task,
-    skill,
-    nextSkill,
-    stage,
-    output: lang === "zh-cn" ? config.output["zh-cn"] : config.output.en,
-  }];
-});
-const initialTaskPath = qaskillTaskPaths[0];
+const latestSync = allSkills.map((s) => s.updatedAt).filter(Boolean).sort().at(-1);
 
-// 构建期判断：数据无区分度时不渲染 eval 筛选 chip。
+const zh = lang === "zh-cn";
+const t = (cn: string, en: string) => zh ? cn : en;
+const alternate = new Map((await getQASkills(zh ? "en" : "zh-cn")).map(s => [s.slug, directoryTitle(s)]));
+const bySlug = new Map(allSkills.map(skill => [skill.slug, skill]));
+const tasks = DIRECTORY_TASKS.filter(task => bySlug.has(task.slug));
+const priority = new Map(tasks.map((task, i) => [task.slug, i]));
+allSkills.sort((a,b) => (priority.get(a.slug) ?? tasks.length) - (priority.get(b.slug) ?? tasks.length));
 const showEvalsFilter = shouldShowEvalsFilter(allSkills);
 
 const text = lang === "zh-cn" ? {
   title: "软件测试技能库",
   description: "浏览面向软件测试的 QA Skills，按测试类型、工作流和生命周期阶段筛选，并查看各技能适用的任务、输入输出与使用步骤，找到适合当前工作的指南。",
-  intro: "收录测试类型、测试工作流程和加强版技能，帮助你快速找到合适技能并直接上手。",
-  directoryLabel: "技能目录",
   searchLabel: "搜索 Skills",
-  searchHint: "按名称、场景或关键词搜索",
+  searchHint: "搜索技能或任务，例如「写用例」",
   filterTitle: "筛选目录",
   moreFilters: "更多筛选",
-  featuredTitle: "常用入口",
-  featuredIntro: "从高频任务开始，或直接搜索整个目录。",
-  taskStartTitle: "从当前任务开始",
-  taskStartIntro: "选择你现在要完成的测试任务，查看建议的 Skill、预期产出和下一步。",
-  taskStartOptions: "选择测试任务",
-  taskCurrent: "当前任务",
-  taskRecommended: "建议 Skill",
-  taskExpected: "预期产出",
   taskNext: "下一步 Skill",
-  taskPath: "建议开始阶段",
-  taskPathIntro: "按本站维护的生命周期路径关联，不代表自动执行流程。",
-  catalogTitle: "全部 Skills",
-  catalogIntro: "按分类浏览，点击卡片直接打开使用指南。",
   quickStart: "如何使用",
   categories: "Skills 分类",
-  githubBtn: "查看 GitHub",
   skillCountLabel: "个 Skills",
   syncedLabel: "最近同步",
-  resultsLabel: "个匹配结果",
-  searchPlaceholder: "搜索 skill 名称 / 场景关键词…",
   filterAll: "全部",
-  filterType: "测试类型",
+  filterType: "单项技能",
   filterWorkflow: "工作流",
   filterPlus: "Plus",
   filterEvals: "有 Evals",
@@ -98,18 +60,8 @@ const text = lang === "zh-cn" ? {
   subcategoryFilters: "按目录分组筛选",
   activeFilters: "已选条件",
   removeFilter: "移除",
-  viewDetail: "查看详情",
-  empty: "没有匹配的技能。试试 discover-testing，或清空筛选。",
-  clearFilters: "清空筛选",
-  hasEvals: "含评测用例",
-  noEvals: "暂无评测用例",
-  resultPrefix: "显示",
-  catType: "类型",
-  catWorkflow: "工作流",
-  catPlus: "Plus",
   lifecycleTitle: "软件测试生命周期路径",
   lifecycleIntro: "按生命周期阶段查看会用到的 Skills，点击进入详情。",
-  lifecyclePlusLabel: "Plus",
   quickSteps: [
     { title: "选择技能", desc: "用搜索或分类找到当前任务最匹配的 Skill。" },
     { title: "准备输入", desc: "补齐范围、环境、时间与期望输出格式。" },
@@ -118,34 +70,17 @@ const text = lang === "zh-cn" ? {
 } : {
   title: "QA Skill Library",
   description: "Explore QA skills for software testing, browse by type or workflow, filter by lifecycle stage, and open practical usage guides.",
-  intro: "Browse testing types, testing workflows, and plus skills to quickly find the right skill and start using it.",
-  directoryLabel: "Skill directory",
   searchLabel: "Search Skills",
-  searchHint: "Search name or keyword",
+  searchHint: "Search skills or tasks…",
   filterTitle: "Filter directory",
   moreFilters: "More filters",
-  featuredTitle: "Popular entry points",
-  featuredIntro: "Start with a common QA task, or search the full directory.",
-  taskStartTitle: "Start with your current task",
-  taskStartIntro: "Choose the QA task at hand to see a suggested Skill, expected output, and next step.",
-  taskStartOptions: "Choose a QA task",
-  taskCurrent: "Current task",
-  taskRecommended: "Suggested Skill",
-  taskExpected: "Expected output",
   taskNext: "Next Skill",
-  taskPath: "Suggested starting stage",
-  taskPathIntro: "Mapped to this catalog's lifecycle path; this is not an automated workflow.",
-  catalogTitle: "All Skills",
-  catalogIntro: "Browse by category and open any card to read its usage guide.",
   quickStart: "How to use",
   categories: "Skill Categories",
-  githubBtn: "View GitHub",
   skillCountLabel: "skills",
-  syncedLabel: "Synced",
-  resultsLabel: "matching results",
-  searchPlaceholder: "Search by skill name or scenario…",
+  syncedLabel: "Last synced",
   filterAll: "All",
-  filterType: "Types",
+  filterType: "Individual",
   filterWorkflow: "Workflows",
   filterPlus: "Plus",
   filterEvals: "Has Evals",
@@ -153,18 +88,8 @@ const text = lang === "zh-cn" ? {
   subcategoryFilters: "Filter by catalog group",
   activeFilters: "Active filters",
   removeFilter: "Remove",
-  viewDetail: "View Details",
-  empty: "No matching skills. Try discover-testing, or clear filters.",
-  clearFilters: "Clear filters",
-  hasEvals: "Evaluation cases included",
-  noEvals: "No evaluation cases yet",
-  resultPrefix: "Showing",
-  catType: "Type",
-  catWorkflow: "Workflow",
-  catPlus: "Plus",
   lifecycleTitle: "Software Testing Lifecycle Path",
   lifecycleIntro: "Browse skills by lifecycle stage. Click any skill to open its detail page.",
-  lifecyclePlusLabel: "Plus",
   quickSteps: [
     { title: "Pick a skill", desc: "Search or browse to match your QA task." },
     { title: "Prepare input", desc: "Provide scope, environment, timeline, and output format." },
@@ -194,7 +119,7 @@ const itemListSchema = {
   itemListElement: allSkills.slice(0, 20).map((skill, index) => ({
     "@type": "ListItem",
     position: index + 1,
-    name: lang === "zh-cn" ? (skill.chineseName || skill.title) : skill.title,
+    name: directoryTitle(skill),
     url: `${siteOrigin}${getRelativeLocaleUrl(lang, `/qaskills/${skill.slug}/`)}`,
   })),
 };
@@ -203,9 +128,6 @@ const breadcrumbs = [
   { name: lang === "zh-cn" ? "首页" : "Home", url: getRelativeLocaleUrl(lang, "/") },
   { name: text.title, url: getRelativeLocaleUrl(lang, "/qaskills") },
 ];
-
-const displayNameOf = (skill: (typeof allSkills)[number]) =>
-  lang === "zh-cn" ? (skill.chineseName || skill.title) : skill.title;
 
 const displayCatalogTitle = (title: string) => title.replace(/\s+—\s+/g, " / ");
 
@@ -222,6 +144,13 @@ const categoryOptions = [
   { key: "plus", label: text.filterPlus, count: allSkills.filter((skill) => catalogCategoryOf(skill) === "plus").length },
 ];
 
+const secondaryKeys = new Map<string, string>();
+for (const group of grouped.catalogGroups) {
+  for (const skill of group.skills) secondaryKeys.set(skill.slug, group.key + "--root");
+  for (const sub of group.groups) {
+    for (const skill of sub.skills) secondaryKeys.set(skill.slug, group.key + "--" + sub.key);
+  }
+}
 const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
   key: catalogGroup.key,
   title: displayCatalogTitle(catalogGroup.title[lang === "zh-cn" ? "zh-cn" : "en"]),
@@ -252,307 +181,49 @@ const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
   breadcrumbs={breadcrumbs}
   extraStructuredData={[collectionSchema, itemListSchema]}
 >
-  <div class="qaskills-page" data-qaskills-directory>
-    <header class="directory-hero">
-      <div class="directory-hero-topline">
-        <span class="hero-sync">{totalCount} {text.skillCountLabel} · {text.syncedLabel} {latestSync}</span>
-      </div>
-      <div class="directory-hero-main">
-        <div>
-          <h1>{text.title}</h1>
-          <p class="hero-intro">{text.intro}</p>
-        </div>
-        <a href="https://github.com/naodeng/awesome-qa-skills" target="_blank" rel="noopener noreferrer" class="source-link">
-          <span>{text.githubBtn}</span>
-          <span aria-hidden="true">↗</span>
-        </a>
-      </div>
-      <div class="hero-metrics" aria-label={lang === "zh-cn" ? "目录信息" : "Directory information"}>
-        <span><strong>{totalCount}</strong> {text.skillCountLabel}</span>
-        {categoryOptions.slice(1).map((option) => (
-          <span><strong>{option.count}</strong> {option.label}</span>
-        ))}
-      </div>
-    </header>
+  <div class="qaskills-page" data-qaskills-directory data-save={t("收藏","Save")} data-unsave={t("取消收藏","Unsave")}>
 
-    <section class="section discovery directory-toolbar" aria-label={lang === "zh-cn" ? "搜索 Skills" : "Search Skills"}>
-      <div class="toolbar-main">
-        <div class="search-control">
-          <span class="material-icons-sharp search-control-icon" aria-hidden="true">search</span>
-          <label class="sr-only" for="qaskills-search">{text.searchLabel}</label>
-          <input
-            id="qaskills-search"
-            class="search-input"
-            type="search"
-            placeholder={text.searchHint}
-            autocomplete="off"
-          />
-          <button type="button" id="qaskills-clear" class="toolbar-clear" hidden>{text.clearFilters}</button>
-        </div>
-        <p id="qaskills-results" class="results-count" aria-live="polite" data-label={text.resultsLabel} data-prefix={text.resultPrefix}>{totalCount} {text.resultsLabel}</p>
-      </div>
-
-      <section id="recommended-skills" class="featured-strip" data-qaskills-default-only aria-labelledby="featured-title">
-        <div class="featured-copy">
-          <h2 id="featured-title">{text.featuredTitle}</h2>
-          <p>{text.featuredIntro}</p>
-        </div>
-        <div class="featured-list featured-list-editorial">
-          {recommendedSkills.map((skill) => (
-            <a class="featured-link featured-link-editorial" data-recommended-skill={skill.slug} href={getRelativeLocaleUrl(lang, `/qaskills/${skill.slug}/`)}>
-              <span class="featured-link-copy">
-                <strong>{displayNameOf(skill)}</strong>
-                <small>{getQASkillCardIntro(skill, lang)}</small>
-              </span>
-              <span class="featured-arrow" aria-hidden="true">↗</span>
-            </a>
-          ))}
-        </div>
-      </section>
+    <div class="heading row">
+      <h1>{text.title}</h1>
+      <small class="catalog-meta">
+        <strong>{totalCount} Skills</strong>
+        {latestSync && (
+          <span class="sync-date">
+            <span class="material-icons-sharp" aria-hidden="true">sync</span>
+            {text.syncedLabel} · <time datetime={latestSync}>{latestSync}</time>
+          </span>
+        )}
+      </small>
+      <a class="help" href="#quickstart">{text.quickStart}</a>
+      <a href="https://github.com/naodeng/awesome-qa-skills" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    </div>
+    <div class="search row">
+      <span class="material-icons-sharp" aria-hidden="true">search</span>
+      <input id="qaskills-search" type="search" aria-label={text.searchLabel} placeholder={text.searchHint} autocomplete="off" aria-keyshortcuts="/" />
+      <kbd>/</kbd>
+      <button id="qaskills-clear" hidden>{t("重置","Reset")}</button>
+    </div>
+    <div class="rail shortcuts" data-qaskills-default-only id="recommended-skills">
+      <small>{t("快捷查找","Try")}</small>
+      {tasks.slice(0,6).map(task => <button data-recommended-skill={task.slug}>{task.label[lang]}</button>)}
+    </div>
+    <div class="rail tabs">
+      <button data-view="all" aria-pressed="true">{t("全部技能","All skills")}</button>
+      <button data-view="tasks">{t("按任务","Tasks")}</button>
+      <button data-view="stages">{t("按阶段","Stages")}</button>
+      <button data-view="saved">☆ {t("收藏","Saved")} <span id="saved-count">0</span></button>
+      <button data-view="recent">{t("最近浏览","Recent")}</button>
+    </div>
+    <section id="task-guide" hidden>
+      <h2>{t("你想完成什么测试任务？","What are you working on?")}</h2>
+      {tasks.map(task => <button data-task={task.slug}>{task.label[lang]}</button>)}
+      <a class="discover" href={getRelativeLocaleUrl(lang,"/qaskills/discover-testing/")}>{t("帮我选择技能","Help me choose")} →</a>
+      {QA_SKILL_TASK_PATHS.map(path => {
+        const next = bySlug.get(path.nextSkillSlug);
+        return next && <p data-output={path.skillSlug} hidden>{path.output[lang]} <a href={getRelativeLocaleUrl(lang, "/qaskills/"+next.slug+"/")}>{text.taskNext} · {next.title} →</a></p>;
+      })}
     </section>
-
-    {initialTaskPath && (
-      <section class="section task-discovery" data-qaskills-default-only aria-labelledby="task-discovery-title">
-        <header class="task-discovery-heading">
-          <div>
-            <p class="eyebrow">{lang === "zh-cn" ? "测试任务" : "QA TASKS"}</p>
-            <h2 id="task-discovery-title">{text.taskStartTitle}</h2>
-          </div>
-          <p>{text.taskStartIntro}</p>
-        </header>
-
-        <div class="task-choice-list" role="group" aria-label={text.taskStartOptions}>
-          {qaskillTaskPaths.map((path, index) => (
-            <button
-              type="button"
-              class:list={["task-choice", index === 0 && "is-active"]}
-              data-task-choice={path.task.key}
-              data-task-title={path.task.title}
-              data-task-description={path.task.description}
-              data-skill-name={displayNameOf(path.skill)}
-              data-announcement={lang === "zh-cn"
-                ? `${path.task.title}，建议使用 ${displayNameOf(path.skill)}。`
-                : `${path.task.title}. Suggested Skill: ${displayNameOf(path.skill)}.`}
-              data-skill-intro={getQASkillCardIntro(path.skill, lang)}
-              data-skill-href={getRelativeLocaleUrl(lang, `/qaskills/${path.skill.slug}/`)}
-              data-output-summary={path.output}
-              data-next-name={displayNameOf(path.nextSkill)}
-              data-next-intro={getQASkillCardIntro(path.nextSkill, lang)}
-              data-next-href={getRelativeLocaleUrl(lang, `/qaskills/${path.nextSkill.slug}/`)}
-              data-stage-key={path.stage.key}
-              data-stage-title={path.stage.title}
-              aria-pressed={index === 0 ? "true" : "false"}
-              aria-controls="qaskills-task-result"
-            >
-              <strong>{path.task.title}</strong>
-              <span>{path.task.description}</span>
-            </button>
-          ))}
-        </div>
-
-        <p class="sr-only" id="task-selection-announcement" role="status"></p>
-
-        <div class="task-discovery-result" id="qaskills-task-result">
-          <div class="task-result-grid">
-            <section class="task-result-cell">
-              <p class="task-result-label">{text.taskCurrent}</p>
-              <h3 id="task-current-title">{initialTaskPath.task.title}</h3>
-              <p id="task-current-description">{initialTaskPath.task.description}</p>
-            </section>
-            <section class="task-result-cell">
-              <p class="task-result-label">{text.taskRecommended}</p>
-              <h3><a id="task-skill-link" href={getRelativeLocaleUrl(lang, `/qaskills/${initialTaskPath.skill.slug}/`)}>{displayNameOf(initialTaskPath.skill)}</a></h3>
-              <p id="task-skill-intro">{getQASkillCardIntro(initialTaskPath.skill, lang)}</p>
-            </section>
-            <section class="task-result-cell task-result-cell--output">
-              <p class="task-result-label">{text.taskExpected}</p>
-              <p class="task-output-summary" id="task-output-summary">{initialTaskPath.output}</p>
-              <div class="task-next-link-wrap">
-                <span>{text.taskNext}</span>
-                <a id="task-next-link" href={getRelativeLocaleUrl(lang, `/qaskills/${initialTaskPath.nextSkill.slug}/`)}>
-                  <span id="task-next-name">{displayNameOf(initialTaskPath.nextSkill)}</span>
-                  <span aria-hidden="true">→</span>
-                </a>
-              </div>
-            </section>
-          </div>
-          <div class="task-stage-path">
-            <div class="task-stage-heading">
-              <span>{text.taskPath}</span>
-              <p><strong id="task-active-stage-title">{initialTaskPath.stage.title}</strong> · {text.taskPathIntro}</p>
-            </div>
-            <ol class="task-stage-list">
-              {lifecycleStages.map((stage, index) => (
-                <li
-                  class:list={["task-stage", stage.key === initialTaskPath.stage.key && "is-active"]}
-                  data-task-stage={stage.key}
-                  aria-current={stage.key === initialTaskPath.stage.key ? "step" : undefined}
-                >
-                  <span>{String(index + 1).padStart(2, "0")}</span>
-                  <strong>{stage.title}</strong>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </div>
-      </section>
-    )}
-
-    <section class="section directory-section" id="categories">
-      <div class="directory-layout">
-        <aside class="filter-sidebar" aria-label={lang === "zh-cn" ? "目录筛选" : "Directory filters"}>
-          <div class="filter-sidebar-heading">
-            <div>
-              <h2>{text.filterTitle}</h2>
-            </div>
-            <span class="filter-sidebar-count">{totalCount}</span>
-          </div>
-
-          <div class="filter-group">
-            <p class="filter-group-label">{text.categories}</p>
-            <div class="filter-options" role="group" aria-label={text.categories}>
-              {categoryOptions.map((option) => (
-                <button type="button" class:list={["filter-option", option.key === "all" && "is-active"]} data-filter={option.key} aria-pressed={option.key === "all" ? "true" : "false"}>
-                  <span>{option.label}</span><span>{option.count}</span>
-                </button>
-              ))}
-              {showEvalsFilter && (
-                <button type="button" class="filter-option" data-evals-toggle="1" aria-pressed="false">
-                  <span>{text.filterEvals}</span><span>{evalsCount}</span>
-                </button>
-              )}
-            </div>
-          </div>
-
-          <details class="more-filter-details">
-            <summary>{text.moreFilters}<span class="material-icons-sharp" aria-hidden="true">expand_more</span></summary>
-            <div class="more-filter-content">
-              <div class="filter-group">
-                <p class="filter-group-label">{text.lifecycleFilters}</p>
-                <div class="chips chips-lifecycle" role="group" aria-label={text.lifecycleFilters}>
-                  {lifecycleStages.map((stage) => (
-                    <button type="button" class="chip chip-secondary" data-lifecycle-filter={stage.key} aria-pressed="false">
-                      <span data-filter-label>{stage.title}</span><span data-filter-count aria-hidden="true">{stage.nodes.length}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <p class="filter-group-label secondary-filter-label" data-secondary-filter-label hidden>{text.subcategoryFilters}</p>
-              <div id="qaskills-secondary-filters" class="chips-secondary" role="group" aria-label={lang === "zh-cn" ? "二级分类" : "Subcategories"} hidden>
-                {secondaryFilterGroups.map((group) => (
-                  <details class="secondary-filter-group" data-secondary-group>
-                    <summary>
-                      <span>{group.title}</span>
-                      <span class="material-icons-sharp" aria-hidden="true">expand_more</span>
-                    </summary>
-                    <div class="secondary-filter-group-content">
-                      {group.filters.map((filter) => (
-                        <button type="button" class="chip chip-secondary" data-secondary-filter={filter.key} data-parent-category={filter.parentCategory} aria-pressed="false" hidden>
-                          <span data-filter-label>{filter.label}</span>
-                          <span class="filter-chip-count" data-filter-count aria-hidden="true">{filter.count}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </details>
-                ))}
-              </div>
-            </div>
-          </details>
-          <div id="qaskills-active-filters" class="active-filters" aria-label={text.activeFilters} data-remove-label={text.removeFilter} hidden></div>
-        </aside>
-
-        <div class="results-column">
-          <div class="results-heading">
-            <div>
-              <h2>{text.catalogTitle}</h2>
-            </div>
-            <p>{text.catalogIntro}</p>
-          </div>
-          <p id="qaskills-empty" class="empty-state" hidden>{text.empty}</p>
-
-          <div class="category-list">
-            {grouped.catalogGroups.map((catalogGroup) => {
-              const groupCount = catalogGroup.skills.length + catalogGroup.groups.reduce((count, group) => count + group.skills.length, 0);
-              const rootSecondaryKey = `${catalogGroup.key}--root`;
-              return (
-                <section class="category-block" data-block={catalogGroup.key}>
-                  <h3>
-                    <button type="button" class="category-toggle" aria-expanded="true" aria-controls={`category-content-${catalogGroup.key}`}>
-                      <span>{displayCatalogTitle(catalogGroup.title[lang === "zh-cn" ? "zh-cn" : "en"])}</span>
-                      <span class="category-toggle-count">{groupCount}</span>
-                      <span class="material-icons-sharp" aria-hidden="true">expand_more</span>
-                    </button>
-                  </h3>
-                  <div id={`category-content-${catalogGroup.key}`} class="category-content">
-                    {catalogGroup.skills.length > 0 && (
-                      <ul class="cards" role="list">
-                        {catalogGroup.skills.map((skill) => {
-                          const cardCategory = catalogCategoryOf(skill);
-                          const showCardType = cardCategory === "workflow" || cardCategory === "plus";
-                          const cardIntro = getQASkillCardIntro(skill, lang);
-                          const avatarSrc = getQASkillAvatarSrc(skill.slug);
-                          return (
-                            <li data-skill-item={skill.slug}>
-                              <a class="card skill-card" data-slug={skill.slug} data-category={cardCategory} data-secondary-category={rootSecondaryKey} data-evals={skill.hasEvals ? "true" : "false"} data-lifecycle-stages={(lifecycleStagesBySlug.get(skill.slug) || []).join(" ")} data-title={displayNameOf(skill)} data-intro={cardIntro} href={getRelativeLocaleUrl(lang, `/qaskills/${skill.slug}/`)}>
-                                <div class="skill-card-title-row">
-                                  {avatarSrc && <img class="skill-card-avatar" src={avatarSrc} alt="" width="44" height="44" loading="lazy" decoding="async" />}
-                                  <h5>{displayNameOf(skill)}</h5>
-                                  {showCardType && <span class="skill-card-type">{cardCategory === "plus" ? text.catPlus : text.catWorkflow}</span>}
-                                </div>
-                                <p class="card-intro">{cardIntro}</p>
-                              </a>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    )}
-                    {catalogGroup.groups.map((subgroup) => (
-                      <div class="subgroup">
-                        <h4>{subgroup.title[lang === "zh-cn" ? "zh-cn" : "en"]}</h4>
-                        <ul class="cards" role="list">
-                          {subgroup.skills.map((skill) => {
-                            const cardCategory = catalogCategoryOf(skill);
-                            const showCardType = cardCategory === "workflow" || cardCategory === "plus";
-                            const cardIntro = getQASkillCardIntro(skill, lang);
-                            const avatarSrc = getQASkillAvatarSrc(skill.slug);
-                            return (
-                              <li data-skill-item={skill.slug}>
-                                <a class="card skill-card" data-slug={skill.slug} data-category={cardCategory} data-secondary-category={`${catalogGroup.key}--${subgroup.key}`} data-evals={skill.hasEvals ? "true" : "false"} data-lifecycle-stages={(lifecycleStagesBySlug.get(skill.slug) || []).join(" ")} data-title={displayNameOf(skill)} data-intro={cardIntro} href={getRelativeLocaleUrl(lang, `/qaskills/${skill.slug}/`)}>
-                                  <div class="skill-card-title-row">
-                                    {avatarSrc && <img class="skill-card-avatar" src={avatarSrc} alt="" width="44" height="44" loading="lazy" decoding="async" />}
-                                    <h5>{displayNameOf(skill)}</h5>
-                                    {showCardType && <span class="skill-card-type">{cardCategory === "plus" ? text.catPlus : text.catWorkflow}</span>}
-                                  </div>
-                                  <p class="card-intro">{cardIntro}</p>
-                                </a>
-                              </li>
-                            );
-                          })}
-                        </ul>
-                      </div>
-                    ))}
-                  </div>
-                </section>
-              );
-            })}
-          </div>
-
-        </div>
-      </div>
-    </section>
-
-    <section id="quickstart" class="section usage-note" data-qaskills-default-only>
-      <div>
-        <h2>{text.quickStart}</h2>
-      </div>
-      <ol>
-        {text.quickSteps.map((step, index) => (
-          <li><span>{index + 1}</span><div><strong>{step.title}</strong><p>{step.desc}</p></div></li>
-        ))}
-      </ol>
-    </section>
-
-    <section id="lifecycle-path" class="section lifecycle-path" data-qaskills-default-only aria-labelledby="lifecycle-path-title">
+    <section id="lifecycle-path" class="section lifecycle-path" hidden aria-labelledby="lifecycle-path-title">
       <div class="lifecycle-heading">
         <div>
           <h2 id="lifecycle-path-title">{text.lifecycleTitle}</h2>
@@ -563,1531 +234,822 @@ const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
         {lifecycleStages.map((stage, index) => (
           <div class="lifecycle-cell">
             <div class="lifecycle-stage" data-stage={stage.key}>
-              <p class="lifecycle-stage-title"><span class="lifecycle-stage-num" aria-hidden="true">{index + 1}</span>{stage.title}</p>
+              <button data-stage-choice={stage.key} class="lifecycle-stage-title"><span class="lifecycle-stage-num" aria-hidden="true">{index + 1}</span>{stage.title}</button>
               <ul class="lifecycle-skills" role="list">
                 {stage.nodes.map((node) => (
                   <li>
                     <a class:list={["lifecycle-skill", node.kind === "plus" && "lifecycle-skill--plus"]} href={getRelativeLocaleUrl(lang, `/qaskills/${node.slug}/`)} data-slug={node.slug} data-kind={node.kind}>
                       <span>{node.label}</span>
-                      {node.kind === "plus" && <span class="lifecycle-plus-tag">{text.lifecyclePlusLabel}</span>}
+
                     </a>
                   </li>
                 ))}
               </ul>
             </div>
-            {index < lifecycleStages.length - 1 && <span class="lifecycle-arrow" aria-hidden="true">→</span>}
+
           </div>
         ))}
       </div>
     </section>
+    <section class="section directory-section" id="categories">
+      <div class="directory-layout">
+        <div id="filter-home">
+          <aside class="filter-sidebar" aria-label={lang === "zh-cn" ? "目录筛选" : "Directory filters"}>
+            <div class="filter-group">
+              <p class="filter-group-label">{text.categories}</p>
+              <div class="filter-options" role="group" aria-label={text.categories}>
+                {categoryOptions.map((option) => (
+                  <button type="button" class:list={["filter-option", option.key === "all" && "is-active"]} data-filter={option.key} aria-pressed={option.key === "all" ? "true" : "false"}>
+                    <span>{option.label}</span><span>{option.count}</span>
+                  </button>
+                ))}
+                {showEvalsFilter && (
+                  <button type="button" class="filter-option" data-evals-toggle="1" aria-pressed="false">
+                    <span>{text.filterEvals}</span><span>{evalsCount}</span>
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div class="filter-group">
+              <p class="filter-group-label">{text.lifecycleFilters}</p>
+              <div class="chips chips-lifecycle" role="group" aria-label={text.lifecycleFilters}>
+                {lifecycleStages.map((stage) => (
+                  <button type="button" class="chip chip-secondary" data-lifecycle-filter={stage.key} aria-pressed="false">
+                    <span data-filter-label>{stage.title}</span><span data-filter-count aria-hidden="true">{stage.nodes.length}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <details class="more-filter-details">
+              <summary>{text.moreFilters}<span class="material-icons-sharp" aria-hidden="true">expand_more</span></summary>
+              <div class="more-filter-content">
+                <p class="filter-group-label secondary-filter-label" data-secondary-filter-label>{text.subcategoryFilters}</p>
+                <div id="qaskills-secondary-filters" class="chips-secondary" role="group" aria-label={lang === "zh-cn" ? "二级分类" : "Subcategories"}>
+                  {secondaryFilterGroups.map((group) => (
+                    <details class="secondary-filter-group" data-secondary-group>
+                      <summary>
+                        <span>{group.title}</span>
+                        <span class="material-icons-sharp" aria-hidden="true">expand_more</span>
+                      </summary>
+                      <div class="secondary-filter-group-content">
+                        {group.filters.map((filter) => (
+                          <button type="button" class="chip chip-secondary" data-secondary-filter={filter.key} data-parent-category={filter.parentCategory} aria-pressed="false" hidden>
+                            <span data-filter-label>{filter.label}</span>
+                            <span class="filter-chip-count" data-filter-count aria-hidden="true">{filter.count}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </details>
+                  ))}
+                </div>
+              </div>
+            </details>
+
+          </aside>
+        </div>
+        <dialog id="filter-drawer" aria-label={text.filterTitle}>
+          <form method="dialog"><b>{text.filterTitle}</b><button aria-label={t("关闭","Close")}>×</button></form>
+          <div id="filter-body"></div>
+          <div class="drawer-actions row">
+            <button id="reset-filters">{t("重置","Reset")}</button>
+            <button id="show-results">{t("查看结果","Show results")} · <span></span></button>
+          </div>
+        </dialog>
+        <div class="results-column">
+          <div class="row toolbar" tabindex="-1">
+            <b id="qaskills-results" aria-live="polite" data-label={t("个技能","skills")} data-singular={t("个技能","skill")}>{totalCount} {text.skillCountLabel}</b>
+            <label class="page-size">{t("每页","Per page")}
+              <select id="page-size">
+                {SKILL_PAGE_SIZES.map(size => <option value={size}>{size}</option>)}
+              </select>
+            </label>
+            <button id="open-filters" aria-haspopup="dialog">{t("筛选","Filters")}</button>
+            <select id="sort" aria-label={t("排序","Sort")}>
+              <option value="rank">{t("推荐排序","Recommended")}</option>
+              <option value="name">{t("名称排序","By name")}</option>
+            </select>
+            <button id="list-toggle" aria-label={t("紧凑列表","Compact list")} aria-pressed="false"><span class="material-icons-sharp" aria-hidden="true">view_list</span></button>
+          </div>
+          <div id="qaskills-active-filters" class="rail" aria-label={text.activeFilters} data-remove-label={text.removeFilter}></div>
+          <div id="qaskills-empty" hidden role="status">
+            <p id="no-results">{t("没有匹配的技能，试试其他关键词或移除筛选条件。","No matching skills. Try a different keyword or remove a filter.")}</p>
+            <p id="no-saved">{t("点击技能旁的星标，即可收藏到此浏览器。","Use the star on a skill to save it in this browser.")}</p>
+            <p id="no-recent">{t("从这里打开的技能会显示在最近浏览中。","Skills you open here will appear in Recent.")}</p>
+            <button id="expand-search" hidden>{t("在全部技能中查看匹配结果","View matches in all skills")} (<span></span>)</button>
+            <button id="browse-tasks">{t("按任务查找","Browse tasks")}</button>
+            <a href={getRelativeLocaleUrl(lang,"/qaskills/discover-testing/")}>{t("帮我选择技能","Help me choose")} →</a>
+          </div>
+          <ul class="cards" role="list">
+            {allSkills.map(skill => {
+              const {slug} = skill;
+              const title = directoryTitle(skill);
+              const category = catalogCategoryOf(skill);
+              const task = tasks.find(item => item.slug === slug);
+              const summary = task?.summary ?? SPECIALIST_SUMMARIES[slug];
+              const intro = getQASkillCardIntro(skill,lang);
+              const avatar = getQASkillAvatarSrc(slug);
+              return <li data-skill-item={slug}>
+                <a class="card" data-slug={slug} data-title={title} data-alternate={alternate.get(slug)}
+                   data-intro={[intro, summary?.en, summary?.["zh-cn"], SPECIALIST_TERMS[slug]].join(" ").trim()} data-category={category} data-secondary-category={secondaryKeys.get(slug)}
+                   data-evals={String(skill.hasEvals)} data-lifecycle-stages={lifecycleStagesBySlug.get(slug)?.join(" ")}
+                   href={getRelativeLocaleUrl(lang,"/qaskills/"+slug+"/")}>
+                  <div class="row identity">
+                    {avatar && <img loading="lazy" src={avatar} width="46" height="46" alt="" />}
+                    <div><h3>{title}</h3><small>{zh ? alternate.get(slug) : slug}</small></div>
+                  </div>
+                  <p>{summary?.[lang] ?? intro}</p>
+                  <div class="row meta"><span>{categoryOptions.find(item => item.key === category)?.label}</span>
+                    <span>{t("使用指南","Guide")} ↗</span>
+                  </div>
+                </a>
+                <button class="star" aria-label={t("收藏","Save")+" "+title} aria-pressed="false">☆</button>
+              </li>;
+            })}
+          </ul>
+          <nav id="skill-pagination" hidden aria-label={t("技能分页","Skill pages")}>
+            <button id="prev-page">← {t("上一页","Previous")}</button>
+            <div id="page-numbers"></div>
+            <span id="page-indicator"></span>
+            <button id="next-page">{t("下一页","Next")} →</button>
+          </nav>
+        </div>
+      </div>
+    </section>
+    <section id="quickstart" class="section usage-note" >
+      <div>
+        <h2>{text.quickStart}</h2>
+      </div>
+      <ol>
+        {text.quickSteps.map((step, index) => (
+          <li><span>{index + 1}</span><div><strong>{step.title}</strong><p>{step.desc}</p></div></li>
+        ))}
+      </ol>
+    </section>
+
   </div>
 </Base>
 
-<script is:inline>
-  (() => {
-    const search = document.getElementById("qaskills-search");
-    const empty = document.getElementById("qaskills-empty");
-    const results = document.getElementById("qaskills-results");
-    const clearBtn = document.getElementById("qaskills-clear");
-    const activeFilters = document.getElementById("qaskills-active-filters");
-    const chips = Array.from(document.querySelectorAll("[data-filter], [data-evals-toggle]"));
-    const categoryFilters = Array.from(document.querySelectorAll(".filter-option[data-filter]"));
-    const secondaryFilters = document.getElementById("qaskills-secondary-filters");
-    const secondaryFilterLabel = document.querySelector("[data-secondary-filter-label]");
-    const secondaryFilterGroups = Array.from(document.querySelectorAll("[data-secondary-group]"));
-    const secondaryChips = Array.from(document.querySelectorAll(".chip[data-secondary-filter]"));
-    const lifecycleChips = Array.from(document.querySelectorAll(".chip[data-lifecycle-filter]"));
-    const cards = Array.from(document.querySelectorAll("a.card[data-slug]"));
-    const blocks = Array.from(document.querySelectorAll(".category-block"));
-    const categoryToggles = Array.from(document.querySelectorAll(".category-toggle"));
-    const defaultOnly = Array.from(document.querySelectorAll("[data-qaskills-default-only]"));
-    const taskChoices = Array.from(document.querySelectorAll("[data-task-choice]"));
-    const taskStageItems = Array.from(document.querySelectorAll("[data-task-stage]"));
-
-    taskChoices.forEach((choice) => {
-      choice.addEventListener("click", () => {
-        taskChoices.forEach((item) => {
-          const selected = item === choice;
-          item.classList.toggle("is-active", selected);
-          item.setAttribute("aria-pressed", String(selected));
-        });
-        const announcement = document.getElementById("task-selection-announcement");
-        if (announcement) announcement.textContent = choice.dataset.announcement || "";
-        const setText = (id, value) => {
-          const node = document.getElementById(id);
-          if (node) node.textContent = value || "";
-        };
-        setText("task-current-title", choice.dataset.taskTitle);
-        setText("task-current-description", choice.dataset.taskDescription);
-        setText("task-skill-intro", choice.dataset.skillIntro);
-        setText("task-output-summary", choice.dataset.outputSummary);
-        setText("task-next-name", choice.dataset.nextName);
-        setText("task-active-stage-title", choice.dataset.stageTitle);
-        const skillLink = document.getElementById("task-skill-link");
-        if (skillLink) {
-          skillLink.textContent = choice.dataset.skillName || "";
-          skillLink.href = choice.dataset.skillHref || "#";
-        }
-        const nextLink = document.getElementById("task-next-link");
-        if (nextLink) nextLink.href = choice.dataset.nextHref || "#";
-        taskStageItems.forEach((stage) => {
-          const selected = stage.getAttribute("data-task-stage") === choice.dataset.stageKey;
-          stage.classList.toggle("is-active", selected);
-          if (selected) stage.setAttribute("aria-current", "step");
-          else stage.removeAttribute("aria-current");
-        });
-      });
-    });
-
-    if (!search || !empty || !cards.length) return;
-
-    let category = "all";
-    let secondaryCategory = "";
-    let lifecycleStage = "";
-    let evalsOnly = false;
-
-    const queryValue = () => (search.value || "").trim().toLowerCase();
-
-    const cardMatches = (card, overrides = {}) => {
-      const selectedCategory = overrides.category ?? category;
-      const selectedSecondary = overrides.secondaryCategory ?? secondaryCategory;
-      const selectedLifecycle = overrides.lifecycleStage ?? lifecycleStage;
-      const selectedEvals = overrides.evalsOnly ?? evalsOnly;
-      const query = overrides.query ?? queryValue();
-      const cardCategory = card.getAttribute("data-category") || "type";
-      const subcategory = card.getAttribute("data-secondary-category") || "";
-      const stages = (card.getAttribute("data-lifecycle-stages") || "").split(" ");
-      const hasEvals = card.getAttribute("data-evals") === "true";
-      const haystack = [
-        card.getAttribute("data-slug") || "",
-        card.getAttribute("data-title") || "",
-        card.getAttribute("data-intro") || "",
-      ]
-        .join(" ")
-        .toLowerCase();
-
-      return (
-        (selectedCategory === "all" || cardCategory === selectedCategory) &&
-        (!selectedSecondary || subcategory === selectedSecondary) &&
-        (!selectedLifecycle || stages.includes(selectedLifecycle)) &&
-        (!selectedEvals || hasEvals) &&
-        (!query || haystack.includes(query))
-      );
-    };
-
-    const countMatchingCards = (overrides = {}) => cards.filter((card) => cardMatches(card, overrides)).length;
-
-    const belongsToCategory = (chip, selectedCategory) =>
-      selectedCategory === "all" || (chip.getAttribute("data-parent-category") || "").split(/\s+/).includes(selectedCategory);
-
-    // 与 src/utils/qaskillsFilter.ts 的 isQASkillSearchActive 保持等价
-    // （is:inline 脚本无法 import 模块，两处需同步维护）
-    const searchActive = () =>
-      (search.value || "").trim().length > 0 || category !== "all" || secondaryCategory !== "" || lifecycleStage !== "" || evalsOnly;
-
-    const updateSecondaryFilters = () => {
-      const visible = secondaryChips.filter((chip) => belongsToCategory(chip, category));
-      const hasVisible = visible.length > 0;
-      secondaryFilters?.toggleAttribute("hidden", !hasVisible);
-      secondaryFilterLabel?.toggleAttribute("hidden", !hasVisible);
-      secondaryChips.forEach((chip) => chip.toggleAttribute("hidden", !visible.includes(chip)));
-      secondaryFilterGroups.forEach((group) => {
-        const hasVisibleChip = Array.from(group.querySelectorAll("[data-secondary-filter]")).some((chip) => !chip.hasAttribute("hidden"));
-        group.toggleAttribute("hidden", !hasVisibleChip);
-      });
-      if (!visible.some((chip) => chip.getAttribute("data-secondary-filter") === secondaryCategory)) {
-        secondaryCategory = "";
-      }
-      secondaryChips.forEach((chip) => {
-        const key = chip.getAttribute("data-secondary-filter") || "";
-        const count = cards.filter((card) =>
-          card.getAttribute("data-secondary-category") === key && cardMatches(card, { secondaryCategory: "" })
-        ).length;
-        const countLabel = chip.querySelector("[data-filter-count]");
-        if (countLabel) countLabel.textContent = String(count);
-        const selected = chip.getAttribute("data-secondary-filter") === secondaryCategory;
-        chip.disabled = count === 0 && !selected;
-        chip.classList.toggle("is-unavailable", count === 0 && !selected);
-        chip.classList.toggle("is-active", selected);
-        chip.setAttribute("aria-pressed", String(selected));
-      });
-    };
-
-    const updateLifecycleFilters = () => {
-      lifecycleChips.forEach((chip) => {
-        const stage = chip.getAttribute("data-lifecycle-filter") || "";
-        const count = cards.filter((card) =>
-          (card.getAttribute("data-lifecycle-stages") || "").split(" ").includes(stage) &&
-          cardMatches(card, { lifecycleStage: "" })
-        ).length;
-        chip.disabled = count === 0;
-        chip.classList.toggle("is-unavailable", count === 0);
-        const countLabel = chip.querySelector("[data-filter-count]");
-        if (countLabel) countLabel.textContent = String(count);
-        if (count === 0 && lifecycleStage === stage) lifecycleStage = "";
-      });
-      lifecycleChips.forEach((chip) => {
-        const selected = chip.getAttribute("data-lifecycle-filter") === lifecycleStage;
-        chip.classList.toggle("is-active", selected);
-        chip.setAttribute("aria-pressed", String(selected));
-      });
-    };
-
-    const updateCategoryFilters = () => {
-      categoryFilters.forEach((chip) => {
-        const selectedCategory = chip.getAttribute("data-filter") || "all";
-        const count = countMatchingCards({ category: selectedCategory });
-        const countLabel = chip.querySelector("span:last-child");
-        if (countLabel) countLabel.textContent = String(count);
-      });
-    };
-
-    const updateCategoryGroupCounts = () => {
-      blocks.forEach((block) => {
-        const count = Array.from(block.querySelectorAll("li")).filter((item) => !item.hasAttribute("hidden")).length;
-        const countLabel = block.querySelector(".category-toggle-count");
-        if (countLabel) countLabel.textContent = String(count);
-      });
-    };
-
-    const updateEvalsFilter = () => {
-      const evalsFilter = document.querySelector("[data-evals-toggle]");
-      if (!evalsFilter) return;
-      const count = cards.filter((card) => card.getAttribute("data-evals") === "true" && cardMatches(card, { evalsOnly: false })).length;
-      const countLabel = evalsFilter.querySelector("span:last-child");
-      if (countLabel) countLabel.textContent = String(count);
-    };
-
-    const updateActiveFilters = () => {
-      if (!activeFilters) return;
-      const active = [
-        ...Array.from(document.querySelectorAll(".is-active[data-filter], .is-active[data-evals-toggle], .is-active[data-secondary-filter], .is-active[data-lifecycle-filter]")),
-      ].filter((chip) => chip.getAttribute("data-filter") !== "all");
-      activeFilters.replaceChildren(
-        ...active.map((chip) => {
-          const button = document.createElement("button");
-          button.type = "button";
-          button.className = "active-filter";
-          const label = chip.querySelector("[data-filter-label]")?.textContent?.trim() || (chip.textContent || "").trim();
-          button.textContent = `${label} ×`;
-          button.setAttribute("aria-label", `${activeFilters.dataset.removeLabel || "Remove"} ${label} filter`);
-          button.addEventListener("click", () => chip.click());
-          return button;
-        })
-      );
-      activeFilters.toggleAttribute("hidden", active.length === 0);
-    };
-
-    const apply = () => {
-      let visible = 0;
-      cards.forEach((card) => {
-        const show = cardMatches(card);
-        card.closest("li")?.toggleAttribute("hidden", !show);
-        if (show) visible += 1;
-      });
-
-      document.querySelectorAll(".subgroup").forEach((sub) => {
-        const hasVisible = Array.from(sub.querySelectorAll("li")).some((li) => !li.hasAttribute("hidden"));
-        sub.toggleAttribute("hidden", !hasVisible);
-      });
-
-      blocks.forEach((block) => {
-        const hasVisible = Array.from(block.querySelectorAll("li")).some((li) => !li.hasAttribute("hidden"));
-        block.toggleAttribute("hidden", !hasVisible);
-        if (searchActive() && hasVisible) {
-          const toggle = block.querySelector(".category-toggle");
-          const content = document.getElementById(toggle?.getAttribute("aria-controls") || "");
-          toggle?.setAttribute("aria-expanded", "true");
-          content?.removeAttribute("hidden");
-        }
-      });
-
-      // 搜索态下隐藏默认辅助区，让目录结果紧邻筛选区。
-      defaultOnly.forEach((el) => {
-        const hidden = searchActive();
-        el.toggleAttribute("hidden", hidden);
-        if (hidden) {
-          el.style.setProperty("display", "none", "important");
-        } else {
-          el.style.removeProperty("display");
-        }
-      });
-
-      empty.hidden = visible > 0;
-      clearBtn?.toggleAttribute("hidden", !searchActive());
-      updateCategoryFilters();
-      updateCategoryGroupCounts();
-      updateEvalsFilter();
-      updateActiveFilters();
-      if (results) results.textContent = `${visible} ${results.dataset.label || ""}`.trim();
-    };
-
-    chips.forEach((chip) => {
-      chip.addEventListener("click", () => {
-        if (chip.hasAttribute("data-evals-toggle")) {
-          evalsOnly = !evalsOnly;
-          chip.classList.toggle("is-active", evalsOnly);
-          chip.setAttribute("aria-pressed", String(evalsOnly));
-          updateSecondaryFilters();
-          updateLifecycleFilters();
-        } else {
-          category = chip.getAttribute("data-filter") || "all";
-          categoryFilters.forEach((c) => {
-            c.classList.toggle("is-active", c === chip);
-            c.setAttribute("aria-pressed", String(c === chip));
-          });
-          updateSecondaryFilters();
-          updateLifecycleFilters();
-        }
-        apply();
-      });
-    });
-
-    secondaryChips.forEach((chip) => {
-      chip.addEventListener("click", () => {
-        const selected = chip.getAttribute("data-secondary-filter") || "";
-        secondaryCategory = secondaryCategory === selected ? "" : selected;
-        secondaryChips.forEach((item) => {
-          item.classList.toggle("is-active", item.getAttribute("data-secondary-filter") === secondaryCategory);
-          item.setAttribute("aria-pressed", String(item.getAttribute("data-secondary-filter") === secondaryCategory));
-        });
-        updateLifecycleFilters();
-        apply();
-      });
-    });
-
-    lifecycleChips.forEach((chip) => {
-      chip.addEventListener("click", () => {
-        const selected = chip.getAttribute("data-lifecycle-filter") || "";
-        lifecycleStage = lifecycleStage === selected ? "" : selected;
-        lifecycleChips.forEach((item) => {
-          item.classList.toggle("is-active", item.getAttribute("data-lifecycle-filter") === lifecycleStage);
-          item.setAttribute("aria-pressed", String(item.getAttribute("data-lifecycle-filter") === lifecycleStage));
-        });
-        updateSecondaryFilters();
-        apply();
-      });
-    });
-
-    search.addEventListener("input", () => {
-      updateSecondaryFilters();
-      updateLifecycleFilters();
-      apply();
-    });
-    categoryToggles.forEach((toggle) => {
-      toggle.addEventListener("click", () => {
-        const content = document.getElementById(toggle.getAttribute("aria-controls") || "");
-        if (!content) return;
-        const expanded = toggle.getAttribute("aria-expanded") === "true";
-        toggle.setAttribute("aria-expanded", String(!expanded));
-        content.toggleAttribute("hidden", expanded);
-      });
-    });
-    clearBtn?.addEventListener("click", () => {
-      search.value = "";
-      category = "all";
-      secondaryCategory = "";
-      lifecycleStage = "";
-      evalsOnly = false;
-      document.querySelectorAll("[data-filter]").forEach((c) => {
-        c.classList.toggle("is-active", c.getAttribute("data-filter") === "all");
-        c.setAttribute("aria-pressed", String(c.getAttribute("data-filter") === "all"));
-      });
-      const evalsChip = document.querySelector("[data-evals-toggle]");
-      evalsChip?.classList.remove("is-active");
-      evalsChip?.setAttribute("aria-pressed", "false");
-      lifecycleChips.forEach((chip) => {
-        chip.classList.remove("is-active");
-        chip.setAttribute("aria-pressed", "false");
-      });
-      categoryToggles.forEach((toggle) => {
-        toggle.setAttribute("aria-expanded", "true");
-        document.getElementById(toggle.getAttribute("aria-controls") || "")?.removeAttribute("hidden");
-      });
-      updateSecondaryFilters();
-      updateLifecycleFilters();
-      apply();
-      search?.focus();
-    });
-
-    updateSecondaryFilters();
-    updateLifecycleFilters();
-    apply();
-  })();
+<script>
+  import "@/components/qaskills/directory";
 </script>
-
 <style>
-  .qaskills-page {
-    max-width: 1180px;
-    margin: 0 auto;
-    padding: var(--sp-l) var(--sp-m);
-    display: grid;
-    gap: 1.35rem;
+  :global(.l-main:has([data-qaskills-directory])) {
+    margin-block-start: clamp(16px, 1.5vw, 24px);
   }
-  .hero {
-    padding: 2rem;
-    border-radius: var(--radius-lg);
-    background: var(--color-surface-elevated);
-    border: 1px solid rgba(148, 163, 184, 0.22);
-    box-shadow: var(--shadow-md);
+  .material-icons-sharp {
+    font-size: 20px;
   }
-  .hero h1 {
-    margin: 0;
-    font-size: 44px;
-    line-height: 1.08;
+  .search .material-icons-sharp {
+    flex: none;
   }
-  .hero-sub {
-    margin: 0.4rem 0 0;
-    font-weight: 800;
-    color: var(--color-text-secondary);
+  #list-toggle {
+    min-width: 44px;
+    justify-content: center;
   }
-  .hero-intro {
-    max-width: 72ch;
-    margin-top: 0.75rem;
-    color: var(--color-text-secondary);
-    line-height: 1.7;
-  }
-  .hero-stats {
-    margin-top: 0.7rem;
-    display: flex;
+  .toolbar {
+    scroll-margin-top: calc(var(--header-height) + 76px);
     flex-wrap: wrap;
-    gap: 0.55rem 1rem;
-    font-weight: 800;
-    font-size: 0.92rem;
-    color: var(--color-text-primary);
   }
-  .hero-actions {
-    margin-top: 1rem;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-  }
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 0.62rem 1.1rem;
-    border-radius: 999px;
-    font-weight: 800;
-    text-decoration: none;
-    border: none;
-    cursor: pointer;
-    font: inherit;
-  }
-  .btn-primary {
-    color: white;
-    background: var(--color-theme);
-    box-shadow: var(--shadow-product);
-  }
-  .btn-outline {
-    color: var(--color-text-primary);
-    border: 1px solid rgba(148, 163, 184, 0.28);
-    background: var(--color-surface-muted);
-  }
-  .discovery {
-    display: grid;
-    gap: 0.75rem;
-    padding: 0.85rem;
-    border: 1px solid rgba(148, 163, 184, 0.18);
-    border-radius: var(--radius-lg);
-    background: var(--color-surface-muted);
-    box-shadow: var(--shadow-sm);
-  }
-  .search-input {
-    width: 100%;
-    min-height: 48px;
-    border-radius: var(--radius-md);
-    border: 1px solid rgba(148, 163, 184, 0.24);
-    background: var(--color-surface-elevated);
-    padding: 0.65rem 0.95rem;
-    font: inherit;
-    color: inherit;
-  }
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-  .filter-row {
-    display: grid;
-    gap: 0.45rem;
-    padding-top: 0.15rem;
-  }
-  .filter-label {
-    margin: 0;
-    font-weight: 800;
-    font-size: 0.88rem;
-    color: var(--color-text-secondary);
-  }
-  .chips-lifecycle .chip {
-    min-height: 44px;
-    font-size: var(--text-sm);
-  }
-  @media (max-width: 720px) {
-    .chips-lifecycle {
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      padding-bottom: 0.2rem;
-      -webkit-overflow-scrolling: touch;
-    }
-    .chips-lifecycle .chip {
-      flex: 0 0 auto;
-      white-space: nowrap;
-    }
-    .chips-secondary .chip {
-      white-space: nowrap;
-    }
-  }
-  .active-filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem;
-  }
-  .active-filter {
-    appearance: none;
-    border: 1px solid color-mix(in srgb, var(--color-theme) 28%, var(--color-border));
-    border-radius: 999px;
-    padding: 0.3rem 0.65rem;
-    background: var(--color-theme-soft);
-    color: var(--color-theme);
-    font: inherit;
-    font-size: 0.82rem;
-    font-weight: 800;
-    cursor: pointer;
-  }
-  .chip {
-    appearance: none;
-    border: 1px solid rgba(148, 163, 184, 0.24);
-    background: var(--color-surface-elevated);
-    color: var(--color-text-primary);
-    border-radius: 999px;
-    padding: 0.42rem 0.82rem;
-    font-weight: 800;
-    font-size: 0.88rem;
-    cursor: pointer;
-  }
-  .chip.is-active {
-    background: var(--color-theme);
-    border-color: transparent;
-    color: white;
-  }
-  .chip.is-unavailable,
-  .chip:disabled {
-    cursor: not-allowed;
-    opacity: 0.45;
-  }
-  .section h2 {
-    margin-top: 0;
-    margin-bottom: 0.75rem;
-    font-size: 1.55rem;
-    color: var(--color-text-primary);
-  }
-  .empty-state {
-    display: grid;
-    gap: 0.75rem;
-    justify-items: start;
-    padding: 0.9rem;
-    border-radius: var(--radius-lg);
-    border: 1px dashed rgba(148, 163, 184, 0.34);
-    background: var(--color-surface-muted);
-  }
-  .empty-state[hidden] {
-    display: none;
-  }
-  .quick-grid {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.9rem;
-  }
-  .quick-card {
-    border-radius: var(--radius-lg);
-    border: 1px solid rgba(148, 163, 184, 0.2);
-    background: var(--color-surface-elevated);
-    padding: 1rem;
-    box-shadow: var(--shadow-sm);
-  }
-  .quick-card .num {
-    display: inline-grid;
-    place-items: center;
-    width: 1.6rem;
-    height: 1.6rem;
-    border-radius: 999px;
-    background: var(--color-theme-soft);
-    color: var(--color-theme);
-    font-weight: 800;
-  }
-  .quick-card h3 { margin: 0.55rem 0 0.45rem; }
-  .quick-card p { margin: 0; }
-  .category-block {
-    margin-top: 1rem;
-    border: 1px solid rgba(148, 163, 184, 0.2);
-    border-radius: var(--radius-lg);
-    background: var(--color-surface-muted);
-    padding: 1rem;
-    box-shadow: none;
-    backdrop-filter: none;
-  }
-  .category-block h3 { margin: 0; }
-  .category-toggle { display: flex; align-items: center; width: 100%; gap: 0.6rem; padding: 0; border: 0; background: transparent; color: var(--color-text-primary); font: inherit; font-size: 1.08rem; font-weight: 800; text-align: start; cursor: pointer; }
-  .category-toggle-count { margin-left: auto; color: var(--color-text-tertiary); font-size: 0.82rem; font-weight: 700; }
-  .category-toggle .material-icons-sharp { transition: transform 0.18s ease; }
-  .category-toggle[aria-expanded="false"] .material-icons-sharp { transform: rotate(-90deg); }
-  .category-toggle:focus-visible { outline: 2px solid var(--color-theme); outline-offset: 4px; border-radius: 2px; }
-  .category-content { margin-top: 0.8rem; }
-  .category-block > p { margin-top: 0; opacity: 0.85; }
-  .subgroup {
-    margin-top: 0.85rem;
-    padding-top: 0.7rem;
-    border-top: 1px dashed rgba(148, 163, 184, 0.24);
-  }
-  .subgroup:first-of-type { border-top: 0; padding-top: 0; }
-  .subgroup h4 {
-    margin: 0 0 0.55rem;
-    font-size: 1rem;
-    color: var(--color-main);
-  }
-  .cards {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    display: grid;
-    gap: 0.75rem;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .discover {
+    display: inline-block;
+    padding: 8px;
   }
   .card {
-    display: block;
-    height: 100%;
+    scroll-margin-top: calc(var(--header-height) + 76px);
+  }
+  .lifecycle-stage-title:hover {
+    text-decoration: underline;
+  }
+
+  .qaskills-page {
+    --accent: var(--color-theme);
+    --muted: var(--color-text-secondary);
+    --pale: color-mix(in srgb, var(--accent) 10%, var(--color-surface));
+    --line: 1px solid var(--color-border);
+    max-inline-size: 1280px;
+    margin: auto;
+    color: var(--color-main);
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  [hidden] {
+    display: none !important;
+  }
+  button,
+  select,
+  input {
+    font: inherit;
+    color: inherit;
+  }
+  button,
+  select,
+  summary {
+    cursor: pointer;
+  }
+  button,
+  select {
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: none;
+    border: 0;
+  }
+  a {
     text-decoration: none;
     color: inherit;
-    border-radius: var(--radius-md);
-    border: 1px solid rgba(148, 163, 184, 0.2);
-    background: var(--color-surface-elevated);
-    padding: 0.85rem;
-    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-    box-shadow: none;
-    backdrop-filter: none;
   }
-  .card:hover {
-    transform: translateY(-1px);
-    border-color: var(--color-theme);
-    box-shadow: var(--shadow-md);
+  a:hover,
+  button:hover:not(:disabled),
+  summary:hover {
+    color: var(--accent);
   }
-  .card h5 { margin: 0 0 0.4rem; font-size: 1rem; }
-  .card-intro {
+  button:disabled {
+    opacity: 0.54;
+    cursor: default;
+  }
+  button[aria-pressed="true"],
+  .shortcuts button:hover,
+  aside button:hover:not(:disabled),
+  #open-filters,
+  #expand-search,
+  #browse-tasks {
+    background: var(--pale);
+    color: var(--accent);
+  }
+  h1,
+  h2,
+  h3,
+  p,
+  ul {
     margin: 0;
-    font-size: 0.86rem;
-    line-height: 1.5;
-    opacity: 0.92;
+    padding: 0;
+  }
+  h1 {
+    font-size: clamp(23px, 2.3vw, 31px);
+    letter-spacing: -0.025em;
+    line-height: 1.4;
+  }
+  h2 {
+    font-size: 19px;
+  }
+  .row,
+  .rail,
+  aside button,
+  summary,
+  form {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .catalog-meta,
+  .sync-date {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+  }
+  .catalog-meta strong {
+    font-weight: 600;
+    color: var(--accent);
+    border-radius: 6px;
+    padding: 3px 8px;
+    background: var(--pale);
+  }
+  .sync-date {
+    gap: 5px;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .sync-date .material-icons-sharp {
+    font-size: 16px;
+    color: var(--accent);
+  }
+  .heading small,
+  #qaskills-results,
+  .meta span:first-child {
+    margin-inline-end: auto;
+  }
+  small,
+  p,
+  aside,
+  .rail,
+  select,
+  .heading a {
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .search {
+    position: sticky;
+    top: calc(var(--header-height) + 6px);
+    z-index: 4;
+    border: 1px solid color-mix(in srgb, var(--accent) 60%, var(--color-border));
+    background: var(--color-surface);
+    border-radius: 14px;
+    min-height: 56px;
+    padding: 0 16px;
+    box-shadow: 0 4px 16px #1949500a;
+    margin: 15px 0 6px;
+    color: var(--accent);
+  }
+  .search:focus-within {
+    box-shadow: 0 0 0 3px var(--pale);
+    border-color: var(--accent);
+  }
+  input {
+    flex: 1;
+    min-width: 0;
+    outline: none;
+    border: none;
+    background: none;
+    font-size: 16px;
+    color: var(--color-main);
+    scroll-margin-top: var(--sticky-offset);
+  }
+  input::placeholder {
+    color: var(--muted);
+  }
+  kbd,
+  select {
+    border: var(--line);
+    border-radius: 7px;
+    padding: 5px 9px;
+    background: var(--color-surface);
+  }
+  .search:has(button:not([hidden])) kbd {
+    display: none;
+  }
+  .rail {
+    overflow: auto;
+    white-space: nowrap;
+    gap: 6px;
+    scrollbar-width: none;
+  }
+  .tabs {
+    border-bottom: var(--line);
+    margin: 8px 0 18px;
+    gap: 18px;
+  }
+  .tabs button {
+    font-size: 15px;
+    padding: 10px 3px;
+    border-radius: 0;
+    border-bottom: 3px solid transparent;
+  }
+  .tabs button[aria-pressed="true"] {
+    background: none;
+    border-color: var(--accent);
+    font-weight: 650;
+  }
+  .directory-layout {
+    display: grid;
+    grid-template-columns: 206px minmax(0, 1fr);
+    gap: 32px;
+  }
+  aside button,
+  summary,
+  form {
+    justify-content: space-between;
+    width: 100%;
+    text-align: start;
+    min-height: 44px;
+  }
+  aside button {
+    padding: 6px 9px;
+  }
+  .filter-group-label {
+    font-weight: 650;
+    color: var(--color-main);
+    margin: 14px 8px 6px;
+  }
+  .filter-group:first-child .filter-group-label {
+    margin-top: 4px;
+  }
+  .more-filter-details {
+    border-top: var(--line);
+    margin-top: 12px;
+  }
+  summary {
+    padding: 6px 8px;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  details[open] > summary .material-icons-sharp {
+    transform: rotate(180deg);
+  }
+  #open-filters {
+    display: none;
+  }
+  #list-toggle {
+    display: flex;
+    align-items: center;
+    color: var(--accent);
+  }
+  #qaskills-active-filters :global(button) {
+    min-height: 44px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    color: var(--accent);
+    background: var(--pale);
+    margin-top: 8px;
+  }
+  .page-size {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  #skill-pagination,
+  #page-numbers {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+  }
+  #skill-pagination {
+    margin-block: 24px;
+    border-top: var(--line);
+    padding-top: 18px;
+  }
+  #skill-pagination :global(button) {
+    background: var(--color-surface);
+    color: var(--accent);
+    border: var(--line);
+    border-radius: 9px;
+    min-width: 44px;
+    min-height: 44px;
+    cursor: pointer;
+    font: inherit;
+  }
+  #skill-pagination :global(button:hover:not(:disabled)) {
+    border-color: var(--accent);
+  }
+  #skill-pagination :global(button[aria-current="page"]) {
+    color: var(--color-base);
+    background: var(--accent);
+  }
+  #skill-pagination button:disabled {
+    cursor: default;
+  }
+  #page-indicator {
+    display: none;
+  }
+  @media (max-width: 900px) {
+    #page-numbers {
+      display: none;
+    }
+    #page-indicator {
+      display: inline;
+      font-variant-numeric: tabular-nums;
+    }
+    #skill-pagination {
+      justify-content: space-between;
+      font-size: 14px;
+    }
+  }
+  @media (max-width: 640px) {
+    .heading {
+      flex-wrap: wrap;
+    }
+    .heading h1 {
+      margin-inline-end: auto;
+    }
+    .heading .catalog-meta {
+      order: 1;
+      flex-basis: 100%;
+    }
+    .row.toolbar {
+      display: grid;
+      grid-template-columns: 1fr auto 44px;
+      gap: 4px 8px;
+    }
+    #qaskills-results {
+      grid-column: 1;
+    }
+    .page-size {
+      grid-column: 2 / -1;
+      justify-self: end;
+      font-size: 13px;
+    }
+    #open-filters {
+      justify-self: start;
+    }
+    #list-toggle {
+      justify-self: end;
+    }
+    #sort {
+      grid-column: 2;
+    }
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 12px;
+    list-style: none;
+  }
+  .cards li {
+    position: relative;
+    border: var(--line);
+    border-radius: 16px;
+    display: flex;
+    background: var(--color-surface);
+    scroll-margin-top: calc(var(--header-height) + 72px);
+  }
+  .cards li:hover,
+  .cards li:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 6px 18px #174a500b;
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    width: 100%;
+    padding: 18px;
+    overflow-wrap: anywhere;
+    border-radius: inherit;
+  }
+  .identity {
+    padding-inline-end: 28px;
+  }
+  img {
+    border-radius: 12px;
+    background: var(--pale);
+    width: 46px;
+    height: 46px;
+    flex: none;
+  }
+  h3 {
+    font-size: 17px;
+    line-height: 1.35;
+  }
+  .card small {
+    display: block;
+    font-size: 12px;
+  }
+  .star {
+    position: absolute;
+    right: 6px;
+    top: 14px;
+    font-size: 23px;
+    width: 44px;
+    height: 44px;
+    color: var(--accent);
+    padding: 0;
+  }
+  .star[aria-pressed="true"] {
+    background: none;
+  }
+  .card p {
+    margin: 15px 0 18px;
+    flex: 1;
     display: -webkit-box;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
-  .lifecycle-intro {
-    margin: 0 0 0.85rem;
-    opacity: 0.88;
+  .meta {
+    border-top: var(--line);
+    padding-top: 12px;
+    color: var(--accent);
+    font-size: 13px;
   }
-  .lifecycle-track {
-    display: flex;
-    align-items: stretch;
-    gap: 0.35rem;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: 0.25rem;
+  .meta span:first-child {
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--pale);
+    font-size: 12px;
+  }
+  .cards.list {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .list .card {
+    display: grid;
+    grid-template-columns: 36% 1fr auto;
+    gap: 18px;
+    align-items: center;
+    padding: 12px 52px 12px 16px;
+  }
+  .list .identity {
+    padding: 0;
+  }
+  .list p {
+    margin: 0;
+    -webkit-line-clamp: 2;
+  }
+  .list .meta {
+    border: 0;
+    padding: 0;
+  }
+  .list .meta span + span {
+    display: none;
+  }
+  #task-guide,
+  .lifecycle-path,
+  #qaskills-empty,
+  .usage-note {
+    padding: 20px;
+    background: var(--pale);
+    border-radius: 16px;
+    margin: 16px 0;
+    scroll-margin-top: calc(var(--header-height) + 72px);
+  }
+  #task-guide button,
+  #expand-search,
+  #browse-tasks {
+    background: var(--color-surface);
+    margin: 10px 8px 0 0;
+  }
+  #task-guide button[aria-pressed="true"],
+  #show-results {
+    background: var(--accent);
+    color: var(--color-base);
+  }
+  #task-guide p,
+  .usage-note ol {
+    margin-block: 12px;
+  }
+  #task-guide a,
+  #qaskills-empty a,
+  .lifecycle-skill {
+    color: var(--accent);
+  }
+  .lifecycle-track,
+  .usage-note ol {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    padding: 0;
+    list-style: none;
   }
   .lifecycle-cell {
-    display: flex;
-    align-items: stretch;
-    gap: 0.35rem;
-    flex: 1 1 0;
-    min-width: 9.5rem;
-  }
-  .lifecycle-stage {
-    flex: 1;
-    border-radius: var(--radius-lg);
-    border: 1px solid rgba(148, 163, 184, 0.2);
-    background: var(--color-surface-elevated);
-    padding: 0.75rem;
-    box-shadow: var(--shadow-sm);
+    background: var(--color-surface);
+    border-radius: 12px;
+    padding: 8px;
+    margin-top: 12px;
   }
   .lifecycle-stage-title {
-    margin: 0 0 0.55rem;
-    font-weight: 800;
-    font-size: 0.92rem;
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    line-height: 1.35;
+    font-weight: 650;
+    text-align: start;
   }
-  .lifecycle-stage-num {
-    display: inline-grid;
-    place-items: center;
-    width: 1.35rem;
-    height: 1.35rem;
-    border-radius: 999px;
-    flex-shrink: 0;
-    background: var(--color-theme-soft);
-    color: var(--color-theme);
-    font-size: 0.75rem;
+  .lifecycle-stage-num,
+  .usage-note li > span {
+    margin-inline-end: 10px;
   }
   .lifecycle-skills {
     list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 0.4rem;
+    padding: 0 10px;
+    font-size: 14px;
   }
   .lifecycle-skill {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.35rem;
-    text-decoration: none;
-    color: inherit;
-    border-radius: var(--radius-md);
-    border: 1px solid color-mix(in srgb, var(--color-theme) 14%, var(--color-border));
-    background: color-mix(in srgb, var(--color-theme) 7%, var(--color-surface));
-    padding: 0.4rem 0.55rem;
-    font-size: 0.86rem;
-    font-weight: 650;
-    line-height: 1.35;
+    display: block;
+    padding-block: 4px;
   }
   .lifecycle-skill:hover {
-    border-color: var(--color-theme);
-  }
-  .lifecycle-skill:focus-visible {
-    outline: 2px solid var(--color-theme);
-    outline-offset: 2px;
-  }
-  .lifecycle-skill--plus {
-    background: transparent;
-    border-style: dashed;
-    opacity: 0.92;
-    font-weight: 600;
-  }
-  .lifecycle-plus-tag {
-    flex-shrink: 0;
-    font-size: 0.75rem;
-    font-weight: 800;
-    padding: 0.1rem 0.35rem;
-    border-radius: 999px;
-    border: 1px dashed rgba(148, 163, 184, 0.34);
-    color: var(--color-theme);
-  }
-  .lifecycle-arrow {
-    align-self: center;
-    flex-shrink: 0;
-    color: color-mix(in srgb, var(--color-main) 45%, transparent);
-    font-weight: 700;
-    padding: 0 0.1rem;
-  }
-  @media (max-width: 920px) {
-    .quick-grid, .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .lifecycle-track {
-      flex-direction: column;
-      overflow-x: visible;
-    }
-    .lifecycle-cell {
-      min-width: 0;
-      flex-direction: column;
-    }
-    .lifecycle-arrow {
-      transform: rotate(90deg);
-      align-self: center;
-      padding: 0.15rem 0;
-    }
-  }
-  @media (max-width: 640px) {
-    .qaskills-page { padding: var(--sp-m); }
-    .hero { padding: 1.25rem; }
-    .hero h1 { font-size: 34px; }
-    .section h2 { font-size: 1.35rem; }
-    .quick-grid, .cards { grid-template-columns: 1fr; }
-    .chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 0.25rem; -webkit-overflow-scrolling: touch; }
-  }
-  /* Editorial surfaces: existing catalogue data and links stay untouched. */
-  .qaskills-page { max-inline-size: var(--layout-max); margin-inline: auto; }
-  .hero, .section, .card, .quick-card, .lifecycle-cell { background: var(--color-surface) !important; border-color: var(--color-border) !important; box-shadow: none !important; backdrop-filter: none !important; }
-  .hero::before, .hero::after { display: none; }
-  .hero h1, .section h2 { color: var(--color-main); }
-  .hero .cta, .quick-card:hover, .card:hover { border-color: var(--color-theme) !important; }
-
-  /* Directory demo: an editorial catalogue with search-first discovery. */
-  .qaskills-page {
-    max-width: var(--layout-max);
-    grid-template-columns: minmax(0, 1fr);
-    margin: 0 auto;
-    padding: clamp(2rem, 4vw, 4.5rem) clamp(1rem, 3vw, 2.5rem) 5rem;
-    gap: 1.25rem;
-  }
-  .eyebrow {
-    display: inline-block;
-    color: var(--color-theme);
-    font-size: 0.7rem;
-    font-weight: 900;
-    letter-spacing: 0.14em;
-    line-height: 1.2;
-    text-transform: uppercase;
-  }
-  .directory-hero {
-    padding: clamp(1.25rem, 3vw, 2.4rem) 0 1.35rem;
-    border-block-end: 1px solid var(--color-border);
-    background: transparent;
-  }
-  .directory-hero-topline,
-  .directory-hero-main,
-  .hero-metrics,
-  .toolbar-main,
-  .results-heading,
-  .lifecycle-heading {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-  .hero-sync {
-    color: var(--color-text-secondary);
-    font-size: 0.78rem;
-    font-weight: 700;
-  }
-  .directory-hero-main {
-    align-items: end;
-    margin-top: 1.15rem;
-  }
-  .directory-hero h1 {
-    margin: 0;
-    max-width: 14ch;
-    color: var(--color-main);
-    font-size: clamp(2.25rem, 6vw, 4.75rem);
-    letter-spacing: -0.03em;
-    line-height: 1.12;
-  }
-  .hero-sub {
-    margin: 0.8rem 0 0;
-    color: var(--color-text-secondary);
-    font-size: 1rem;
-    font-weight: 800;
-  }
-  .hero-intro {
-    max-width: 60ch;
-    margin: 0.55rem 0 0;
-    color: var(--color-text-secondary);
-    line-height: 1.65;
-  }
-  .source-link,
-  .featured-link,
-  .shortcut-list a {
-    color: var(--color-theme);
-    text-decoration: none;
-  }
-  .source-link {
-    display: inline-flex;
-    flex: 0 0 auto;
-    align-items: center;
-    min-height: 44px;
-    gap: 0.45rem;
-    padding-block: 0.45rem;
-    border-block-end: 1px solid color-mix(in srgb, var(--color-theme) 45%, transparent);
-    font-size: 0.95rem;
-    font-weight: 700;
-  }
-  .source-link:hover,
-  .featured-link:hover,
-  .shortcut-list a:hover { border-color: var(--color-theme); color: var(--color-theme-focus); }
-  .hero-metrics {
-    justify-content: flex-start;
-    margin-top: 1.4rem;
-    padding-top: 0.8rem;
-    border-top: 1px solid var(--color-border);
-    color: var(--color-text-tertiary);
-    font-size: 0.78rem;
-  }
-  .hero-metrics span { display: inline-flex; align-items: baseline; gap: 0.32rem; }
-  .hero-metrics strong { color: var(--color-main); font-size: 1.05rem; }
-
-  .directory-toolbar {
-    position: sticky;
-    top: 0.75rem;
-    z-index: 5;
-    padding: 0.8rem;
-    border: 1px solid var(--color-border) !important;
-    border-radius: var(--radius-md);
-    background: color-mix(in srgb, var(--color-surface) 94%, transparent) !important;
-    box-shadow: none !important;
-    backdrop-filter: none;
-  }
-  .toolbar-main { align-items: center; }
-  .search-control {
-    position: relative;
-    display: flex;
-    flex: 1;
-    align-items: center;
-    min-width: 0;
-  }
-  .search-control-icon {
-    position: absolute;
-    inset-inline-start: 0.95rem;
-    z-index: 1;
-    color: var(--color-theme);
-    font-size: 1.2rem;
-    pointer-events: none;
-  }
-  .search-input {
-    min-height: 50px;
-    padding-inline: 2.8rem 1.05rem;
-    border-color: var(--color-border-strong);
-    background: var(--color-surface-elevated);
-    font-size: 1rem;
-  }
-  .search-control:has(.toolbar-clear:not([hidden])) .search-input {
-    padding-inline-end: 5.75rem;
-  }
-  .toolbar-clear {
-    position: absolute;
-    inset-inline-end: 0.45rem;
-    min-height: 34px;
-    padding: 0.35rem 0.7rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    background: var(--color-surface-muted);
-    color: var(--color-text-secondary);
-    cursor: pointer;
-    font-size: 0.76rem;
-    font-weight: 800;
-  }
-  .toolbar-clear:hover { border-color: var(--color-theme); color: var(--color-theme); }
-  .results-count {
-    flex: 0 0 auto;
-    margin: 0;
-    color: var(--color-text-secondary);
-    font-size: 0.82rem;
-    font-weight: 800;
-    white-space: nowrap;
-  }
-  .task-shortcuts {
-    display: grid;
-    gap: 0.5rem;
-    margin-top: 0.8rem;
-    padding-top: 0.75rem;
-    border-top: 1px solid var(--color-border);
-  }
-  .toolbar-label,
-  .filter-group-label,
-  .filter-footnote {
-    color: var(--color-text-secondary);
-    font-size: 0.875rem;
-    font-weight: 700;
-    letter-spacing: 0;
-    line-height: 1.4;
-  }
-  .toolbar-label { display: block; }
-  .shortcut-list {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.5rem;
-  }
-  .shortcut-list a {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    align-items: center;
-    gap: 0.55rem;
-    min-width: 0;
-    padding: 0.55rem 0.65rem;
-    border: 1px solid transparent;
-    border-radius: var(--radius-sm);
-    background: var(--color-surface-muted);
-  }
-  .shortcut-list a:hover { border-color: var(--color-border-strong); background: var(--color-theme-soft); }
-  .shortcut-number,
-  .featured-number,
-  .category-index {
-    color: var(--color-text-secondary);
-    font-size: 0.7rem;
-    font-weight: 900;
-    letter-spacing: 0.04em;
-  }
-  .shortcut-list strong,
-  .shortcut-list small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .shortcut-list strong { color: var(--color-main); font-size: 0.82rem; }
-  .shortcut-list small { margin-top: 0.12rem; color: var(--color-text-secondary); font-size: 0.7rem; }
-
-  .featured-strip {
-    display: grid;
-    grid-template-columns: minmax(165px, 0.65fr) minmax(0, 2fr);
-    gap: 1rem;
-    margin-top: 0.8rem;
-    padding-top: 0.8rem;
-    border-top: 1px solid var(--color-border);
-  }
-  .featured-copy h2,
-  .results-heading h2,
-  .filter-sidebar h2,
-  .usage-note h2,
-  .lifecycle-heading h2 {
-    margin: 0.25rem 0 0;
-    color: var(--color-main);
-    font-size: 1.15rem;
-    letter-spacing: -0.02em;
-  }
-  .featured-copy p,
-  .results-heading p,
-  .lifecycle-heading p {
-    margin: 0.35rem 0 0;
-    color: var(--color-text-secondary);
-    font-size: 0.8rem;
-    line-height: 1.5;
-  }
-  .featured-list {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.45rem;
-  }
-  .featured-link {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: start;
-    gap: 0.65rem;
-    min-width: 0;
-    padding: 0.85rem 0.9rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    background: var(--color-surface-elevated);
-  }
-  .featured-link:hover,
-  .featured-link-primary { border-color: color-mix(in srgb, var(--color-theme) 55%, var(--color-border)); }
-  .featured-link-primary { background: var(--color-theme-soft); }
-  .featured-link-copy { min-width: 0; }
-  .featured-link strong,
-  .featured-link small { display: -webkit-box; overflow: hidden; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-  .featured-link strong { color: var(--color-main); font-size: 1rem; line-height: 1.35; }
-  .featured-link small { margin-top: 0.28rem; color: var(--color-text-secondary); font-size: 0.8125rem; line-height: 1.45; }
-  .featured-arrow { color: var(--color-text-secondary); font-size: 0.8rem; }
-
-  .featured-list.featured-list-editorial {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 1.75rem;
-  }
-  .featured-link.featured-link-editorial {
-    align-items: center;
-    min-height: 92px;
-    padding: 0.95rem 0.2rem;
-    border: 0;
-    border-bottom: 1px solid var(--color-border);
-    border-radius: 0;
-    background: transparent;
-    transition: transform 0.18s cubic-bezier(.22,1,.36,1), border-color 0.18s ease, background-color 0.18s ease;
-  }
-  .featured-link.featured-link-editorial:hover {
-    border-bottom-color: var(--color-theme);
-    background: var(--color-surface-muted);
-    transform: translateY(-2px);
-  }
-  .featured-link.featured-link-editorial:active { transform: translateY(0); }
-  .featured-link.featured-link-editorial:focus-visible {
-    outline: 3px solid var(--color-theme-focus);
-    outline-offset: 3px;
     text-decoration: underline;
-    text-underline-offset: 0.2em;
   }
-  .featured-link-editorial .featured-arrow {
-    grid-column: 2;
-    grid-row: 1;
-    align-self: center;
-    color: var(--color-text-secondary);
-  }
-
-  .directory-section { padding-top: 0.5rem; }
-  .directory-layout {
-    display: grid;
-    grid-template-columns: minmax(190px, 220px) minmax(0, 1fr);
-    align-items: start;
-    gap: clamp(1.25rem, 3vw, 2.5rem);
-  }
-  .filter-sidebar {
-    position: sticky;
-    top: 6.4rem;
-    min-width: 0;
-    padding-block-start: 0.1rem;
-    padding-inline: 0.75rem 0.5rem;
-  }
-  .filter-sidebar-heading { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding-bottom: 0.65rem; border-bottom: 1px solid var(--color-border); }
-  .filter-sidebar h2 { margin: 0.2rem 0 0; font-size: 1rem; }
-  .filter-sidebar-count { color: var(--color-text-secondary); font-size: 1.1rem; font-weight: 900; }
-  .filter-group { margin-top: 0.8rem; }
-  .filter-group-label { margin: 0 0 0.35rem; }
-  .filter-options { display: grid; gap: 0.12rem; }
-  .filter-option {
+  .usage-note li {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.6rem;
+  }
+  dialog {
+    position: fixed;
+    inset: auto 0 0;
+    margin: auto;
+    padding: 0;
     width: 100%;
-    min-height: 32px;
-    padding: 0.25rem 0.45rem;
-    border: 1px solid transparent;
-    border-radius: 8px;
-    background: transparent;
-    color: var(--color-text-secondary);
-    cursor: pointer;
-    font-size: 0.9rem;
-    font-weight: 700;
-    text-align: start;
-  }
-  .filter-option span:last-child { color: var(--color-text-tertiary); font-size: 0.8125rem; }
-  .filter-option:hover { border-color: var(--color-border); background: var(--color-surface-muted); color: var(--color-main); }
-  .filter-option.is-active { border-color: color-mix(in srgb, var(--color-theme) 25%, transparent); background: var(--color-theme-soft); color: var(--color-theme); }
-  .filter-option.is-active span:last-child { color: var(--color-theme); }
-  .more-filter-details { margin-top: 0.75rem; border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); }
-  .more-filter-details summary { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.55rem 0; color: var(--color-main); cursor: pointer; font-size: 0.76rem; font-weight: 900; list-style: none; }
-  .more-filter-details summary::-webkit-details-marker { display: none; }
-  .more-filter-details[open] summary .material-icons-sharp { transform: rotate(180deg); }
-  .more-filter-content { padding-bottom: 0.9rem; }
-  .secondary-filter-label { margin-top: 0.9rem; }
-  .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-  .chip {
-    appearance: none;
-    min-height: 34px;
-    padding: 0.35rem 0.6rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    background: var(--color-surface-elevated);
-    color: var(--color-text-secondary);
-    cursor: pointer;
-    font-size: 0.74rem;
-    font-weight: 800;
-    line-height: 1.25;
-    text-align: start;
-  }
-  .chip:hover { border-color: var(--color-theme); color: var(--color-theme); }
-  .chip.is-active { border-color: var(--color-theme); background: var(--color-theme); color: white; }
-  .chip.is-unavailable,
-  .chip:disabled { cursor: not-allowed; opacity: 0.45; }
-  .chips-secondary { display: grid; gap: 0.7rem; margin-top: 0.75rem; }
-  .secondary-filter-group { display: grid; gap: 0.35rem; }
-  .secondary-filter-group[hidden] { display: none; }
-  .secondary-filter-group-title { margin: 0; color: var(--color-text-tertiary); font-size: 0.66rem; font-weight: 900; letter-spacing: 0.04em; }
-  .secondary-filter-group .chips { margin-top: 0; }
-  .chip [data-filter-count] { margin-inline-start: 0.3rem; opacity: 0.7; font-size: 0.8em; }
-  .active-filters { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.75rem; }
-  .active-filter { padding: 0.3rem 0.5rem; border: 1px solid color-mix(in srgb, var(--color-theme) 30%, transparent); border-radius: var(--radius-sm); background: var(--color-theme-soft); color: var(--color-theme); cursor: pointer; font-size: 0.7rem; font-weight: 800; }
-  .filter-footnote { margin: 0.75rem 0 0; padding-top: 0.65rem; border-top: 1px solid var(--color-border); color: var(--color-text-secondary); font-size: 0.8125rem; font-weight: 700; line-height: 1.5; }
-
-  .results-column { min-width: 0; }
-  .results-heading { align-items: end; margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--color-border); }
-  .results-heading p { max-width: 42ch; margin-bottom: 0.1rem; text-align: end; }
-  .empty-state { padding: 1.2rem; border: 1px dashed var(--color-border); border-radius: var(--radius-md); background: var(--color-surface-muted); color: var(--color-text-secondary); }
-  .empty-state[hidden] { display: none; }
-  .category-list { display: grid; gap: 1.55rem; }
-  .category-block { margin: 0; padding: 0; border: 0 !important; border-top: 1px solid var(--color-border) !important; border-radius: 0; background: transparent !important; }
-  .category-block:first-child { border-top: 0 !important; }
-  .category-block > h3 { margin: 0; }
-  .category-toggle { display: flex; align-items: center; width: 100%; gap: 0.55rem; padding: 0.7rem 0 0.55rem; border: 0; background: transparent; color: var(--color-main); cursor: pointer; font: inherit; font-size: 1.02rem; font-weight: 900; text-align: start; }
-  .category-index { flex: 0 0 auto; min-width: 1.8rem; }
-  .category-toggle-count { margin-inline-start: auto; color: var(--color-text-tertiary); font-size: 0.72rem; font-weight: 800; }
-  .category-toggle .material-icons-sharp { color: var(--color-text-tertiary); transition: transform 0.16s ease; }
-  .category-toggle[aria-expanded="false"] .material-icons-sharp { transform: rotate(-90deg); }
-  .category-toggle:focus-visible { outline: 2px solid var(--color-theme); outline-offset: 3px; border-radius: var(--radius-sm); }
-  .category-content { margin-top: 0.1rem; }
-  .category-block[hidden] { display: none; }
-  .subgroup { margin-top: 1.05rem; padding-top: 0.75rem; border-top: 1px dashed var(--color-border); }
-  .subgroup:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
-  .subgroup h4 { margin: 0 0 0.65rem; color: var(--color-text-secondary); font-size: 0.95rem; font-weight: 700; letter-spacing: 0; }
-  .cards { --skill-card-height: 148px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: var(--skill-card-height); gap: 0.65rem; margin: 0; padding: 0; list-style: none; }
-  .cards > li { min-height: 0; }
-  .cards > li[hidden] { display: none; }
-  .skill-card { display: flex; flex-direction: column; height: 100%; min-width: 0; min-height: 0; padding: 0.72rem; border: 1px solid var(--color-border) !important; border-radius: var(--radius-md); background: var(--color-surface) !important; box-shadow: none !important; color: inherit; overflow: hidden; text-decoration: none; transition: border-color 0.16s ease, background-color 0.16s ease; }
-  .skill-card:hover { transform: none; border-color: color-mix(in srgb, var(--color-theme) 48%, var(--color-border)) !important; background: var(--color-theme-soft) !important; box-shadow: none !important; }
-  .skill-card-type { display: block; margin-bottom: 0.34rem; color: var(--color-text-secondary); font-size: 0.8125rem; font-weight: 700; letter-spacing: 0; text-transform: none; }
-  .skill-card h5 { display: -webkit-box; min-height: 2.7rem; margin: 0; color: var(--color-main); font-size: 1.05rem; line-height: 1.3; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-  .card-intro { display: -webkit-box; min-height: 2.6rem; overflow: hidden; margin: 0.35rem 0 0; color: var(--color-text-secondary); font-size: 0.875rem; line-height: 1.5; opacity: 1; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-  .usage-note,
-  .lifecycle-path {
-    padding-block-start: 1.35rem;
-    padding-inline: 0.75rem;
-    border-top: 1px solid var(--color-border);
-  }
-  .usage-note { display: grid; grid-template-columns: minmax(150px, 0.55fr) minmax(0, 2fr); gap: 1rem; }
-  .usage-note ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.55rem; margin: 0; padding: 0; list-style: none; }
-  .usage-note li { display: grid; grid-template-columns: auto 1fr; gap: 0.5rem; padding: 0.55rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface); }
-  .usage-note li > span { display: grid; place-items: center; width: 1.3rem; height: 1.3rem; border-radius: 50%; background: var(--color-surface-muted); color: var(--color-text-secondary); font-size: 0.7rem; font-weight: 900; }
-  .usage-note li strong { display: block; color: var(--color-main); font-size: 0.9rem; }
-  .usage-note li p { margin: 0.2rem 0 0; color: var(--color-text-secondary); font-size: 0.8125rem; line-height: 1.45; }
-  .lifecycle-heading { display: grid; justify-content: start; align-items: start; gap: 0.35rem; margin-bottom: 0.9rem; }
-  .lifecycle-heading p { max-width: 46ch; margin: 0.35rem 0 0; color: var(--color-text-secondary); font-size: 0.875rem; text-align: start; }
-  .lifecycle-track { display: flex; align-items: flex-start; gap: 0.4rem; overflow-x: auto; padding-bottom: 0.3rem; -webkit-overflow-scrolling: touch; }
-  .lifecycle-cell { display: flex; flex: 1 1 0; min-width: 9.5rem; align-items: stretch; gap: 0.4rem; }
-  .lifecycle-stage { flex: 1; min-width: 0; padding: 0.65rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface); }
-  .lifecycle-stage-title { display: flex; align-items: center; gap: 0.4rem; margin: 0 0 0.55rem; color: var(--color-main); font-size: 0.9rem; font-weight: 700; line-height: 1.35; }
-  .lifecycle-stage-num { display: inline-grid; flex: 0 0 auto; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--color-surface-muted); color: var(--color-text-secondary); font-size: 0.68rem; }
-  .lifecycle-skills { display: grid; gap: 0.28rem; margin: 0; padding: 0; list-style: none; }
-  .lifecycle-skill { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; min-height: 44px; padding: 0.4rem 0.55rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface); color: var(--color-main); font-size: 0.8125rem; font-weight: 700; line-height: 1.35; text-decoration: none; }
-  .lifecycle-skill:hover { border-color: var(--color-theme); color: var(--color-theme); }
-  .lifecycle-skill--plus { border-style: dashed; background: transparent; }
-  .lifecycle-plus-tag { flex: 0 0 auto; color: var(--color-text-secondary); font-size: 0.75rem; font-weight: 700; }
-  .lifecycle-arrow { align-self: flex-start; flex: 0 0 auto; padding-top: 1.15rem; color: var(--color-text-tertiary); font-weight: 800; }
-  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-
-  @media (max-width: 980px) {
-    .directory-layout { grid-template-columns: 180px minmax(0, 1fr); gap: 1.2rem; }
-    .featured-strip { grid-template-columns: 1fr; }
-    .featured-copy { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.45rem 0.7rem; }
-    .featured-copy h2 { margin-top: 0; }
-    .featured-copy p { flex-basis: 100%; margin-top: 0; }
-  }
-  @media (max-width: 760px) {
-    .directory-toolbar { position: static; }
-    .toolbar-main { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; gap: 0.55rem; }
-    .search-control { width: 100%; }
-    .results-count { justify-self: start; }
-    .directory-layout { grid-template-columns: 1fr; }
-    .filter-sidebar { position: static; padding-bottom: 0.75rem; border-bottom: 1px solid var(--color-border); }
-    .filter-sidebar-heading { padding-bottom: 0.6rem; }
-    .filter-options { display: flex; gap: 0.35rem; overflow-x: auto; padding-bottom: 0.2rem; }
-    .filter-option { flex: 0 0 auto; width: auto; min-height: 35px; white-space: nowrap; }
-    .more-filter-details { margin-top: 0.75rem; }
-    .results-heading { display: grid; gap: 0.35rem; }
-    .results-heading p,
-    .lifecycle-heading p { max-width: none; text-align: start; }
-    .usage-note { grid-template-columns: 1fr; }
-    .lifecycle-heading { display: grid; gap: 0.35rem; }
-  }
-  @media (max-width: 640px) {
-    .qaskills-page { padding: 1.5rem 1rem 3.5rem; }
-    .directory-hero-main { display: grid; gap: 0.9rem; }
-    .directory-hero h1 { max-width: 12ch; font-size: clamp(2.3rem, 13vw, 3.8rem); }
-    .hero-metrics { flex-wrap: wrap; gap: 0.45rem 0.8rem; }
-    .shortcut-list { display: flex; overflow-x: auto; gap: 0.45rem; margin-inline: -0.1rem; padding-bottom: 0.2rem; }
-    .shortcut-list a { flex: 0 0 12rem; }
-    .featured-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .featured-list.featured-list-editorial { grid-template-columns: 1fr; gap: 0; }
-    .featured-link.featured-link-editorial { min-height: 76px; padding-block: 0.7rem; }
-    .cards { grid-template-columns: 1fr; }
-    .usage-note ol { grid-template-columns: 1fr; }
-    .lifecycle-track { margin-inline: 0; }
-  }
-  @media (max-width: 420px) {
-    .featured-list { grid-template-columns: 1fr; }
-  }
-  .qaskills-page [hidden],
-  .qaskills-page [data-qaskills-default-only][hidden] { display: none !important; }
-  .directory-toolbar { position: relative; top: auto; z-index: auto; backdrop-filter: none; }
-
-  /* Final refinement: one clear search path, one consistent control system. */
-  :global(.l-main:has(.qaskills-page)) { margin-block-start: 0; }
-  .qaskills-page { padding-top: clamp(1rem, 2vw, 1.75rem); padding-inline: 0; }
-  .qaskills-page > * { min-width: 0; }
-  .directory-hero { padding-top: clamp(0.65rem, 1.25vw, 1.1rem); }
-  .directory-hero-topline .eyebrow { letter-spacing: 0.12em; }
-  .hero-intro { max-width: 58ch; }
-  .hero-metrics {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0;
-  }
-  .hero-metrics span {
-    min-width: 0;
-    padding-inline: 0.85rem;
-    border-inline-start: 1px solid var(--color-border);
-  }
-  .hero-metrics span:first-child { padding-inline-start: 0; border-inline-start: 0; }
-  .hero-metrics strong,
-  .filter-sidebar-count,
-  .filter-option span:last-child,
-  .chip [data-filter-count],
-  .category-toggle-count { font-variant-numeric: tabular-nums; }
-
-  .featured-strip { align-items: start; }
-  .featured-copy h2 { margin-top: 0; }
-  .featured-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .featured-link { min-height: 76px; }
-
-  .task-discovery {
-    display: grid;
-    gap: 1rem;
-    padding: 1.25rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
+    max-width: none;
+    max-height: 85dvh;
     background: var(--color-surface);
-  }
-  .task-discovery-heading {
-    display: flex;
-    align-items: end;
-    justify-content: space-between;
-    gap: 1.25rem;
-  }
-  .task-discovery-heading .eyebrow { margin: 0 0 0.45rem; }
-  .task-discovery-heading h2 { margin: 0; font-size: 1.35rem; }
-  .task-discovery-heading > p {
-    max-width: 46ch;
-    margin: 0;
-    color: var(--color-text-secondary);
-    font-size: 0.9375rem;
-    line-height: 1.55;
-  }
-  .task-choice-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
-  .task-choice {
-    display: grid;
-    align-content: start;
-    gap: 0.35rem;
-    min-width: 0;
-    min-height: 84px;
-    padding: 0.8rem 0.9rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    background: var(--color-surface-muted);
     color: var(--color-main);
-    cursor: pointer;
-    text-align: start;
-    transition: transform 0.18s cubic-bezier(.22,1,.36,1), border-color 0.16s ease, background-color 0.16s ease;
+    border: var(--line);
+    border-radius: 18px 18px 0 0;
+    overscroll-behavior: contain;
   }
-  .task-choice:hover { border-color: var(--color-theme); transform: translateY(-2px); }
-  .task-choice:active { transform: translateY(0); }
-  .task-choice.is-active,
-  .task-choice[aria-pressed="true"] {
-    border-color: color-mix(in srgb, var(--color-theme) 62%, var(--color-border));
-    background: var(--color-theme-soft);
+  dialog::backdrop {
+    background: #08191f66;
   }
-  .task-choice:focus-visible { outline: 2px solid var(--color-theme-focus); outline-offset: 3px; }
-  .task-choice strong { font-size: 0.98rem; line-height: 1.35; }
-  .task-choice span { color: var(--color-text-secondary); font-size: 0.8125rem; line-height: 1.45; }
-  .task-discovery-result { overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface-elevated); }
-  .task-result-grid { display: grid; grid-template-columns: 1fr 1fr 1.15fr; }
-  .task-result-cell { min-width: 0; padding: 1rem; border-inline-end: 1px solid var(--color-border); }
-  .task-result-cell:last-child { border-inline-end: 0; }
-  .task-result-label { margin: 0 0 0.65rem; color: var(--color-text-secondary); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.04em; }
-  .task-result-cell h3 { margin: 0; font-size: 1rem; line-height: 1.4; }
-  .task-result-cell h3 a { color: var(--color-theme); text-decoration-thickness: 1px; text-underline-offset: 3px; }
-  .task-result-cell > p:not(.task-result-label) { margin: 0.4rem 0 0; color: var(--color-text-secondary); font-size: 0.875rem; line-height: 1.5; }
-  .task-result-cell .task-output-summary { color: var(--color-main) !important; font-weight: 650; }
-  .task-next-link-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.55rem; margin-top: 0.75rem; }
-  .task-next-link-wrap > span { color: var(--color-text-secondary); font-size: 0.8125rem; }
-  .task-next-link-wrap a { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; color: var(--color-theme); font-size: 0.9rem; font-weight: 800; text-decoration: none; }
-  .task-next-link-wrap a:hover { color: var(--color-theme-focus); text-decoration: underline; text-underline-offset: 3px; }
-  .task-stage-path { padding: 0.85rem 1rem 1rem; border-top: 1px solid var(--color-border); background: var(--color-surface-muted); }
-  .task-stage-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.6rem; }
-  .task-stage-heading > span { flex: 0 0 auto; color: var(--color-main); font-size: 0.8125rem; font-weight: 800; }
-  .task-stage-heading p { margin: 0; color: var(--color-text-secondary); font-size: 0.8125rem; line-height: 1.4; text-align: end; }
-  .task-stage-heading p strong { color: var(--color-theme); }
-  .task-stage-list { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.35rem; margin: 0; padding: 0; list-style: none; }
-  .task-stage {
-    display: grid;
-    align-content: start;
-    gap: 0.35rem;
-    min-width: 0;
-    min-height: 58px;
-    padding: 0.5rem 0.6rem;
-    border: 1px solid transparent;
-    border-radius: var(--radius-sm);
+  form,
+  .drawer-actions {
+    position: sticky;
+    top: 0;
     background: var(--color-surface);
-    color: var(--color-text-secondary);
+    padding: 8px 16px;
+    z-index: 1;
+    border-bottom: var(--line);
   }
-  .task-stage > span { color: var(--color-text-tertiary); font-size: 0.75rem; font-weight: 800; }
-  .task-stage strong { font-size: 0.8125rem; line-height: 1.35; }
-  .task-stage.is-active { border-color: color-mix(in srgb, var(--color-theme) 45%, var(--color-border)); background: var(--color-theme-soft); color: var(--color-theme-focus); }
-  .task-stage.is-active > span { color: var(--color-theme); }
-
-  .filter-sidebar {
-    padding: 1rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    background: var(--color-surface-muted);
+  form button {
+    font-size: 21px;
   }
-  .filter-sidebar-heading { padding-bottom: 0.8rem; }
-  .filter-sidebar-heading h2 { font-size: 1.16rem; }
-  .filter-sidebar-count { font-size: 1.2rem; }
-  .filter-options { gap: 0.3rem; }
-  .filter-option {
+  #filter-body {
+    padding: 0 14px;
+  }
+  .drawer-actions {
+    bottom: 0;
+    top: auto;
+    border-top: var(--line);
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+  #show-results {
+    flex: 1;
     min-height: 44px;
-    padding: 0.45rem 0.65rem;
-    border-color: transparent;
   }
-  .filter-option span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .more-filter-details { margin-top: 1rem; }
-  .more-filter-details > summary {
-    min-height: 44px;
-    padding-block: 0.55rem;
-  }
-  .more-filter-details > summary:focus-visible,
-  .secondary-filter-group > summary:focus-visible { outline-offset: 3px; border-radius: var(--radius-sm); }
-  .more-filter-content { display: grid; gap: 0.9rem; padding-top: 0.15rem; }
-  .secondary-filter-label { margin: 0; }
-  .chips-secondary { gap: 0.5rem; margin-top: 0; }
-  .secondary-filter-group {
-    overflow: hidden;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    background: var(--color-surface-elevated);
-  }
-  .secondary-filter-group > summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    min-height: 44px;
-    padding: 0.45rem 0.65rem;
-    color: var(--color-text-secondary);
-    cursor: pointer;
-    font-size: 0.76rem;
-    font-weight: 900;
-    list-style: none;
-  }
-  .secondary-filter-group > summary::-webkit-details-marker { display: none; }
-  .secondary-filter-group > summary .material-icons-sharp { color: var(--color-text-tertiary); font-size: 1.05rem; transition: transform 0.16s ease; }
-  .secondary-filter-group[open] > summary { color: var(--color-main); border-bottom: 1px solid var(--color-border); }
-  .secondary-filter-group[open] > summary .material-icons-sharp { transform: rotate(180deg); }
-  .secondary-filter-group-content { display: grid; gap: 0.2rem; padding: 0.35rem 0.5rem; }
-  .secondary-filter-group-content .chip {
-    width: 100%;
-    min-height: 44px;
-    padding-inline: 0.35rem;
-    border-color: transparent;
-    border-radius: 6px;
-    background: transparent;
-  }
-  .secondary-filter-group-content .chip:hover { background: var(--color-theme-soft); }
-  .secondary-filter-group-content .chip.is-active { background: var(--color-theme); }
-
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.45rem;
-  }
-  .chip [data-filter-count] { flex: 0 0 auto; }
-  .chip.is-active { border-color: var(--color-theme); background: var(--color-theme); color: var(--color-surface-muted); }
-  .chip.is-active [data-filter-count] { color: currentColor; opacity: 0.78; }
-
-  .active-filters { margin-top: 0.85rem; }
-  .active-filter { border-radius: 999px; }
-  .results-heading { margin-bottom: 1.25rem; }
-  .results-heading h2 { margin-top: 0; }
-  .category-list { gap: 2rem; }
-  .category-toggle { min-height: 46px; padding-block: 0.65rem 0.55rem; }
-  .category-toggle > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-  .category-toggle .material-icons-sharp { flex: 0 0 auto; }
-  .category-index { display: none; }
-
-  .cards { grid-auto-rows: var(--skill-card-height); }
-  .cards > li { height: var(--skill-card-height); }
-  .skill-card {
-    box-sizing: border-box;
-    position: relative;
-    height: var(--skill-card-height);
-    padding: 0.72rem;
-  }
-  .skill-card-title-row {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 0.75rem;
-    min-width: 0;
-    min-height: 2.7rem;
-  }
-  .skill-card-title-row h5 { flex: 1 1 auto; min-width: 0; }
-  .skill-card-avatar { flex: 0 0 2.75rem; width: 2.75rem; height: 2.75rem; border: 1px solid var(--color-border); border-radius: 50%; background: var(--color-surface-muted); object-fit: cover; }
-  .skill-card-type {
-    display: inline-flex;
-    flex: 0 0 auto;
-    align-items: center;
-    max-width: 7rem;
-    margin: 0 0 0 auto;
-    padding: 0.18rem 0.42rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    color: var(--color-text-secondary);
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0;
-    line-height: 1.2;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .skill-card:focus-visible { outline-offset: 4px; }
-
-  .usage-note,
-  .lifecycle-path {
-    padding: 1.25rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    background: var(--color-surface);
-  }
-  .usage-note h2,
-  .lifecycle-heading h2 { margin-top: 0; }
-  .lifecycle-track { min-width: 0; }
-  .lifecycle-stage { box-sizing: border-box; height: auto; }
-
-  @media (max-width: 760px) {
-    .hero-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem 0; }
-    .hero-metrics span:nth-child(3) { border-inline-start: 0; }
-    .hero-metrics span { padding-inline: 0.65rem; }
-    .hero-metrics span:nth-child(odd) { padding-inline-start: 0; }
-    .filter-sidebar { padding: 1rem; }
-    .filter-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; padding-bottom: 0; }
-    .filter-option { width: 100%; }
-    .directory-layout { gap: 1.1rem; }
-    .task-result-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .task-result-cell:nth-child(2) { border-inline-end: 0; }
-    .task-result-cell--output { grid-column: 1 / -1; border-block-start: 1px solid var(--color-border); }
-    .task-stage-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .featured-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .featured-link { min-height: 82px; }
-    .usage-note { grid-template-columns: 1fr; }
-    .usage-note ol { grid-template-columns: 1fr; }
-    .lifecycle-track { flex-direction: column; overflow: visible; }
-    .lifecycle-cell { min-width: 0; flex-direction: column; gap: 0.35rem; }
-    .lifecycle-arrow { align-self: center; padding: 0.1rem 0; transform: rotate(90deg); }
-  }
-  @media (max-width: 640px) {
-    .qaskills-page { padding: 1.5rem 0 3.5rem; }
-    .directory-hero-topline { display: grid; gap: 0.35rem; }
-    .directory-hero-main { margin-top: 0.9rem; }
-    .directory-hero h1 { max-width: 13ch; }
-    .toolbar-main { gap: 0.65rem; }
-    .search-input { min-height: 52px; padding-inline-start: 2.5rem; }
-    .search-control-icon { inset-inline-start: 0.72rem; }
-    .results-heading { gap: 0.45rem; }
-    .results-heading p { margin-top: 0; }
-    .cards { grid-template-columns: 1fr; }
-    .featured-list { grid-template-columns: 1fr; }
-    .task-discovery { padding: 1rem; }
-    .task-discovery-heading { display: grid; gap: 0.5rem; }
-    .task-discovery-heading h2 { font-size: 1.2rem; }
-    .task-choice-list { grid-template-columns: 1fr; }
-    .task-choice { min-height: 68px; }
-    .task-result-grid { grid-template-columns: 1fr; }
-    .task-result-cell,
-    .task-result-cell:nth-child(2) { border-inline-end: 0; border-block-end: 1px solid var(--color-border); }
-    .task-result-cell--output { grid-column: auto; border-block-start: 0; border-block-end: 0; }
-    .task-stage-heading { display: grid; gap: 0.25rem; }
-    .task-stage-heading p { text-align: start; }
-    .task-stage-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  @media (max-width: 360px) {
-    .featured-list { grid-template-columns: 1fr; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .featured-link.featured-link-editorial,
-    .task-choice { transition: none; }
-    .featured-link.featured-link-editorial:hover,
-    .featured-link.featured-link-editorial:active,
-    .task-choice:hover,
-    .task-choice:active { transform: none; }
-  }
-  @media (max-width: 640px) {
-    :global(body:has(.qaskills-page) #scroll-to-top) {
-      bottom: 0.75rem;
-      width: 44px;
-      height: 44px;
+  @media (max-width: 1120px) {
+    .cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .directory-layout {
+      gap: 20px;
+    }
+    .list .meta {
+      display: none;
+    }
+    .list .card {
+      grid-template-columns: 46% 1fr;
     }
   }
-  @media (min-width: 1280px) {
-    .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 800px) {
+    .directory-layout {
+      display: block;
+    }
+    #filter-home,
+    .help,
+    kbd {
+      display: none;
+    }
+    #open-filters {
+      display: block;
+    }
+    .search {
+      min-height: 48px;
+      padding: 0 10px;
+      margin: 12px 0 6px;
+    }
+    .tabs {
+      margin: 4px 0 12px;
+      gap: 12px;
+    }
+    .rail button {
+      font-size: 14px;
+      min-height: 44px;
+    }
+    .row {
+      gap: 6px;
+    }
+    .toolbar {
+      font-size: 14px;
+    }
+    .toolbar button,
+    select {
+      min-height: 44px;
+      font-size: 13px;
+      padding-inline: 7px;
+    }
+    .heading a,
+    .heading small {
+      font-size: 13px;
+    }
+    .lifecycle-track,
+    .usage-note ol {
+      grid-template-columns: 1fr;
+    }
+    #task-guide,
+    .lifecycle-path {
+      padding: 14px;
+    }
   }
-  @media (min-width: 1800px) {
-    .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  @media (max-width: 560px) {
+    .cards {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .card {
+      padding: 16px;
+    }
+    .list .card {
+      display: block;
+      padding: 12px 50px 12px 14px;
+    }
+    .list p {
+      margin-top: 6px;
+    }
+  }
+  @media (max-width: 370px) {
+    .catalog-meta {
+      gap: 6px;
+    }
+    .sync-date {
+      font-size: 12px;
+      gap: 3px;
+    }
+    .row.toolbar {
+      grid-template-columns: 1fr minmax(0, 42%) 44px;
+    }
+    #sort {
+      width: 100%;
+    }
   }
 </style>

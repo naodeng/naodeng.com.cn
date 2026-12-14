@@ -1,0 +1,445 @@
+import { DIRECTORY_TASKS } from "@/data/qaSkillTaskPaths";
+import {
+  indexSkill,
+  skillRanker,
+  skillPage,
+  SKILL_PAGE_SIZES,
+} from "@/utils/qaskillsFilter";
+
+const root = document.querySelector<HTMLElement>("[data-qaskills-directory]")!;
+const find = <T extends HTMLElement = HTMLElement>(selector: string) =>
+  root.querySelector<T>(selector)!;
+const buttons = (selector: string) =>
+  Array.from(root.querySelectorAll<HTMLButtonElement>(selector));
+const search = find<HTMLInputElement>("#qaskills-search");
+const sort = find<HTMLSelectElement>("#sort");
+const cards = find(".cards");
+const size = find<HTMLSelectElement>("#page-size");
+const pagination = find("#skill-pagination");
+const previous = find<HTMLButtonElement>("#prev-page");
+const nextPage = find<HTMLButtonElement>("#next-page");
+let page = 1;
+const drawer = find<HTMLDialogElement>("#filter-drawer");
+const filters = find("aside");
+const facets = buttons(
+  "[data-filter],[data-secondary-filter],[data-lifecycle-filter],[data-evals-toggle]",
+);
+const tabs = buttons("[data-view]");
+const tasks = buttons("[data-task]");
+const url = new URL(location.href);
+const params = url.searchParams;
+const entries = Array.from(
+  cards.querySelectorAll<HTMLAnchorElement>("a.card"),
+  (link) => {
+    const {
+      slug,
+      title,
+      alternate,
+      intro,
+      category,
+      secondaryCategory,
+      lifecycleStages,
+      evals,
+    } = link.dataset;
+    const task = DIRECTORY_TASKS.find((t) => t.slug === slug);
+    const item = link.closest("li")!;
+    const index = indexSkill(
+      [slug!, title!, alternate || ""],
+      task?.aliases ?? [],
+      intro!,
+    );
+    return {
+      slug: slug!,
+      title: title!,
+      index,
+      item,
+      star: item.querySelector("button")!,
+      category,
+      group: secondaryCategory,
+      stages: lifecycleStages?.split(" ") ?? [],
+      evals: evals === "true",
+    };
+  },
+);
+const available = new Set(entries.map((entry) => entry.slug));
+
+// 只接受当前目录中存在的条目。禁用浏览器存储时仍可在本页使用。
+function readSet(key: string) {
+  try {
+    const values: unknown = JSON.parse(localStorage.getItem(key) || "[]");
+    return new Set<string>(
+      Array.isArray(values) ? values.filter((slug) => available.has(slug)) : [],
+    );
+  } catch {
+    return new Set<string>();
+  }
+}
+function persist(key: string, values: Set<string>) {
+  try {
+    localStorage.setItem(key, JSON.stringify([...values]));
+  } catch {
+    // 隐私模式可能不允许写入。
+  }
+}
+const saved = readSet("qa.saved");
+const recent = readSet("qa.recent");
+const option = (key: string, choices: HTMLButtonElement[], field: string) =>
+  choices.find((button) => button.dataset[field] === params.get(key))?.dataset[
+    field
+  ] || "";
+let view =
+  location.hash === "#lifecycle-path"
+    ? "stages"
+    : option("view", tabs, "view") || "all";
+let task = view === "tasks" ? option("task", tasks, "task") : "";
+let category = option("category", facets, "filter") || "all";
+let group = option("group", facets, "secondaryFilter");
+let stage = option("stage", facets, "lifecycleFilter");
+let evals = params.get("evals") === "1" && !!find("[data-evals-toggle]");
+let list = params.get("layout") === "list";
+search.value = params.get("q") || "";
+sort.value = params.get("sort") === "name" ? "name" : "rank";
+
+function pressed(button: HTMLElement, value: boolean) {
+  button.setAttribute("aria-pressed", String(value));
+  button.classList.toggle("is-active", value);
+}
+
+function render(requestedPage = 1) {
+  const rank = skillRanker(search.value);
+  const matchesQuery = entries
+    .map((entry) => ({ ...entry, score: rank(entry.index) }))
+    .filter((entry) => entry.score >= 0);
+  const pool = matchesQuery.filter(
+    (entry) =>
+      (!task || entry.slug === task) &&
+      (view !== "saved" || saved.has(entry.slug)) &&
+      (view !== "recent" || recent.has(entry.slug)),
+  );
+  const matches = (
+    entry: (typeof entries)[number],
+    selectedCategory = category,
+    selectedGroup = group,
+    selectedStage = stage,
+    evalsOnly = evals,
+  ) =>
+    (selectedCategory === "all" || entry.category === selectedCategory) &&
+    (!selectedGroup || entry.group === selectedGroup) &&
+    (!selectedStage || entry.stages.includes(selectedStage)) &&
+    (!evalsOnly || entry.evals);
+  const historyOrder = [...recent].reverse();
+  const matched = pool
+    .filter((entry) => matches(entry))
+    .sort((a, b) => {
+      if (sort.value === "name")
+        return a.title.localeCompare(b.title, document.documentElement.lang);
+      if (view === "recent")
+        return historyOrder.indexOf(a.slug) - historyOrder.indexOf(b.slug);
+      return b.score - a.score;
+    });
+  const {
+    page: current,
+    limit,
+    pages,
+    start,
+    end,
+    numbers,
+  } = skillPage(matched.length, requestedPage, Number(size.value));
+  page = current;
+  size.value = String(limit);
+  pagination.hidden = pages === 1;
+  previous.disabled = page === 1;
+  nextPage.disabled = page === pages;
+  find("#page-indicator").textContent = page + " / " + pages;
+  const links = find("#page-numbers");
+  links.replaceChildren();
+  for (const [i, n] of numbers.entries()) {
+    if (i && n > numbers[i - 1] + 1) links.append("…");
+    const button = document.createElement("button");
+    button.textContent = String(n);
+    if (n === page) button.setAttribute("aria-current", "page");
+    button.onclick = () => turnPage(n);
+    links.append(button);
+  }
+  const shown = new Set(matched.slice(start, end).map((entry) => entry.slug));
+  for (const entry of entries) {
+    entry.item.hidden = !shown.has(entry.slug);
+    const selected = saved.has(entry.slug);
+    if (entry.star.getAttribute("aria-pressed") === String(selected)) continue;
+    pressed(entry.star, selected);
+    entry.star.textContent = selected ? "★" : "☆";
+    entry.star.setAttribute(
+      "aria-label",
+      (selected ? root.dataset.unsave : root.dataset.save) + " " + entry.title,
+    );
+  }
+  // 保持 DOM 顺序与视觉、Tab 键顺序一致。
+  let position = cards.firstElementChild;
+  for (const { item } of matched) {
+    if (item !== position) cards.insertBefore(item, position);
+    position = item.nextElementSibling;
+  }
+  const active = find("#qaskills-active-filters");
+  active.replaceChildren();
+  for (const button of facets) {
+    const { filter, secondaryFilter, lifecycleFilter, parentCategory } =
+      button.dataset;
+    // 计数预览点击后的集合。切换大类会同时解除二级分组。
+    let selected: boolean;
+    let count: number;
+    if (filter) {
+      selected = filter === category;
+      count = pool.filter((entry) => matches(entry, filter, "")).length;
+    } else if (secondaryFilter) {
+      selected = secondaryFilter === group;
+      count = pool.filter((entry) =>
+        matches(entry, category, secondaryFilter),
+      ).length;
+    } else if (lifecycleFilter) {
+      selected = lifecycleFilter === stage;
+      count = pool.filter((entry) =>
+        matches(entry, category, group, lifecycleFilter),
+      ).length;
+    } else {
+      selected = evals;
+      count = pool.filter((entry) =>
+        matches(entry, category, group, stage, true),
+      ).length;
+    }
+    pressed(button, selected);
+    button.lastElementChild!.textContent = String(count);
+    button.hidden =
+      !!parentCategory &&
+      category !== "all" &&
+      !parentCategory.split(" ").includes(category);
+    button.disabled =
+      !!(lifecycleFilter || secondaryFilter) && !selected && !count;
+    if (selected && filter !== "all") {
+      const chip = document.createElement("button");
+      chip.textContent = button.firstElementChild!.textContent + " ×";
+      chip.setAttribute(
+        "aria-label",
+        active.dataset.removeLabel +
+          " " +
+          button.firstElementChild!.textContent,
+      );
+      chip.onclick = () =>
+        (filter
+          ? find<HTMLButtonElement>('[data-filter="all"]')
+          : button
+        ).click();
+      active.append(chip);
+    }
+  }
+  root.querySelectorAll<HTMLElement>("[data-secondary-group]").forEach((el) => {
+    el.hidden = !el.querySelector("[data-secondary-filter]:not([hidden])");
+  });
+  const results = find("#qaskills-results");
+  const unit =
+    matched.length === 1 ? results.dataset.singular : results.dataset.label;
+  const range = pages > 1 ? " · " + (start + 1) + "–" + end : "";
+  results.textContent = matched.length + " " + unit + range;
+  find("#show-results span").textContent = String(matched.length);
+  find("#saved-count").textContent = String(saved.size);
+  tabs.forEach((button) => pressed(button, button.dataset.view === view));
+  tasks.forEach((button) => pressed(button, button.dataset.task === task));
+  buttons("[data-stage-choice]").forEach((button) =>
+    pressed(button, button.dataset.stageChoice === stage),
+  );
+  root
+    .querySelectorAll<HTMLElement>("[data-output]")
+    .forEach((el) => (el.hidden = el.dataset.output !== task));
+  find("#task-guide").hidden = view !== "tasks";
+  find("#lifecycle-path").hidden = view !== "stages";
+  const filtered = !!(search.value || active.childElementCount || task);
+  find("#qaskills-clear").hidden = !filtered;
+  find("#recommended-skills").hidden = filtered || view !== "all";
+  find("#qaskills-empty").hidden = !!matched.length;
+  const expand = find("#expand-search");
+  expand.hidden =
+    !search.value.trim() || !matchesQuery.length || !!matched.length;
+  find("#expand-search span").textContent = String(matchesQuery.length);
+  find("#no-saved").hidden = view !== "saved" || !!saved.size;
+  find("#no-recent").hidden = view !== "recent" || !!recent.size;
+  find("#no-results").hidden =
+    !find("#no-saved").hidden || !find("#no-recent").hidden;
+  cards.classList.toggle("list", list);
+  pressed(find("#list-toggle"), list);
+  find("#list-toggle span").textContent = list ? "grid_view" : "view_list";
+
+  const state = {
+    page: page > 1 ? String(page) : "",
+    size: limit === SKILL_PAGE_SIZES[0] ? "" : size.value,
+    q: search.value,
+    view: view === "all" ? "" : view,
+    task,
+    category: category === "all" ? "" : category,
+    group,
+    stage,
+    evals: evals ? "1" : "",
+    layout: list ? "list" : "",
+    sort: sort.value === "name" ? "name" : "",
+  };
+  for (const [key, value] of Object.entries(state)) {
+    if (value) params.set(key, value);
+    else params.delete(key);
+  }
+  if (view !== "stages" && url.hash === "#lifecycle-path") url.hash = "";
+  if (url.href !== location.href) history.replaceState(history.state, "", url);
+}
+
+function resetFilters() {
+  category = "all";
+  group = stage = "";
+  evals = false;
+}
+function changeView(next: string, selectedStage = "") {
+  resetFilters();
+  task = search.value = "";
+  view = next;
+  stage = selectedStage;
+  render();
+}
+tabs.forEach(
+  (button) => (button.onclick = () => changeView(button.dataset.view!)),
+);
+tasks.forEach(
+  (button) =>
+    (button.onclick = () => {
+      resetFilters();
+      search.value = "";
+      task = task === button.dataset.task ? "" : button.dataset.task!;
+      render();
+    }),
+);
+buttons("[data-recommended-skill]").forEach(
+  (button) =>
+    (button.onclick = () => {
+      search.value = button.textContent!.trim();
+      render();
+    }),
+);
+buttons("[data-stage-choice]").forEach(
+  (button) =>
+    (button.onclick = () => {
+      const selected = stage === button.dataset.stageChoice;
+      changeView("all", selected ? "" : button.dataset.stageChoice);
+    }),
+);
+facets.forEach(
+  (button) =>
+    (button.onclick = () => {
+      const { filter, secondaryFilter, lifecycleFilter } = button.dataset;
+      if (filter) {
+        category = filter;
+        group = "";
+      } else if (secondaryFilter)
+        group = group === secondaryFilter ? "" : secondaryFilter;
+      else if (lifecycleFilter)
+        stage = stage === lifecycleFilter ? "" : lifecycleFilter;
+      else evals = !evals;
+      render();
+    }),
+);
+for (const { star, slug } of entries) {
+  star.onclick = () => {
+    if (!saved.delete(slug)) saved.add(slug);
+    persist("qa.saved", saved);
+    render(page);
+  };
+}
+root.addEventListener("click", (event) => {
+  const link = (event.target as Element).closest("a");
+  if (!link) return;
+  const slug = link.pathname.split("/").filter(Boolean).at(-1)!;
+  if (!available.has(slug)) return;
+  recent.delete(slug);
+  recent.add(slug);
+  persist("qa.recent", recent);
+});
+find("#expand-search").onclick = () => {
+  resetFilters();
+  view = "all";
+  task = "";
+  render();
+  search.focus();
+};
+find("#browse-tasks").onclick = () => changeView("tasks");
+find("#list-toggle").onclick = () => {
+  list = !list;
+  render(page);
+};
+find("#qaskills-clear").onclick = () => {
+  changeView(view);
+  search.focus();
+};
+function turnPage(target: number) {
+  render(target);
+  const toolbar = find(".toolbar");
+  toolbar.focus({ preventScroll: true });
+  toolbar.scrollIntoView({ block: "start", behavior: "instant" });
+}
+previous.onclick = () => turnPage(page - 1);
+nextPage.onclick = () => turnPage(page + 1);
+size.onchange = sort.onchange = () => render();
+search.oninput = () => {
+  task = "";
+  if (view === "tasks" || view === "stages") view = "all";
+  // 从长列表中途使用吸顶搜索时，让首个匹配项回到视口。
+  if (find(".toolbar").getBoundingClientRect().top < 0)
+    window.scrollTo({ top: 0, behavior: "instant" });
+  render();
+};
+document.addEventListener("keydown", (event) => {
+  if (
+    drawer.open ||
+    event.isComposing ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.altKey
+  )
+    return;
+  if (
+    event.key === "/" &&
+    !(event.target as HTMLElement).closest(
+      "input,textarea,select,[contenteditable]",
+    )
+  ) {
+    event.preventDefault();
+    search.focus();
+    search.select();
+  }
+  if (event.target === search && event.key === "Enter") {
+    cards.querySelector<HTMLAnchorElement>("li:not([hidden]) a")?.click();
+  }
+  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    const focused = event.target as HTMLElement;
+    if (focused !== search && !focused.matches("a.card")) return;
+    const links = Array.from(
+      cards.querySelectorAll<HTMLAnchorElement>("li:not([hidden]) a"),
+    );
+    const index = links.findIndex((link) => link === focused);
+    event.preventDefault();
+    const next = index + (event.key === "ArrowDown" ? 1 : -1);
+    if (next < 0) search.focus();
+    else links[next]?.focus();
+  }
+  if (event.key === "Escape" && cards.contains(event.target as Node))
+    search.focus();
+});
+
+find("#open-filters").onclick = () => {
+  find("#filter-body").append(filters);
+  drawer.showModal();
+};
+drawer.onclose = () => find("#filter-home").append(filters);
+find("#show-results").onclick = () => drawer.close();
+find("#reset-filters").onclick = () => {
+  resetFilters();
+  render();
+};
+matchMedia("(min-width: 801px)").onchange = (event) => {
+  if (event.matches) drawer.close();
+};
+size.value = params.get("size") || "";
+render(Number(params.get("page")));
