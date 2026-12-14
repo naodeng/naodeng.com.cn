@@ -2,7 +2,7 @@
 import Base from "@/layouts/Base.astro";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { getQASkills, getQASkillAvatarSrc, getQASkillsGrouped, resolveLifecyclePath } from "@/utils/qaskills";
-import { shouldShowEvalsFilter } from "@/utils/qaskillsFilter";
+import { SKILL_PAGE_SIZES, shouldShowEvalsFilter } from "@/utils/qaskillsFilter";
 import { directoryTitle, DIRECTORY_TASKS, QA_SKILL_TASK_PATHS, SPECIALIST_SUMMARIES, SPECIALIST_TERMS } from "@/data/qaSkillTaskPaths";
 import { getQASkillCardIntro } from "@/data/qaSkillLibrary";
 
@@ -28,7 +28,7 @@ lifecycleStages.forEach((stage) => {
 });
 const totalCount = allSkills.length;
 const evalsCount = allSkills.filter((s) => s.hasEvals).length;
-const latestSync = allSkills.map((s) => s.updatedAt).filter(Boolean).sort().at(-1) || "-";
+const latestSync = allSkills.map((s) => s.updatedAt).filter(Boolean).sort().at(-1);
 
 const zh = lang === "zh-cn";
 const t = (cn: string, en: string) => zh ? cn : en;
@@ -78,7 +78,7 @@ const text = lang === "zh-cn" ? {
   quickStart: "How to use",
   categories: "Skill Categories",
   skillCountLabel: "skills",
-  syncedLabel: "Synced",
+  syncedLabel: "Last synced",
   filterAll: "All",
   filterType: "Individual",
   filterWorkflow: "Workflows",
@@ -185,7 +185,15 @@ const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
 
     <div class="heading row">
       <h1>{text.title}</h1>
-      <small>{totalCount} Skills</small>
+      <small class="catalog-meta">
+        <strong>{totalCount} Skills</strong>
+        {latestSync && (
+          <span class="sync-date">
+            <span class="material-icons-sharp" aria-hidden="true">sync</span>
+            {text.syncedLabel} · <time datetime={latestSync}>{latestSync}</time>
+          </span>
+        )}
+      </small>
       <a class="help" href="#quickstart">{text.quickStart}</a>
       <a href="https://github.com/naodeng/awesome-qa-skills" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
     </div>
@@ -309,8 +317,13 @@ const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
           </div>
         </dialog>
         <div class="results-column">
-          <div class="row toolbar">
+          <div class="row toolbar" tabindex="-1">
             <b id="qaskills-results" aria-live="polite" data-label={t("个技能","skills")} data-singular={t("个技能","skill")}>{totalCount} {text.skillCountLabel}</b>
+            <label class="page-size">{t("每页","Per page")}
+              <select id="page-size">
+                {SKILL_PAGE_SIZES.map(size => <option value={size}>{size}</option>)}
+              </select>
+            </label>
             <button id="open-filters" aria-haspopup="dialog">{t("筛选","Filters")}</button>
             <select id="sort" aria-label={t("排序","Sort")}>
               <option value="rank">{t("推荐排序","Recommended")}</option>
@@ -354,6 +367,12 @@ const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
               </li>;
             })}
           </ul>
+          <nav id="skill-pagination" hidden aria-label={t("技能分页","Skill pages")}>
+            <button id="prev-page">← {t("上一页","Previous")}</button>
+            <div id="page-numbers"></div>
+            <span id="page-indicator"></span>
+            <button id="next-page">{t("下一页","Next")} →</button>
+          </nav>
         </div>
       </div>
     </section>
@@ -366,7 +385,6 @@ const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
           <li><span>{index + 1}</span><div><strong>{step.title}</strong><p>{step.desc}</p></div></li>
         ))}
       </ol>
-      <small>{text.syncedLabel} · {latestSync}</small>
     </section>
 
   </div>
@@ -390,6 +408,7 @@ const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
     justify-content: center;
   }
   .toolbar {
+    scroll-margin-top: calc(var(--header-height) + 76px);
     flex-wrap: wrap;
   }
   .discover {
@@ -481,6 +500,29 @@ const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
     display: flex;
     align-items: center;
     gap: 12px;
+  }
+  .catalog-meta,
+  .sync-date {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+  }
+  .catalog-meta strong {
+    font-weight: 600;
+    color: var(--accent);
+    border-radius: 6px;
+    padding: 3px 8px;
+    background: var(--pale);
+  }
+  .sync-date {
+    gap: 5px;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .sync-date .material-icons-sharp {
+    font-size: 16px;
+    color: var(--accent);
   }
   .heading small,
   #qaskills-results,
@@ -611,6 +653,95 @@ const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
     color: var(--accent);
     background: var(--pale);
     margin-top: 8px;
+  }
+  .page-size {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  #skill-pagination,
+  #page-numbers {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+  }
+  #skill-pagination {
+    margin-block: 24px;
+    border-top: var(--line);
+    padding-top: 18px;
+  }
+  #skill-pagination :global(button) {
+    background: var(--color-surface);
+    color: var(--accent);
+    border: var(--line);
+    border-radius: 9px;
+    min-width: 44px;
+    min-height: 44px;
+    cursor: pointer;
+    font: inherit;
+  }
+  #skill-pagination :global(button:hover:not(:disabled)) {
+    border-color: var(--accent);
+  }
+  #skill-pagination :global(button[aria-current="page"]) {
+    color: var(--color-base);
+    background: var(--accent);
+  }
+  #skill-pagination button:disabled {
+    cursor: default;
+  }
+  #page-indicator {
+    display: none;
+  }
+  @media (max-width: 900px) {
+    #page-numbers {
+      display: none;
+    }
+    #page-indicator {
+      display: inline;
+      font-variant-numeric: tabular-nums;
+    }
+    #skill-pagination {
+      justify-content: space-between;
+      font-size: 14px;
+    }
+  }
+  @media (max-width: 640px) {
+    .heading {
+      flex-wrap: wrap;
+    }
+    .heading h1 {
+      margin-inline-end: auto;
+    }
+    .heading .catalog-meta {
+      order: 1;
+      flex-basis: 100%;
+    }
+    .row.toolbar {
+      display: grid;
+      grid-template-columns: 1fr auto 44px;
+      gap: 4px 8px;
+    }
+    #qaskills-results {
+      grid-column: 1;
+    }
+    .page-size {
+      grid-column: 2 / -1;
+      justify-self: end;
+      font-size: 13px;
+    }
+    #open-filters {
+      justify-self: start;
+    }
+    #list-toggle {
+      justify-self: end;
+    }
+    #sort {
+      grid-column: 2;
+    }
   }
   .cards {
     display: grid;
@@ -907,14 +1038,18 @@ const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
     }
   }
   @media (max-width: 370px) {
-    .heading small {
-      display: none;
+    .catalog-meta {
+      gap: 6px;
     }
-    .heading h1 {
-      margin-inline-end: auto;
+    .sync-date {
+      font-size: 12px;
+      gap: 3px;
     }
-    .toolbar {
-      flex-wrap: wrap;
+    .row.toolbar {
+      grid-template-columns: 1fr minmax(0, 42%) 44px;
+    }
+    #sort {
+      width: 100%;
     }
   }
 </style>

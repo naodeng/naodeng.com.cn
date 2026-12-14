@@ -1,5 +1,10 @@
 import { DIRECTORY_TASKS } from "@/data/qaSkillTaskPaths";
-import { indexSkill, skillRanker } from "@/utils/qaskillsFilter";
+import {
+  indexSkill,
+  skillRanker,
+  skillPage,
+  SKILL_PAGE_SIZES,
+} from "@/utils/qaskillsFilter";
 
 const root = document.querySelector<HTMLElement>("[data-qaskills-directory]")!;
 const find = <T extends HTMLElement = HTMLElement>(selector: string) =>
@@ -9,6 +14,11 @@ const buttons = (selector: string) =>
 const search = find<HTMLInputElement>("#qaskills-search");
 const sort = find<HTMLSelectElement>("#sort");
 const cards = find(".cards");
+const size = find<HTMLSelectElement>("#page-size");
+const pagination = find("#skill-pagination");
+const previous = find<HTMLButtonElement>("#prev-page");
+const nextPage = find<HTMLButtonElement>("#next-page");
+let page = 1;
 const drawer = find<HTMLDialogElement>("#filter-drawer");
 const filters = find("aside");
 const facets = buttons(
@@ -95,7 +105,7 @@ function pressed(button: HTMLElement, value: boolean) {
   button.classList.toggle("is-active", value);
 }
 
-function render() {
+function render(requestedPage = 1) {
   const rank = skillRanker(search.value);
   const matchesQuery = entries
     .map((entry) => ({ ...entry, score: rank(entry.index) }))
@@ -118,7 +128,7 @@ function render() {
     (!selectedStage || entry.stages.includes(selectedStage)) &&
     (!evalsOnly || entry.evals);
   const historyOrder = [...recent].reverse();
-  const visible = pool
+  const matched = pool
     .filter((entry) => matches(entry))
     .sort((a, b) => {
       if (sort.value === "name")
@@ -127,7 +137,31 @@ function render() {
         return historyOrder.indexOf(a.slug) - historyOrder.indexOf(b.slug);
       return b.score - a.score;
     });
-  const shown = new Set(visible.map((entry) => entry.slug));
+  const {
+    page: current,
+    limit,
+    pages,
+    start,
+    end,
+    numbers,
+  } = skillPage(matched.length, requestedPage, Number(size.value));
+  page = current;
+  size.value = String(limit);
+  pagination.hidden = pages === 1;
+  previous.disabled = page === 1;
+  nextPage.disabled = page === pages;
+  find("#page-indicator").textContent = page + " / " + pages;
+  const links = find("#page-numbers");
+  links.replaceChildren();
+  for (const [i, n] of numbers.entries()) {
+    if (i && n > numbers[i - 1] + 1) links.append("…");
+    const button = document.createElement("button");
+    button.textContent = String(n);
+    if (n === page) button.setAttribute("aria-current", "page");
+    button.onclick = () => turnPage(n);
+    links.append(button);
+  }
+  const shown = new Set(matched.slice(start, end).map((entry) => entry.slug));
   for (const entry of entries) {
     entry.item.hidden = !shown.has(entry.slug);
     const selected = saved.has(entry.slug);
@@ -141,7 +175,7 @@ function render() {
   }
   // 保持 DOM 顺序与视觉、Tab 键顺序一致。
   let position = cards.firstElementChild;
-  for (const { item } of visible) {
+  for (const { item } of matched) {
     if (item !== position) cards.insertBefore(item, position);
     position = item.nextElementSibling;
   }
@@ -202,9 +236,10 @@ function render() {
   });
   const results = find("#qaskills-results");
   const unit =
-    visible.length === 1 ? results.dataset.singular : results.dataset.label;
-  results.textContent = visible.length + " " + unit;
-  find("#show-results span").textContent = String(visible.length);
+    matched.length === 1 ? results.dataset.singular : results.dataset.label;
+  const range = pages > 1 ? " · " + (start + 1) + "–" + end : "";
+  results.textContent = matched.length + " " + unit + range;
+  find("#show-results span").textContent = String(matched.length);
   find("#saved-count").textContent = String(saved.size);
   tabs.forEach((button) => pressed(button, button.dataset.view === view));
   tasks.forEach((button) => pressed(button, button.dataset.task === task));
@@ -219,10 +254,10 @@ function render() {
   const filtered = !!(search.value || active.childElementCount || task);
   find("#qaskills-clear").hidden = !filtered;
   find("#recommended-skills").hidden = filtered || view !== "all";
-  find("#qaskills-empty").hidden = !!visible.length;
+  find("#qaskills-empty").hidden = !!matched.length;
   const expand = find("#expand-search");
   expand.hidden =
-    !search.value.trim() || !matchesQuery.length || !!visible.length;
+    !search.value.trim() || !matchesQuery.length || !!matched.length;
   find("#expand-search span").textContent = String(matchesQuery.length);
   find("#no-saved").hidden = view !== "saved" || !!saved.size;
   find("#no-recent").hidden = view !== "recent" || !!recent.size;
@@ -233,6 +268,8 @@ function render() {
   find("#list-toggle span").textContent = list ? "grid_view" : "view_list";
 
   const state = {
+    page: page > 1 ? String(page) : "",
+    size: limit === SKILL_PAGE_SIZES[0] ? "" : size.value,
     q: search.value,
     view: view === "all" ? "" : view,
     task,
@@ -308,7 +345,7 @@ for (const { star, slug } of entries) {
   star.onclick = () => {
     if (!saved.delete(slug)) saved.add(slug);
     persist("qa.saved", saved);
-    render();
+    render(page);
   };
 }
 root.addEventListener("click", (event) => {
@@ -330,13 +367,21 @@ find("#expand-search").onclick = () => {
 find("#browse-tasks").onclick = () => changeView("tasks");
 find("#list-toggle").onclick = () => {
   list = !list;
-  render();
+  render(page);
 };
 find("#qaskills-clear").onclick = () => {
   changeView(view);
   search.focus();
 };
-sort.onchange = render;
+function turnPage(target: number) {
+  render(target);
+  const toolbar = find(".toolbar");
+  toolbar.focus({ preventScroll: true });
+  toolbar.scrollIntoView({ block: "start", behavior: "instant" });
+}
+previous.onclick = () => turnPage(page - 1);
+nextPage.onclick = () => turnPage(page + 1);
+size.onchange = sort.onchange = () => render();
 search.oninput = () => {
   task = "";
   if (view === "tasks" || view === "stages") view = "all";
@@ -396,4 +441,5 @@ find("#reset-filters").onclick = () => {
 matchMedia("(min-width: 801px)").onchange = (event) => {
   if (event.matches) drawer.close();
 };
-render();
+size.value = params.get("size") || "";
+render(Number(params.get("page")));

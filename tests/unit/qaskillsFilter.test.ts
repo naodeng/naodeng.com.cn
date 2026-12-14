@@ -8,6 +8,7 @@ import { describe, it, expect } from "vitest";
 import {
   indexSkill,
   skillRanker,
+  skillPage,
   filterQASkills,
   isQASkillSearchActive,
   shouldShowEvalsFilter,
@@ -234,5 +235,44 @@ describe("directory titles", () => {
     ["zh-cn", "api-test-bruno", "API 测试（Bruno）", "API 测试（Bruno）"],
   ])("formats %s %s", (lang, slug, title, expected) => {
     expect(directoryTitle({ lang, slug, title })).toBe(expected);
+  });
+});
+
+describe("directory pagination", () => {
+  it.each([
+    [0, 1, 12, 1, 1, 0, 0],
+    [12, 1, 12, 1, 1, 0, 12],
+    [13, 2, 12, 2, 2, 12, 13],
+    [176, 999, 12, 15, 15, 168, 176],
+    [176, -2, 24, 1, 8, 0, 24],
+    [176, 2, 48, 2, 4, 48, 96],
+    [176, NaN, 0, 1, 15, 0, 12],
+    [176, 1.5, 13, 1, 15, 0, 12],
+    [24, 3, 12, 2, 2, 12, 24],
+  ])(
+    "slices %i matches for page %i and size %i",
+    (total, requested, size, page, pages, start, end) => {
+      expect(skillPage(total, requested, size)).toMatchObject({
+        page,
+        pages,
+        start,
+        end,
+      });
+    },
+  );
+  it.each([
+    [1, [1, 2, 3, 15]],
+    [2, [1, 2, 3, 15]],
+    [8, [1, 7, 8, 9, 15]],
+    [14, [1, 13, 14, 15]],
+    [15, [1, 13, 14, 15]],
+  ] as const)(
+    "keeps first, nearby and last page numbers at %i",
+    (page, numbers) => {
+      expect(skillPage(176, page, 12).numbers).toEqual(numbers);
+    },
+  );
+  it("shows all numbers for a short sequence", () => {
+    expect(skillPage(60, 1, 12).numbers).toEqual([1, 2, 3, 4, 5]);
   });
 });

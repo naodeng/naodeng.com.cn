@@ -7,6 +7,13 @@ for (const locale of ["zh-cn", "en"] as const) {
     await app.open(`/${locale}/qaskills/`);
 
     await expect(browser.locator("[data-qaskills-directory]")).toBeVisible();
+    const sync = browser.locator(".heading .sync-date");
+    await expect(sync).toBeVisible();
+    await expect(sync).toContainText(locale === "zh-cn" ? "最近同步" : "Last synced");
+    const date = await browser.locator(".heading time").getAttribute("datetime");
+    expect(date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    await expect(sync).toContainText(date!);
+    await expect(browser.locator("#quickstart time, #quickstart small")).toHaveCount(0);
     await expect(browser.locator("[data-recommended-skill]")).toHaveCount(6);
     await expect(browser.locator("#qaskills-search")).toBeVisible();
     expect(await browser.locator("a.card[data-slug]").count()).toBeGreaterThan(0);
@@ -55,6 +62,8 @@ test("QA Skills category counts stay aligned with each visible result set", asyn
     const state = await browser.evaluate(() => {
       const selected = document.querySelector(".filter-option.is-active[data-filter]");
       const cards = [...document.querySelectorAll("a.card[data-slug]")];
+      const expected = cards.filter(card => selected?.getAttribute("data-filter") === "all" ||
+        card.getAttribute("data-category") === selected?.getAttribute("data-filter"));
       const visibleCount = cards.filter((card) => !card.closest("li")?.hasAttribute("hidden")).length;
       const resultCount = Number(document.querySelector("#qaskills-results")?.textContent?.match(/\d+/)?.[0] || -1);
       return {
@@ -62,14 +71,16 @@ test("QA Skills category counts stay aligned with each visible result set", asyn
         pressed: selected?.getAttribute("aria-pressed"),
         displayedCount: Number(selected?.querySelector("span:last-child")?.textContent || -1),
         visibleCount,
+        total: expected.length,
         resultCount,
       };
     });
 
     expect(state.selected).toBe(category);
     expect(state.pressed).toBe("true");
-    expect(state.displayedCount).toBe(state.visibleCount);
-    expect(state.resultCount).toBe(state.visibleCount);
+    expect(state.displayedCount).toBe(state.total);
+    expect(state.resultCount).toBe(state.total);
+    expect(state.visibleCount).toBe(Math.min(state.total, 12));
   }
 });
 
@@ -85,10 +96,15 @@ test("QA Skills secondary and lifecycle facet counts follow the current search",
     if (await summary.isVisible()) await summary.click();
   }
 
+  // 汇总各页实际展示的卡片，独立核对筛选项的全量匹配数。
   const facets = await browser.evaluate(() => {
-    const visibleCards = [...document.querySelectorAll("a.card[data-slug]")].filter(
-      (card) => !card.closest("li")?.hasAttribute("hidden"),
-    );
+    const visibleCards: Element[] = [];
+    const next = document.querySelector<HTMLButtonElement>("#next-page")!;
+    do {
+      visibleCards.push(...document.querySelectorAll(".cards li:not([hidden]) a.card"));
+      if (next.disabled) break;
+      next.click();
+    } while (visibleCards.length < document.querySelectorAll("a.card").length);
     const readCount = (button: Element) => Number(button.querySelector("[data-filter-count]")?.textContent || -1);
     const secondary = Array.from(document.querySelectorAll("[data-secondary-filter]:not([hidden])")).map((button) => {
       const key = button.getAttribute("data-secondary-filter");
@@ -103,10 +119,11 @@ test("QA Skills secondary and lifecycle facet counts follow the current search",
       return { displayed: readCount(button), actual };
     });
     const result = Number(document.querySelector("#qaskills-results")?.textContent?.match(/\d+/)?.[0] || -1);
-    return { secondary, lifecycle, result };
+    return { secondary, lifecycle, result, shown: new Set(visibleCards).size };
   });
 
-  expect(facets.result).toBeGreaterThan(0);
+  expect(facets.result).toBeGreaterThan(12);
+  expect(facets.shown).toBe(facets.result);
   expect(facets.secondary.length).toBeGreaterThan(0);
   expect(facets.secondary.every(({ displayed, actual }) => displayed === actual)).toBe(true);
   expect(facets.lifecycle.every(({ displayed, actual }) => displayed === actual)).toBe(true);
@@ -505,3 +522,93 @@ for (const locale of ["zh-cn", "en"] as const) {
     await expect(expand).toBeHidden();
   });
 }
+
+test("QA Skills pagination visits every skill once, resets search and preserves page across layouts", async ({ app, browser }) => {
+  await browser.setViewport({ width: 1440, height: 900 });
+  await app.open("/zh-cn/qaskills/");
+  const all = await browser.evaluate(() => [...document.querySelectorAll(".cards a.card")].map(a => a.getAttribute("data-slug")));
+  const pageSlugs = () => browser.evaluate(() => [...document.querySelectorAll(".cards li:not([hidden]) a")].map(a => a.getAttribute("data-slug")));
+  const next = browser.locator("#next-page");
+  const previous = browser.locator("#prev-page");
+  await expect(previous).toHaveAttribute("disabled", "");
+  const collected = [];
+  for (let i = 0; i < Math.ceil(all.length / 12); i++) {
+    if (i) await next.click();
+    const slugs = await pageSlugs();
+    expect(slugs).toEqual(all.slice(i * 12, (i + 1) * 12));
+    collected.push(...slugs);
+    await expect(browser.locator('#page-numbers [aria-current="page"]')).toContainText(String(i + 1));
+  }
+  expect(new Set(collected).size).toBe(all.length);
+  await expect(next).toHaveAttribute("disabled", "");
+  await previous.click();
+  await browser.locator("#page-numbers button").first().click();
+  await expect(browser).toHaveURL(/qaskills\/$/);
+  await browser.locator("#page-numbers button").nth(2).click();
+  await expect(browser).toHaveURL(/page=3/);
+  await browser.locator("#list-toggle").click();
+  expect(await pageSlugs()).toEqual(all.slice(24, 36));
+  await browser.locator("#page-size").selectOption({value: "24"});
+  expect(await pageSlugs()).toEqual(all.slice(0, 24));
+  await next.click();
+  await expect(browser.locator("#qaskills-results")).toContainText("25–48");
+  await browser.locator("#qaskills-search").fill("Postman 接口测试");
+  expect(await pageSlugs()).toEqual(["api-test-postman"]);
+  await expect(browser.locator("#skill-pagination")).toBeHidden();
+  await browser.locator("#qaskills-clear").click();
+  await next.click();
+  await browser.locator('[data-filter="type"]').click();
+  await expect(previous).toHaveAttribute("disabled", "");
+  await browser.locator("#page-size").selectOption({value:"48"});
+  expect((await pageSlugs()).length).toBe(48);
+});
+
+test("QA Skills mobile pagination restores page, range and location after a detail visit", async ({ app, browser }) => {
+  await browser.setViewport({width:390, height:844});
+  await app.open("/en/qaskills/?page=2&size=24&layout=list");
+  const indicator = browser.locator("#page-indicator");
+  await expect(indicator).toBeVisible();
+  await expect(indicator).toContainText("2 /");
+  await expect(browser.locator("#page-numbers")).toBeHidden();
+  await expect(browser.locator("#qaskills-results")).toContainText("25–48");
+  await browser.locator("#next-page").click();
+  await expect(indicator).toContainText("3 /");
+  const top = await browser.evaluate(() => document.querySelector(".cards li:not([hidden])")!.getBoundingClientRect().top);
+  expect(top).toBeGreaterThan(100);
+  expect(top).toBeLessThan(400);
+  const link = browser.locator(".cards li:not([hidden]) a").nth(12);
+  const slug = await link.getAttribute("data-slug");
+  await browser.evaluate(() => document.querySelectorAll(".cards li:not([hidden]) a")[12].scrollIntoView({block:"center",behavior:"instant"}));
+  const scroll = await browser.evaluate(() => scrollY);
+  await link.click();
+  await expect(browser.locator(".skill-console")).toBeVisible();
+  await browser.evaluate(() => history.back());
+  await expect(indicator).toContainText("3 /");
+  await expect(link).toHaveAttribute("data-slug",slug!);
+  await expect.poll(() => browser.evaluate((offset) => Math.abs(scrollY - offset), scroll)).toBeLessThan(10);
+  await browser.locator("#prev-page").click();
+  await expect(indicator).toContainText("2 /");
+  await browser.locator("#sort").selectOption({value:"name"});
+  await expect(indicator).toContainText("1 /");
+  await app.open("/en/qaskills/?page=-2&size=99");
+  await expect(browser.locator("#page-size")).toHaveValue("12");
+  await expect(browser).toHaveURL(/qaskills\/$/);
+});
+
+test("QA Skills saved and recent pages clamp when a last-page item is removed", async ({ app, browser }) => {
+  await app.open("/en/qaskills/");
+  await browser.evaluate(() => {
+    const slugs = [...document.querySelectorAll(".cards a.card")].slice(0,13).map(a => a.getAttribute("data-slug"));
+    for (const key of ["qa.saved", "qa.recent"]) localStorage.setItem(key, JSON.stringify(slugs));
+  });
+  await app.open("/en/qaskills/?view=recent&page=999");
+  await expect(browser.locator(".cards li:not([hidden])")).toHaveCount(1);
+  await expect(browser).toHaveURL(/page=2/);
+  await browser.locator('[data-view="saved"]').click();
+  await expect(browser.locator(".cards li:not([hidden])")).toHaveCount(12);
+  await browser.locator("#next-page").click();
+  await browser.locator(".cards li:not([hidden]) .star").click();
+  await expect(browser.locator("#skill-pagination")).toBeHidden();
+  await expect(browser.locator(".cards li:not([hidden])")).toHaveCount(12);
+  await expect(browser).toHaveURL(/\?view=saved$/);
+});

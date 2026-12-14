@@ -88,3 +88,36 @@ export function skillRanker(query: string) {
       : -1;
   };
 }
+
+export const SKILL_PAGE_SIZES = [12, 24, 48];
+
+// start 和 end 采用 slice 的左闭右开区间。删除收藏后也要回到有效页。
+export function skillPage(total: number, requested: number, size: number) {
+  const limit = SKILL_PAGE_SIZES.includes(size) ? size : SKILL_PAGE_SIZES[0];
+  const pages = Math.max(1, Math.ceil(total / limit));
+  const page = Number.isSafeInteger(requested)
+    ? Math.max(1, Math.min(pages, requested))
+    : 1;
+  const start = (page - 1) * limit;
+  const numbers: number[] = [];
+  for (let n = 1; n <= pages; n++) {
+    if (
+      pages <= 5 ||
+      n === 1 ||
+      n === pages ||
+      Math.abs(n - page) <= 1 ||
+      (page <= 2 && n === 3) ||
+      (page >= pages - 1 && n === pages - 2)
+    ) {
+      numbers.push(n);
+    }
+  }
+  return {
+    page,
+    pages,
+    limit,
+    start,
+    end: Math.min(total, start + limit),
+    numbers,
+  };
+}
