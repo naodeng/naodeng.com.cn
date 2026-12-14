@@ -957,6 +957,21 @@ const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
     flex: 1;
     min-height: 44px;
   }
+  /* 大屏目录沿用站点导航版心，让搜索、筛选和卡片共享可用宽度。 */
+  @media (min-width: 1750px) {
+    :global(.l-main.l-content:has([data-qaskills-directory])) {
+      inline-size: min(var(--site-shell-max), calc(100% - (2 * var(--layout-gutter))));
+      max-inline-size: var(--site-shell-max);
+    }
+    .qaskills-page { max-inline-size: none; }
+    .directory-layout { grid-template-columns: 240px minmax(0, 1fr); }
+  }
+  @media (min-width: 1920px) {
+    .cards:not(.list) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  @media (min-width: 3200px) {
+    .cards:not(.list) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  }
   @media (max-width: 1120px) {
     .cards {
       grid-template-columns: repeat(2, minmax(0, 1fr));

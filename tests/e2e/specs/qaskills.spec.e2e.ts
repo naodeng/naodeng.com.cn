@@ -612,3 +612,35 @@ test("QA Skills saved and recent pages clamp when a last-page item is removed", 
   await expect(browser.locator(".cards li:not([hidden])")).toHaveCount(12);
   await expect(browser).toHaveURL(/\?view=saved$/);
 });
+
+for (const locale of ["zh-cn", "en"] as const) {
+  test(`${locale} QA Skills uses the navigation width on 2K and 4K screens`, async ({ app, browser }) => {
+    await app.open(`/${locale}/qaskills/`);
+    for (const [width, height, columns] of [[2560,1440,4], [3840,2160,6]] as const) {
+      await browser.setViewport({width,height});
+      const layout = await browser.evaluate(() => {
+        const rect = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+        const page = rect(".qaskills-page"), header = rect(".header-shell");
+        const cells = [...document.querySelectorAll(".cards li:not([hidden])")].map(el => el.getBoundingClientRect());
+        return {width:page.width, left:page.left, headerWidth:header.width, headerLeft:header.left,
+          columns:cells.filter(cell => cell.top === cells[0].top).length,
+          overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth,
+          count:cells.length};
+      });
+      expect(Math.abs(layout.width-layout.headerWidth)).toBeLessThan(1);
+      expect(Math.abs(layout.left-layout.headerLeft)).toBeLessThan(1);
+      expect(layout.width).toBeGreaterThan(2000);
+      expect(layout.columns).toBe(columns);
+      expect(layout.count).toBe(12);
+      expect(layout.overflow).toBeLessThanOrEqual(1);
+    }
+    await browser.locator("#list-toggle").click();
+    const rows = await browser.evaluate(() => [...document.querySelectorAll(".cards li:not([hidden])")].map(el => el.getBoundingClientRect().top));
+    expect(new Set(rows).size).toBe(12);
+    await browser.locator("#next-page").click();
+    await expect(browser.locator("#qaskills-results")).toContainText("13–24");
+    await browser.setViewport({width:390,height:844});
+    await expect(browser.locator("#open-filters")).toBeVisible();
+    expect(await browser.evaluate(() => document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+  });
+}
