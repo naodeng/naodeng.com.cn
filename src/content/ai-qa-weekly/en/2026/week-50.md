@@ -1,6 +1,6 @@
 ---
 title: "AI-Native QA Weekly｜Week 50"
-description: "Week 50 covers independent acceptance for coding agents, agent-trace evaluation, online monitoring, and test automation, alongside testing-platform and evaluation research updates."
+description: "Week 50 covers agent acceptance and trace evaluation, online quality monitoring, test automation, and platform, mobile, and regression-testing updates."
 lang: "en"
 slug: "2026/week-50"
 weekNumber: 50

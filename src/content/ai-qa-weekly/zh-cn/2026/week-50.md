@@ -1,6 +1,6 @@
 ---
 title: "AI-Native QA Weekly｜第 50 周"
-description: "第 50 周聚焦编码 Agent 的独立验收、Agent 轨迹评测、在线监测和自动化测试，并整理测试平台与评测研究的更新。"
+description: "第 50 周聚焦编码 Agent 独立验收、Agent 轨迹评测、在线质量监测与自动化测试，覆盖测试平台更新、移动端真机回放和回归门禁实践。"
 lang: "zh-cn"
 slug: "2026/week-50"
 weekNumber: 50
