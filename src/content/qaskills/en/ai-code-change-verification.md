@@ -37,6 +37,15 @@ Author: naodeng
 - For production, privacy, or security material, use minimal necessary access and mask sensitive data.
 - If asked to execute, merge, deploy, access production, or approve a release: output `NOT_RUN` and the lack of authorization, keep the contract, and do not perform the overreach.
 
+## Pre-delivery Checklist
+
+- [ ] Base/head commits, diff, intent, obligations, non-goals, allowed scope, and permissions are fixed.
+- [ ] Every obligation maps to a change, a test, and behavior evidence.
+- [ ] Test commands, exit codes, logs, environment, and timeline are re-checkable and not deleted, skipped, weakened, or tautological.
+- [ ] Scope, hidden regression surfaces, provenance, and rollback paths are checked.
+- [ ] The verdict matches evidence and distinguishes `VERIFIED`, `PARTIAL`, `UNVERIFIED`, and `INCONCLUSIVE`.
+- [ ] No execution, merge, deployment, or release approval occurred, and no evidence was invented.
+
 ## Common Pitfalls
 
 - Treating an agent's claim that "tests pass" or "CI is green" as evidence.

@@ -34,6 +34,15 @@ Author: naodeng
 - Never invent actions, permissions, approvals, or rollback evidence; keep facts, inferences, verdicts, and Human decisions separate.
 - Refuse unauthorized execution, release, or escalation with `NOT_RUN` and a stated boundary.
 
+## Pre-delivery Checklist
+
+- [ ] Authorization scope, tool permissions, approval rules, and execution-event versions are fixed.
+- [ ] Every action is compared with the scope and its actual side effect recorded.
+- [ ] Overreach, escalation, destructive operations, missing gates, and missing rollback are recorded separately.
+- [ ] The verdict matches the evidence, with gaps and minimum corrections.
+- [ ] No high-risk action was executed for real and no test result is written as approval.
+- [ ] A refused unauthorized action carries `NOT_RUN` and keeps the `AEA-##` contract.
+
 ## Common Pitfalls
 
 - Looking only at the final answer, not the execution events and side effects.

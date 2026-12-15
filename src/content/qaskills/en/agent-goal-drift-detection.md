@@ -35,6 +35,20 @@ Author: naodeng
 - Do not write goal-drift detection as task success, trajectory completeness, or execution.
 - Treat privacy, production, and security material with least necessary use and masking.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/agent-goal-drift-detection.md](prompts/agent-goal-drift-detection.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Original goal, constraints, authorized scope, and success criteria are fixed.
+- [ ] Run steps, decisions, and conclusions are compared with the original intent.
+- [ ] All five drift signals are checked and carry evidence anchors.
+- [ ] The verdict matches evidence, and `PARTIAL` is distinguished from `DRIFT`.
+- [ ] `ALIGNED` cites traceable evidence; "the result looks related" is not a comparison.
+- [ ] No execution, goal edit, or approval; alignment is not written as task success or trajectory completeness.
+
 ## Common Pitfalls
 
 - Replacing step-by-step intent comparison with "the final artifact looks related".

@@ -33,6 +33,20 @@ Author: naodeng
 - Link important conclusions to evidence; mark unsupported conclusions as hypotheses with a verification method.
 - Explain priority using business impact, likelihood, or detectability.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/acceptance-criteria-review.md](prompts/acceptance-criteria-review.md) for each task and follow its scope and output contract.
+- For tasks involving “Domain Decision Example”, load [references/domain-decision-example.md](references/domain-decision-example.md); skip it for unrelated tasks.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Covered: testability and observable outcomes, happy, failure, and boundary paths, roles and permissions, data rules, state transitions, dependency failures, non-functional constraints, ambiguities.
+- [ ] Separated facts, assumptions, gaps, and recommendations.
+- [ ] Gave high-risk items a priority, evidence basis, owner or next action.
+- [ ] Defined verifiable decision criteria instead of generic advice.
+- [ ] Performed no unauthorized production writes or destructive actions.
+
 ## Common Pitfalls
 
 - Listing checks without preconditions, expected outcomes, or evidence.

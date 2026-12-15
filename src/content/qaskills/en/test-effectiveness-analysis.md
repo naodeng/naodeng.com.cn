@@ -33,6 +33,15 @@ Author: naodeng
 - When evidence is insufficient, use pending confirmation, blocked, unassessed, or NOT_SCORED and give the smallest validation method.
 - For production, privacy, or security work, use least privilege, masked data, mocks, dry runs, or isolation.
 
+## Pre-delivery Checklist
+
+- [ ] Covered test signal, risk coverage, missed-detection limit, false signal, validation plan, with source, evidence state, and validation method for each.
+- [ ] Recorded the controlled error, expected failure, independent oracle, and discrimination state for high-risk assertions.
+- [ ] Separated facts, inferences, candidate recommendations, gaps, and Human decisions.
+- [ ] Gave high-risk items P0/P1/P2/P3 or an equivalent priority, owner role, and close condition.
+- [ ] Did not turn plans, static checks, or dry runs into test execution, all-passed, or release-approved claims.
+- [ ] Stated residual risk, stop/escalation conditions, and next actions.
+
 ## Common Pitfalls
 
 - Listing checks without triggers, expected concerns, owner roles, close conditions, and evidence.

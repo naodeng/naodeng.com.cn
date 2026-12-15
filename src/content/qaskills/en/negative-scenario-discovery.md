@@ -34,6 +34,14 @@ Do not use it only to find boundary values, write full cases, run fault injectio
 - `NS-##` is a negative candidate and evidence need, not proof of execution, pass, recovery, or safety.
 - Do not expand negative discovery into full test cases or an incident root-cause conclusion.
 
+## Pre-delivery Checklist
+
+- [ ] Recorded known facts, missing information, conflicts, stale information, out-of-scope items, and assumptions.
+- [ ] Each `NS-##` has failure mode, trigger, preconditions, expected handling, visible result, consistency impact, and evidence need.
+- [ ] Retryable, non-retryable, Human-handoff, and safe-rejection paths are separate.
+- [ ] No fault injection was run and no error code, threshold, or recovery result was invented.
+- [ ] The candidate list is not presented as full cases, passed tests, incident conclusions, or release approval.
+
 ## Common Pitfalls
 
 - Using one generic “return an error” path for every failure mode.

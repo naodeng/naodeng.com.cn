@@ -24,6 +24,19 @@ Author: naodeng
 4. Classify friction as unnecessary, constructive, mixed, constrained or unknown; separate facts from causal hypotheses.
 5. Recommend prioritized actions, owner roles, quality guardrails and validation methods; default to Markdown.
 
+## Core Constraints
+
+- Never invent data, causes or execution results. Waiting is not necessarily waste or labor time.
+- Do not remove mandatory safety, compliance or quality controls based on duration; authorized owners decide high-risk changes.
+- Faster AI generation alone is not proven benefit; check quality equivalence and downstream load.
+- Read-only by default; no automatic installation, invocation of other skills or project changes.
+
+## Pre-delivery Checklist
+
+- [ ] Separate facts, hypotheses, unknowns and sources.
+- [ ] Priorities include owner roles, validation metrics and close conditions.
+- [ ] Preserve mandatory controls, check friction transfer and never claim unperformed validation.
+
 ## Common Pitfalls
 
 - Busy QA is not proof of a bottleneck; the eight dimensions are not a maturity score; do not rank individuals.

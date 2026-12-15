@@ -35,6 +35,20 @@ Author: naodeng
 - Never fabricate spans, quotes, offsets, versions, or retrieval records; mask sensitive data.
 - When refusing an overreach, output `NOT_RUN`, `UNAUTHORIZED`, and `Human`, and keep the `CIT-##` contract.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/rag-citation-verification.md](prompts/rag-citation-verification.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Answer version, claim segmentation, citation mapping, source versions, retrieval snapshot, and permissions are fixed.
+- [ ] Every material claim is checked for resolvable citation, accessible source, valid version, and locatable span.
+- [ ] The support relation is stated per claim; partial support, contradiction, not-addressed, and missing citations are flagged.
+- [ ] Citation accuracy, unsupported citations, stale sources, and missing citations carry denominators and sample evidence.
+- [ ] The verdict matches the evidence; link existence is not presented as factual support or publication approval.
+- [ ] Overreach, missing evidence, and minimum corrections are explicit.
+
 ## Common Pitfalls
 
 - Treating an open link or an existing document as a valid citation.

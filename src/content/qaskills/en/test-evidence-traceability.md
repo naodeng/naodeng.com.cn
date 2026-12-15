@@ -34,6 +34,19 @@ Author: naodeng
 - Old-version evidence is not current execution evidence; do not return `TRACEABLE` when freshness is unconfirmed.
 - For production, privacy, or security work, use masked evidence and least privilege.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/test-evidence-traceability.md](prompts/test-evidence-traceability.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Claims are atomized into obligations and every link has a stable ID.
+- [ ] Completeness, freshness, source, ownership, and version consistency are checked.
+- [ ] Broken links, orphan evidence, and old evidence posing as current are flagged.
+- [ ] The verdict matches evidence, with gaps and minimum corrections.
+- [ ] "Evidence exists" is not written as traceable, and review is not written as release approval.
+
 ## Common Pitfalls
 
 - Checking that a report exists without checking the run-to-version mapping.

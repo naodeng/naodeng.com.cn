@@ -33,6 +33,19 @@ Author: naodeng
 - Every conclusion needs a baseline, candidate snapshot, label version, metric definition, and evidence source.
 - Never invent metrics, latency, slices, model behavior, or production traffic data; keep facts, inferences, verdicts, and Human decisions separate.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/rag-reranking-evaluation.md](prompts/rag-reranking-evaluation.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Candidate pool, final k, label version, index snapshot, baseline, reranker version, and latency budget are fixed.
+- [ ] Top-k metrics, slices, order/determinism, latency/cost, cross-encoder fit, and metric definition are checked.
+- [ ] Candidate-pool ceilings, slice regressions, incomparable metrics, and missing evidence are flagged.
+- [ ] The verdict matches evidence, gaps and minimum corrections are explicit, and the token line follows the contract.
+- [ ] Offline evaluation is not written as online gain, deployment approval, or a production conclusion.
+
 ## Common Pitfalls
 
 - Reporting a mean gain without confidence intervals, slice regressions, or effect size.

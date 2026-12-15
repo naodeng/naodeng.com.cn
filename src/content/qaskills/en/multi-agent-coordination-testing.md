@@ -36,6 +36,19 @@ Author: naodeng
 - Static design, dry runs, or one happy-path sample do not upgrade to real execution evidence.
 - This skill focuses on concurrency correctness of coordination mechanics (roles, shared state, ordering, locks, deadlocks, recovery); it does not replace single-agent task-success evaluation or generic multi-agent test design.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/multi-agent-coordination-testing.md](prompts/multi-agent-coordination-testing.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Roles, topology, shared state, protocol, locks, failure model, and time window are fixed.
+- [ ] All six dimensions (roles, shared state, ordering, locks, deadlocks, recovery) are covered.
+- [ ] Lost task, duplicate side effect, stale write, deadlock, and recovery-failure scenarios have checks.
+- [ ] The verdict matches evidence, with gaps and minimum reproduction.
+- [ ] Coordination testing is not written as a full pass, business correctness, or release approval.
+
 ## Common Pitfalls
 
 - Running each agent once and declaring coordination correct.

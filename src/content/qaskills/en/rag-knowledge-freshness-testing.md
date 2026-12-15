@@ -34,6 +34,19 @@ Author: naodeng
 - Every conclusion needs timestamps, SLA, observation window, update type, and evidence source.
 - Never invent propagation times, index versions, cache behavior, or freshness data; keep facts, inferences, verdicts, and Human decisions separate.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/rag-knowledge-freshness-testing.md](prompts/rag-knowledge-freshness-testing.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Source, update types, SLA, clock basis, index/cache versions, observation window, and authorization boundary are fixed.
+- [ ] Timestamp chain, index lag, source-update propagation, staleness detection, and cache invalidation are checked.
+- [ ] Delete visibility, backfill/alias swaps, cache-staleness windows, and missing evidence are flagged.
+- [ ] The verdict matches evidence, gaps and minimum corrections are explicit, and the token line follows the contract.
+- [ ] A successful index build, cache hit, or single query is not written as a freshness guarantee.
+
 ## Common Pitfalls
 
 - Treating "the index was built" as "the knowledge is fresh".

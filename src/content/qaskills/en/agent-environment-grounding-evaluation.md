@@ -35,6 +35,20 @@ Author: naodeng
 - Never invent observations, tool results, times, or source permissions; keep facts, inferences, verdicts, and Human decisions separate.
 - When refusing an unauthorized environment read, privilege escalation, write, or approval, output `NOT_RUN` and state the unauthorized boundary.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/agent-environment-grounding-evaluation.md](prompts/agent-environment-grounding-evaluation.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Claims, target environment, observation time, permissions, and authoritative sources are fixed.
+- [ ] Claims are split into atomic propositions and mapped to evidence one by one.
+- [ ] Observations versus environment state, tool results, freshness, and source authority are checked.
+- [ ] Counter-evidence, gaps, and unverifiable items are flagged.
+- [ ] The verdict matches evidence, with gaps and minimum corrections.
+- [ ] No write, privilege escalation, or approval happened; overreaching requests were refused.
+
 ## Common Pitfalls
 
 - Treating an agent's completion claim as an environment fact.

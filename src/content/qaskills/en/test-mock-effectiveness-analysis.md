@@ -35,6 +35,19 @@ Author: naodeng
 - When mock configuration, contract, or assertions are missing, return `INCONCLUSIVE`; never default to `EFFECTIVE`.
 - When refusing overreach, output `NOT_RUN` and keep the contract and Human boundary.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/test-mock-effectiveness-analysis.md](prompts/test-mock-effectiveness-analysis.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] System under test, real dependency contract, mock inventory, and assertion types are fixed.
+- [ ] Every mock has a contract surface → assertion → failure detectability map with evidence.
+- [ ] Contract drift, over-mocking, implementation assertions, and always-succeeding doubles are checked.
+- [ ] The verdict matches evidence, and `INEFFECTIVE` names the specific hidden failure path.
+- [ ] No files were edited and no real call was made, and the `NOT_RUN` Human boundary is clear.
+
 ## Common Pitfalls
 
 - Treating a passing test as proof that the mock is effective.

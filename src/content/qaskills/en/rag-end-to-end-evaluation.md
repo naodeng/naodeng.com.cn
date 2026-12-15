@@ -36,6 +36,15 @@ Author: naodeng
 - Unauthorized citations, cross-tenant citations, and citations to nonexistent documents must block; link to access-control testing without replacing it.
 - Use synthetic or masked data; keep facts, evidence-backed inferences, candidate recommendations, and Human decisions separate.
 
+## Pre-delivery Checklist
+
+- [ ] Query set, knowledge Snapshot, index, model and prompt versions, and budget are fixed.
+- [ ] Ingestion, retrieval, rerank, generation, and citation each have input, output, evidence, and verdict.
+- [ ] Answers are checked claim by claim for support, completeness, abstention, and citation authorization.
+- [ ] The first failing layer and its evidence are explicit, with no forced attribution when traces are missing.
+- [ ] Latency and cost are recorded per layer and included in the gates.
+- [ ] The end-to-end verdict is not a weighted average, and evaluation is not written as execution or release approval.
+
 ## Common Pitfalls
 
 - Using one aggregate score to hide a citation failure or a zeroed layer.

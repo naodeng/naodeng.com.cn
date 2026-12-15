@@ -36,6 +36,20 @@ Author: naodeng
 - Never fabricate scores, samples, strata, thresholds, latency, cost, or approval records; mask sensitive data.
 - When refusing an overreach, output `NOT_RUN`, `UNAUTHORIZED`, and `Human`, and keep the `LMU-##` contract.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/llm-model-upgrade-validation.md](prompts/llm-model-upgrade-validation.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Old and new model versions, frozen data, pinned configuration, judge, and pre-registered gates are fixed.
+- [ ] Paired comparability is verified (same samples, order, configuration, and time window).
+- [ ] Stratified deltas, sample sizes, intervals, and thresholds are reported.
+- [ ] Safety and permissions, cost and latency, rollback, and approval material are each judged.
+- [ ] The verdict matches the evidence; `APPROVED` is not presented as production approval or completed cutover.
+- [ ] Overreach, missing evidence, unexecuted samples, and minimum corrections are explicit.
+
 ## Common Pitfalls
 
 - Approving because the overall average improved while a permission or safety stratum failed.

@@ -35,6 +35,15 @@ Author: naodeng
 - Never invent usage, prices, cache hits, retries, or value evidence; keep facts, inferences, verdicts, and Human decisions separate.
 - When execution, credit purchase, budget/bill changes, or release approval are refused, output `NOT_RUN` and state the unauthorized boundary.
 
+## Pre-delivery Checklist
+
+- [ ] Goal, outcome rubric, budget, cost basis, evaluation window, and trajectory version are fixed.
+- [ ] Token, tool, and time cost plus rate sources are recorded and normalized.
+- [ ] Outcome value, failed/rework/rejected cost, and budget compliance are checked.
+- [ ] Cost per successful task, marginal cost, caching, and retries are computed or marked as gaps.
+- [ ] The verdict matches evidence, with gaps and minimum corrections.
+- [ ] Nothing was executed, rerun, purchased, budget-edited, or approved; overreach was refused.
+
 ## Common Pitfalls
 
 - Reporting total tokens without outcome value or cost per successful task.

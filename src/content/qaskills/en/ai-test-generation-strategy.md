@@ -32,6 +32,21 @@ Author: naodeng
 - Never return `SOUND` when risk mapping, oracle, diversity, review, cost, or stopping conditions are missing.
 - Without authorization, do not execute, write to a repository, call the system under test, or approve release; never write a strategy as an execution result.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/ai-test-generation-strategy.md](prompts/ai-test-generation-strategy.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Requirement scope, risk inventory, budget, and success criteria are pinned.
+- [ ] Every risk has a generation level, priority, and coverage rationale.
+- [ ] Every generation batch has an oracle source and tolerance.
+- [ ] Diversity criteria, duplicate-rate ceiling, and coverage-gap check are explicit.
+- [ ] Human review objects, sampling, gate position, and roles are explicit.
+- [ ] Generation, review, execution, and maintenance cost plus stopping conditions are decidable.
+- [ ] The verdict matches the evidence and claims no generation, execution, or release.
+
 ## Common Pitfalls
 
 - Spreading the generation budget evenly without risk differentiation.

@@ -34,6 +34,20 @@ Author: naodeng
 - Never invent coverage, assertions, mutation results, run records, or exclusions; insufficient evidence is `INCONCLUSIVE` or `PARTIAL` at best.
 - When refusing overreach, output `NOT_RUN` and keep the contract and Human boundary.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/test-coverage-illusion-analysis.md](prompts/test-coverage-illusion-analysis.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] The coverage report version, commit, environment, metric, and exclusions are fixed.
+- [ ] Covered units are mapped to behavior, requirements, or test obligations.
+- [ ] Assertion strength, absent and weak assertions, and unreachable or mocked paths are checked.
+- [ ] Mutation or equivalent negative evidence, skips, and stale-report risks are assessed.
+- [ ] The verdict matches evidence, and `REAL` is not used for executed-but-unverified coverage.
+- [ ] No tests or mutations were run, no code was edited, no release was approved, and the `NOT_RUN` Human boundary is clear.
+
 ## Common Pitfalls
 
 - Treating 100% line coverage as verified behavior.

@@ -34,6 +34,14 @@ Author: naodeng
 - When evidence is insufficient, use pending confirmation, `UNKNOWN`, `NOT_RUN`, or `NOT_SCORED` and give the smallest validation action.
 - For production, privacy, or security work, use masked test source and never read real credentials, personal data, or production logs.
 
+## Pre-delivery Checklist
+
+- [ ] Every finding has a file, location, class, evidence, and confidence.
+- [ ] Static, configuration, and run evidence are separated and not mixed into an execution conclusion.
+- [ ] False-positive risks for legitimate skips, property tests, snapshot tests, and platform conditions are addressed.
+- [ ] Every finding has impact, remediation, and post-fix validation.
+- [ ] Finding counts, empty tests, or skips are not presented as suite ineffectiveness or a release conclusion.
+
 ## Common Pitfalls
 
 - Counting test files or pass rates without checking whether the test body asserts the target behavior.

@@ -32,6 +32,19 @@ Author: naodeng
 - Never invent healing records, run results, approvals, or rollback evidence.
 - Insufficient evidence is `INCONCLUSIVE` or `NEEDS_HUMAN`; never default to accept.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/self-healing-test-review.md](prompts/self-healing-test-review.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Trigger, original failure, diff, scope, run identity, and approval are fixed.
+- [ ] Business oracle, assertions, and coverage are not weakened.
+- [ ] Negative control, rollback, drift, and mis-repair risks are assessed.
+- [ ] The verdict matches evidence and human-confirmation items are listed.
+- [ ] No healing applied, test executed, or merge approved.
+
 ## Common Pitfalls
 
 - Accepting healing because the suite is green.

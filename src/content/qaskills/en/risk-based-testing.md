@@ -33,6 +33,14 @@ Do not use it only to identify quality risks, write a complete test strategy, se
 - Do not generate a full test strategy or replace `quality-risk-analysis`, `test-strategy`, or regression-test selection.
 - Do not select concrete existing test IDs, execute tests, or invent environments, thresholds, defects, or pass results.
 
+## Pre-delivery Checklist
+
+- [ ] Recorded known facts, missing information, conflicts, stale information, out-of-scope items, and assumptions.
+- [ ] Each `RBT-##` has risk source, test objective, level/method, depth, priority basis, and required evidence.
+- [ ] Tradeoffs have impact, stop conditions, expansion triggers, and residual risk.
+- [ ] Test recommendations, risk inference, execution evidence, and Human decisions are separate.
+- [ ] A limited scope is not presented as full coverage, zero risk, or release approval.
+
 ## Common Pitfalls
 
 - Listing risks without saying how they change test priority and depth.

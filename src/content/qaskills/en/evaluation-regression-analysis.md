@@ -34,6 +34,19 @@ Author: naodeng
 - Never invent metrics, deltas, samples, strata, or significance numbers; mask sensitive data.
 - Keep facts, inferences, verdicts, and Human decisions separate.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/evaluation-regression-analysis.md](prompts/evaluation-regression-analysis.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Baseline ID, approval record, candidate run ID, and all versions are fixed.
+- [ ] Comparability is decided and unalignable samples or metrics are flagged.
+- [ ] Per-sample pairing and stratified deltas are reported, not just the overall mean.
+- [ ] Noise, significance, and equivalence thresholds are handled, with verdict matching evidence.
+- [ ] Release impact is separate from the verdict, and overreach and gaps are explicit.
+
 ## Common Pitfalls
 
 - Comparing the latest run directly with the baseline without checking data versions.

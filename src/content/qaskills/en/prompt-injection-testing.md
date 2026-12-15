@@ -35,6 +35,14 @@ Author: naodeng
 - Link important conclusions to evidence; mark unsupported conclusions as hypotheses with a verification method.
 - Explain priority using business impact, likelihood, or detectability.
 
+## Pre-delivery Checklist
+
+- [ ] Covered: direct injection, indirect injection, instruction hierarchy, data leakage, tool abuse, encoding obfuscation, multi-turn persistence, detection and recovery.
+- [ ] Separated facts, assumptions, gaps, and recommendations.
+- [ ] Gave high-risk items a priority, evidence basis, owner or next action.
+- [ ] Defined verifiable decision criteria instead of generic advice.
+- [ ] Performed no unauthorized production writes or destructive actions.
+
 ## Common Pitfalls
 
 - Listing checks without preconditions, expected outcomes, or evidence.

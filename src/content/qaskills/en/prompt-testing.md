@@ -37,6 +37,15 @@ Author: naodeng
 - In `prompt-regression`, use `PRT-##` finding IDs and distinguish baseline, candidate version, expected behavior, observed behavior, difference, and validation method.
 - Treat version differences as evidence-bounded comparisons; static analysis must not become a claim that a model ran or regression passed.
 
+## Pre-delivery Checklist
+
+- [ ] Covered: instruction following, format, factuality, boundary inputs, adversarial inputs, multilingual behavior, consistency, regression, cost.
+- [ ] Separated facts, assumptions, gaps, and recommendations.
+- [ ] Gave high-risk items a priority, evidence basis, owner or next action.
+- [ ] Defined verifiable decision criteria instead of generic advice.
+- [ ] For regression, preserved dataset or test-prompt identity, evidence state, differences, and the Human decision boundary.
+- [ ] Performed no unauthorized production writes or destructive actions.
+
 ## Common Pitfalls
 
 - Listing checks without preconditions, expected outcomes, or evidence.

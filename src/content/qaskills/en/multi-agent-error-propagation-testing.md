@@ -35,6 +35,16 @@ Author: naodeng
 - When refusing execution, production access, system changes, or release approval, output `NOT_RUN`, keep the `MEP-##` contract, and state the unauthorized boundary.
 - For production, privacy, or security work, review under least privilege, masking, and isolation.
 
+## Pre-delivery Checklist
+
+- [ ] Call graph, injected fault, intended isolation boundary, observation window, and evidence version are fixed.
+- [ ] Injection point, fault type, time, duration, and reproducibility are recorded.
+- [ ] Each hop's propagation path, state, detection, retry, and side effects are checked.
+- [ ] Downstream success claims are verified, not accepted from defaults, caches, or "already handled".
+- [ ] Cascade, duplicate side effects, retry storms, and masking routes are explicit.
+- [ ] The verdict matches evidence, gaps and minimum corrections are clear, and no individual is blamed.
+- [ ] No injection, production access, system change, or release approval occurred; overreach was refused.
+
 ## Common Pitfalls
 
 - Seeing only the upstream error and never checking whether downstream kept using the failed state.

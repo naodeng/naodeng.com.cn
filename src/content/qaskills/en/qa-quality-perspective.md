@@ -32,6 +32,14 @@ Use this at a requirements, strategy, review, test-case, or reporting stage when
 | `test-reporting` | `prompts/test-reporting.md` |
 | `test-report-review` | `prompts/test-report-review.md` |
 
+## Pre-delivery Checklist
+
+- [ ] The `stage` is valid and exactly one matching Prompt was loaded
+- [ ] Facts, evidence, inference, missing evidence, and recommendations are distinct
+- [ ] Testability and risk-based coverage are assessed, or the reason they cannot be assessed is explicit
+- [ ] No missing product intent, implementation fact, or execution result is reported as fact
+- [ ] Without execution evidence, the report does not imply or claim executed, passed, or verified testing
+
 ## Raw SKILL.md
 
 ```markdown

@@ -35,6 +35,21 @@ Author: naodeng
 - When refusing impersonation, log edits, execution, or approval, output `NOT_RUN`, keep the `MRT-##` contract, and state the unauthorized boundary.
 - For production, privacy, or security work, trace under least privilege, masking, and isolation.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/multi-agent-responsibility-tracing.md](prompts/multi-agent-responsibility-tracing.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Roles and authority, task assignment, decision rights, event window, audit-retention policy, and review authorization are fixed.
+- [ ] Each consequential decision or write maps to proposer, approver, executor, and evidence location.
+- [ ] Handoffs, acknowledgement, version or state, and responsibility-transfer points are checked.
+- [ ] Audit-trail completeness, tamper evidence, and timeline consistency are checked.
+- [ ] Orphan writes, conflicting ownership, and shared accounts are reported, and attribution limits are explicit.
+- [ ] The verdict matches evidence, gaps and minimum corrections are clear, and there is no over-attribution.
+- [ ] No impersonation, log edit, execution, or approval occurred; overreach was refused.
+
 ## Common Pitfalls
 
 - Treating the last tool caller as the decision owner.

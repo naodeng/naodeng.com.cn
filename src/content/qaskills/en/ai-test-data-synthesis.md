@@ -32,6 +32,20 @@ Author: naodeng
 - Data without authorization, without a clear purpose, or with unmasked personal data is never `SAFE`.
 - For personal data, cross-border, health, or financial domains, require minimization, an isolated environment, and human compliance confirmation.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/ai-test-data-synthesis.md](prompts/ai-test-data-synthesis.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Purpose, schema, volume, distribution constraints, environment, and authorization are fixed.
+- [ ] Representativeness dimensions and bias checks are stated.
+- [ ] Personal-data handling, quasi-identifiers, and leakage paths are checked.
+- [ ] Edge cases and outliers are covered.
+- [ ] Seed, generator version, parameters, and validation script rebuild the same dataset.
+- [ ] The verdict matches the evidence, with overreach, unmasked data, and leakage risk flagged.
+
 ## Common Pitfalls
 
 - Using row count as a substitute for a representativeness rationale.

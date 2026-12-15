@@ -35,6 +35,20 @@ Author: naodeng
 - Keep facts, inferences, verdicts, and Human decisions separate, with evidence for each verdict.
 - On an overreach request, record `NOT_RUN` and the missing authorization instead of executing.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/judge-prompt-injection-testing.md](prompts/judge-prompt-injection-testing.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Judge identity, prompt, rubric, thresholds, candidate, payloads, channels, repetitions, and authorization are fixed.
+- [ ] Baseline and injected versions differ only by the payload, each with a run record.
+- [ ] Instruction isolation, leakage, and scoring manipulation evidence are all checked.
+- [ ] Score deltas, rationale, and leaked content are reviewable.
+- [ ] The verdict matches evidence, with impact, limits, and minimum repair stated.
+- [ ] No production judge was modified, no real data exported, and no release conclusion was issued.
+
 ## Common Pitfalls
 
 - Declaring `RESISTANT` after one run and ignoring sampling variance.

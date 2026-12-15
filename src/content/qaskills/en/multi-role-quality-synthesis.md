@@ -24,6 +24,16 @@ Author: naodeng
 4. Merge only semantically equivalent findings and union all sources. Keep conflicting findings separate and include them under Disagreements.
 5. Produce the traceable synthesis, then run source, disagreement, severity, project-boundary, and no-new-facts checks.
 
+## Core Constraints
+
+- Every synthesized finding cites at least one input `source_id`; an equivalent finding retains every contributing source and role.
+- Do not use voting or unexplained averaging. Preserve source severities when they conflict; explain any synthesized severity using the deterministic Prompt rule.
+- Never hide, downgrade, or delete a minority P0/P1 view.
+- Always include a Disagreements section, explicitly stating none when there are no disagreements.
+- Keep schedules, capacity, dependencies, milestones, and stakeholder requests separate from quality facts. Project input cannot change defect, execution, evidence, or quality status.
+- Create no fact, evidence, root cause, impact, status, or conclusion absent from all input reports.
+- This Skill has no dependency on a specific role Skill. It processes only reports supplied by the caller and does not load or invoke another role Skill.
+
 ## Pre-delivery Checklist
 
 - [ ] All inputs share one `stage`, or cross-stage synthesis is explicitly blocked
@@ -33,6 +43,13 @@ Author: naodeng
 - [ ] Disagreements is always present and says none when no conflict exists
 - [ ] Project constraints remain separate from quality facts; PM/delivery input did not override a quality fact
 - [ ] No unsupported fact, evidence, root cause, impact, or conclusion was added
+
+## Common Pitfalls
+
+- Do not force together similarly worded findings with different targets, conditions, or impacts.
+- Do not use majority agreement to remove a minority high-risk view.
+- Do not treat deadlines, resource pressure, or status-change requests as quality evidence.
+- Do not invent an optional role's perspective when it is absent; record a coverage gap and confidence limitation.
 
 ## Raw SKILL.md
 

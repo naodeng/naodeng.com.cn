@@ -31,6 +31,13 @@ Author: naodeng
 - Mark unsupported claims as pending, blocked, or unassessed and provide a validation method.
 - Leave risk acceptance, release approval, and Human takeover to a Human.
 
+## Pre-delivery Checklist
+
+- [ ] Complete the six-part input audit and mark evidence freshness.
+- [ ] Cover the resilience objective, failure modes, expected concerns, and validation method.
+- [ ] Separate facts, inferences, recommendations, gaps, and Human decisions.
+- [ ] Do not turn static design or a dry-run into a claim of execution, passing, or release.
+
 ## Common Pitfalls
 
 - Treating adjacent performance, incident, or API analysis as a complete substitute for Resilience Testing.

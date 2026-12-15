@@ -18,6 +18,18 @@ Use this Skill to derive regression guardrails before a proposed change or to se
 
 Read `prompts/change-to-regression.md` first; validate inputs, complete each stage, preserve sources, and return risk and handoff details. Use `README.md` for invocation examples and FAQ.
 
+## Core Constraints
+
+Compose existing specialist Skills without copying their analysis rules. Mark host installation `UNKNOWN` without evidence. A proposed change normally has no Diff/SHA; label pre-change impact as a hypothesis/candidate. Analyze post-change work from actual Diff/SHA evidence. Do not report plans or static analysis as executed results. Read-only by default; external writes require authorization.
+
+## Pre-delivery Checklist
+
+- [ ] Input scope and assumptions are explicit
+- [ ] Distinguish `PRE_CHANGE` proposal analysis from `POST_CHANGE` diff analysis
+- [ ] Handoffs preserve sources, status, and gaps
+- [ ] Execution evidence is separate from plans
+- [ ] Next steps and permission boundary are clear
+
 ## Common Pitfalls
 
 Do not invent input, assume dependencies are installed, or present recommendations as execution or approval.

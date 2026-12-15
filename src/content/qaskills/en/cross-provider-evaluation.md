@@ -34,6 +34,19 @@ Author: naodeng
 - Do not infer a general provider or model ranking, and do not write the result as a procurement, release, or production approval.
 - Never invent model versions, provider configuration, costs, latency, missing cells, or evaluation results; mask sensitive data.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/cross-provider-evaluation.md](prompts/cross-provider-evaluation.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Model identity, provider configuration, prompts, parameters, tools, budget, evaluator, and retry/rate-limit policy are pinned.
+- [ ] The provider × model × task matrix is complete, with missing, failed, timed-out, and extra-capability cells marked.
+- [ ] Model effects and serving effects are separated, and cost, latency, and output-contract differences are reported.
+- [ ] Fairness risks and incomparable factors are explicit, and the verdict matches the evidence.
+- [ ] The comparison is not written as a provider or model ranking, an execution result, or a release approval.
+
 ## Common Pitfalls
 
 - Writing a score gap between different models on different providers as "the provider is stronger".

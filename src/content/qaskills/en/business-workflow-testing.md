@@ -33,6 +33,15 @@ Author: naodeng
 - Never invent steps, states, approval records, exception outcomes, or evidence.
 - For production, privacy, or money-related work, use least privilege, read-only access, and masking.
 
+## Pre-delivery Checklist
+
+- [ ] Business path, roles, state machine, approval rules, exception policy, and environment are fixed.
+- [ ] The forward path and rejection, exception, and fallback branches reach terminal states with evidence.
+- [ ] Role permissions, separation of duties, and overreach attempts are checked.
+- [ ] State transitions, idempotency, concurrency, and retry behavior are verified.
+- [ ] Approval thresholds, timeouts, escalation, and audit trails are checked.
+- [ ] The verdict matches evidence, with no test written as execution or release approval.
+
 ## Common Pitfalls
 
 - Testing only the happy path and skipping rejection, cancellation, and timeout branches.

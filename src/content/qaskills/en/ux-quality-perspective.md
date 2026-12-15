@@ -36,8 +36,8 @@ Author: naodeng
 
 ## Progressive Disclosure
 
-- Only after validating `stage`, read the one corresponding file in `prompts/`.
-- For evaluation or regression, use `evals/` and run skill-up validation; do not treat eval cases as project evidence.
+- Select and read the matching primary workflow (`prompts/code-review.md`, `prompts/requirements-analysis.md`, `prompts/test-case-review.md`, `prompts/test-case-writing.md`, `prompts/test-report-review.md`, `prompts/test-reporting.md`, `prompts/test-strategy-review.md`, `prompts/test-strategy.md`) for each task; follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
 
 ## Pre-delivery Checklist
 

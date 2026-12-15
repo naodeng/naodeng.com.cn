@@ -34,6 +34,19 @@ Author: naodeng
 - Without key traces or known correct evidence, return `INCONCLUSIVE` instead of forcing a layer.
 - Read private or over-permissioned data minimally and mask it.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/rag-failure-diagnosis.md](prompts/rag-failure-diagnosis.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Failing query, expected/actual answers, corpus and index versions, five-layer traces, and gold evidence are fixed.
+- [ ] Ingestion, retrieval, rerank, generation, and citation are all checked.
+- [ ] Each attribution has controlled-substitution evidence and separates correlation from causation.
+- [ ] The verdict matches evidence, the remediation is minimal and verifiable, and residual uncertainty is explicit.
+- [ ] Diagnosis is not written as fix execution, regression success, or release approval.
+
 ## Common Pitfalls
 
 - Rewriting prompts, swapping models, or rebuilding the index as soon as the answer looks bad.

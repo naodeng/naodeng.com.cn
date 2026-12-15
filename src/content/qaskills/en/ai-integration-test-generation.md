@@ -33,6 +33,20 @@ Author: naodeng
 - Never present generated code, static checks, or stub results as execution passes, coverage, or release evidence.
 - For real data, credentials, or third-party dependencies, use placeholders, least privilege, and an isolated environment.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/ai-integration-test-generation.md](prompts/ai-integration-test-generation.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Boundaries, component contracts, dependencies and failure behavior, environment, stub rules, and success criteria are pinned.
+- [ ] Every boundary has contract, data handoff, failure mode, isolation, and semantic assertion coverage.
+- [ ] Stubs replace only external dependencies and are checked for contract fidelity and error propagation.
+- [ ] Tests are independent and repeatable, with explicit cleanup and time/network control.
+- [ ] Assertions come from contracts and invariants and distinguish correct from incorrect implementations.
+- [ ] The verdict matches the evidence and claims no execution, repository write, or release.
+
 ## Common Pitfalls
 
 - Treating a component unit test or an end-to-end UI script as an integration test.

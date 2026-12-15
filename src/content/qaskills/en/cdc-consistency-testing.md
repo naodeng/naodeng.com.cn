@@ -34,6 +34,19 @@ Author: naodeng
 - Do not return `CONSISTENT` before catch-up, with thin samples, or with mismatched evidence versions.
 - For production, privacy, or security work, use masked events and least privilege.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/cdc-consistency-testing.md](prompts/cdc-consistency-testing.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Source/target, connector version, capture window, offsets, schema versions, and lag bound are fixed.
+- [ ] Capture, ordering, duplicates, schema evolution, tombstones, lag, and idempotent apply are checked.
+- [ ] Control and negative samples are recorded, with false-positive risk stated.
+- [ ] The verdict matches evidence, and gaps, unverified scope, and minimum corrections are explicit.
+- [ ] Late replication is not written as inconsistency, and review is not written as execution.
+
 ## Common Pitfalls
 
 - Comparing final row counts without key-level state and deletes.

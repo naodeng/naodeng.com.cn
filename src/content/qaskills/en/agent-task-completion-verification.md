@@ -37,6 +37,20 @@ Author: naodeng
 - List every unresolved gap; a blocking open gap prevents `COMPLETE`.
 - For production, privacy, or security material, use least privilege, masking, and read-only access.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/agent-task-completion-verification.md](prompts/agent-task-completion-verification.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Completion criteria, required steps, artifacts, tests, and version are frozen.
+- [ ] Each criterion maps to steps, artifacts, tests, and evidence.
+- [ ] Skipped/missing steps, empty artifacts, unrun/failed tests, and stale evidence are flagged.
+- [ ] The verdict matches evidence, and unresolved gaps and minimum evidence requests are explicit.
+- [ ] Outcome quality and trajectory trust are not folded into the completion verdict.
+- [ ] Unauthorized requests are refused and the contract is preserved.
+
 ## Common Pitfalls
 
 - Treating the agent's final "done" as completion.

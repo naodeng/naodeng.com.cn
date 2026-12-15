@@ -18,6 +18,17 @@ Use this Skill to turn requirements into testable, risk-driven, traceable test d
 
 Read `prompts/requirement-to-test.md` first; validate inputs, complete each stage, preserve sources, and return testability findings, test design, and coverage gaps. Use `README.md` for invocation examples and FAQ.
 
+## Core Constraints
+
+Compose existing specialist Skills without copying their analysis rules. Mark host installation `UNKNOWN` without evidence. Do not report plans or static analysis as executed results. Read-only by default; external writes require authorization.
+
+## Pre-delivery Checklist
+
+- [ ] Input scope and assumptions are explicit
+- [ ] Handoffs preserve sources, status, and gaps
+- [ ] Execution evidence is separate from plans
+- [ ] Next steps and permission boundary are clear
+
 ## Common Pitfalls
 
 Do not invent input, assume dependencies are installed, or present recommendations as execution or approval.

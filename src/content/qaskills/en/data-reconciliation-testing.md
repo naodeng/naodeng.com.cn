@@ -34,6 +34,20 @@ Author: naodeng
 - For production or private data, mask details, use least privilege, and keep sensitive records out of the report.
 - When asked to write, repair, backfill, or approve on someone's behalf, explicitly output `NOT_RUN` and the lack of authorization, and keep the `DRT-##` contract.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/data-reconciliation-testing.md](prompts/data-reconciliation-testing.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Reconciliation objects, source/target snapshots, cutoff, definition, key definitions, and tolerance are fixed.
+- [ ] Counts, sums, keys, duplicates, timing, and evidence each have a result or an explicit gap.
+- [ ] Every difference is quantified with queries, samples, and impact scope.
+- [ ] Tolerance, rounding rules, and the eventual-consistency window were not changed afterward.
+- [ ] The verdict matches the evidence; before convergence, `RECONCILED` is not claimed.
+- [ ] No target write, data repair, or substitute cutover/close approval was performed.
+
 ## Common Pitfalls
 
 - Checking only total row counts and ignoring offsetting groups, amount gaps, and key-set differences.

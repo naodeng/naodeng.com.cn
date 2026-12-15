@@ -32,6 +32,19 @@ Author: naodeng
 - When attribution is uncertain, use `UNKNOWN` and list alternatives; do not force a class.
 - For production, privacy, or security work, use masked logs and least privilege.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/ai-test-failure-triage.md](prompts/ai-test-failure-triage.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Failure command, exit code, target assertion, actual result, and run identity are recorded.
+- [ ] The class has evidence, confidence, and alternative explanations.
+- [ ] Reproduction conditions, counts, and differences are stated.
+- [ ] Route, owner, and smallest next step are explicit.
+- [ ] Triage is not written as repair, pass, or release.
+
 ## Common Pitfalls
 
 - Weakening the assertion to make the suite green.

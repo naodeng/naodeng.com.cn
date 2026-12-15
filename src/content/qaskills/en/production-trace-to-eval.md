@@ -34,6 +34,20 @@ Author: naodeng
 - Do not copy production data blindly; minimal extraction and synthetic substitution come first.
 - Keep facts, inferences, verdicts, and Human decisions separate.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/production-trace-to-eval.md](prompts/production-trace-to-eval.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Authorization, purpose, scope, retention, and redaction rules are fixed and referenced.
+- [ ] Failure evidence and its context are recorded; no failure evidence means no eval case.
+- [ ] Secret and personal-data scan plus redaction are documented; a secret-bearing trace is excluded and marked.
+- [ ] Minimal extraction, reconstructed scenario, pinned versions, and reproducibility limits are documented.
+- [ ] The expectation is human-confirmed with an owner and reference.
+- [ ] The verdict matches the evidence; no execution, replay, or release approval is claimed.
+
 ## Common Pitfalls
 
 - Pasting a raw trace with a live token into an eval set or ticket.

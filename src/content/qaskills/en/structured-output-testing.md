@@ -33,6 +33,13 @@ Author: naodeng
 - Separate one observation from distribution-level conclusions; report repetitions, failure counts, and denominators.
 - Do not invent field constraints, semantic expectations, or business acceptance thresholds.
 
+## Pre-delivery Checklist
+
+- [ ] Confirmed schema version, required fields, types, enums, and additional-field policy.
+- [ ] Judged JSON parseability, structural conformance, and semantic correctness separately.
+- [ ] Recorded input/run identity, parameters, repetitions, denominator, and evidence references.
+- [ ] Did not report `PASS` when results are missing; stated the smallest next action.
+
 ## Common Pitfalls
 
 - Treating valid JSON as schema-conformant or business-correct.

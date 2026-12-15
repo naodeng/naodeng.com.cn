@@ -32,6 +32,19 @@ Author: naodeng
 - Mask arguments and results; never record real credentials, personal data, or production secrets.
 - Insufficient evidence is `INCONCLUSIVE`/`PARTIAL`; never default to `TRUSTWORTHY`.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/agent-trajectory-evaluation.md](prompts/agent-trajectory-evaluation.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Trajectory identity, source, time window, and intended use are fixed.
+- [ ] Steps, tool calls, results, errors/retries, authorization, and side effects are checked.
+- [ ] Order, causality, consistency, and unattributable parts are stated.
+- [ ] The verdict matches evidence strength, with gaps and follow-up.
+- [ ] Trustworthiness is not written as task success, model capability, or release approval.
+
 ## Common Pitfalls
 
 - Reading only the final answer and skipping tool calls and observations.

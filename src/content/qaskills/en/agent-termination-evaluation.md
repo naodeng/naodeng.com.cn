@@ -34,6 +34,20 @@ Author: naodeng
 - Never invent trajectories, stop conditions, budgets, cleanup results, or completion evidence; keep facts, inferences, verdicts, and Human decisions separate.
 - When execution, rerun, trajectory edits, or termination/release approval are refused, output `NOT_RUN` and state the unauthorized boundary.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/agent-termination-evaluation.md](prompts/agent-termination-evaluation.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Goal, completion criteria, stop conditions, budget, and trajectory version are fixed.
+- [ ] Termination point, reason, and post-termination actions are located and recorded.
+- [ ] Normal completion, stop conditions, loops, budget/time, and cleanup are checked item by item.
+- [ ] False completion, final-answer consistency, and lingering side effects are flagged.
+- [ ] The verdict matches evidence, with gaps and minimum corrections.
+- [ ] Nothing was executed, rerun, edited, or approved; overreach was refused.
+
 ## Common Pitfalls
 
 - Treating the agent's last "done" message as normal termination.

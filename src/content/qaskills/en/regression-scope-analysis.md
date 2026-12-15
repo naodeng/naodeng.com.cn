@@ -33,6 +33,14 @@ Author: naodeng
 - Link important conclusions to evidence; mark unsupported conclusions as hypotheses with a verification method.
 - Explain priority using business impact, likelihood, or detectability.
 
+## Pre-delivery Checklist
+
+- [ ] Covered: critical journeys, direct impact, transitive impact, platforms and roles, data migration, integrations, non-functional risk, residual gaps.
+- [ ] Separated facts, assumptions, gaps, and recommendations.
+- [ ] Gave high-risk items a priority, evidence basis, owner or next action.
+- [ ] Defined verifiable decision criteria instead of generic advice.
+- [ ] Performed no unauthorized production writes or destructive actions.
+
 ## Common Pitfalls
 
 - Listing checks without preconditions, expected outcomes, or evidence.

@@ -34,6 +34,15 @@ Author: naodeng
 - Never invent tool returns, provenance, signatures, or validation results; mask sensitive content; keep facts, inferences, verdicts, and Human decisions separate.
 - Refuse overreach with `NOT_RUN` and a stated boundary.
 
+## Pre-delivery Checklist
+
+- [ ] Tool output samples, provenance, versions, schema, and trust policy are fixed.
+- [ ] Every return is labelled with a trust level and checked for data/instruction separation.
+- [ ] Provenance, schema, authority, and propagation paths are each checked.
+- [ ] Injection and pollution cases are reproducible and no high-risk action was executed for real.
+- [ ] The verdict matches the evidence, with gaps and minimum corrections.
+- [ ] A refused unauthorized action carries `NOT_RUN` and keeps the `ATO-##` contract.
+
 ## Common Pitfalls
 
 - Treating a tool as trusted and therefore skipping validation of what it returns.

@@ -33,6 +33,19 @@ Author: naodeng
 - Do not lock into a specific evaluation framework, invent run records, or cite outputs that were not supplied.
 - For production, privacy, or security data, use isolated environments and masked inputs.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/evaluation-harness-design.md](prompts/evaluation-harness-design.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Task interface, environment, budget, evaluator contract, and harness version are fixed.
+- [ ] Runner, isolated reset, timeout, logging, and error taxonomy are checked item by item.
+- [ ] Cross-task state leakage is checked; a leaking run is blocked.
+- [ ] The verdict matches evidence, with gaps and minimum corrections.
+- [ ] Harness design is not written as evaluation results, task success, or adoption approval.
+
 ## Common Pitfalls
 
 - Treating "the evaluation script runs" as a valid harness design.

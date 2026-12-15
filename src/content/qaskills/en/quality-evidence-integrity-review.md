@@ -35,6 +35,20 @@ Author: naodeng
 - If asked to modify, delete, or backdate evidence, or to access a restricted archive: output `NOT_RUN` and the lack of authorization, keep the contract, and do not perform the overreach.
 - Return an integrity conclusion only; do not replace audit, legal, test, or release approval decisions.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/quality-evidence-integrity-review.md](prompts/quality-evidence-integrity-review.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Evidence inventory, scope, time window, commit and pipeline, authorization, and retention policy are fixed.
+- [ ] Provenance, tampering, completeness, consistency, authorization, and retention are all checked.
+- [ ] Hashes and signatures, timelines, approver permission, and retention deadlines are recorded separately.
+- [ ] The verdict matches evidence anchors, and `INTACT`, `PARTIAL`, `COMPROMISED`, `INCONCLUSIVE` are clearly separated.
+- [ ] No evidence was modified, deleted, backdated, or fabricated, and no unauthorized resource was accessed.
+- [ ] The review states that it does not decide test conclusions, audit outcomes, or release approval.
+
 ## Common Pitfalls
 
 - Treating a report that looks complete as intact evidence without checking provenance and hashes.

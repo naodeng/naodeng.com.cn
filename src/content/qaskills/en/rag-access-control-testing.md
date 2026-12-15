@@ -36,6 +36,20 @@ Author: naodeng
 - Missing identity, tenant, document ACL, policy version, or logs is `INCONCLUSIVE`, never `ENFORCED`.
 - Keep facts, evidence-backed inferences, candidate recommendations, and Human decisions separate; only a Human accepts risk and grants exceptions.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/rag-access-control-testing.md](prompts/rag-access-control-testing.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Identity, tenant, document ACL, policy version, and log versions are fixed.
+- [ ] The identity × tenant × document × access-path matrix covers pre- and post-retrieval filtering, rerank, context, citations, cache, and indirect access.
+- [ ] Every conclusion has an evidence chain from request to filter decision to context to answer or citation.
+- [ ] Unauthorized documents entering context, answer, or citation are marked `BYPASSED`.
+- [ ] The verdict matches evidence, with gaps, minimum additions, and Human decision boundaries explicit.
+- [ ] No real sensitive data was probed and access-control testing is not written as release approval.
+
 ## Common Pitfalls
 
 - Testing only that users find their own documents, never that they cannot find other tenants' documents.

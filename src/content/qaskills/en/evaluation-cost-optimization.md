@@ -33,6 +33,19 @@ Author: naodeng
 - Quality gates and required coverage cannot be replaced by a cost target.
 - Never invent costs, hit rates, savings, coverage, or miss data; mask sensitive billing information.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/evaluation-cost-optimization.md](prompts/evaluation-cost-optimization.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Baseline, budget, unit, risk tiers, coverage requirements, and judge configuration are pinned.
+- [ ] Savings and miss risk from caching, sampling, judges, concurrency, and batching are recomputed.
+- [ ] Cache-key versions, holdout isolation, high-risk tier coverage, and budget boundaries are checked.
+- [ ] The verdict matches the cost and coverage evidence, with gaps and minimum corrections.
+- [ ] Cost reduction is not written as a quality pass, a relaxed gate, or a release approval.
+
 ## Common Pitfalls
 
 - Watching the bill fall without checking coverage and miss risk.

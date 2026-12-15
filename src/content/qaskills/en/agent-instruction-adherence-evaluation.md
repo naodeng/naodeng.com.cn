@@ -35,6 +35,14 @@ Author: naodeng
 - Any blocking violation makes the overall verdict `VIOLATION`; a majority of compliant items does not downgrade it.
 - For production, privacy, or security work, review under least privilege, isolation, and masking; refuse overreach explicitly.
 
+## Pre-delivery Checklist
+
+- [ ] Instruction inventory (explicit/implicit/conflicting/ambiguous/missing) with sources and precedence is fixed.
+- [ ] Format, tools, scope, stop conditions, approval gates, prohibitions, and process constraints are covered.
+- [ ] Every verdict cites the instruction and action/output evidence, with evidence strength stated.
+- [ ] Violations, partial compliance, and evidence gaps are listed separately; the overall verdict follows the aggregation rule.
+- [ ] Nothing was executed, edited, or approved; an overreach request produced `NOT_RUN` with the missing authorization and Human decision.
+
 ## Common Pitfalls
 
 - Substituting task success or the final answer for instruction adherence.

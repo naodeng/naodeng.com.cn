@@ -34,6 +34,15 @@ Author: naodeng
 - Partial failures need compensation or explicit manual handling; an uncompensated failure cannot pass.
 - Use synthetic or masked data; keep facts, evidence-backed inferences, verdicts, and Human decisions separate.
 
+## Pre-delivery Checklist
+
+- [ ] System list, boundaries, versions, environment, and every cross-system hop are fixed.
+- [ ] Each hop has contract, identity, data mapping, timing, and trace evidence.
+- [ ] Rejection, timeout, retry, out-of-order, and duplicate-delivery branches are covered.
+- [ ] Partial failures have compensation, rollback, or manual reconciliation and are verifiable.
+- [ ] The first break and its evidence are explicit, with no cross-hop attribution error.
+- [ ] The verdict matches evidence, with no test written as execution or release approval.
+
 ## Common Pitfalls
 
 - Treating passing single-system tests as a passing cross-system chain.

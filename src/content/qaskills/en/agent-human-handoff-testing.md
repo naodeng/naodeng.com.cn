@@ -34,6 +34,19 @@ Author: naodeng
 - Never invent handoff records, acknowledgement, ownership, or escalation results; keep facts, inferences, verdicts, and Human decisions separate.
 - When refusing execution, takeover, writes, or approval, output `NOT_RUN` and state the unauthorized boundary.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/agent-human-handoff-testing.md](prompts/agent-human-handoff-testing.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Task, sensitive action, handoff rule, and acceptance criteria are fixed.
+- [ ] Trigger, context, acknowledgement, ownership, escalation, and work ownership are checked item by item.
+- [ ] Post-handoff agent behavior and orphaned work are checked.
+- [ ] The verdict matches evidence, with gaps and minimum corrections.
+- [ ] No execution, takeover, or approval happened; overreaching requests were refused.
+
 ## Common Pitfalls
 
 - Treating "handoff message sent" as a completed handoff.

@@ -34,6 +34,14 @@ Do not use it to create records, call real data sources, copy production data, w
 - `TDR-##` is a preparation requirement/gap, not proof that data exists, is available, compliant, or passed testing.
 - State what later test design or data generation needs; do not replace generation or Human/compliance approval.
 
+## Pre-delivery Checklist
+
+- [ ] Recorded known facts, missing information, conflicts, stale information, out-of-scope items, and assumptions.
+- [ ] Each `TDR-##` has scenario/goal, entities/fields, relationships/states/roles, constraints, source, and evidence.
+- [ ] Valid/invalid/boundary/combination, masking, setup, isolation, and cleanup requirements are separate where applicable.
+- [ ] Blockers have an owner role, smallest evidence action, and validation method.
+- [ ] No records were generated, production data read, or requirements presented as existing data/passed testing.
+
 ## Common Pitfalls
 
 - Listing values without explaining why they are needed, related, and cleaned up.

@@ -35,6 +35,20 @@ Author: naodeng
 - Replay side-effecting operations only in isolation; when refusing overreach output `NOT_RUN` and state the unauthorized boundary.
 - Keep facts, inferences, verdicts, and Human decisions separate.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/evaluation-replay-validation.md](prompts/evaluation-replay-validation.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Replay mode, trajectory version, recorded inputs/outputs, environment versions, comparison rules, and tolerances are fixed.
+- [ ] Recording completeness and hashes are checked, with gaps listed.
+- [ ] Events, tool calls, state transitions, and final output are compared item by item.
+- [ ] Pinning is checked against actual values; drift is classified and either explained or marked as a gap.
+- [ ] The verdict matches evidence, with the replay's proven and unproven scope stated.
+- [ ] No production replay, recording edit, or release approval was performed; overreach was refused.
+
 ## Common Pitfalls
 
 - Treating "the replay passed" as "live execution succeeded".

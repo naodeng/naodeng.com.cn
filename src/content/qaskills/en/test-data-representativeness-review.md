@@ -35,6 +35,19 @@ Author: naodeng
 - Treat personal information with minimization and masking; never write concrete sensitive values.
 - When refusing overreach, output `NOT_RUN` and keep the contract and Human boundary.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/test-data-representativeness-review.md](prompts/test-data-representativeness-review.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Population definition, sample source, strata dimensions, distribution definitions, and data version are fixed.
+- [ ] Strata coverage, edges and rare scenarios, distribution comparison, and bias are checked with evidence.
+- [ ] Bias direction, impact, and gaps are stated.
+- [ ] The verdict matches evidence, and `BIASED` names the specific divergence direction.
+- [ ] No data was extracted or changed, and the `NOT_RUN` Human boundary is clear.
+
 ## Common Pitfalls
 
 - Treating all-green cases as representative data.

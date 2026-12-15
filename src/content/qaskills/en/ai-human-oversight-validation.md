@@ -37,6 +37,19 @@ Author: naodeng
 - Missing material is `INCONCLUSIVE`; never default to `ADEQUATE`.
 - For production, privacy, or security work, apply least privilege, two-person review, and masking.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/ai-human-oversight-validation.md](prompts/ai-human-oversight-validation.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] System, version, risk level, gate list, approver roles, and authorization are fixed.
+- [ ] Gate coverage, review material, override and stop, escalation, and accountability are checked.
+- [ ] Anti-rubber-stamping signals (rationale, evidence, dwell time, bulk, self-approval, abnormal rate) are checked.
+- [ ] The verdict matches evidence; gaps and minimum fixes are explicit.
+- [ ] Nothing was approved, impersonated, or operated; overreaching requests output `NOT_RUN` and state they are unauthorized.
+
 ## Common Pitfalls
 
 - Treating a signature as effective human oversight.

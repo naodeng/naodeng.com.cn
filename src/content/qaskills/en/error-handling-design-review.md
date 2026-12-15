@@ -33,6 +33,14 @@ Do not use it to execute fault injection, choose SLA/copy/risk acceptance for a 
 - Each `EH-##` includes failure mode, trigger, boundary, expected behavior, propagation/translation, retry/fallback, data consistency, observable evidence, owner, and validation.
 - Without identity, time, environment, inputs, and raw results, runtime status remains `unverified`, `unexecuted`, or `unassessed`.
 
+## Pre-delivery Checklist
+
+- [ ] Complete the six input-audit categories and failure-scope statement.
+- [ ] Distinguish retryable, non-retryable, human-intervention, and safe-rejection paths.
+- [ ] Give every `EH-##` trigger, expected behavior, impact, owner, and validation.
+- [ ] Check propagation, idempotency, data consistency, telemetry, and recovery.
+- [ ] Do not treat one generic response or static code presence as a complete/correct design.
+
 ## Common Pitfalls
 
 - Using one “return an error” response for timeout, dependency, data-conflict, and authorization failures.

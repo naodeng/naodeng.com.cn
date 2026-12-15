@@ -32,6 +32,19 @@ Author: naodeng
 - Unadjudicated conflicts, missing basis, and unauthorized sources cannot be `FROZEN`.
 - For privacy, licensing, or compliance samples, minimize and mask data.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/golden-dataset-construction.md](prompts/golden-dataset-construction.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Candidate samples, authoritative basis, labeling rules, labelers, and version are fixed.
+- [ ] Double independent labeling and agreement are checked; conflicts are adjudicated or marked `DISPUTED`.
+- [ ] Every frozen answer has a traceable source and a freeze record.
+- [ ] Exclusions, gaps, and minimum corrections are explicit and match the verdict.
+- [ ] Model consensus, majority vote, or plausibility is not written as truth.
+
 ## Common Pitfalls
 
 - Treating agreement across model outputs as a gold label.

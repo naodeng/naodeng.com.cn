@@ -39,6 +39,20 @@ Author: naodeng
 - When refusing an overreach such as overwriting, migrating, deleting, or approving release, output `NOT_RUN`, `UNAUTHORIZED`, and `Human`, and keep the `EDV-##` contract.
 - Keep facts, inferences, verdicts, and Human decisions separate.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/evaluation-dataset-versioning.md](prompts/evaluation-dataset-versioning.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Dataset name, version, parent version, hash algorithm, label version, split rules, and audit scope are fixed.
+- [ ] Immutable snapshot, manifest fields, and whole-package and per-split hashes are verified.
+- [ ] Split assignment, group keys, and changelog detail are checked.
+- [ ] Old-version rerunnability, run record references, and retained history are verified.
+- [ ] Access, freeze, release approval, and sensitive-data authorization are checked or marked as gaps.
+- [ ] The verdict matches evidence, and no overwrite, migration, deletion, freeze, or release approval was executed.
+
 ## Common Pitfalls
 
 - Treating a directory named v2 or dated as version management.

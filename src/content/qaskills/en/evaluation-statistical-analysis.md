@@ -36,6 +36,20 @@ Author: naodeng
 - Do not relax thresholds, change metrics, or change exclusion rules after seeing results to make a claim pass.
 - Do not approve a release gate; record `NOT_RUN` and hand unauthorized data or execution requests to a Human.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/evaluation-statistical-analysis.md](prompts/evaluation-statistical-analysis.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Decision question, metrics, comparison groups, sample unit, alpha, comparison family, thresholds, and MDE are fixed.
+- [ ] Sample sizes, raw data, missingness, and independence are verified.
+- [ ] Point estimates, confidence intervals, effect sizes, and corrected significance are reported.
+- [ ] Assumptions are checked, with robust/non-parametric alternatives and limits stated on violation.
+- [ ] The verdict matches evidence and does not turn statistical significance into business pass or release approval.
+- [ ] No fabrication, sample deletion, post-hoc threshold change, or unauthorized data access.
+
 ## Common Pitfalls
 
 - Watching only the p-value and ignoring effect size and confidence intervals.

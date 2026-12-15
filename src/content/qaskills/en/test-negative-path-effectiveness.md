@@ -33,6 +33,19 @@ Author: naodeng
 - When refusing overreach, output `NOT_RUN` and keep the contract and Human boundary.
 - For production, privacy, or security work, use masked material, isolated environments, and simulated accounts.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/test-negative-path-effectiveness.md](prompts/test-negative-path-effectiveness.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] The negative-path inventory, error contracts, permission matrix, and fault model are fixed.
+- [ ] Every path has real trigger evidence, not just a case name or pass status.
+- [ ] Rejection contracts, no side effects, permission and tenant boundaries, and recovery are checked.
+- [ ] Oracle strength and false-green risks are explicit, and `EFFECTIVE` is not used for unproven paths.
+- [ ] No tests, attacks, or mutations were run, no code was edited, no release was approved, and the `NOT_RUN` Human boundary is clear.
+
 ## Common Pitfalls
 
 - Treating "returns 4xx or throws" as an effective negative path.

@@ -34,6 +34,19 @@ Author: naodeng
 - Never invent states, ledger entries, reconciliation results, tolerances, or evidence.
 - Keep facts, inferences, verdicts, and Human decisions separate.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/business-state-consistency-testing.md](prompts/business-state-consistency-testing.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Business object, state machine, invariants, snapshots, reconciliation keys, and tolerances are fixed.
+- [ ] Valid, illegal, concurrent, and duplicate transitions plus reconciliation differences are covered.
+- [ ] Balance-versus-ledger inconsistency is detected or explicitly left unverified.
+- [ ] Control samples exist and are not false-flagged.
+- [ ] Evidence, unverified scope, and verdict agree; one snapshot is not written as long-term consistency.
+
 ## Common Pitfalls
 
 - Checking only the final balance and skipping the ledger and intermediate states.

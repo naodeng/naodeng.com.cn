@@ -32,6 +32,19 @@ Author: naodeng
 - Never invent failure modes, scoring examples, calibration evidence, or review outcomes.
 - Overlapping levels, missing observable anchors, missing hard fails, or missing abstention cannot be `CALIBRATED`.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/evaluation-rubric-design.md](prompts/evaluation-rubric-design.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Task goal, output type, failure modes, scoring examples, and context are fixed.
+- [ ] Dimensions and levels are mutually exclusive, and every level has observable anchors.
+- [ ] Hard fails, abstention, and the weighting stance are explicit.
+- [ ] Examples cover fluent-but-wrong, short-but-correct, and hard fails.
+- [ ] The verdict matches evidence, with gaps and minimum corrections.
+
 ## Common Pitfalls
 
 - Using excellent/good/fair/poor levels with no observable anchors.

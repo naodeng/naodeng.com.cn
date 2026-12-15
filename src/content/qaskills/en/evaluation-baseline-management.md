@@ -33,6 +33,19 @@ Author: naodeng
 - Never treat the latest run as a baseline and never invent versions, metrics, sample results, or approvals.
 - For production, privacy, or security data, mask it.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/evaluation-baseline-management.md](prompts/evaluation-baseline-management.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Candidate baseline, approved run, data/model/configuration versions, and approver are fixed.
+- [ ] Run eligibility, version identity, manifest, metrics, sample results, approval record, and history chain are checked item by item.
+- [ ] Auto-replacement by a failed candidate and auto-promotion of the latest run are rejected.
+- [ ] The verdict matches evidence, with gaps and minimum corrections.
+- [ ] Baseline management is not written as evaluation results, task success, or release approval.
+
 ## Common Pitfalls
 
 - Treating the latest run as the baseline.

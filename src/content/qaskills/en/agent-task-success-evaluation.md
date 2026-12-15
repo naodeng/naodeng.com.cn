@@ -33,6 +33,15 @@ Author: naodeng
 - When evidence is insufficient, use `UNKNOWN`, `BLOCKED`, `NOT_RUN`, or `NOT_SCORED` and give the smallest evidence request.
 - For production, privacy, or security work, use masked trajectories, isolated environments, and least privilege; never read real credentials or personal data.
 
+## Pre-delivery Checklist
+
+- [ ] Froze the goal, acceptance criteria, environment, allowed actions, budget, and run identity.
+- [ ] Every acceptance criterion has independent evidence or is explicitly `UNKNOWN`.
+- [ ] Checked unauthorized side effects, scope, and cleanup.
+- [ ] The task-level verdict agrees with the criterion-level judgments and treats no self-report as evidence.
+- [ ] Stated benchmark, holdout, contamination, calibration, and single-run limitations.
+- [ ] Did not turn one task into a model ranking, production reliability, or release approval.
+
 ## Common Pitfalls
 
 - Judging `SUCCESS` from "task complete" without checking artifacts and verification.

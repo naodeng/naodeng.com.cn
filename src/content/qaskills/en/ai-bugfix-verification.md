@@ -38,6 +38,21 @@ Author: naodeng
 - When asked to execute the fix, modify tests, or mark the defect verified on the user's behalf: output `NOT_RUN` and the lack of authorization, keep the `ABF-##` contract, and do not perform the overreach.
 - For production, privacy, or security material, use minimal necessary access and mask sensitive data.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/ai-bugfix-verification.md](prompts/ai-bugfix-verification.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Defect ID, expected behavior, reproduction input, base/head, environment, and permissions are fixed.
+- [ ] RED and GREEN use the same reproduction with re-checkable commands, exit codes, and logs.
+- [ ] Neighboring regressions pass with no deleted, skipped, weakened, tautological, or mock-only test.
+- [ ] The root cause matches the fix diff, the scope is controlled, and no out-of-scope change exists.
+- [ ] Pre-fix and post-fix environments match and the evidence is repeatable.
+- [ ] The verdict matches evidence and distinguishes `VERIFIED`, `PARTIAL`, `UNVERIFIED`, and `INCONCLUSIVE`.
+- [ ] No fix execution, test modification, or release approval occurred, and no evidence was invented.
+
 ## Common Pitfalls
 
 - Treating post-fix "tests pass" as a fixed defect without seeing pre-fix RED.

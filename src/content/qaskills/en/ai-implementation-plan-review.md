@@ -36,6 +36,20 @@ Author: naodeng
 - A sound plan is not successful execution and does not authorize release.
 - For production, privacy, or security material, use minimal necessary access and mask sensitive data.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/ai-implementation-plan-review.md](prompts/ai-implementation-plan-review.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Task goals, acceptance criteria, plan version, architecture/test constraints, environment, and permissions are fixed.
+- [ ] The requirement/constraint → step → verification → risk/rollback mapping is complete.
+- [ ] Dependencies and order, feasibility, failure recovery, and scope are checked item by item.
+- [ ] Destructive actions have rollback, stop conditions, and restore verification.
+- [ ] The verdict matches evidence and distinguishes `PARTIAL`, `UNSOUND`, and `INCONCLUSIVE`.
+- [ ] No implementation, execution, or plan approval occurred, and no steps or verification results were invented.
+
 ## Common Pitfalls
 
 - Treating a long step list as a reliable plan.

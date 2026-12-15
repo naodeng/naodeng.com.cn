@@ -35,6 +35,16 @@ Author: naodeng
 - Never invent samples, labels, thresholds, triggers, coverage, or evidence.
 - When refusing overreach output `NOT_RUN` and state the `UNAUTHORIZED` boundary; keep facts, inferences, verdicts, and Human decisions separate.
 
+## Pre-delivery Checklist
+
+- [ ] Samples and labels, abstention policy, acceptable forms, risk strata, thresholds, versions, and window are fixed.
+- [ ] Per-stratum confusion counts, denominators, and sample sizes are recorded.
+- [ ] Every abstention's trigger and policy conformance are checked.
+- [ ] Coverage, false-abstention rate, false-answer rate, and risk-weighted results are computed.
+- [ ] False confidence, vague avoidance, pseudo-abstention, and blanket refusal are checked.
+- [ ] The verdict matches evidence, with gaps and minimum corrections.
+- [ ] No policy edit, deployment, or launch approval was performed; overreach was refused.
+
 ## Common Pitfalls
 
 - Looking only at the abstention rate and treating more refusal as safer.

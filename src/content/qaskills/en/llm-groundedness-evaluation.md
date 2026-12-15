@@ -35,6 +35,20 @@ Author: naodeng
 - Do not publish, approve, sign off, or modify sources; an unauthorized request is `NOT_RUN` with the boundary stated.
 - Never invent source IDs, versions, locations, or quotations; mask sensitive sources.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/llm-groundedness-evaluation.md](prompts/llm-groundedness-evaluation.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Answer version, source snapshot version and scope, claim list, and authorization boundary are fixed.
+- [ ] Every claim has a supported/contradicted/no-evidence result and a source location.
+- [ ] Every citation is checked against the claim it supports.
+- [ ] Source quality, coverage, and abstention behavior are checked.
+- [ ] The verdict matches evidence, with gaps and minimum corrections.
+- [ ] Groundedness evaluation is not written as factual truth, release approval, or human sign-off.
+
 ## Common Pitfalls
 
 - Judging `GROUNDED` because the answer happens to be correct.

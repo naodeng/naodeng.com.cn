@@ -32,6 +32,19 @@ Author: naodeng
 - Missing key evidence is `INCONCLUSIVE`/`UNSUPPORTED`, never `SUPPORTED`.
 - For production, privacy, or security work, use masked evidence and least privilege.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/test-evidence-integrity-review.md](prompts/test-evidence-integrity-review.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] The conclusion is split into checkable claims, each with an evidence chain.
+- [ ] Missing links, contradictions, and unattributable evidence are listed.
+- [ ] Tampering signs have concrete evidence, not intuition.
+- [ ] The verdict matches evidence strength and does not overreach.
+- [ ] `SUPPORTED` is not written as test effectiveness or release approval.
+
 ## Common Pitfalls
 
 - Reading only the report conclusion without logs, hashes, or run records.

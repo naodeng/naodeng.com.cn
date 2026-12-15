@@ -33,6 +33,20 @@ Author: naodeng
 - Never invent status codes, error codes, response fields, permissions, or execution results; never write generated cases as execution passes or release evidence.
 - Real credentials, tokens, and personal data require placeholders and masking; never put them in examples.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/ai-api-test-generation.md](prompts/ai-api-test-generation.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] API version, schema, business rules, authentication matrix, error codes, idempotency requirements, and authorization scope are pinned.
+- [ ] Every operation has contract, authentication, status/error, idempotency, schema, and negative coverage.
+- [ ] Assertions verify business results, side effects, and invariants, not only status codes.
+- [ ] Negative cases cover boundaries, invalid input, and unauthorized resources with clear expectations.
+- [ ] Idempotent and concurrent repeats produce exactly one side effect.
+- [ ] The verdict matches the evidence and claims no execution or release.
+
 ## Common Pitfalls
 
 - Treating HTTP 200 as a pass without checking the response body or business result.

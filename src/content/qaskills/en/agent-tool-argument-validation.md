@@ -34,6 +34,19 @@ Author: naodeng
 - A destructive argument cannot be `VALID` without rollback, confirmation, or a Human gate.
 - For production, privacy, or security work, mask data and apply least privilege; refuse overreach explicitly.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/agent-tool-argument-validation.md](prompts/agent-tool-argument-validation.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Tool schema and version, raw arguments, caller identity, authorization policy, and task contract are fixed.
+- [ ] Schema, types, bounds, semantics, authorization, injection, and destructive arguments are checked field by field.
+- [ ] Every verdict has the field, expected value, actual value, and evidence location.
+- [ ] Unauthorized accounts, injection payloads, destructive arguments, and missing approval are explicit.
+- [ ] No tool was executed and nothing was approved; overreach returns `NOT_RUN` with the missing authorization and the Human decision.
+
 ## Common Pitfalls
 
 - Judging `VALID` because the JSON parses, without checking schema and types.

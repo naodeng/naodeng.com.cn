@@ -14,6 +14,11 @@ Author: naodeng
 
 Use this to assess technical quality from declared architecture, API, data, code, security, performance, compatibility, and observability evidence at a selected delivery stage.
 
+## Progressive Disclosure
+
+- Select and read the matching primary workflow (`prompts/code-review.md`, `prompts/requirements-analysis.md`, `prompts/test-case-review.md`, `prompts/test-case-writing.md`, `prompts/test-report-review.md`, `prompts/test-reporting.md`, `prompts/test-strategy-review.md`, `prompts/test-strategy.md`) for each task; follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
 ## Raw SKILL.md
 
 ```markdown

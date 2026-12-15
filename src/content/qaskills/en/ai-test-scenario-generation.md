@@ -34,6 +34,16 @@ Author: naodeng
 - Never invent requirement clauses, actors, states, risk levels, coverage conclusions, or oracles. Record requirement-versus-implementation conflicts instead of choosing a truth.
 - Without authorization, do not execute, write to a repository, call the system under test, or approve release; never write a scenario list as execution results or coverage evidence.
 
+## Pre-delivery Checklist
+
+- [ ] Journeys, requirement and acceptance-condition version, risks, actors, state model, and oracle sources are pinned.
+- [ ] Every high risk and acceptance condition maps to a scenario, with gaps listed and explained.
+- [ ] Every scenario has an actor, trigger, observable outcome, and oracle hook.
+- [ ] Normal, exception, boundary, state transition, permission, and data-shape coverage is checked.
+- [ ] Deduplication rules and a duplicate-rate ceiling are explicit, with no template rewording.
+- [ ] Human review objects, sampling ratio, and gate position are explicit.
+- [ ] The verdict matches the evidence and claims no executable tests, execution, or release.
+
 ## Common Pitfalls
 
 - Returning happy paths only and hand-waving exceptions, boundaries, and permission combinations as similar cases.

@@ -36,6 +36,15 @@ Not for product-requirement edge-case enumeration, writing complete test cases, 
 - Without the task distribution, current cases, or evidence sources, do not return `COVERED`; return `INCONCLUSIVE` or ask for the missing material.
 - When writing, execution, deletion, or approval are refused, output `NOT_RUN` and state the unauthorized boundary.
 
+## Pre-delivery Checklist
+
+- [ ] Evaluation goal, task distribution, current case version, historical failures, and boundary rules are fixed.
+- [ ] Boundary, rare, ambiguous, and combination candidates each have coverage or a stated gap.
+- [ ] Every candidate has a discovery source, evidence state, risk level, and dedup cluster.
+- [ ] The coverage mapping matches the verdict, and duplicate candidates are merged.
+- [ ] The non-exhaustive boundary, unknown dimensions, and stop conditions are declared.
+- [ ] Nothing was written, executed, deleted, or approved; overreach was refused.
+
 ## Common Pitfalls
 
 - Judging coverage by case count while ignoring high-risk boundaries and rare scenarios.

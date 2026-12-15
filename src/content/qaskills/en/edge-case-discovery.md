@@ -33,6 +33,14 @@ Do not use it only to analyze requirement gaps, write a complete test case suite
 - `EC-##` is a candidate discovery, not executed, passed, complete-coverage, or zero-risk evidence.
 - Do not expand candidates into full test cases, execute tests, or modify the target system.
 
+## Pre-delivery Checklist
+
+- [ ] Recorded known facts, missing information, conflicts, stale information, out-of-scope items, and assumptions.
+- [ ] Each `EC-##` has a dimension, boundary/combination, trigger, source, evidence state, impact, and validation suggestion.
+- [ ] Known thresholds, inferred candidates, and unknown open items remain separate.
+- [ ] Reasons and residual risks are stated for unassessed dimensions.
+- [ ] The discovery list is not presented as full cases, execution results, pass evidence, or release conclusions.
+
 ## Common Pitfalls
 
 - Saying “test the boundary” without naming the dimension, trigger, and observable concern.

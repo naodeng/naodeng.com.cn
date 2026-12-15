@@ -34,6 +34,14 @@ Do not use it only to write test cases, build a complete `RT-##`/`TC-##` matrix,
 - Never invent requirements, priorities, test results, defect states, owners, or closure facts.
 - Do not duplicate complete traceability analysis, test-case authoring, or executable-set selection here.
 
+## Pre-delivery Checklist
+
+- [ ] Recorded known facts, missing information, conflicts, stale information, out-of-scope items, and assumptions.
+- [ ] Each `TG-##` has an obligation, source, gap type, evidence, impact/priority, and closure action.
+- [ ] Static presence, inference, unverified execution, and actual execution evidence remain separate.
+- [ ] High-risk gaps have an owner role, smallest evidence action, and validation method.
+- [ ] The gap register is not presented as full coverage, pass, release, or Human risk acceptance.
+
 ## Common Pitfalls
 
 - Treating a test file as proof that a requirement is covered.

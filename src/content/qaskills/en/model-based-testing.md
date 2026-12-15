@@ -30,6 +30,13 @@ Author: naodeng
 - File presence, names, templates, and Eval configuration are not runtime evidence.
 - Do not edit requirements, code, test assets, or target systems, or accept risk for a Human.
 
+## Pre-delivery Checklist
+
+- [ ] The six-part input audit is complete.
+- [ ] Every MBT-## has source, evidence state, applicability, concern, impact/priority, owner, close condition, and validation.
+- [ ] Facts, inferences, recommendations, and Human decisions are separate.
+- [ ] Unexecuted, unverified, unassessed, and pending-decision items are explicit.
+
 ## Common Pitfalls
 
 - Do not treat a method name, file presence, or candidate count as execution, coverage, pass, or release evidence.

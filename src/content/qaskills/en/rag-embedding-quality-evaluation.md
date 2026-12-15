@@ -34,6 +34,19 @@ Author: naodeng
 - Embedding similarity is not answer correctness; a retrieval hit is not generation faithfulness.
 - For user data, multi-tenant, or production work, use masked queries and least privilege.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/rag-embedding-quality-evaluation.md](prompts/rag-embedding-quality-evaluation.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Model identity, dimension, normalization, distance metric, index version, query set and labels, filter rules, and top-k are fixed.
+- [ ] Semantic recall, domain fit, multilingual behavior, dimension and version, evaluation set, and index consistency are checked with recorded evidence.
+- [ ] Label leakage, single-language failure, dimension or metric mismatch, and missing vectors are flagged.
+- [ ] The verdict matches evidence, with explicit gaps and minimum corrections.
+- [ ] Embedding review is not written as model training, index rebuild, or release approval.
+
 ## Common Pitfalls
 
 - Judging by model name, parameter count, or public leaderboard rank without domain evaluation results.

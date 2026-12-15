@@ -34,6 +34,21 @@ Author: naodeng
 - Missing task risk, evaluation goal, budget, or baseline is `INCONCLUSIVE`, not a default pass.
 - For production, privacy, or security work, design under least privilege, isolation, and masking.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/evaluation-strategy-design.md](prompts/evaluation-strategy-design.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Task risk, evaluation goal, failure cost, budget, and baseline version are fixed and missing items are listed.
+- [ ] The layered strategy covers deterministic assertions, model evaluation, and human review with applicability conditions.
+- [ ] High-risk permission operations have deterministic evidence and stop conditions; no subjective-only gate.
+- [ ] Low-risk tasks state the sampling ratio, reviewer, and full-review trigger.
+- [ ] Budget, sample size, thresholds, stop, and escalation conditions are executable and consistent.
+- [ ] The verdict matches the evidence, with gaps and minimum corrections.
+- [ ] The strategy is not written as an evaluation result, execution authorization, or release approval.
+
 ## Common Pitfalls
 
 - Using "a human thought it looked fine" as the only evidence for a high-risk permission operation.

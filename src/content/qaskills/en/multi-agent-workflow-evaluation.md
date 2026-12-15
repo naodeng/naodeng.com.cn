@@ -35,6 +35,20 @@ Author: naodeng
 - Never invent final state, run records, acceptance results, or authorization.
 - For production, privacy, or security work, evaluate under least privilege, masking, and isolation.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/multi-agent-workflow-evaluation.md](prompts/multi-agent-workflow-evaluation.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Overall goal, acceptance criteria, oracles, final state, and evaluation authorization are fixed.
+- [ ] The final state is checked against each acceptance criterion with direct evidence.
+- [ ] Every required handoff gate is checked and blocking items are flagged.
+- [ ] Subtask status is kept separate from the overall verdict with no vote counting.
+- [ ] An "all subtasks succeeded but overall failed" case is `FAILED` and was not passed.
+- [ ] Nothing was run, re-run, repaired, released, or approved.
+
 ## Common Pitfalls
 
 - Treating the subtask pass rate as the workflow success rate.

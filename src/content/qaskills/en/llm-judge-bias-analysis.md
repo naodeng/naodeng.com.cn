@@ -34,6 +34,20 @@ Author: naodeng
 - Analyze and aggregate evidence only; do not edit the judge, prompt, rubric, or data, and do not approve release.
 - Mask, minimize, and authorize production, private, or security data before use.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/llm-judge-bias-analysis.md](prompts/llm-judge-bias-analysis.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Judge version, rubric, data snapshot, pairing design, tolerance, and repeat count are fixed.
+- [ ] Every tested dimension has equivalent pairs with swap and repeat evidence.
+- [ ] Flip rate, delta, direction, sample size, and uncertainty are reported; no anecdote replaces statistics.
+- [ ] The verdict matches the evidence, and `UNBIASED` is limited to the tested scope.
+- [ ] Real quality differences are excluded or labeled as quality differences, not bias.
+- [ ] No execution, calibration pass, gate clearance, or release conclusion is written.
+
 ## Common Pitfalls
 
 - Calling a judge unbiased from one output or one run.

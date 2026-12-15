@@ -33,6 +33,19 @@ Author: naodeng
 - Never infer a universal model ranking or turn a task-set result into a product conclusion or release approval.
 - Never invent model versions, configurations, costs, latencies, missing cells, or evaluation results; mask sensitive data.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/cross-model-evaluation.md](prompts/cross-model-evaluation.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Model versions, task set, prompts, tools, parameters, budget, evaluator, and retry policy are pinned.
+- [ ] The model × task matrix is complete, and missing, failed, timed-out cells and extra capabilities are flagged.
+- [ ] Quality, cost, and latency are reported together with distributions, pairing method, and intervals.
+- [ ] Fairness and incomparability factors are explicit, and the verdict matches evidence.
+- [ ] Cross-model comparison is not written as a universal ranking, execution result, or release approval.
+
 ## Common Pitfalls
 
 - Concluding "the model is stronger" from an extra tool or a larger budget.

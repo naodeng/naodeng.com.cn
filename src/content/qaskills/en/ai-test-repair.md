@@ -32,6 +32,19 @@ Author: naodeng
 - Do not weaken assertions, delete cases, add unconditional skips, change the oracle, or mask failures with retries.
 - When evidence is insufficient, return `NO_TEST_REPAIR` or `UNKNOWN` and state what is needed.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/ai-test-repair.md](prompts/ai-test-repair.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Cites the triage and confirms the failure is test-side.
+- [ ] Change is minimal, root-caused, and compared with alternatives.
+- [ ] Original obligation/oracle/expected value is preserved or explicitly marked for approval.
+- [ ] Validation covers original failure, target pass, regression, negative control, and skip check.
+- [ ] No patch applied, test executed, or merge approved.
+
 ## Common Pitfalls
 
 - Changing the expected value so the test passes.

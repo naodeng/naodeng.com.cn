@@ -34,6 +34,19 @@ Author: naodeng
 - Keep real keys, tokens, cookies, connection strings, and personal data out of the output; cite credential locations and masked evidence only.
 - A verdict is not execution authorization, release approval, or permission to change production.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/test-environment-readiness-review.md](prompts/test-environment-readiness-review.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] System under test, test type, target environment, time window, and success criteria are fixed.
+- [ ] Configuration, version, data, access, monitoring, and reset each have expectation, evidence, and verdict.
+- [ ] Blockers, degradations, unverified items, owners, and minimum fixes are listed.
+- [ ] The verdict matches evidence, and critical dependency failures map to `NOT_READY` or `BLOCKED`.
+- [ ] Readiness review is not written as an environment change, test execution, or release approval.
+
 ## Common Pitfalls
 
 - Declaring the environment usable because a process is running.

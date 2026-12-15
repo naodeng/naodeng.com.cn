@@ -34,6 +34,19 @@ Author: naodeng
 - Never invent versions, hashes, seeds, repeat counts, commands, artifacts, or rerun results; mask sensitive values.
 - When refusing execution, rerun, or release overreach, keep `NOT_RUN` and the Human decision boundary.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/evaluation-reproducibility-review.md](prompts/evaluation-reproducibility-review.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Run identity, versions, data hashes, configuration, environment, seed, repeat count, and tolerance are fixed.
+- [ ] Manifest, commands, artifacts, and independent rerun evidence are checked item by item.
+- [ ] A single run is not presented as reproducibility evidence.
+- [ ] Differences are classified and compared with the pre-declared tolerance and equivalence criteria.
+- [ ] The verdict matches evidence and is not written as metric met, task success, or release approval.
+
 ## Common Pitfalls
 
 - Proving reproducibility with one successful run.

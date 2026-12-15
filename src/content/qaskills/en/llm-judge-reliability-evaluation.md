@@ -34,6 +34,20 @@ Author: naodeng
 - Evaluate and aggregate evidence only; do not edit the judge, prompt, rubric, or data, and do not approve release.
 - Mask, isolate, and authorize production, private, or security data before use.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/llm-judge-reliability-evaluation.md](prompts/llm-judge-reliability-evaluation.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Sample set, judge version, temperature, seed, repeat count, scale, statistics, and thresholds are fixed.
+- [ ] Every repeat group has raw verdicts/scores, and changed variables form separate groups.
+- [ ] Within/between-group agreement, variance or intervals, flip rate, failure rate, and abstention stability are reported.
+- [ ] The verdict matches the evidence, and `RELIABLE` is limited to the tested samples and configuration.
+- [ ] A single run is handled as `INCONCLUSIVE`, not written as stable.
+- [ ] Reliability is not written as correctness, gate approval, or a release conclusion.
+
 ## Common Pitfalls
 
 - Proving judge stability from one run or one PASS.

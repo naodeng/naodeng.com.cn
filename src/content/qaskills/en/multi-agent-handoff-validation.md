@@ -34,6 +34,19 @@ Author: naodeng
 - Never invent fields, versions, ACKs, evidence, or authorization.
 - For production, privacy, or security work, validate under least privilege, masking, and isolation.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/multi-agent-handoff-validation.md](prompts/multi-agent-handoff-validation.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Handoff schema, versions, upstream and downstream records, ACK rules, and critical-constraint list are fixed.
+- [ ] Fields, critical constraints, versions, ACK, and traceability are checked item by item.
+- [ ] A handoff missing critical constraints is `INVALID`/`BLOCKED` with the reason for blocking downstream.
+- [ ] Verdict, evidence, gate, gaps, and minimum corrections are consistent.
+- [ ] Nothing was sent, replayed, executed, or approved.
+
 ## Common Pitfalls
 
 - Counting fields without checking whether critical constraints were passed explicitly.

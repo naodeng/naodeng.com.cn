@@ -33,6 +33,20 @@ Author: naodeng
 - Never invent versions, times, commit IDs, retries, windows, or convergence results.
 - For production, privacy, or security work, use least privilege, isolation, and masking.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/multi-agent-state-consistency-testing.md](prompts/multi-agent-state-consistency-testing.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Shared keys, owner, critical fields, version scheme, and consistency contract are fixed.
+- [ ] Read, write, concurrency, retry, partial-failure, and reconciliation scenarios and oracles are defined.
+- [ ] Every agent's read/write record has version, time, and commit identity, and events can be ordered.
+- [ ] Stale reads, lost updates, duplicate effects, and non-convergent reconciliation are each checked.
+- [ ] The verdict, divergence evidence, root cause, minimum corrections, and Human decisions agree.
+- [ ] Nothing was written, injected, replayed, reconciled, or approved.
+
 ## Common Pitfalls
 
 - Looking only at the final snapshot without read order, version, or causality.

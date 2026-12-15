@@ -33,6 +33,14 @@ Do not use it to invent rules from general knowledge, choose final precedence, e
 - Every `BR-##` should contain rule, source, actor/object, trigger, preconditions, action/outcome, constraint/invariant, exception, evidence, unknowns, impact, and validation method.
 - Preserve both sides of a conflict; use `missing`, `stale`, or `unassessed` when the material cannot support a choice.
 
+## Pre-delivery Checklist
+
+- [ ] Record the six input-audit categories and applicability scope.
+- [ ] Trace every `BR-##` to minimum source evidence.
+- [ ] Separate facts, inferences, recommendations, and Human decisions.
+- [ ] Retain exceptions, conflicts, unknowns, and validation hints.
+- [ ] Do not present static material or a rule inventory as runtime, approval, or release evidence.
+
 ## Common Pitfalls
 
 - Merging similar sentences while losing version or regional scope.

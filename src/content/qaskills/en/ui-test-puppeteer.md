@@ -21,6 +21,16 @@ Author: naodeng
 2. Add the real project context: scope, environment, constraints, risks, dependencies, and expected deliverable.
 3. If the input is incomplete, return a usable first version and mark missing information and assumptions.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/ui-test-puppeteer.md](prompts/ui-test-puppeteer.md) for each task and follow its scope and output contract.
+- For tasks involving “Domain Decision Example”, load [references/domain-decision-example.md](references/domain-decision-example.md); skip it for unrelated tasks.
+- For tasks involving “Puppeteer UI Testing Framework Notes”, load [references/framework-spec.md](references/framework-spec.md); skip it for unrelated tasks.
+- For tasks involving “Puppeteer UI Testing Setup and CI Notes”, load [references/setup-and-ci.md](references/setup-and-ci.md); skip it for unrelated tasks.
+- Read `examples/sample-context.md` when checking an example format or domain scenario.
+- Use packaged scripts only when the task needs them and execution is authorized; inspect the script and arguments first, then run them in the actual project environment and report the result.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
 ## Common Pitfalls
 
 - Do not use it with vague scope and no context.

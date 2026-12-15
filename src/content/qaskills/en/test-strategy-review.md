@@ -34,6 +34,13 @@ Author: naodeng
 - [ ] Every revision request has an object, owner or `unassigned`, timing/gate, and closure evidence
 - [ ] The result is explicitly AI-assisted and the final Human decision remains pending
 
+## Common Pitfalls
+
+- Do not infer completeness from document length; verify that critical risks map to tests and gates.
+- Do not dismiss environment readiness as later detail; a missing capability can make critical tests infeasible.
+- Do not accept an explicit exclusion automatically; check its approved scope, risk disposition, and source.
+- Do not use `conditional_pass` as a vague compromise; every condition must be assignable, verifiable, and tied to a closure gate.
+
 ## Raw SKILL.md
 
 ```markdown

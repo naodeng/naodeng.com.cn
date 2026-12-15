@@ -35,6 +35,15 @@ Author: naodeng
 - Kappa-family metrics depend on prevalence, sample size, and label distribution; do not substitute generic benchmarks for project thresholds or let an average hide a critical stratum.
 - For production, privacy, or security data, mask, minimize, and respect authorization.
 
+## Pre-delivery Checklist
+
+- [ ] Rubric version, label definitions, sample snapshot, metric, strata, and thresholds are fixed.
+- [ ] Agreement, chance-corrected metrics, sample size, and confidence intervals are recomputed.
+- [ ] Every critical stratum is reported; no aggregate hides a weak stratum.
+- [ ] Adjudication, original-label retention, and rubric changes are verified.
+- [ ] Disagreement impact on pass/fail, gates, ranking, and intervals is quantified.
+- [ ] The verdict matches evidence with explicit gaps; no re-labeling, label edits, or gate approval.
+
 ## Common Pitfalls
 
 - Reporting percent agreement without chance correction or label distribution.

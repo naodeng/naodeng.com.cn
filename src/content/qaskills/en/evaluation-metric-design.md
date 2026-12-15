@@ -37,6 +37,20 @@ Author: naodeng
 - Without a goal, label type, error cost, or sample definition, do not return `VALID`; return `INCONCLUSIVE` and list the missing inputs.
 - Treat production and sensitive evaluation data with least necessary use and masking.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/evaluation-metric-design.md](prompts/evaluation-metric-design.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Goal, decision use, label type, error cost, sample definition, and metric version are fixed.
+- [ ] Every metric has numerator, denominator, direction, aggregation, missing handling, and applicability.
+- [ ] Coverage and success rate are reported separately, with unexecuted samples excluded from success.
+- [ ] Mixed units or populations, hidden exclusions, and non-recomputable definitions are rejected.
+- [ ] The verdict matches evidence, with gaps and minimum corrections.
+- [ ] No evaluation execution, invented measurements, or release approval.
+
 ## Common Pitfalls
 
 - Counting unexecuted or timed-out samples as successes to lift the success rate.

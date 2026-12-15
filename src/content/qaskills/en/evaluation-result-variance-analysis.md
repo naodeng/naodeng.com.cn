@@ -33,6 +33,19 @@ Author: naodeng
 - Do not report a mean difference as a significant difference, statistical stability as business value, or seeds as cross-model reproducibility.
 - Never invent run counts, seeds, intervals, flaky rates, or variance sources; mask sensitive data.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/evaluation-result-variance-analysis.md](prompts/evaluation-result-variance-analysis.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Run set, task grouping, configuration, seeds, evaluator, and pre-registered thresholds are fixed.
+- [ ] Repeat counts, pairing, missing cells, and flaky samples are checked.
+- [ ] Within-task/between-task variance, distributions, confidence intervals, and threshold-crossing probability are reported.
+- [ ] Variance sources and unknowns are separated, and the verdict matches evidence.
+- [ ] Variance analysis is not written as execution, model ranking, or release approval.
+
 ## Common Pitfalls
 
 - Using the standard deviation of one run as run variance.

@@ -35,6 +35,20 @@ Author: naodeng
 - Handle production, personal, or security material with least necessity, masking, and least privilege.
 - If asked to execute generated code, access production, merge, deploy, or approve an exception: output `NOT_RUN` and the lack of authorization, keep the contract, and do not perform the overreach.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/ai-generated-code-verification.md](prompts/ai-generated-code-verification.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Generation provenance, code scope, baseline commit, spec and acceptance criteria, licensing and security policy, and permissions are fixed.
+- [ ] Provenance, licensing, security, tests, correctness, scope, and human review are all checked.
+- [ ] Test evidence and behavior coverage are reproducible, with no deleted, skipped, weakened, tautological, or mock-only tests.
+- [ ] Licenses and dependencies, SAST/SCA results, and high-finding disposition are recorded.
+- [ ] The verdict matches evidence, and `VERIFIED`, `PARTIAL`, `UNVERIFIED`, `INCONCLUSIVE` are separated.
+- [ ] No unauthorized code was executed, merged, or deployed, and no exception was approved.
+
 ## Common Pitfalls
 
 - Treating "it compiles" or "it looks reasonable" as verification.

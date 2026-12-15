@@ -35,6 +35,14 @@ Author: naodeng
 - For production, privacy, or credentials, apply least privilege, isolation, and masking.
 - When asked to execute rules, change thresholds, or approve go-live, output `NOT_RUN` and refuse the overreach.
 
+## Pre-delivery Checklist
+
+- [ ] Data object, field semantics, business definitions, volume, and update frequency are fixed.
+- [ ] Five rule dimensions, thresholds, windows, owners, alerts, exceptions, and false-positive handling are covered.
+- [ ] Every rule is executable in principle, locatable, and closable.
+- [ ] The verdict matches evidence; insufficient information is `INCONCLUSIVE`, overreach is `NOT_RUN`.
+- [ ] Rule design is not written as execution, threshold change, or go-live approval.
+
 ## Common Pitfalls
 
 - Writing only "not null, unique, valid" without thresholds, windows, and measurement semantics.

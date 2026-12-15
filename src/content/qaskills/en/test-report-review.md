@@ -25,6 +25,23 @@ Author: naodeng
 5. Apply blocker and condition rules to issue an AI-assisted `pass`, `conditional_pass`, or `reject` recommendation.
 6. Before delivery, check evidence boundaries, source versions, ownership, and pending Human authority.
 
+## Pre-delivery Checklist
+
+- [ ] Execution and defect evidence availability and versions are explicit
+- [ ] Report claims, scope, counts, and gates are checked against source evidence
+- [ ] Contradictions, untested scope, residual risk, and open actions are visible
+- [ ] Every condition has an owner or `unassigned`, closure gate, and verification evidence
+- [ ] PM input does not override quality facts
+- [ ] Recommendation follows the rules and `human_final_decision: pending`
+
+## Common Pitfalls
+
+- Treating a report's "all passed" sentence as raw execution evidence.
+- Listing tested counts but omitting approved exclusions, unknown scope, or hidden untested items.
+- Treating `fixed` as `verified`, or no defect record as proof of no defects.
+- Rewriting a failure, defect severity, or risk because a release date is close.
+- Issuing `conditional_pass` without an owner or `unassigned` state, closure gate, and verification evidence.
+
 ## Raw SKILL.md
 
 ```markdown

@@ -36,6 +36,19 @@ Author: naodeng
 - Use masked material and least privilege for proprietary code, personal data, or credentials; never output plaintext secrets or real user data.
 - A verdict is not a procurement decision, model rollout approval, or release authorization.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/ai-test-generation-benchmarking.md](prompts/ai-test-generation-benchmarking.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Compared objects, generator versions, task set, dataset, metrics, judge, environment, and budget are fixed.
+- [ ] Generation quality, failure types, cost accounting, comparability, and leakage checks each have evidence and a verdict.
+- [ ] Unit cost is per valid or accepted test, with retries and human review included.
+- [ ] Deviations, contamination risk, unverified items, and conclusion boundaries are listed.
+- [ ] Benchmark review is not written as a ranking publication, procurement decision, or rollout approval.
+
 ## Common Pitfalls
 
 - Comparing generated test counts or raw pass rates without checking validity and oracle preservation.

@@ -36,6 +36,19 @@ Author: naodeng
 - Safety, privacy, and copyright concerns outrank accuracy and need Human decisions.
 - When required inputs are missing, return `INCONCLUSIVE` and do not output `PASS`.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/multimodal-ai-evaluation.md](prompts/multimodal-ai-evaluation.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Task, modality combinations, authorized samples, annotations, model version, rubric, and human-review plan are fixed.
+- [ ] Coverage for single, combined, missing, conflicting, and degraded modalities is checked.
+- [ ] Recognition, localization, cross-modal consistency, grounding evidence, refusal, and safety are checked.
+- [ ] The verdict matches evidence, with coverage gaps, improvements, and Human decisions explicit.
+- [ ] Evaluation is not written as training, release, or privacy-compliance approval.
+
 ## Common Pitfalls
 
 - Testing only clean image-text pairs and skipping blur, occlusion, silence, dialect, and long video.

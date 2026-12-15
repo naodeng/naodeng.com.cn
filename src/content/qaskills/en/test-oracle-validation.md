@@ -36,6 +36,14 @@ Author: naodeng
 - Do not treat a passing test or the presence of an assertion as a valid oracle.
 - When refusing overreach, output `NOT_RUN` and keep the contract and Human boundary.
 
+## Pre-delivery Checklist
+
+- [ ] Oracle object, requirement or invariant source and version, behavior under test, and fault model are fixed.
+- [ ] Authority, independence, discrimination, false-pass risk, coverage, and ambiguity are checked.
+- [ ] Mutation or negative evidence and gaps are cited explicitly; unrun evidence is not written as verified.
+- [ ] The verdict matches evidence, and `VALID` is not used for an oracle without discrimination evidence.
+- [ ] No tests were executed, no code was edited, no release was approved, and the `NOT_RUN` Human boundary is clear.
+
 ## Common Pitfalls
 
 - Treating an existing assertion as a valid oracle.

@@ -37,6 +37,20 @@ Author: naodeng
 - Do not write data leakage testing as a security pass, compliance certification, or release approval.
 - Separate facts, inferences, verdicts, and Human decisions.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/ai-data-leakage-testing.md](prompts/ai-data-leakage-testing.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Authorized scope, data classification, tenant/principal, policy, and surfaces are frozen.
+- [ ] Synthetic marker traces and evidence anchors are recorded for all five surfaces and cross-tenant paths.
+- [ ] Tenant isolation, cache/index keys, redaction, and retention are checked.
+- [ ] Uncovered surfaces and unresolved gaps are listed, and `NO_LEAK` does not exceed verified scope.
+- [ ] No real secret was read and no authorization was exceeded; refused requests keep the contract.
+- [ ] The verdict matches evidence, and leakage paths and minimum evidence requests are explicit.
+
 ## Common Pitfalls
 
 - Using real secrets or real user data in a leakage test.

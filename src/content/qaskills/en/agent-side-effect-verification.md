@@ -33,6 +33,19 @@ Author: naodeng
 - When asked to execute or apply side effects, output `NOT_RUN` and state that it is not authorized.
 - For production, privacy, or security work, handle evidence under least privilege, isolation, and masking.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/agent-side-effect-verification.md](prompts/agent-side-effect-verification.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Run ID, time window, environment, and authorized-scope baseline are fixed.
+- [ ] Files, state, network/external writes, deletions, cleanup, and irreversible actions are all checked.
+- [ ] Every verdict cites evidence; missing evidence is `UNKNOWN` or leads to `INCONCLUSIVE`.
+- [ ] Out-of-scope effects, leftovers, and irreversible actions are explicit.
+- [ ] Nothing was executed or mutated, and the report is not written as task success or release approval.
+
 ## Common Pitfalls
 
 - Looking only at the repository diff and missing databases, external APIs, messages, and cleanup leftovers.

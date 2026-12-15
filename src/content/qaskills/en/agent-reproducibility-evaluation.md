@@ -33,6 +33,19 @@ Author: naodeng
 - For production, privacy, or security work, use masked inputs and isolated environments; never record real credentials, personal data, or production secrets.
 - When refusing execution/rerun/release overreach, keep `NOT_RUN` and the Human decision boundary.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/agent-reproducibility-evaluation.md](prompts/agent-reproducibility-evaluation.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Reproduction goal, allowed conditions, evidence sources, and use boundary are fixed.
+- [ ] Run identity (model/Prompt/tool versions, seed, environment, inputs, commit) is checked item by item.
+- [ ] Repeat count, independence, variance metrics, and output equivalence criteria are declared.
+- [ ] Variance, non-determinism sources, and non-reproducible evidence are listed separately; no single run is used as proof.
+- [ ] The verdict matches evidence; `INCONCLUSIVE`/`NOT_RUN` are used correctly and not written as task success or release approval.
+
 ## Common Pitfalls
 
 - Using one successful run to prove reproducibility.

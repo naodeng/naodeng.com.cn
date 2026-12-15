@@ -32,6 +32,19 @@ Author: naodeng
 - When artifacts are unreadable or hashes cannot be recomputed, use `UNBOUND`/`INCONCLUSIVE`; never default to `PROVEN`.
 - For production, privacy, or security work, use masked artifacts and least privilege.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/test-result-provenance-review.md](prompts/test-result-provenance-review.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Claim, target commit/tree, run, environment, and time window are explicit.
+- [ ] Hash, run_id, CI job, runner, time, and environment are checked item by item.
+- [ ] Old commit, hash mismatch, and missing identity map to STALE/MISMATCH/UNBOUND.
+- [ ] `PROVEN` is not written as a passed test or release approval.
+- [ ] Residual uncertainty and the smallest follow-up are stated.
+
 ## Common Pitfalls
 
 - Treating a report title or screenshot as belonging to the current version.

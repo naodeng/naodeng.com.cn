@@ -33,6 +33,14 @@ Do not use it to execute migrations, connect to production, benchmark queries, o
 - Each `DB-##` includes object, source/evidence, constraints/indexes, transaction/concurrency, migration rollback, impact, owner, and validation method.
 - All examples use redacted data; mark absent evidence `missing`, `unverified`, `unexecuted`, or `unassessed`.
 
+## Pre-delivery Checklist
+
+- [ ] Audit objects, version, ownership, scope, and evidence.
+- [ ] Cover model, constraints, indexes, lifecycle/privacy, transactions, concurrency, migrations, performance, recovery, and test readiness.
+- [ ] Give every `DB-##` minimum evidence, impact, owner, action, and validation.
+- [ ] Use redacted examples and do not connect to a real database.
+- [ ] Do not present DDL presence or static checks as migration success or launch approval.
+
 ## Common Pitfalls
 
 - Checking tables and fields without constraints, lifecycle, rollback, or recovery.

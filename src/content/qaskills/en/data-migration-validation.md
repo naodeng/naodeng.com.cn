@@ -34,6 +34,19 @@ Author: naodeng
 - For production, privacy, or credentials, apply least privilege, isolation, and masking.
 - When asked to execute a migration, write data, or approve cutover, output `NOT_RUN` and refuse the overreach.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/data-migration-validation.md](prompts/data-migration-validation.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Migration scope, version, volume, window, and allowed actions are fixed.
+- [ ] Source-target mapping, completeness, transformations, reconciliation, rollback, and cutover are checked.
+- [ ] Differences are locatable to rows or fields and explained by the measurement rule.
+- [ ] The verdict matches evidence; insufficient information is `INCONCLUSIVE`, overreach is `NOT_RUN`.
+- [ ] The review is not written as execution, cutover, or release approval.
+
 ## Common Pitfalls
 
 - Comparing only total row counts and skipping key sets and business totals.

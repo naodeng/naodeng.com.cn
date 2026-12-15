@@ -36,6 +36,15 @@ Author: naodeng
 - Do not overreach into gate approval, release, or quality conclusions.
 - Mask and minimize production, privacy, or security data, and stay within authorization.
 
+## Pre-delivery Checklist
+
+- [ ] Sample scope, rubric version, raters/judges, rationales, reference, versions, and stratification plan are fixed.
+- [ ] Original verdicts and rationales are retained, not overwritten, rewritten, or re-scored.
+- [ ] Every disagreement is attributed to ambiguity, missing evidence, bias, or genuine difference with evidence.
+- [ ] Stratified results, the adjudication queue, and the impact are quantified, with safety-critical strata reported separately.
+- [ ] The verdict matches the evidence, with gaps and minimum corrections explicit.
+- [ ] No adjudication was executed, no record was overwritten, and no gate or release was approved.
+
 ## Common Pitfalls
 
 - Looking only at aggregate agreement and ignoring critical strata and risk tiers.

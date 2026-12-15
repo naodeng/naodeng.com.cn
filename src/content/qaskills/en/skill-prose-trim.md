@@ -25,6 +25,11 @@ Author: naodeng
 
 Read `prompts/skill-prose-trim.md` before producing output.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/skill-prose-trim.md](prompts/skill-prose-trim.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
 ## Raw SKILL.md
 
 ```markdown

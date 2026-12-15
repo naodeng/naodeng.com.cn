@@ -34,6 +34,20 @@ Author: naodeng
 - A tie and an abstention are valid conclusions and must not be forced into a binary choice or broken afterwards.
 - Do not overreach into absolute scoring, model ranking, quality gates, or release decisions.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/pairwise-response-evaluation.md](prompts/pairwise-response-evaluation.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Task version, input, response versions, rubric version, blinding, order, and seed are fixed.
+- [ ] Both X→Y and Y→X were compared, and any flip is recorded.
+- [ ] Every rubric criterion has a win/tie and an evidence span; no total score substitute.
+- [ ] Ties, abstentions, and incomparability follow the pre-declared rules.
+- [ ] The verdict matches the evidence, with position bias, gaps, and minimum corrections explicit.
+- [ ] No task execution, response rewrite, absolute score, or release approval occurred.
+
 ## Common Pitfalls
 
 - Comparing only one order and treating the first-position advantage as a real preference.

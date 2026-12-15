@@ -36,6 +36,15 @@ Author: naodeng
 - Explain priority using business impact, likelihood, or detectability.
 - `PREDICTED_PASS` and `PREDICTED_FAIL` are static predictions, not real test results. Only run evidence matching the revision and case ID can establish `RUN_PASS` or `RUN_FAIL`.
 
+## Pre-delivery Checklist
+
+- [ ] Covered: change intent, direct and transitive impact, public interfaces, data changes, configuration, security, rollback, test gaps.
+- [ ] Separated facts, assumptions, gaps, and recommendations.
+- [ ] When per-case predictions are included, prediction and execution status are separate and each `UNCERTAIN` item has a reason.
+- [ ] Gave high-risk items a priority, evidence basis, owner or next action.
+- [ ] Defined verifiable decision criteria instead of generic advice.
+- [ ] Performed no unauthorized production writes or destructive actions.
+
 ## Common Pitfalls
 
 - Listing checks without preconditions, expected outcomes, or evidence.

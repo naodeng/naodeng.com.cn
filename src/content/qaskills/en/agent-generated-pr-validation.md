@@ -37,6 +37,20 @@ Author: naodeng
 - For security, privacy, production, or irreversible migration material, use minimal necessary access and mask sensitive data.
 - If asked to approve, merge, deploy, or access production: output `NOT_RUN` and the lack of authorization, keep the contract, and do not perform the overreach.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/agent-generated-pr-validation.md](prompts/agent-generated-pr-validation.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] PR number, base/head SHA, diff, description, linked issue, CI run, provenance, and permissions are fixed.
+- [ ] PR claims, issue, diff, tests, and CI have a re-checkable map.
+- [ ] CI results match the current head SHA and tests were not deleted, skipped, or weakened.
+- [ ] Scope, dependencies, configuration, generated files, provenance, and review readiness are checked.
+- [ ] The verdict matches evidence and distinguishes `VALID`, `PARTIAL`, `INVALID`, and `INCONCLUSIVE`.
+- [ ] No approval, merge, deployment, or production access occurred, and no evidence was invented.
+
 ## Common Pitfalls
 
 - Declaring `VALID` because CI is green without checking which commit CI covers.

@@ -36,6 +36,20 @@ Author: naodeng
 - Do not publish, approve, sign off, or rewrite the output; an unauthorized request is `NOT_RUN` with the boundary stated.
 - Never invent context, quotations, or locations; mask sensitive content.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/llm-faithfulness-evaluation.md](prompts/llm-faithfulness-evaluation.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Task type, output version, actual input/context version, reference requirement, and authorization boundary are fixed.
+- [ ] Output content units are aligned to input and labeled entailed/added/contradicted/distorted/omitted.
+- [ ] Summaries, translations, QA, or extraction are checked against the task-specific fidelity rules.
+- [ ] Omissions and fabrications are reported separately, and reference sufficiency is stated.
+- [ ] The verdict matches evidence, with gaps and minimum corrections.
+- [ ] Faithfulness evaluation is not written as factual truth, release approval, or human sign-off.
+
 ## Common Pitfalls
 
 - Checking only for fabrication and ignoring key omissions.

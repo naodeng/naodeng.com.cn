@@ -35,6 +35,20 @@ Author: naodeng
 - Unfrozen labels, a non-independent calibration set, thresholds not agreed in advance, or too few samples → `INCONCLUSIVE`, never `CALIBRATED`.
 - For production, privacy, or security work, use masked samples and least privilege; refuse overreach explicitly.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/llm-judge-calibration.md](prompts/llm-judge-calibration.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Frozen label-set version, label definitions, strata, judge config, and risk thresholds are fixed.
+- [ ] The calibration set is independent of tuning data and the holdout was not contaminated by tuning or threshold changes.
+- [ ] The confusion matrix has per-class counts; stratified error and severe-error misses are reported.
+- [ ] The abstention rate is reported overall and per stratum against the pre-agreed ceiling.
+- [ ] The verdict follows the aggregation rule; no `CALIBRATED` verdict when severe errors were missed.
+- [ ] Nothing was tuned, no threshold was changed, and admission/release was not approved; the Human decision is recorded separately.
+
 ## Common Pitfalls
 
 - Looking only at overall accuracy and ignoring severe-error misses and stratified failures.

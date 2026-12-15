@@ -35,6 +35,21 @@ Author: naodeng
 - Missing target population, task strata, or source authorization is `INCONCLUSIVE`.
 - For personal data, design for minimization, isolation, and masking; never put sensitive fields into examples.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/evaluation-dataset-design.md](prompts/evaluation-dataset-design.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Target population, time window, channel, inclusion/exclusion rules, and unreachable part are stated.
+- [ ] The frame-to-population mapping, coverage gaps, and convenience-sample limits are declared.
+- [ ] Task strata are mutually exclusive and decidable; quotas and rationale are complete; rare high risk has a minimum quota or full inclusion.
+- [ ] Source authorization, retention period, and masking rules are recorded; unauthorized sources are excluded.
+- [ ] Dev/holdout split uses grouping keys and verifies no group crosses sets.
+- [ ] Data card fields are complete and known bias and limitations are reviewable.
+- [ ] The verdict matches the evidence and makes no representativeness claim about an unknown population.
+
 ## Common Pitfalls
 
 - Collecting data first and inventing the target population afterwards, passing a convenience sample off as representative.

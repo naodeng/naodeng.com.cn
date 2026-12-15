@@ -37,6 +37,20 @@ Author: naodeng
 - Opposite labels are not decided by the reviewer; mark them for arbitration with both sides of the evidence.
 - Treat sensitive data with least necessary use and masking.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/evaluation-dataset-quality-review.md](prompts/evaluation-dataset-quality-review.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Dataset version, scope, data card, label specification, and split rules are fixed.
+- [ ] Missing data, duplicates, label quality, sensitivity, leakage/split contamination, distribution, and provenance/authorization are checked.
+- [ ] Opposite labels are quarantined for arbitration; legitimate multiple answers are handled as sets.
+- [ ] Contamination is explicitly flagged and no original sample is deleted or rewritten.
+- [ ] The verdict matches evidence, and the issue list carries severity, impact, and minimum correction.
+- [ ] The review is not written as cleaning, release approval, or evaluation success.
+
 ## Common Pitfalls
 
 - Checking only duplicates and format while skipping leakage, split contamination, and provenance.

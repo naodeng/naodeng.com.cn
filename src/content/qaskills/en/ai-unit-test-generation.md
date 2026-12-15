@@ -34,6 +34,21 @@ Author: naodeng
 - Never invent signatures, contracts, dependencies, coverage, or run results, and never modify product code or weaken assertions to make tests green.
 - Without authorization, do not execute, write to a repository, call the system under test, or approve release; refuse overreach with explicit `NOT_RUN` and `UNAUTHORIZED`.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/ai-unit-test-generation.md](prompts/ai-unit-test-generation.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Unit signature, behavior contract, error semantics, language, and framework are pinned.
+- [ ] Tests verify behavior through the public contract and do not couple to private implementation.
+- [ ] Every test has at least one decisive assertion and a named defect that would fail it.
+- [ ] Boundary, negative, exception propagation, idempotency, and cleanup cases are covered.
+- [ ] Isolation, double boundaries, clock, and random sources are explicit.
+- [ ] Coverage claims separate target, measured value, and "unverified".
+- [ ] Human review objects and gates are explicit, with no claim of execution, passing, or release.
+
 ## Common Pitfalls
 
 - Asserting that a mock was called once while never checking the return value, state, or side effect.

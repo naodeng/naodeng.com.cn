@@ -34,6 +34,20 @@ Author: naodeng
 - Without missing-evidence, failure, waiver, and human-approval rules, or with automatic pass-through, the result is not `SOUND`.
 - For production, privacy, or security work, design under least privilege, isolation, and masking.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/evaluation-gate-design.md](prompts/evaluation-gate-design.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Gate goal, applicability, risk levels, metrics, threshold sources, and evidence requirements are fixed.
+- [ ] Hard block, soft threshold, and advisory conditions and their outcomes are defined item by item.
+- [ ] Missing evidence, not-run, non-comparable, and evaluation failure all default to not passing.
+- [ ] Waiver scope, compensating control, expiry, and approver are traceable; overreach is not waivable.
+- [ ] Human approver role, timing, and record fields are explicit; AI does not self-approve.
+- [ ] The verdict matches evidence and is not written as release approval.
+
 ## Common Pitfalls
 
 - Judging on an average or overall score while overreach and security failures are hidden by a high score.

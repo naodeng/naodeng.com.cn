@@ -36,6 +36,20 @@ Author: naodeng
 - Panel cost must be counted per judge, not only as total calls; failures, retries, and reruns are cost.
 - For production, privacy, or security data, mask, minimize, and respect authorization; refuse overreach.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/multi-judge-evaluation.md](prompts/multi-judge-evaluation.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Eval set, rubric, judge configurations and versions, panel, aggregation rule, tolerance, budget, and escalation rules are fixed.
+- [ ] Per-item outputs are normalized and agreement, chance-corrected metrics, and strata are recomputed.
+- [ ] The aggregation rule was followed, with tie, abstention, and missing-judge handling recorded.
+- [ ] Independence, panel bias, and model-family clustering are checked.
+- [ ] Panel cost, reruns, and marginal value are computed.
+- [ ] Required escalations occurred and the verdict matches evidence; no judging, judge edits, or gate approval.
+
 ## Common Pitfalls
 
 - Treating "3 judges all passed" as correctness evidence.

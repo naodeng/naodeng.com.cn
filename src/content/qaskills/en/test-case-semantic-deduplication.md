@@ -36,6 +36,20 @@ Author: naodeng
 - For production, privacy, or security cases, use least necessary data and masking.
 - When asked to merge, delete, write, or publish: output `NOT_RUN` and the lack of authorization, keep the `TCD-##` contract, and do not perform the overreach.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/test-case-semantic-deduplication.md](prompts/test-case-semantic-deduplication.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Case IDs, version, source, preconditions, actions, oracles, data, permissions, and environment are fixed.
+- [ ] Every duplicate group has an equivalence rationale, not just a similar title or steps.
+- [ ] Variants (permission, data, environment, state, time zone, inside/outside boundary) are listed separately and not merged.
+- [ ] Every merge names the retained case that carries each unique obligation and assertion.
+- [ ] The verdict (`DEDUPLICATED`, `PARTIAL`, `DUPLICATED`, `INCONCLUSIVE`) matches the evidence.
+- [ ] No execution, deletion, merge write, or publication occurred, and no case or coverage evidence was invented.
+
 ## Common Pitfalls
 
 - Declaring duplicates from similar titles or steps while ignoring permission, data, and oracle differences.

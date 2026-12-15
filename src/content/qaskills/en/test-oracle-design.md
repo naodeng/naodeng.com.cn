@@ -33,6 +33,14 @@ Author: naodeng
 - When evidence is insufficient, use `UNKNOWN`, pending confirmation, `NOT_RUN`, or `NOT_SCORED` and give the smallest validation action.
 - For production, privacy, or security work, use least privilege, masked data, mocks, or isolation.
 
+## Pre-delivery Checklist
+
+- [ ] Every obligation has an oracle type, independent basis, and observable postcondition.
+- [ ] Circular dependency, weak assertions, wrong tolerance, and unobservable results are checked.
+- [ ] At least one counterexample separates correct from incorrect behavior.
+- [ ] Tolerance, time windows, non-determinism sources, and blind spots are explicit.
+- [ ] Oracle design is not presented as execution results, all-passed, or release approval.
+
 ## Common Pitfalls
 
 - Asserting only HTTP 200, a redirect, or a log keyword.

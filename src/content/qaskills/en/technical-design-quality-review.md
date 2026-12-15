@@ -33,6 +33,14 @@ Do not use it to run builds, tests, production probes, or choose a final archite
 - Each `TD-##` includes topic, source/evidence, impact, priority, gap action, owner role, decision question, and validation method.
 - Design presence proves only that a document exists; execution evidence requires identity, time, environment, inputs, and raw results.
 
+## Pre-delivery Checklist
+
+- [ ] Complete the six input-audit categories and state design scope.
+- [ ] Cover boundaries, dependencies/failures, data, security, performance, observability, compatibility, maintainability, and verification readiness.
+- [ ] Give every `TD-##` evidence, impact, owner, action, and validation method.
+- [ ] Separate design claims, evidence-backed inference, recommendations, and Human decisions.
+- [ ] Do not present document presence or static checks as implementation/runtime results.
+
 ## Common Pitfalls
 
 - Checking that a diagram exists without checking boundaries, failures, or recovery.

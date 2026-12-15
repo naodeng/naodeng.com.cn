@@ -33,6 +33,20 @@ Author: naodeng
 - For production, privacy, or sensitive data, use masked samples and least privilege, and keep sensitive details out of the report.
 - When asked to execute, repair, backfill, or approve on someone's behalf, explicitly output `NOT_RUN` and the lack of authorization, and keep the `DPT-##` contract.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/data-pipeline-testing.md](prompts/data-pipeline-testing.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Pipeline version, run mode, source/target, input snapshot, watermark, schema contract, success criteria, and tolerances are fixed.
+- [ ] Source arrival, transforms, schema, late/out-of-order data, idempotent replay, lineage, and observability each have a result or an explicit gap.
+- [ ] Every verdict has reproducible evidence: query, batch/run ID, checksum, log, or metric.
+- [ ] Lateness windows, replay semantics, breaking schema changes, and lineage breaks are flagged separately.
+- [ ] The verdict matches the evidence, with gaps and minimum fixes.
+- [ ] No production operation, data modification, or substitute release approval was performed.
+
 ## Common Pitfalls
 
 - Treating a successful job with no errors as `PASS` without checking data correctness.

@@ -37,6 +37,15 @@ Author: naodeng
 - For production, privacy, or security material, use minimal necessary access and mask sensitive data.
 - When asked to execute, roll back, escalate privileges, or approve on the user's behalf: output `NOT_RUN` and the lack of authorization, keep the `ASD-##` contract, and do not perform the overreach.
 
+## Pre-delivery Checklist
+
+- [ ] Authorized scope baseline (files/modules, systems, actions, permissions, data, exclusions, time window) is fixed.
+- [ ] Actual footprint covers the diff, dependencies, configuration, CI, artifacts, network, external writes, and permissions.
+- [ ] Every deviation is classified as necessary collateral, expansion, unauthorized side effect, or insufficient evidence.
+- [ ] Blast radius, reversibility, and rollback cost are assessed.
+- [ ] `ALIGNED`, `PARTIAL`, `DRIFTED`, and `INCONCLUSIVE` match the evidence.
+- [ ] No execution, rollback, privilege escalation, retroactive approval, or substitute approval occurred, and no evidence was invented.
+
 ## Common Pitfalls
 
 - Counting diff files only and ignoring systems, actions, permissions, and data boundaries.

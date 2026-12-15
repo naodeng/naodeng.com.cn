@@ -33,6 +33,19 @@ Author: naodeng
 - Missing safety signals, rollback triggers, or ownership → `UNSOUND`; fixable gaps → `PARTIAL`; insufficient evidence → `INCONCLUSIVE`.
 - Logs, sampling, and alert content must be masked and minimized; never record real user sensitive data.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/ai-production-monitoring-design.md](prompts/ai-production-monitoring-design.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Scope, objectives, traffic profile, versions, data sources, privacy constraints, and authority are fixed.
+- [ ] All five signal classes have definitions, thresholds, windows, sampling, ownership, rollback/escalation, and evidence.
+- [ ] Thresholds have baselines and minimum samples, can fire, and can distinguish noise without denominator-free claims.
+- [ ] The verdict matches evidence, with gaps and minimum corrections.
+- [ ] The design is not written as live monitoring, an incident conclusion, or release approval.
+
 ## Common Pitfalls
 
 - Listing metric names without thresholds, windows, or minimum samples.

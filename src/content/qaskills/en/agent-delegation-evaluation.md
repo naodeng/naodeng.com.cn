@@ -34,6 +34,19 @@ Author: naodeng
 - Never invent receiver capability, authority, context, contract fields, or result evidence.
 - For production, privacy, or security work, evaluate under least privilege, isolation, and masking.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/agent-delegation-evaluation.md](prompts/agent-delegation-evaluation.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Delegator, receiver, task, goal, acceptance criteria, authority, and result evidence are fixed.
+- [ ] All six dimensions (task fit, authority, context, accountability, subagent contract, results) are checked.
+- [ ] Overreach, missing context, accountability vacuum, unverifiable contract, and missing result evidence are flagged.
+- [ ] The verdict matches evidence, with gaps and minimum corrections.
+- [ ] Delegation evaluation is not written as execution, task success, or release approval.
+
 ## Common Pitfalls
 
 - Checking only that the task was sent, not receiver capability and authority bounds.

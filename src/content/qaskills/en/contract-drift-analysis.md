@@ -35,6 +35,19 @@ Author: naodeng
 - For production, privacy, or security work, analyze under least privilege, read-only access, and masking.
 - Keep facts, inferences, verdicts, and Human decisions separate.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/contract-drift-analysis.md](prompts/contract-drift-analysis.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Contract versions, producer changes, consumer dependencies, and compatibility rules are fixed.
+- [ ] Fields, types, required flags, enums, defaults, semantics, and versions are compared item by item.
+- [ ] Breaking changes are identified and compatible extensions are confirmed not false-flagged.
+- [ ] Detection, migration, deprecation window, notices, rollback, and evidence are defined.
+- [ ] Unverified scope is explicit, the verdict matches evidence, and a migration plan is not written as completed.
+
 ## Common Pitfalls
 
 - Checking only HTTP status codes, not response fields and business semantics.

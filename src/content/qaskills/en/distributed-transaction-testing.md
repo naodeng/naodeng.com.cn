@@ -34,6 +34,19 @@ Author: naodeng
 - Never invent participants, messages, retry counts, compensation outcomes, or evidence.
 - Keep facts, inferences, verdicts, and Human decisions separate.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/distributed-transaction-testing.md](prompts/distributed-transaction-testing.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Transaction boundaries, participants, compensation rules, retry and idempotency policy are fixed.
+- [ ] saga, 2PC, and outbox failure points, compensation failure, and duplicate delivery are covered.
+- [ ] Compensation failure after a partial commit is detected or explicitly left unverified.
+- [ ] Control samples exist and are not false-flagged.
+- [ ] Evidence, unverified scope, and verdict agree; local results are not written as production consistency.
+
 ## Common Pitfalls
 
 - Checking only the final state and skipping intermediate partial commits and compensation records.

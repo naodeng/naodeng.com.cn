@@ -32,6 +32,19 @@ Author: naodeng
 - Stale or unattributed artifacts stay pending review and are not evidence of this run.
 - For production, privacy, or security work, use masking, least privilege, and isolation.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/test-execution-evidence-collection.md](prompts/test-execution-evidence-collection.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Run identity, commands, exit codes, logs, artifact hashes, environment, and time window are covered or marked missing.
+- [ ] Failure, timeout, cancellation, and cleanup evidence is retained.
+- [ ] Redaction, access scope, and retention are stated.
+- [ ] Every missing item has a reason, impact, and smallest collection action.
+- [ ] The manifest is not presented as an executed pass or release conclusion.
+
 ## Common Pitfalls
 
 - Saving only a console summary without commands, exit codes, or raw artifacts.

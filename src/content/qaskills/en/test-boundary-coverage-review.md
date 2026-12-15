@@ -36,6 +36,20 @@ Author: naodeng
 - For production, money, privacy, or security boundaries, use least necessary data and masking.
 - When asked to execute boundary tests, add cases, or approve release: output `NOT_RUN` and the lack of authorization, keep the `TBC-##` contract, and do not perform the overreach.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/test-boundary-coverage-review.md](prompts/test-boundary-coverage-review.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Numeric, state, date, and permission boundary definitions are fixed.
+- [ ] On/off points and nearest values are checked for every boundary.
+- [ ] Missing sides, weak assertions, and untested boundaries are mapped to case IDs.
+- [ ] Gap risk is ranked by business impact and reversibility.
+- [ ] The verdict (`COVERED`, `PARTIAL`, `GAP`, `INCONCLUSIVE`) matches the evidence.
+- [ ] No test execution, case write, shared-suite edit, or release approval occurred.
+
 ## Common Pitfalls
 
 - Checking only normal values and ignoring minimum minus one, maximum plus one, and the reject side.

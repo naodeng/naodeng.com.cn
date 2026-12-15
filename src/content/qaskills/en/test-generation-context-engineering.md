@@ -33,6 +33,21 @@ Author: naodeng
 - While a source conflict is unresolved, never emit a single truth or mark it resolved.
 - When evidence is insufficient, return `INSUFFICIENT` or `INCONCLUSIVE` with the smallest evidence request.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/test-generation-context-engineering.md](prompts/test-generation-context-engineering.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Generation goal, source scope, tools, and authorization boundary are pinned.
+- [ ] Requirements, code, risks, data, and constraints each carry a sufficiency state.
+- [ ] Every context unit has a source, version, location, and retrieval time.
+- [ ] Freshness state and its justification are written; stale context is not used as current.
+- [ ] Truncation rule, dropped content, and preserved conditions are recorded.
+- [ ] Source conflicts are listed separately and not ruled on.
+- [ ] The verdict matches the evidence and claims no generation, execution, or release.
+
 ## Common Pitfalls
 
 - Pasting only requirement text and omitting the related code and data shapes.

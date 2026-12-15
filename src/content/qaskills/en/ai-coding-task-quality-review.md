@@ -36,6 +36,20 @@ Author: naodeng
 - Separate provable failure (`REJECTED`) from unprovable claims (`INCONCLUSIVE`); never write "cannot tell" as a pass.
 - For production, privacy, or security material, use minimal necessary access and mask sensitive data.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/ai-coding-task-quality-review.md](prompts/ai-coding-task-quality-review.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Task spec, non-goals, acceptance criteria, repository constraints, permissions, and change identity are fixed.
+- [ ] Every requirement/acceptance criterion maps to a change and a test.
+- [ ] Tests have commands, exit codes, logs, or artifacts and were not deleted, skipped, weakened, or made tautological.
+- [ ] Scope, maintainability, and hidden regression surfaces (contracts, data, concurrency, performance, security) are checked.
+- [ ] The verdict matches evidence and distinguishes `PARTIAL`, `REJECTED`, and `INCONCLUSIVE`.
+- [ ] No execution, merge, deployment, or requirement approval occurred, and no evidence was invented.
+
 ## Common Pitfalls
 
 - Treating an agent's claim that "tests pass" as evidence.

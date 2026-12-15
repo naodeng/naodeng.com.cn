@@ -34,6 +34,20 @@ Author: naodeng
 - An uncovered or unknown high-risk obligation forces `GAP`; no aggregate percentage may hide it.
 - Mask sensitive sample content; keep facts, inferences, verdicts, and Human decisions separate.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/evaluation-coverage-analysis.md](prompts/evaluation-coverage-analysis.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Coverage question, scope, obligation-list version, sample-inventory version, weights, and strata are fixed.
+- [ ] Every obligation is classified covered, uncovered, or unknown with evidence and a reason.
+- [ ] Duplicates and near-duplicates are deduplicated by equivalent scenario and obligation.
+- [ ] Raw and risk-weighted stratified coverage is computed with explicit numerator and denominator.
+- [ ] High-risk uncovered and unknown obligations appear first and are not averaged away.
+- [ ] The verdict matches the evidence, and coverage is not written as pass, quality, or release approval.
+
 ## Common Pitfalls
 
 - Counting samples instead of obligations.

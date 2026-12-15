@@ -33,6 +33,14 @@ Do not use it to query production logs, execute probes, analyze a real incident,
 - Every `OBS-##` includes signal, object, fields/dimensions, semantics, source/evidence, gap, impact, detection action, owner, and validation.
 - Without runtime identity, time, environment, and raw signals, runtime conclusions remain `unverified`, `unexecuted`, or `unassessed`.
 
+## Pre-delivery Checklist
+
+- [ ] Audit services, signals, scope, privacy, cost, and evidence.
+- [ ] Cover logs, metrics, traces, propagation, SLO/SLI, alerts, dashboards, sampling, retention, and sensitive data.
+- [ ] Give every `OBS-##` field semantics, impact, owner, and validation method.
+- [ ] Separate design presence from real runtime signals.
+- [ ] Do not choose SLOs, incident severity, or risk acceptance for a Human.
+
 ## Common Pitfalls
 
 - Treating a dashboard as an actionable alert.

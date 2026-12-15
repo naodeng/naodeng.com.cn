@@ -34,6 +34,14 @@ Author: naodeng
 - Give every TOB separate Testability and Evidence state fields, each with one canonical enum token. When outcome criteria or operational meaning are undefined, or a rule conflict is unresolved, that outcome's evidence state is PENDING; do not collapse it into PARTIAL / CONFIRMED or replace the field with prose such as “pending”.
 - For production, privacy, or security work, use least privilege, masked material, mocks, or isolation; never touch real personal data.
 
+## Pre-delivery Checklist
+
+- [ ] Every obligation has a source, original location, decidable statement, and observable result.
+- [ ] Compound acceptance conditions are split, with the reason and dependencies recorded.
+- [ ] Conflicts, non-testable items, missing thresholds, and open questions are explicit, not hidden by assumptions.
+- [ ] The `TOB-##` contract is complete, with evidence state and handoff.
+- [ ] The inventory is not presented as test cases, execution results, all-passed, or release approval.
+
 ## Common Pitfalls
 
 - Copying a requirement paragraph as an "obligation" without splitting it into decidable propositions.

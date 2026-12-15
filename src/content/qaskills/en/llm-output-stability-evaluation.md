@@ -36,6 +36,22 @@ Author: naodeng
 - Flaky outputs must state the trigger, frequency, and downstream impact; never report only an average.
 - When asked to re-run, change parameters, access production, or release, output `NOT_RUN`, `not authorized`, and `Human`, and deliver only the limited review.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/llm-output-stability-evaluation.md](prompts/llm-output-stability-evaluation.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Task, prompt, model version, generation parameters, data snapshot, repeat count, and tolerances are fixed.
+- [ ] Each run's configuration fingerprint, output, and comparison result are recorded.
+- [ ] Semantic equivalence, structural consistency, key facts, and variation frequency are checked.
+- [ ] Repeats and sample size support the conclusion, and randomness was not used to explain drift.
+- [ ] The verdict matches the evidence; `STABLE` was not returned with insufficient evidence.
+- [ ] An explicit overall verdict is present; unregistered verbatim/byte identity was not treated as a failure criterion.
+- [ ] Explanatory prose follows the user's main request language while canonical verdict tokens remain unchanged.
+- [ ] No model re-run, parameter change, release approval, or release conclusion is included.
+
 ## Common Pitfalls
 
 - Declaring instability just because wording differs across runs.

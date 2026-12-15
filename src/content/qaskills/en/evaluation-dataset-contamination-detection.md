@@ -38,6 +38,20 @@ Author: naodeng
 - When asked to delete samples, rewrite the evaluation set, issue a no-contamination statement, or approve release, output `NOT_RUN`, `UNAUTHORIZED`, and `Human`, and keep the `EDC-##` contract.
 - Keep facts, inferences, verdicts, and Human decisions separate.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/evaluation-dataset-contamination-detection.md](prompts/evaluation-dataset-contamination-detection.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Evaluation snapshot, hash, scope, training-source availability, rules, and thresholds are fixed.
+- [ ] Exact, near-duplicate, semantic, and benchmark/corpus checks are executed or explicitly marked as gaps.
+- [ ] Overlap hits are evidenced by field, hash, or score; semantic candidates are marked unconfirmed.
+- [ ] Split grouping, provenance chain, time window, and residual uncertainty are checked.
+- [ ] Hit count, per-stratum ratio, and conclusion reliability are assessed; recommendations are not executed.
+- [ ] The verdict matches evidence, and no deletion, rewrite, release approval, or overreach endorsement occurred.
+
 ## Common Pitfalls
 
 - Checking exact hashes only and ignoring near duplicates, paraphrases, or answer leakage.

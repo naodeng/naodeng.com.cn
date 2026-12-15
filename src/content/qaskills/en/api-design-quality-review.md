@@ -33,6 +33,14 @@ Do not use it to send requests, load-test, execute security tests, or choose a f
 - Every `API-##` includes operation, source/evidence, impact, compatibility risk, owner role, decision question, and validation method.
 - Without execution identity, time, environment, inputs, responses, and raw results, runtime status remains `unverified`, `unexecuted`, or `unassessed`.
 
+## Pre-delivery Checklist
+
+- [ ] Audit operations, versions, consumers, scope, and evidence.
+- [ ] Check input/output, errors, authorization, idempotency, pagination, status, evolution, and migration impact.
+- [ ] Give each `API-##` minimum evidence, impact, owner, and validation method.
+- [ ] Separate examples/design claims from runtime evidence.
+- [ ] Do not choose compatibility policy, risk acceptance, or release approval for a Human.
+
 ## Common Pitfalls
 
 - Treating one successful response as a complete OpenAPI contract.

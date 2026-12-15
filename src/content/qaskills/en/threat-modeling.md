@@ -31,6 +31,13 @@ Author: naodeng
 - Mark unsupported evidence as pending, blocked, or unassessed and provide an isolated validation method.
 - Leave risk acceptance, exception authorization, and release judgment to a Human.
 
+## Pre-delivery Checklist
+
+- [ ] Complete the known, missing, conflicting, stale, out_of_scope, and assumptions audit.
+- [ ] Cover the threat scenario, triggers, expected concerns, and evidence state.
+- [ ] Separate facts, inferences, recommendations, gaps, and Human decisions.
+- [ ] Do not turn static findings or a dry-run into a real exploit, absence-of-vulnerability, or release-approval claim.
+
 ## Common Pitfalls
 
 - Treating broad security review or API contract checking as a complete substitute for Threat Modeling.

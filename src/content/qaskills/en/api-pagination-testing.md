@@ -32,6 +32,13 @@ Do not use it to execute tests, invent contract or behavior, replace a complete 
 - Mark unknowns unassessed, blocked, or pending clarification instead of filling them with convention.
 - Do not edit requirements, code, test assets, or target systems.
 
+## Pre-delivery Checklist
+
+- [ ] Recorded the known, missing, conflicting, stale, out_of_scope, and assumptions input audit.
+- [ ] Every APT-## has source, evidence state, impact/priority, owner role, close condition, and validation.
+- [ ] Facts, inferences, recommendations, unexecuted work, and Human decisions remain separate.
+- [ ] Findings are not execution results, coverage proof, or release claims.
+
 ## Common Pitfalls
 
 - Do not turn a method name, file presence, or candidate count into test execution, coverage, pass, or release evidence when scope or evidence is incomplete.

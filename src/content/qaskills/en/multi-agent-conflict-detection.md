@@ -34,6 +34,15 @@ Author: naodeng
 - Never invent claims, evidence, authority, versions, or times; keep facts, inferences, verdicts, and Human decisions separate.
 - For production, privacy, or security work, use least privilege, masking, and isolation.
 
+## Pre-delivery Checklist
+
+- [ ] Agent identities, task, shared object, scope, time/version, and authorization are fixed.
+- [ ] Every claim is reference-normalized and scope differences are separated from material conflicts.
+- [ ] Fact, action, plan, and authority conflicts are all checked.
+- [ ] Authority grounds and evidence anchors are reviewable, not replaced by majority vote or confidence.
+- [ ] The verdict matches the evidence, with resolution recommendations, owners, and Human decisions.
+- [ ] Nothing was executed, edited, sent, or approved.
+
 ## Common Pitfalls
 
 - Treating claims from different scopes, times, or versions as conflicts.

@@ -32,6 +32,19 @@ Author: naodeng
 - Fixed sleeps, arbitrary selectors, and cases that only assert "the page opened" are never `ACCEPTED`.
 - For production environments, real user data, or payment actions, require an isolated environment, masked data, and human confirmation.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/ai-e2e-test-generation.md](prompts/ai-e2e-test-generation.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Journey goal, environment, entry point, preconditions, data, and acceptance criteria are fixed.
+- [ ] Every candidate has a selector strategy, wait condition, isolation and cleanup, assertions, and an evidence plan.
+- [ ] Brittle selectors, fixed waits, weak assertions, and shared state are flagged.
+- [ ] The verdict matches the evidence, with explicit gaps and minimum corrections.
+- [ ] The output is not written as "tests pass", "code committed", or "gate wired".
+
 ## Common Pitfalls
 
 - Counting page objects instead of checking whether the journey closes.

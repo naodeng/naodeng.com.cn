@@ -34,6 +34,14 @@ Author: naodeng
 - When evidence is insufficient, use pending confirmation, blocked, unassessed, or NOT_SCORED and give the smallest validation method.
 - For user data, production, or safety work, use least privilege, masked data, mocks, dry runs, or isolation.
 
+## Pre-delivery Checklist
+
+- [ ] Covered repeat input, version factor, model factor, invariant, variance evidence, with source, evidence state, and validation method for each.
+- [ ] Separated facts, inferences, candidate recommendations, gaps, and Human decisions.
+- [ ] Gave high-risk items P0/P1/P2/P3 or an equivalent priority, owner role, and close condition.
+- [ ] Did not turn plans, static checks, or dry runs into test execution, all-passed, or safety-approved claims.
+- [ ] Stated residual risk, stop/escalation conditions, and next actions.
+
 ## Common Pitfalls
 
 - Listing checks without triggers, expected concerns, owner roles, close conditions, and evidence.

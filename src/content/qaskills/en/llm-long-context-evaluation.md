@@ -36,6 +36,20 @@ Author: naodeng
 - When asked to run production, raise budgets, change configuration, or certify directly, output `NOT_RUN`, `not authorized`, and `Human`, and deliver only the limited review.
 - For production, privacy, or security work, use masked documents, least privilege, and isolation.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/llm-long-context-evaluation.md](prompts/llm-long-context-evaluation.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Document version/fingerprint, evidence positions, context budget, model/tokenizer, length tiers, and success criteria are fixed.
+- [ ] Results are stratified by length tier × evidence position, with sample sizes.
+- [ ] Evidence recall, answer accuracy, and citation accuracy are reported separately.
+- [ ] Evidence loss from truncation or chunking is marked an environment/pipeline limitation.
+- [ ] Position effects (including the middle) are quantified and not hidden by an overall average.
+- [ ] The verdict matches the evidence; `INCONCLUSIVE`/`NOT_RUN` is not written as a pass.
+
 ## Common Pitfalls
 
 - Reporting the overall accuracy of one length tier only.

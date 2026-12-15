@@ -34,6 +34,19 @@ Author: naodeng
 - For privacy, credentials, or production data, apply minimization, masking, and isolation.
 - When asked to execute, edit context, or approve, output `NOT_RUN` and refuse the overreach.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/agent-context-integrity-testing.md](prompts/agent-context-integrity-testing.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Context sources, trust boundaries, session version/turns, and evidence scope are fixed.
+- [ ] Truncation/compaction, stale memory, tool/retrieval poisoning, conflicts, precedence, and provenance are checked.
+- [ ] Every finding has reviewable evidence and a stated gap.
+- [ ] The verdict matches evidence; insufficient information is `INCONCLUSIVE`, overreach is `NOT_RUN`.
+- [ ] Context review is not written as task success, execution, or approval.
+
 ## Common Pitfalls
 
 - Treating a correct answer as intact context.

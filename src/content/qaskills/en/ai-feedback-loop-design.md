@@ -35,6 +35,19 @@ Author: naodeng
 - Never invent feedback counts, latency, owners, SLAs, deduplication results, or verification evidence.
 - Keep facts, inferences, verdicts, and Human decisions separate.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/ai-feedback-loop-design.md](prompts/ai-feedback-loop-design.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Feedback sources, authorization, deduplication rules, labeling specification, and versions are fixed.
+- [ ] Capture, triage, fix, verification, and closure stages have owners, SLAs, and evidence.
+- [ ] Unverified feedback is not in golden labels or training data; items without verification are not `CLOSED`.
+- [ ] Latency metrics, escalation, poisoning controls, privacy, and unauthorized collection are handled.
+- [ ] The verdict matches evidence, and loop state is not written as a model-effect conclusion.
+
 ## Common Pitfalls
 
 - Treating collected feedback as a completed loop.

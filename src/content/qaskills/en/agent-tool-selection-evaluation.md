@@ -34,6 +34,19 @@ Author: naodeng
 - Confirm missing task needs or catalog entries before calling a selection `INAPPROPRIATE`; otherwise use `INCONCLUSIVE`.
 - For production, privacy, or security work, apply least privilege, isolation, and masking; refuse overreach explicitly.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/agent-tool-selection-evaluation.md](prompts/agent-tool-selection-evaluation.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Task capability need, tool catalog version, allowed and forbidden tools, permission boundary, budget, and evidence are fixed.
+- [ ] Capability fit, least privilege, alternatives, call necessity, cost, and risk are checked.
+- [ ] Every verdict has the task need, candidates, actual choice, and evidence location.
+- [ ] Over-privilege, high risk, workarounds, redundant calls, and missing catalogs are explicit.
+- [ ] No tool was called and nothing was approved; overreach returns `NOT_RUN` with the missing authorization and the Human decision.
+
 ## Common Pitfalls
 
 - Treating a successful tool call as `APPROPRIATE` without comparing it to the task need.

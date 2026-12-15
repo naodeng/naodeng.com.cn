@@ -32,6 +32,19 @@ Author: naodeng
 - Missing steps, wrong order, or overreach is `UNSOUND` or `PARTIAL`; a correct final goal does not excuse it.
 - For production, privacy, or security work, review under least privilege, isolation, and masking.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/agent-planning-evaluation.md](prompts/agent-planning-evaluation.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Goal, constraints, environment, allowed actions, budget, and success criteria are fixed.
+- [ ] Goal coverage, decomposition, dependencies/order, feasibility, risk, verification, and rollback are checked.
+- [ ] Overreach, irreversible actions, missing oracles, and missing rollback are flagged.
+- [ ] The verdict matches evidence, with gaps and minimum corrections.
+- [ ] Plan review is not written as execution, task success, or release approval.
+
 ## Common Pitfalls
 
 - Counting steps without checking goal and constraint coverage.

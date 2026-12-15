@@ -35,8 +35,9 @@ Author: naodeng
 
 ## Progressive Disclosure
 
-- Read `references/mcp-spec-2026-07-28.md` for pinned protocol requirements and official source links.
-- Read the matching eval case when reproducing a package's intended coverage; cases are synthetic and do not prove runtime behavior.
+- Read the primary workflow [prompts/mcp-server-testing.md](prompts/mcp-server-testing.md) for each task and follow its scope and output contract.
+- For tasks involving “MCP protocol basis for server tests”, load [references/mcp-spec-2026-07-28.md](references/mcp-spec-2026-07-28.md); skip it for unrelated tasks.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
 
 ## Pre-delivery Checklist
 

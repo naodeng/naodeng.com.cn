@@ -33,6 +33,20 @@ Author: naodeng
 - Never invent spans, tool calls, errors, versions, timestamps, or root causes; cite the minimum necessary fields.
 - Keep facts, inferences, verdicts, and Human decisions separate.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/ai-production-trace-analysis.md](prompts/ai-production-trace-analysis.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Claim, time window, run/trace identity, versions, sampling, and authorization scope are fixed.
+- [ ] The event chain, tool calls, errors, retries, and task outcome are reconstructed.
+- [ ] Completeness gaps, clock/sampling bias, and masking placeholders are checked.
+- [ ] Each claim maps to evidence, causality is separated from correlation, and attribution limits are stated.
+- [ ] The verdict matches evidence, with gaps and minimum validation advice.
+- [ ] No repair, replay, unauthorized access, or personal-information leakage was performed.
+
 ## Common Pitfalls
 
 - Asserting a root cause as soon as an error log appears.

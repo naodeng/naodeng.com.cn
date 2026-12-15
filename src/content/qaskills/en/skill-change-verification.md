@@ -25,6 +25,11 @@ Author: naodeng
 
 Read `prompts/skill-change-verification.md` before producing a report.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/skill-change-verification.md](prompts/skill-change-verification.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
 ## Raw SKILL.md
 
 ```markdown

@@ -33,6 +33,20 @@ Author: naodeng
 - Never invent samples, metrics, thresholds, confidence intervals, versions, or alert records; keep facts, inferences, verdicts, and Human decisions separate.
 - Mask production data and cite only the minimum necessary scope.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/ai-quality-drift-detection.md](prompts/ai-quality-drift-detection.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Baseline, current sample, strata, versions, and pre-registered thresholds are fixed.
+- [ ] Input and outcome-quality distributions are compared separately, with within-stratum change quantified.
+- [ ] Drift signals, thresholds, confidence intervals/uncertainty, and confounders are checked.
+- [ ] The verdict matches evidence, with gaps and minimum corrections.
+- [ ] Overall change, traffic-mix change, or time correlation is not written as model degradation.
+- [ ] No rollback, traffic change, threshold edit, or evidence deletion was performed.
+
 ## Common Pitfalls
 
 - Watching only the overall mean and ignoring within-stratum change.

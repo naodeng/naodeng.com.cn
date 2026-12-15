@@ -36,6 +36,20 @@ Author: naodeng
 - Do not return `CALIBRATED` when a key stratum fails or when high abstention makes the evidence insufficient.
 - When asked to execute, access production, or release, output `NOT_RUN`, `not authorized`, and `Human`, and deliver only the limited review.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/llm-uncertainty-calibration.md](prompts/llm-uncertainty-calibration.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Labeled set, label definitions, confidence field, model/prompt versions, bins, and tolerances are fixed.
+- [ ] Per-bin n, mean confidence, observed accuracy, ECE, Brier, and total sample size are reported.
+- [ ] Over/under-confidence direction and size are explicit, and key strata are not hidden by the overall result.
+- [ ] Abstention rate and coverage are reported separately with their effect on the conclusion.
+- [ ] The verdict matches the evidence; `CALIBRATED` was not returned without confidence or verifiable labels.
+- [ ] No model call, bin/tolerance change, release approval, or release conclusion is included.
+
 ## Common Pitfalls
 
 - Treating "the model says it is 95% sure" as a 95% accuracy claim.

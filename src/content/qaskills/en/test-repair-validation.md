@@ -32,6 +32,19 @@ Author: naodeng
 - "Passes after the patch" is not "the cause is fixed"; causality needs pre-failure reproduction and differential evidence.
 - For production, privacy, or security work, use masked evidence and isolation.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/test-repair-validation.md](prompts/test-repair-validation.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Original failure, original oracle, patch, and run identity are fixed.
+- [ ] Patch scope and oracle preservation/approval are checked.
+- [ ] Pre-failure reproduction, target pass, regression, negative control, and skip checks have evidence.
+- [ ] The verdict matches evidence and gaps are listed.
+- [ ] No patch applied, test executed, or merge approved.
+
 ## Common Pitfalls
 
 - Looking only at the post-patch green and not confirming the pre-repair failure.

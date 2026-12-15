@@ -32,6 +32,13 @@ Do not use it to execute tests, invent rules, replace a complete strategy, or ac
 - Mark unknowns unassessed, blocked, or pending clarification instead of filling them with convention.
 - Do not edit requirements, code, test assets, or target systems.
 
+## Pre-delivery Checklist
+
+- [ ] Recorded the six-part input audit.
+- [ ] Every STT-## has source, minimum evidence, impact/priority, owner role, close condition, and validation.
+- [ ] Facts, inferences, recommendations, unexecuted work, and Human decisions remain separate.
+- [ ] Findings are not full cases, execution results, coverage proof, or release claims.
+
 ## Common Pitfalls
 
 - Do not turn a method name, file presence, or candidate count into test execution, coverage, pass, or release evidence when scope or evidence is incomplete.

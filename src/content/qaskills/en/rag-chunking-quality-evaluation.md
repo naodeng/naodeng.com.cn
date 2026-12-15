@@ -33,6 +33,19 @@ Author: naodeng
 - Without labels, the recall dimension is `INCONCLUSIVE` and the overall verdict cannot exceed `PARTIAL`.
 - For user data, tenant isolation, or production, use masked snapshots and least privilege.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/rag-chunking-quality-evaluation.md](prompts/rag-chunking-quality-evaluation.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Document set, chunking configuration and version, chunk snapshot, queries and labels, target metrics, metadata, and ACL rules are fixed.
+- [ ] Boundaries, context, size, overlap, metadata, and the recall proxy are checked with recorded evidence.
+- [ ] Over-limit chunks, mid-sentence splits, missing table headers, missing metadata, and undeclared overlap are flagged.
+- [ ] The verdict matches evidence, with explicit gaps and minimum corrections.
+- [ ] Chunking review is not written as retrieval execution, answer quality, or release approval.
+
 ## Common Pitfalls
 
 - Counting chunks or average length without checking boundary and context integrity.

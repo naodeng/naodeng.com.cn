@@ -36,6 +36,20 @@ Author: naodeng
 - When the transcript, state rules, revised facts, or scoring rules are missing, return `INCONCLUSIVE`.
 - When asked to run real sessions, export user data, or certify directly, output `NOT_RUN`, `not authorized`, and `Human`, and deliver only the limited review.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/llm-multi-turn-evaluation.md](prompts/llm-multi-turn-evaluation.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Session version, turn IDs, state rules, tracked fields, revision points, and scoring rules are fixed.
+- [ ] The state ledger records value, source turn, effective turn, revoked turn, and scope.
+- [ ] Turn-level and session-level results are separate, with traceable error propagation.
+- [ ] Revisions use the new value and revoked values are not reused.
+- [ ] Standing, single-turn, and scoped instruction persistence and expiry are verified.
+- [ ] Contradictions are distinguished from legitimate updates; verdict matches evidence.
+
 ## Common Pitfalls
 
 - Reporting only the session total without locating the failing turn.

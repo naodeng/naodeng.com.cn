@@ -34,6 +34,19 @@ Author: naodeng
 - Never force a single cause onto a multi-cause failure.
 - Keep facts, inferences, verdicts, and Human decisions separate.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/evaluation-failure-taxonomy.md](prompts/evaluation-failure-taxonomy.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Failure-list scope, taxonomy version, definitions, and failure total are fixed.
+- [ ] Every failure has a stage, evidence reference, category, severity, and confidence.
+- [ ] Unclassified or unknown failures are listed separately, counted, and their blocking reason is stated.
+- [ ] Category counts reconcile with the failure total and examples are masked.
+- [ ] The verdict matches evidence, with gaps, minimum corrections, and Human decisions.
+
 ## Common Pitfalls
 
 - Classifying every failure as a model error or judge error.

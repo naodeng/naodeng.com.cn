@@ -36,6 +36,20 @@ Not for functional test-data synthesis, golden-set labeling or arbitration, data
 - Never invent distributions, labels, leakage-check results, manifest hashes, or authorization states; keep facts, inferences, verdicts, and Human decisions separate.
 - When execution, writing, export, release, or approval are refused, output `NOT_RUN` and state the unauthorized boundary.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/synthetic-evaluation-data-generation.md](prompts/synthetic-evaluation-data-generation.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Target population, scenario constraints, stratification quotas, seed, generator version, and privacy rules are fixed.
+- [ ] Every sample carries a `synthetic` marker, and label provenance and oracle are traceable.
+- [ ] Representativeness, diversity, duplicates/near-duplicates, and boundary coverage are checked or marked as gaps.
+- [ ] Privacy, leakage, the reproducible manifest, and source authorization are verified.
+- [ ] The verdict matches evidence, with gaps and minimum corrections.
+- [ ] Nothing was written to an eval repository, executed, or approved; overreach was refused.
+
 ## Common Pitfalls
 
 - Reporting only the sample count without the target distribution, stratification quotas, or representativeness.

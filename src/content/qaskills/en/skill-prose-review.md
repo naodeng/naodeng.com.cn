@@ -28,6 +28,18 @@ Author: naodeng
 - Do not report static reading as runtime validation.
 - Do not rewrite files unless explicitly requested.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/skill-prose-review.md](prompts/skill-prose-review.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Scope and document role are explicit
+- [ ] Input, output, constraints, and verification are covered
+- [ ] Gaps and evidence levels are stated
+- [ ] No unauthorized file changes
+
 ## Raw SKILL.md
 
 ```markdown

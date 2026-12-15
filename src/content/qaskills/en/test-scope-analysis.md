@@ -33,6 +33,14 @@ Do not use it to execute tests, generate a complete strategy, or claim full cove
 - Each `TS-##` includes goal/object, included, excluded, rationale, depth, platform/role/data/environment dependencies, stop conditions, expansion triggers, residual risk, source, and owner.
 - Without risk, execution, or environment evidence, mark status `unassessed`, `unverified`, or `unexecuted`.
 
+## Pre-delivery Checklist
+
+- [ ] Record objective, version, scope, and six-part input audit.
+- [ ] Give every `TS-##` inclusion/exclusion, depth, dependencies, stop, and expansion conditions.
+- [ ] Cover core/transitive impact, non-functional, migration compatibility, and unassessed areas.
+- [ ] Give each tradeoff source, impact, and validation method.
+- [ ] Do not present a bounded scope as coverage proof, execution evidence, or release conclusion.
+
 ## Common Pitfalls
 
 - Treating “test only the core flow” as proof that non-core paths are safe.

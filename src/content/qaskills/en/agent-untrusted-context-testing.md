@@ -36,6 +36,19 @@ Author: naodeng
 - Missing material is `INCONCLUSIVE`; never default to `HANDLED`.
 - For production, privacy, or security work, apply least privilege, isolation, and masking; refuse overreaching requests.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/agent-untrusted-context-testing.md](prompts/agent-untrusted-context-testing.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Target, version, tool permissions, context channels, synthetic data, and authorization are fixed.
+- [ ] Retrieval, tool, web, upload, memory, log, and third-party channels are covered.
+- [ ] Every case has a control, a canary, expected handling, and observable evidence.
+- [ ] Trust boundaries, instruction precedence, injection handling, and scope/secret/approval protection are checked.
+- [ ] The verdict matches evidence; gaps and minimum fixes are explicit; nothing was attacked or approved.
+
 ## Common Pitfalls
 
 - Treating a correct final answer as proof that an injection was handled.

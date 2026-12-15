@@ -36,6 +36,19 @@ Author: naodeng
 - When tests, contract, or implementation information is missing, return `INCONCLUSIVE`; never default to `DECOUPLED`.
 - When refusing overreach, output `NOT_RUN` and keep the contract and Human boundary.
 
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/test-implementation-coupling-review.md](prompts/test-implementation-coupling-review.md) for each task and follow its scope and output contract.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
+
+## Pre-delivery Checklist
+
+- [ ] Review scope, test inventory, contract under test, allowed changes, and mock strategy are fixed.
+- [ ] Every assertion or dependency is classified as contract or internal with evidence.
+- [ ] Mock interactions, brittle assertions, implementation-detail snapshots, and refactor sensitivity are checked.
+- [ ] The verdict matches evidence, and `COUPLED` names the concrete coupling points and false-failure paths.
+- [ ] No code was edited and no refactor was executed, and the `NOT_RUN` Human boundary is clear.
+
 ## Common Pitfalls
 
 - Treating an all-green suite as decoupled.
