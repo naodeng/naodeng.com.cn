@@ -6,7 +6,7 @@ Author: naodeng
 - slug: requirement-quality-review
 - category: type
 - hasEvals: true
-- syncedAt: 2026-11-25
+- syncedAt: 2026-12-15
 - sourceSkillUrl: https://github.com/naodeng/awesome-qa-skills/blob/main/skills/en/testing-types/requirement-quality-review/SKILL.md
 - description: Use this skill when a requirement, acceptance-criteria set, or change brief needs an evidence-bounded quality review before design or testing; triggers include requirement quality review, requirements quality gate, and requirement completeness review.
 
@@ -60,7 +60,7 @@ name: requirement-quality-review
 description: Use this skill when a requirement, acceptance-criteria set, or change brief needs an evidence-bounded quality review before design or testing; triggers include requirement quality review, requirements quality gate, and requirement completeness review.
 license: PolyForm-Noncommercial-1.0.0
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
   compatibility: ""
   author: "Awesome QA Skills contributors"
   language: "en"
@@ -141,26 +141,11 @@ Do not use it to write test cases, execute tests, approve a release, or assign a
 
 ## Install
 
-### Choose installer by OS and AI tool
+Install this Skill with the Skills CLI.
 
-#### macOS / Linux
-- `codex`：[codex.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/requirement-quality-review/mac/codex.sh)
-- `cursor`：[cursor.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/requirement-quality-review/mac/cursor.sh)
-- `claudecode`：[claudecode.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/requirement-quality-review/mac/claudecode.sh)
-- `kiro`：[kiro.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/requirement-quality-review/mac/kiro.sh)
-- `opencode`：[opencode.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/requirement-quality-review/mac/opencode.sh)
-- `trae`：[trae.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/requirement-quality-review/mac/trae.sh)
-
-#### Windows (PowerShell)
-- `codex`：[codex.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/requirement-quality-review/windows/codex.ps1)
-- `cursor`：[cursor.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/requirement-quality-review/windows/cursor.ps1)
-- `claudecode`：[claudecode.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/requirement-quality-review/windows/claudecode.ps1)
-- `kiro`：[kiro.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/requirement-quality-review/windows/kiro.ps1)
-- `opencode`：[opencode.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/requirement-quality-review/windows/opencode.ps1)
-- `trae`：[trae.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/requirement-quality-review/windows/trae.ps1)
-
-### Notes
-- Pick the script that matches your OS and AI tool.
+```bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill requirement-quality-review
+```
 
 ## Call Example
 

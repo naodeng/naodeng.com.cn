@@ -6,7 +6,7 @@
 - slug: ai-agent-testing
 - category: type
 - hasEvals: true
-- syncedAt: 2026-11-25
+- syncedAt: 2026-12-15
 - sourceSkillUrl: https://github.com/naodeng/awesome-qa-skills/blob/main/skills/zh/testing-types/ai-agent-testing/SKILL.md
 - description: Use this skill when you need to test AI agent goals, state, planning, recovery, and safety boundaries; triggers include AI Agent 测试 and ai agent testing.
 
@@ -58,7 +58,7 @@ name: ai-agent-testing
 description: Use this skill when you need to test AI agent goals, state, planning, recovery, and safety boundaries; triggers include AI Agent 测试 and ai agent testing.
 license: PolyForm-Noncommercial-1.0.0
 metadata:
-  version: "1.1.1"
+  version: "1.1.2"
   compatibility: ""
   author: "Awesome QA Skills contributors"
   language: "zh-CN"
@@ -138,26 +138,11 @@ metadata:
 
 ## 安装
 
-### 按系统与 AI 工具选择安装脚本
+使用 Skills CLI 安装此技能。
 
-#### macOS / Linux
-- `codex`：[codex.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/ai-agent-testing/mac/codex.sh)
-- `cursor`：[cursor.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/ai-agent-testing/mac/cursor.sh)
-- `claudecode`：[claudecode.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/ai-agent-testing/mac/claudecode.sh)
-- `kiro`：[kiro.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/ai-agent-testing/mac/kiro.sh)
-- `opencode`：[opencode.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/ai-agent-testing/mac/opencode.sh)
-- `trae`：[trae.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/ai-agent-testing/mac/trae.sh)
-
-#### Windows (PowerShell)
-- `codex`：[codex.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/ai-agent-testing/windows/codex.ps1)
-- `cursor`：[cursor.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/ai-agent-testing/windows/cursor.ps1)
-- `claudecode`：[claudecode.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/ai-agent-testing/windows/claudecode.ps1)
-- `kiro`：[kiro.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/ai-agent-testing/windows/kiro.ps1)
-- `opencode`：[opencode.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/ai-agent-testing/windows/opencode.ps1)
-- `trae`：[trae.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/ai-agent-testing/windows/trae.ps1)
-
-### 说明
-- 根据你使用的系统和 AI 工具，选择对应脚本。
+```bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill ai-agent-testing
+```
 
 ## 调用示例
 

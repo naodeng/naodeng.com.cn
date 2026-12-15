@@ -1,0 +1,146 @@
+---
+title: "Connecting evaluation strategy, metrics and harnesses"
+description: "Define evaluation goals, rubrics and metrics for a summarization service, then design harness inputs, execution and result recording. Route dimensions requiring judgment to reviewers."
+date: 2027-02-14T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI Testing", "Agent Skills", "QA Skills"]
+categories: ["AI Testing", "QA Skills"]
+series: ["Awesome QA Skills Field Guides"]
+---
+
+A support-summary evaluation needs factual accuracy, omission and clarity checks.
+
+For your first exercise, start with `evaluation-strategy-design`. The scenario and records below are illustrative.
+
+## Table of Contents
+
+- [Meet the Skills](#meet-the-skills)
+- [Walk through an example](#walk-through-an-example)
+- [Try it yourself](#try-it-yourself)
+- [Checks to look for](#checks-to-look-for)
+- [Related Skills](#related-skills)
+- [Further reading](#further-reading)
+- [FAQ](#faq)
+- [References](#references)
+- [More Resources](#more-resources)
+
+## Meet the Skills
+
+| Skill | When to use it |
+| --- | --- |
+| Evaluation Rubric Design (evaluation-rubric-design) | A reproducible scoring rubric is needed for LLM or agent output, RAG answers, or human review. |
+| Evaluation Metric Design (evaluation-metric-design) | You have an evaluation goal but the metric has no defensible numerator, denominator, direction, aggregation, or missing handling. |
+| Evaluation Strategy Design (evaluation-strategy-design) | You must decide what evidence to collect, how much of it, and when to stop for an agent, model capability, or business workflow. |
+| Evaluation Harness Design (evaluation-harness-design) | You need to design or review an evaluation harness: task interface, environment, budget, evaluator contract, runner, isolated reset, timeout, logging, and error taxonomy. |
+
+## Walk through an example
+
+**Rubric** — Rules for scoring an individual result.
+
+1. **Evaluation Strategy Design / Evaluation Rubric Design** — Define the objective and sample scope, then write observable scoring descriptions for each dimension.
+2. **Evaluation Metric Design** — Include normal, long and conflicting conversations with human-review conditions.
+3. **Evaluation Harness Design** — Design the run entry point, result fields and version records while retaining raw outputs.
+
+**Example result**
+
+Deliver the evaluation plan, rubric and run-record format. Route dimensions that cannot be judged reliably to human review.
+
+**Illustrative record** (adapt the fields to your project)
+
+~~~text
+Observation: Dimension=factual accuracy; rule=key claims need sources
+Next step: Route disputed samples to human review
+~~~
+
+## Try it yourself
+
+Install the relevant Skills and prepare project rules, sample inputs and available records. Run the commands as needed. Omit -g for project installation.
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill evaluation-rubric-design -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill evaluation-metric-design -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill evaluation-strategy-design -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill evaluation-harness-design -g
+~~~
+
+Replace the example with your materials and start with this request.
+
+~~~text
+A support-summary evaluation needs factual accuracy, omission and clarity checks.
+Materials: [attach rule versions, sample inputs and available records]
+For this exercise use only evaluation-strategy-design
+Use only the supplied material. Give one supported finding, the missing evidence and who should act next.
+~~~
+
+## Checks to look for
+
+These selected checks come from the upstream instructions and can help you review the result.
+
+### Evaluation Rubric Design
+
+- **Exclusive levels:** the levels of one dimension are mutually exclusive and decidable; one answer cannot land in two levels, and overlap is `AMBIGUOUS`.
+- **Observable anchors:** anchors describe observable output facts (citation present, uncertainty stated, command executable), never subjective words like "good" or "professional".
+
+Skill page: https://inaodeng.com/en/qaskills/evaluation-rubric-design/
+
+### Evaluation Metric Design
+
+- **Goal and decision:** every metric names the decision it supports (regression gate, version comparison, alert, ranking); a metric with no decision use is decoration.
+- **Label type:** binary, multiclass, ordinal, set-valued, or continuous decides the matching rule and which formulas are valid; an unknown label type cannot produce a definite formula.
+
+Skill page: https://inaodeng.com/en/qaskills/evaluation-metric-design/
+
+### Evaluation Strategy Design
+
+- **Risk sets evidence strength:** high-risk permission, deletion, release, money, and privacy operations need deterministic assertions or reviewable objective evidence; subjective scoring cannot be the only gate.
+- **Three layers:** deterministic assertions (contracts, state diffs, permission boundaries, audit logs), model evaluation (rubric, calibration, abstention), and human review (full or sampled) have distinct conditions and cannot substitute for each other.
+
+Skill page: https://inaodeng.com/en/qaskills/evaluation-strategy-design/
+
+### Evaluation Harness Design
+
+- **Task interface:** inputs, outputs, invocation, failure semantics, and acceptance signal must agree; a vague interface makes the evaluator contract unenforceable.
+- **Environment and budget:** pin image/dependencies, resources, concurrency, and the token/time/cost budget; environment drift and over-budget runs need stop conditions.
+
+Skill page: https://inaodeng.com/en/qaskills/evaluation-harness-design/
+
+## Related Skills
+
+- Evaluation Gate Design: https://inaodeng.com/en/qaskills/evaluation-gate-design/
+- Evaluation Coverage Analysis: https://inaodeng.com/en/qaskills/evaluation-coverage-analysis/
+
+## Further reading
+
+- Test Strategy: Clarify scope, risk, and quality gates before testing starts: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-test-strategy/
+- AI Feature Testing: Validate AI product functionality, degradation, privacy, and feedback mechanisms: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-ai-feature-testing/
+
+## FAQ
+
+### How do metrics and rubrics differ?
+
+A metric measures or aggregates results. A rubric explains how to judge individual outputs. Tie both to the evaluation objective.
+
+### Is choosing one metric enough to compare systems?
+
+Define the objective, sample scope and metric meaning first, and record scoring conditions. The same score can reflect different quality requirements.
+
+### A summary drops “new customers only.” Is that an error or an omission?
+
+Define this in the rubric. Claiming everyone qualifies changes the facts. Leaving eligibility out entirely may count as an omission. Avoid double penalties.
+
+## References
+
+- Evaluation Rubric Design: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/evaluation-rubric-design
+- Evaluation Metric Design: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/evaluation-metric-design
+- Evaluation Strategy Design: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/evaluation-strategy-design
+- Evaluation Harness Design: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/evaluation-harness-design
+
+## More Resources
+
+- Personal website: https://inaodeng.com/en/
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- More QA Skills: https://inaodeng.com/en/qaskills/
+- Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/

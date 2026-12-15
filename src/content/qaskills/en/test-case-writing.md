@@ -6,7 +6,7 @@ Author: naodeng
 - slug: test-case-writing
 - category: type
 - hasEvals: true
-- syncedAt: 2026-11-25
+- syncedAt: 2026-12-15
 - sourceSkillUrl: https://github.com/naodeng/awesome-qa-skills/blob/main/skills/en/testing-types/test-case-writing/SKILL.md
 - description: Use this skill when you need to create high-quality test cases with normal, exception, and boundary scenarios; triggers include test case writing and test design.
 
@@ -68,7 +68,7 @@ name: test-case-writing
 description: Use this skill when you need to create high-quality test cases with normal, exception, and boundary scenarios; triggers include test case writing and test design.
 license: PolyForm-Noncommercial-1.0.0
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   compatibility: ""
   author: "Awesome QA Skills contributors"
   language: "en"

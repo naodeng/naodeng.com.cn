@@ -161,7 +161,22 @@ function callExample(slug, siteLang) {
   return `@skill ${slug}\nUsing the current project context, produce an actionable result following this skill.`;
 }
 
-function buildInstallSection(installerLang, slug, siteLang) {
+function buildInstallSection(installerLang, slug, siteLang, repoRoot) {
+  const hasInstallers = TOOLS.every((tool) =>
+    existsSync(join(repoRoot, "installers", installerLang, slug, "mac", `${tool}.sh`)) &&
+    existsSync(join(repoRoot, "installers", installerLang, slug, "windows", `${tool}.ps1`))
+  );
+  if (!hasInstallers) {
+    return [
+      siteLang === "zh" ? "## 安装" : "## Install",
+      "",
+      siteLang === "zh" ? "使用 Skills CLI 安装此技能。" : "Install this Skill with the Skills CLI.",
+      "",
+      "```bash",
+      `npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/${installerLang} --skill ${slug}`,
+      "```",
+    ].join("\n");
+  }
   const lines = [
     siteLang === "zh" ? "## 安装" : "## Install",
     "",
@@ -203,6 +218,7 @@ function buildSiteMarkdown({
   rawSkillMarkdown,
   siteLang,
   installerLang,
+  repoRoot,
 }) {
   const labelLang = siteLang === "zh" ? "zh" : "en";
   const parts = [
@@ -231,7 +247,7 @@ function buildSiteMarkdown({
     "",
     fenceRawMarkdown(rawSkillMarkdown),
     "",
-    buildInstallSection(installerLang, slug, siteLang),
+    buildInstallSection(installerLang, slug, siteLang, repoRoot),
     "",
     siteLang === "zh" ? "## 调用示例" : "## Call Example",
     "",
@@ -434,6 +450,7 @@ function syncLang(repoRoot, repoLang, siteKey, syncedAt) {
       rawSkillMarkdown: raw,
       siteLang,
       installerLang,
+      repoRoot,
     });
     writeFileSync(join(tmpOut, `${skill.slug}.md`), md, "utf8");
   }

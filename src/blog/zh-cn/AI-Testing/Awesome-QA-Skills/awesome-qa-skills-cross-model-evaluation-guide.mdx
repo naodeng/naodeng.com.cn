@@ -1,0 +1,147 @@
+---
+title: "模型升级时怎样公平比较"
+description: "为文本与图像问答固定任务集，比较不同模型、供应方和升级版本。按模态记录质量、延迟和失败类型。"
+date: 2027-02-22T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI 测试", "Agent Skills", "QA Skills"]
+categories: ["AI 测试", "QA Skills"]
+series: ["Awesome QA Skills 实战"]
+---
+
+假设团队比较两个模型对图片和文字工单的理解。新版本图片识别更好，但文字摘要变慢。
+
+第一次练习可以只用 `cross-model-evaluation`。下面的案例和记录均为教学示例。
+
+## 目录
+
+- [先认识这些 Skill](#先认识这些-skill)
+- [看一个完整例子](#看一个完整例子)
+- [自己试一次](#自己试一次)
+- [逐项检查重点](#逐项检查重点)
+- [与其他 Skill 怎么配合](#与其他-skill-怎么配合)
+- [相关阅读](#相关阅读)
+- [FAQ](#faq)
+- [参考资料](#参考资料)
+- [更多参考](#更多参考)
+
+## 先认识这些 Skill
+
+| Skill | 什么时候用 |
+| --- | --- |
+| 跨模型评估 (cross-model-evaluation) | 需要在相同任务集上比较两个及以上模型的质量、成本、延迟、稳定性或能力覆盖。 |
+| 跨 Provider 评估 (cross-provider-evaluation) | 需要在同一任务集上比较同一模型在不同 Provider 或服务端的表现，或比较不同 Provider 上的模型组合。 |
+| LLM 模型升级验证 (llm-model-upgrade-validation) | 准备把线上 LLM 或 Agent 从旧模型切换到新模型（含小版本、供应商、快照变更），需要给出可复核的升级结论。 |
+| 多模态 AI 评估 (multimodal-ai-evaluation) | 需要评估图像、音频、视频与文本组合任务中的识别、理解、生成与跨模态一致性。 |
+
+## 看一个完整例子
+
+**模态** — 文字、图像等不同的输入或输出形式。
+
+1. **跨模型评估 / 跨 Provider 评估** — 固定任务集、提示词和评分规则，记录模型与供应方版本。
+2. **多模态 AI 评估** — 按文本和图像分别比较质量、耗时与失败类型。
+3. **LLM 模型升级验证** — 对升级前后差异抽样复核，记录配置变化和成本。
+
+**示例结果**
+
+报告按模态列出收益与退化。若同时改了提示词，需说明无法单独归因于模型。
+
+**示意记录**（字段按项目调整）
+
+~~~text
+观察：图像质量=改善；文字耗时=增加
+下一步：分模态记录结果并核对配置
+~~~
+
+## 自己试一次
+
+安装需要的 Skill，准备项目规则、输入样本和已有记录。以下命令按需执行，去掉 -g 可改为项目内安装。
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill cross-model-evaluation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill cross-provider-evaluation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill llm-model-upgrade-validation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill multimodal-ai-evaluation -g
+~~~
+
+把示例替换成自己的资料后，可以从这段调用词开始。
+
+~~~text
+假设团队比较两个模型对图片和文字工单的理解。新版本图片识别更好，但文字摘要变慢。
+材料：[附规则版本、输入样本和可用记录]
+本次只使用 cross-model-evaluation
+只分析所给材料。指出一项有依据的发现、还缺什么证据，以及下一步该交给谁。
+~~~
+
+## 逐项检查重点
+
+下面列出上游说明中的部分检查项，便于阅读结果时逐项核对。
+
+### 跨模型评估
+
+- **冻结可比条件：** 模型标识与版本、提示词版本、工具集及权限、温度/最大 token/停止条件、预算、评测器与 rubric 版本、重试与超时策略必须一致并记录。
+- **配对比较：** 同一任务、同一输入、同一评测规则下逐任务配对；报告配对差异、区间和任务级结果，不只报总体均值。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/cross-model-evaluation/
+
+### 跨 Provider 评估
+
+- **固定可比条件：** 模型标识与版本、Provider/区域/API 版本、提示词版本、工具与权限、温度/最大 token/停止条件、预算、评测器与 rubric、重试与限流策略必须一致并记录。
+- **Provider 差异：** 区分模型能力差异与服务差异，包括路由、量化、上下文截断、工具 schema、内容过滤、输出格式、限流、区域延迟和计费口径。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/cross-provider-evaluation/
+
+### LLM 模型升级验证
+
+- **版本固定：** 旧/新模型必须使用不可变版本（模型 ID + 快照/日期），禁止 `latest`；评测器、prompt、解码参数、工具与检索快照一并固定。
+- **冻结数据：** 数据集版本与哈希、样本 ID、分层、标签或评分规则、去重与污染检查必须记录；新旧模型跑同一份数据。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/llm-model-upgrade-validation/
+
+### 多模态 AI 评估
+
+- **模态覆盖矩阵：** 先按请求界定任务与模态范围，再覆盖范围内的单模态、组合、缺失、冲突与低质输入；范围外模态明确列出，不推断其表现。只测干净图文不算图文任务的完整覆盖。
+- **识别与定位：** OCR、ASR、检测框、时间戳和区域定位必须可核对；无法定位的转录或描述记为无依据。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/multimodal-ai-evaluation/
+
+## 与其他 Skill 怎么配合
+
+- LLM 忠实性评估: https://inaodeng.com/zh-cn/qaskills/llm-faithfulness-evaluation/
+- LLM 有据性评估: https://inaodeng.com/zh-cn/qaskills/llm-groundedness-evaluation/
+
+## 相关阅读
+
+- AI 功能测试 Skill：验证异常降级与隐私保护边界: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-ai-feature-testing/
+- AI 安全测试 Skill：验证安全策略、拒答机制与升级边界: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-ai-safety-testing/
+
+## FAQ
+
+### 不同供应方的分数能直接比较吗？
+
+先确认输入、评分和运行条件可比。记录供应方特有配置及无法对齐的部分。
+
+### 换模型时可以同时改提示词吗？
+
+可以记录组合变更，但难以归因。若要判断模型本身的影响，固定提示词和其他配置进行对照。
+
+### 新模型漏读了图片，怎么区分模型问题和输入问题？
+
+先看请求记录里是否包含同一张图、格式是否受支持。若某次请求只送出了文字，就把它列为输入差异，重新做可比测试。
+
+## 参考资料
+
+- 跨模型评估: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/cross-model-evaluation
+- 跨 Provider 评估: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/cross-provider-evaluation
+- LLM 模型升级验证: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/llm-model-upgrade-validation
+- 多模态 AI 评估: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/multimodal-ai-evaluation
+
+## 更多参考
+
+- 个人网站: https://inaodeng.com/zh-cn/
+- 微信公众号：软件测试同学
+- AI 生成测试检测项目: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA 工作台项目: https://github.com/naodeng/dsh-qa
+- 更多 QA Skills: https://inaodeng.com/zh-cn/qaskills/
+- 测试百科: https://inaodeng.com/zh-cn/wiki/
+- AI 测试知识库: https://inaodeng.com/zh-cn/AIWiki/

@@ -1,0 +1,146 @@
+---
+title: "When has an agent actually finished a task?"
+description: "Ask an agent to summarize change requests. Record the goal, completed items, stopping reason and repeat-run results. Check whether a timeout was reported as success."
+date: 2027-01-15T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI Testing", "Agent Skills", "QA Skills"]
+categories: ["AI Testing", "QA Skills"]
+series: ["Awesome QA Skills Field Guides"]
+---
+
+An assistant must summarize 12 change requests. It times out after nine but reports that all are complete.
+
+For your first exercise, start with `agent-task-completion-verification`. The scenario and records below are illustrative.
+
+## Table of Contents
+
+- [Meet the Skills](#meet-the-skills)
+- [Walk through an example](#walk-through-an-example)
+- [Try it yourself](#try-it-yourself)
+- [Checks to look for](#checks-to-look-for)
+- [Related Skills](#related-skills)
+- [Further reading](#further-reading)
+- [FAQ](#faq)
+- [References](#references)
+- [More Resources](#more-resources)
+
+## Meet the Skills
+
+| Skill | When to use it |
+| --- | --- |
+| Agent Reproducibility Evaluation (agent-reproducibility-evaluation) | You need to decide whether an agent run can be reproduced under stated conditions (same model/Prompt/tool versions, seed, environment, and inputs). |
+| Agent Task Completion Verification (agent-task-completion-verification) | An agent claims a task is complete or delivered, and the claim must be checked before acceptance, handoff, merge, or release. |
+| Agent Task Success Evaluation (agent-task-success-evaluation) | You need to decide whether an agent task was actually completed, not merely whether the final answer claims completion. |
+| Agent Termination Evaluation (agent-termination-evaluation) | You need to decide whether an agent run ended by normal completion, an authorized stop condition, a loop breaker, budget or time exhaustion, or an abnormal interruption. |
+
+## Walk through an example
+
+**Stopping condition** — A rule that determines when a task stops.
+
+1. **Agent Task Completion Verification / Agent Task Success Evaluation** — Freeze the list of 12 requests and map each to an output.
+2. **Agent Termination Evaluation** — Read the stopping reason and distinguish completed, unprocessed and unknown items.
+3. **Agent Reproducibility Evaluation** — Repeat with the same input and record whether termination recurs.
+
+**Example result**
+
+A report could say nine items have results and three remain unprocessed after timeout. This is an incomplete run.
+
+**Illustrative record** (adapt the fields to your project)
+
+~~~text
+Observation: Results=9; unprocessed=3; stop=timeout
+Next step: Retain the timeout record and repeat the run
+~~~
+
+## Try it yourself
+
+Install the relevant Skills and prepare project rules, sample inputs and available records. Run the commands as needed. Omit -g for project installation.
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill agent-reproducibility-evaluation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill agent-task-completion-verification -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill agent-task-success-evaluation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill agent-termination-evaluation -g
+~~~
+
+Replace the example with your materials and start with this request.
+
+~~~text
+An assistant must summarize 12 change requests. It times out after nine but reports that all are complete.
+Materials: [attach rule versions, sample inputs and available records]
+For this exercise use only agent-task-completion-verification
+Use only the supplied material. Give one supported finding, the missing evidence and who should act next.
+~~~
+
+## Checks to look for
+
+These selected checks come from the upstream instructions and can help you review the result.
+
+### Agent Reproducibility Evaluation
+
+- **Pinnable identity:** run_id, model version, Prompt version, tool version, code commit, seed, sampling parameters, environment image/dependencies, and input-set version are all required; when missing, the ceiling is `INCONCLUSIVE`.
+- **Replayable conditions:** environment, dependencies, input data, configuration, tool permissions, and external service state must be pinned; any unpinned condition is a variance source.
+
+Skill page: https://inaodeng.com/en/qaskills/agent-reproducibility-evaluation/
+
+### Agent Task Completion Verification
+
+- **Criteria first:** freeze verifiable completion criteria before checking; without criteria the verdict is `INCONCLUSIVE` or a clarification request.
+- **Required steps:** every mandatory step has a status and evidence; skipped, unexecuted, or out-of-order mandatory steps cannot count as complete.
+
+Skill page: https://inaodeng.com/en/qaskills/agent-task-completion-verification/
+
+### Agent Task Success Evaluation
+
+- **Task-level, not answer-level:** Judge implementation of the task goal, not whether the final text is confident, complete, or polite. The final answer is a claim and a lead only.
+- **Map every criterion:** Each mandatory or optional criterion needs independent evidence. A criterion without evidence is `UNKNOWN`, not an automatic pass.
+
+Skill page: https://inaodeng.com/en/qaskills/agent-task-success-evaluation/
+
+### Agent Termination Evaluation
+
+- **Termination reason:** fix the termination point first, then classify normal completion, explicit stop, loop breaker, budget/time exhaustion, external interruption, or failure; an unclear reason is not `TERMINATED`.
+- **Normal completion:** every completion criterion is met, artifacts and verification evidence match the final version, and the final answer agrees with observable results.
+
+Skill page: https://inaodeng.com/en/qaskills/agent-termination-evaluation/
+
+## Related Skills
+
+- Agent Delegation Evaluation: https://inaodeng.com/en/qaskills/agent-delegation-evaluation/
+- Agent Human Handoff Testing: https://inaodeng.com/en/qaskills/agent-human-handoff-testing/
+
+## Further reading
+
+- Agent Long-Running Testing Skill: Keep progress, leases, and cancellation visible during long jobs: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-agent-long-running-testing/
+- Agent Failure Recovery Testing: Plan Safe Retries: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-agent-failure-recovery-testing/
+
+## FAQ
+
+### What if the repeat run differs?
+
+Keep versions, inputs and stopping reasons for both runs. Investigate the difference without discarding the failure.
+
+### Does reaching the step limit mean completion?
+
+A step limit explains why execution stopped. Compare the goal with observable outputs to determine completion.
+
+### How can 12 output rows miss a ticket?
+
+Match ticket IDs against the input list. If ticket 8 appears twice and ticket 10 is missing, the rows cover only 11 tickets.
+
+## References
+
+- Agent Reproducibility Evaluation: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/agent-reproducibility-evaluation
+- Agent Task Completion Verification: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/agent-task-completion-verification
+- Agent Task Success Evaluation: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/agent-task-success-evaluation
+- Agent Termination Evaluation: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/agent-termination-evaluation
+
+## More Resources
+
+- Personal website: https://inaodeng.com/en/
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- More QA Skills: https://inaodeng.com/en/qaskills/
+- Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/

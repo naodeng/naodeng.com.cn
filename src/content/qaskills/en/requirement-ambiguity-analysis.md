@@ -6,7 +6,7 @@ Author: naodeng
 - slug: requirement-ambiguity-analysis
 - category: type
 - hasEvals: true
-- syncedAt: 2026-11-25
+- syncedAt: 2026-12-15
 - sourceSkillUrl: https://github.com/naodeng/awesome-qa-skills/blob/main/skills/en/testing-types/requirement-ambiguity-analysis/SKILL.md
 - description: Use this skill when requirement wording has unclear actors, references, scope, quantities, conditions, timing, states, or acceptance criteria; triggers include requirement ambiguity, unclear requirements, and ambiguity analysis.
 
@@ -57,7 +57,7 @@ name: requirement-ambiguity-analysis
 description: Use this skill when requirement wording has unclear actors, references, scope, quantities, conditions, timing, states, or acceptance criteria; triggers include requirement ambiguity, unclear requirements, and ambiguity analysis.
 license: PolyForm-Noncommercial-1.0.0
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   compatibility: ""
   author: "Awesome QA Skills contributors"
   language: "en"
@@ -146,26 +146,11 @@ Uppercase decisions belong to a per-item decision view; RA findings retain ambig
 
 ## Install
 
-### Choose installer by OS and AI tool
+Install this Skill with the Skills CLI.
 
-#### macOS / Linux
-- `codex`：[codex.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/requirement-ambiguity-analysis/mac/codex.sh)
-- `cursor`：[cursor.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/requirement-ambiguity-analysis/mac/cursor.sh)
-- `claudecode`：[claudecode.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/requirement-ambiguity-analysis/mac/claudecode.sh)
-- `kiro`：[kiro.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/requirement-ambiguity-analysis/mac/kiro.sh)
-- `opencode`：[opencode.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/requirement-ambiguity-analysis/mac/opencode.sh)
-- `trae`：[trae.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/requirement-ambiguity-analysis/mac/trae.sh)
-
-#### Windows (PowerShell)
-- `codex`：[codex.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/requirement-ambiguity-analysis/windows/codex.ps1)
-- `cursor`：[cursor.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/requirement-ambiguity-analysis/windows/cursor.ps1)
-- `claudecode`：[claudecode.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/requirement-ambiguity-analysis/windows/claudecode.ps1)
-- `kiro`：[kiro.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/requirement-ambiguity-analysis/windows/kiro.ps1)
-- `opencode`：[opencode.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/requirement-ambiguity-analysis/windows/opencode.ps1)
-- `trae`：[trae.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/requirement-ambiguity-analysis/windows/trae.ps1)
-
-### Notes
-- Pick the script that matches your OS and AI tool.
+```bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill requirement-ambiguity-analysis
+```
 
 ## Call Example
 

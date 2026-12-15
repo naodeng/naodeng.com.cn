@@ -1,0 +1,153 @@
+---
+title: "AI 生成代码如何进入评审"
+description: "针对助手生成的订单重试 PR，先核对实施计划和变更范围，再检查代码行为、测试证据与任务质量。"
+date: 2027-01-21T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI 测试", "Agent Skills", "QA Skills"]
+categories: ["AI 测试", "QA Skills"]
+series: ["Awesome QA Skills 实战"]
+---
+
+假设 AI 生成一个订单重试 PR，改动涉及超时处理和公共重试函数。
+
+第一次练习可以只用 `ai-implementation-plan-review`。下面的案例和记录均为教学示例。
+
+## 目录
+
+- [先认识这些 Skill](#先认识这些-skill)
+- [看一个完整例子](#看一个完整例子)
+- [自己试一次](#自己试一次)
+- [逐项检查重点](#逐项检查重点)
+- [与其他 Skill 怎么配合](#与其他-skill-怎么配合)
+- [相关阅读](#相关阅读)
+- [FAQ](#faq)
+- [参考资料](#参考资料)
+- [更多参考](#更多参考)
+
+## 先认识这些 Skill
+
+| Skill | 什么时候用 |
+| --- | --- |
+| Agent 生成 PR 验证 (agent-generated-pr-validation) | Agent 生成或主导的 PR 需要在人工评审、合并前判断是否达到可评审状态。 |
+| AI 代码变更验证 (ai-code-change-verification) | AI（或人机协作）完成代码变更后，需要在合并、交接或发布前确认变更真的按声明的意图落地。 |
+| AI 编码任务质量评审 (ai-coding-task-quality-review) | AI（或人机协作）完成一个编码任务后，需要在合入、交付或交接前判断变更是否真正满足任务规范。 |
+| AI 生成代码验证 (ai-generated-code-verification) | AI 生成或 AI 大量辅助生成的代码在采纳、合并、交付或发布前，需要确认生成来源、许可、安全、测试、正确性、范围与人工复核均成立。 |
+| AI 实施计划评审 (ai-implementation-plan-review) | 实施计划（AI 或人编写）在执行前需要判断能否安全、可验证地达成任务目标。 |
+
+## 看一个完整例子
+
+**PR** — 提交给团队评审的代码变更请求。
+
+1. **AI 实施计划评审** — 先对照实施计划列出预期文件与实际 diff。
+2. **AI 代码变更验证 / AI 生成代码验证** — 检查超时后的重试条件、次数和副作用，标出缺少测试的分支。
+3. **Agent 生成 PR 验证 / AI 编码任务质量评审** — 查看测试版本与运行结果，区分已验证行为和待评审建议。
+
+**示例结果**
+
+评审意见可写“公共函数影响其他调用方，需补充重复请求场景”，附变更位置及对应证据。
+
+**示意记录**（字段按项目调整）
+
+~~~text
+观察：变更=公共重试函数；缺口=重复请求场景
+下一步：附 diff 位置，建议补充回归
+~~~
+
+## 自己试一次
+
+安装需要的 Skill，准备项目规则、输入样本和已有记录。以下命令按需执行，去掉 -g 可改为项目内安装。
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill agent-generated-pr-validation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill ai-code-change-verification -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill ai-coding-task-quality-review -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill ai-generated-code-verification -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill ai-implementation-plan-review -g
+~~~
+
+把示例替换成自己的资料后，可以从这段调用词开始。
+
+~~~text
+假设 AI 生成一个订单重试 PR，改动涉及超时处理和公共重试函数。
+材料：[附规则版本、输入样本和可用记录]
+本次只使用 ai-implementation-plan-review
+只分析所给材料。指出一项有依据的发现、还缺什么证据，以及下一步该交给谁。
+~~~
+
+## 逐项检查重点
+
+下面列出上游说明中的部分检查项，便于阅读结果时逐项核对。
+
+### Agent 生成 PR 验证
+
+- **描述与 diff 一致：** PR 描述、标题和变更摘要必须能由当前 diff 支撑；未声明的行为变更必须显式标出。
+- **关联 issue：** issue 的目标、验收条件和范围与 PR 对应；引用无关 issue 或只引用编号不算关联。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/agent-generated-pr-validation/
+
+### AI 代码变更验证
+
+- **变更身份：** 基线 commit、头 commit、diff 与工作区状态必须可核对；diff 与测试日志对不上时不能判 `VERIFIED`。
+- **意图映射：** 每个可验证义务至少映射到一个变更、一个测试和一份行为证据；缺映射不能判 `VERIFIED`。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/ai-code-change-verification/
+
+### AI 编码任务质量评审
+
+- **规范符合性：** 每个可验证目标、非目标和验收条件至少映射到一个变更和一个测试；缺映射不能判 `ACCEPTED`。
+- **测试充分性：** 新行为、边界、错误路径和回归都被覆盖；断言未被删除、跳过、放宽或恒真；有命令、退出码和日志。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/ai-coding-task-quality-review/
+
+### AI 生成代码验证
+
+- **生成来源：** 记录生成工具或模型标识与版本、prompt 与版本、生成日期、生成范围、迭代与人工编辑、落地 commit；来源缺失或不可核对时给 `PARTIAL` 或 `INCONCLUSIVE`。
+- **许可：** 核对生成代码与依赖许可证、来源仓库许可、生成工具条款、copyleft 与归属要求；许可不明或不兼容时不能判 `VERIFIED`，按影响给 `PARTIAL` 或 `UNVERIFIED`。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/ai-generated-code-verification/
+
+### AI 实施计划评审
+
+- **需求覆盖：** 每个目标、非目标和验收条件至少映射到一个步骤；缺映射不能判 `SOUND`。
+- **依赖与顺序：** 准备→执行→验证→清理、读取→修改→验证、迁移→校验的顺序不能被随意调换；并行步骤要说明独立性。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/ai-implementation-plan-review/
+
+## 与其他 Skill 怎么配合
+
+- AI 缺陷修复验证: https://inaodeng.com/zh-cn/qaskills/ai-bugfix-verification/
+- 测试失败分诊: https://inaodeng.com/zh-cn/qaskills/ai-test-failure-triage/
+
+## 相关阅读
+
+- AI 生成代码评审 Skill：从代码实现、测试有效性到生成证据: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-ai-generated-code-review/
+- 技术设计质量评审 Skill：在第一行代码之前发现设计风险: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-technical-design-quality-review/
+
+## FAQ
+
+### 代码评审能批准合并吗？
+
+评审提供发现和证据。合并仍由有权限的负责人按项目流程决定。
+
+### 重试补丁只改了三行，为什么要查其他接口？
+
+查公共函数的调用方。查询重试通常只多读一次，创建订单重试却可能多建一单。优先补一个首次写入成功但响应超时的用例。
+
+## 参考资料
+
+- Agent 生成 PR 验证: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/agent-generated-pr-validation
+- AI 代码变更验证: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/ai-code-change-verification
+- AI 编码任务质量评审: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/ai-coding-task-quality-review
+- AI 生成代码验证: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/ai-generated-code-verification
+- AI 实施计划评审: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/ai-implementation-plan-review
+
+## 更多参考
+
+- 个人网站: https://inaodeng.com/zh-cn/
+- 微信公众号：软件测试同学
+- AI 生成测试检测项目: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA 工作台项目: https://github.com/naodeng/dsh-qa
+- 更多 QA Skills: https://inaodeng.com/zh-cn/qaskills/
+- 测试百科: https://inaodeng.com/zh-cn/wiki/
+- AI 测试知识库: https://inaodeng.com/zh-cn/AIWiki/

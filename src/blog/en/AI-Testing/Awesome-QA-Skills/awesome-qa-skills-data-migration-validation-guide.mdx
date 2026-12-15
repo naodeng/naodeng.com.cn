@@ -1,0 +1,146 @@
+---
+title: "Validating data from migration to reconciliation"
+description: "When migrating customer bills, record source-to-target mappings, pipeline transformations and quality rules. Compare partition counts, amount totals and exceptions."
+date: 2027-02-08T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI Testing", "Agent Skills", "QA Skills"]
+categories: ["AI Testing", "QA Skills"]
+series: ["Awesome QA Skills Field Guides"]
+---
+
+Customer bills move from a source storing cents to a target storing currency units. Matching row counts can hide a conversion error.
+
+For your first exercise, start with `data-migration-validation`. The scenario and records below are illustrative.
+
+## Table of Contents
+
+- [Meet the Skills](#meet-the-skills)
+- [Walk through an example](#walk-through-an-example)
+- [Try it yourself](#try-it-yourself)
+- [Checks to look for](#checks-to-look-for)
+- [Related Skills](#related-skills)
+- [Further reading](#further-reading)
+- [FAQ](#faq)
+- [References](#references)
+- [More Resources](#more-resources)
+
+## Meet the Skills
+
+| Skill | When to use it |
+| --- | --- |
+| Data Migration Validation (data-migration-validation) | You need to decide whether a data migration (schema or table move, heterogeneous database, sharding, cloud move, version upgrade) is verifiable, reversible, and safe to cut over. |
+| Data Pipeline Testing (data-pipeline-testing) | A new or changed ETL/ELT job, streaming job, CDC sync, or metric aggregation must prove end-to-end data correctness before release. |
+| Data Quality Rule Design (data-quality-rule-design) | You need executable data quality rules for tables, fields, metrics, or data products instead of a vague "ensure quality" statement. |
+| Data Reconciliation Testing (data-reconciliation-testing) | Migration, dual-write, CDC, batch sync, reporting, billing, or inventory changes need source-to-target consistency verification under a fixed definition. |
+
+## Walk through an example
+
+**Reconciliation** — Comparing source and target records to locate discrepancies.
+
+1. **Data Migration Validation** — Fix the batch, time zone, currency and field mappings.
+2. **Data Pipeline Testing / Data Quality Rule Design** — Compare counts, totals and sampled fields by batch, checking nulls and duplicate keys.
+3. **Data Reconciliation Testing** — Locate discrepancies by record ID and transformation rule.
+
+**Example result**
+
+A finding could say “target amount was not divided by 100,” with source, target and batch. Reconcile again after correction.
+
+**Illustrative record** (adapt the fields to your project)
+
+~~~text
+Observation: Source=1250 cents; target=1250 units; expected=12.50 units
+Next step: Check the batch transformation and reconcile again
+~~~
+
+## Try it yourself
+
+Install the relevant Skills and prepare project rules, sample inputs and available records. Run the commands as needed. Omit -g for project installation.
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill data-migration-validation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill data-pipeline-testing -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill data-quality-rule-design -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill data-reconciliation-testing -g
+~~~
+
+Replace the example with your materials and start with this request.
+
+~~~text
+Customer bills move from a source storing cents to a target storing currency units. Matching row counts can hide a conversion error.
+Materials: [attach rule versions, sample inputs and available records]
+For this exercise use only data-migration-validation
+Use only the supplied material. Give one supported finding, the missing evidence and who should act next.
+~~~
+
+## Checks to look for
+
+These selected checks come from the upstream instructions and can help you review the result.
+
+### Data Migration Validation
+
+- **Source-target mapping:** every table, field, key, default, nullability, and length has a mapping; a missing mapping is `PARTIAL`.
+- **Completeness:** source/target row counts, primary-key sets, deduplicated counts, amount and quantity totals, and partition or shard coverage; row-count equality alone is not completeness.
+
+Skill page: https://inaodeng.com/en/qaskills/data-migration-validation/
+
+### Data Pipeline Testing
+
+- **Source arrival and completeness:** fix the source list, extraction window, watermark, row counts and checksums, duplicate extraction, and CDC offsets; missing sources, sampling bias, or a misaligned window cannot be `PASS`.
+- **Transform correctness:** check field mapping, type conversion, nulls and defaults, deduplication and aggregation semantics, time zones and currencies, and boundary/error paths; use an independent oracle (control query or expected dataset), not the pipeline's own output.
+
+Skill page: https://inaodeng.com/en/qaskills/data-pipeline-testing/
+
+### Data Quality Rule Design
+
+- **Completeness:** required-field null rate, foreign-key existence rate, and partition coverage; thresholds bind to a measurement window and volume.
+- **Uniqueness:** primary-key or business-key duplicate counts and rates plus deduplication semantics; cross-table uniqueness states its join scope.
+
+Skill page: https://inaodeng.com/en/qaskills/data-quality-rule-design/
+
+### Data Reconciliation Testing
+
+- **Objects and definitions:** fix tables/partitions/topics, filters, dedup rules, currency and units, time zone, snapshot time, and cutoff; differences are meaningless when definitions differ.
+- **Counts:** reconcile total rows, grouped rows by partition/status/date, and soft-delete counts; total-only checks hide offsetting differences.
+
+Skill page: https://inaodeng.com/en/qaskills/data-reconciliation-testing/
+
+## Related Skills
+
+- Evaluation Dataset Design: https://inaodeng.com/en/qaskills/evaluation-dataset-design/
+- Evaluation Dataset Quality Review: https://inaodeng.com/en/qaskills/evaluation-dataset-quality-review/
+
+## Further reading
+
+- Test Data Requirement Analysis Skill: Specify the Data a Test Can Safely Consume: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-test-data-requirement-analysis/
+- API Schema Validation Skill: Keep real payloads aligned with the contract at the edges: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-api-schema-validation/
+
+## FAQ
+
+### What else matters when totals match?
+
+Check key fields, duplicates and missing records. Equal totals can hide record-level differences.
+
+### Do matching row counts prove a migration is correct?
+
+Check key fields, transformations, duplicates and missing records too. Tie discrepancies to a batch and source.
+
+### How can you detect two swapped amounts if the total is correct?
+
+Reconcile by bill ID. Swapping 12.50 and 7.50 keeps the total at 20 but produces differences of minus 5 and plus 5.
+
+## References
+
+- Data Migration Validation: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/data-migration-validation
+- Data Pipeline Testing: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/data-pipeline-testing
+- Data Quality Rule Design: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/data-quality-rule-design
+- Data Reconciliation Testing: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/data-reconciliation-testing
+
+## More Resources
+
+- Personal website: https://inaodeng.com/en/
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- More QA Skills: https://inaodeng.com/en/qaskills/
+- Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/

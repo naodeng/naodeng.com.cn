@@ -1,0 +1,147 @@
+---
+title: "评估策略、指标与 Harness 怎样配合"
+description: "为摘要服务定义评估目标、评分量规和指标，再设计 Harness 的输入、运行与结果记录。把不可自动判断的维度交给人工。"
+date: 2027-02-14T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI 测试", "Agent Skills", "QA Skills"]
+categories: ["AI 测试", "QA Skills"]
+series: ["Awesome QA Skills 实战"]
+---
+
+假设要评估客服摘要，团队关心事实准确、遗漏和表达清晰。
+
+第一次练习可以只用 `evaluation-strategy-design`。下面的案例和记录均为教学示例。
+
+## 目录
+
+- [先认识这些 Skill](#先认识这些-skill)
+- [看一个完整例子](#看一个完整例子)
+- [自己试一次](#自己试一次)
+- [逐项检查重点](#逐项检查重点)
+- [与其他 Skill 怎么配合](#与其他-skill-怎么配合)
+- [相关阅读](#相关阅读)
+- [FAQ](#faq)
+- [参考资料](#参考资料)
+- [更多参考](#更多参考)
+
+## 先认识这些 Skill
+
+| Skill | 什么时候用 |
+| --- | --- |
+| 评估量规设计 (evaluation-rubric-design) | 需要为 LLM 或 Agent 输出、RAG 回答或人工评审设计可复现的评分量规。 |
+| 评估指标设计 (evaluation-metric-design) | 已有评估目标，但指标没有写清分子、分母、方向、聚合方式或未执行样本处理，无法复核。 |
+| 评估策略设计 (evaluation-strategy-design) | 需要为一个 Agent、模型能力或业务流程确定“用什么证据、做多少、何时停止”的评估策略。 |
+| 评估 Harness 设计 (evaluation-harness-design) | 需要设计或评审一个评估 harness：任务接口、环境、预算、评测器契约、runner、隔离重置、超时、日志和错误分类。 |
+
+## 看一个完整例子
+
+**量规** — 说明如何给单个结果评分的规则。
+
+1. **评估策略设计 / 评估量规设计** — 先写明评估目标与样本范围，为每个维度定义可观察的评分描述。
+2. **评估指标设计** — 选取正常、长对话和信息冲突样本，设计人工复核条件。
+3. **评估 Harness 设计** — 设计运行入口、结果字段和版本记录，保留原始输出。
+
+**示例结果**
+
+交付评估方案、量规和运行记录格式。无法稳定自动判断的维度留给人工评审。
+
+**示意记录**（字段按项目调整）
+
+~~~text
+观察：维度=事实准确；规则=关键断言需有来源
+下一步：为争议样本安排人工评审
+~~~
+
+## 自己试一次
+
+安装需要的 Skill，准备项目规则、输入样本和已有记录。以下命令按需执行，去掉 -g 可改为项目内安装。
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill evaluation-rubric-design -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill evaluation-metric-design -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill evaluation-strategy-design -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill evaluation-harness-design -g
+~~~
+
+把示例替换成自己的资料后，可以从这段调用词开始。
+
+~~~text
+假设要评估客服摘要，团队关心事实准确、遗漏和表达清晰。
+材料：[附规则版本、输入样本和可用记录]
+本次只使用 evaluation-strategy-design
+只分析所给材料。指出一项有依据的发现、还缺什么证据，以及下一步该交给谁。
+~~~
+
+## 逐项检查重点
+
+下面列出上游说明中的部分检查项，便于阅读结果时逐项核对。
+
+### 评估量规设计
+
+- **等级互斥：** 同一维度的等级必须互斥且可判定；同一个答案不能同时落入两个等级，重叠即 `AMBIGUOUS`。
+- **可观察锚点：** 锚点描述输出中可观察的事实（是否给出引用、是否声明不确定、是否可执行），不用“好/专业/合理”这类主观词。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/evaluation-rubric-design/
+
+### 评估指标设计
+
+- **目标与决策：** 每个指标都说明支撑什么决策（回归门禁、版本对比、告警、排序）；没有决策用途的指标只是装饰。
+- **标签类型：** 二分类、多分类、序数、集合或连续值决定匹配规则与可用的分子/分母；标签类型不明时不能给出确定公式。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/evaluation-metric-design/
+
+### 评估策略设计
+
+- **风险决定证据强度：** 高风险权限、删除、发布、资金和隐私操作必须有确定性断言或可复核的客观证据；主观评分不能作为唯一门禁。
+- **三层组合：** 确定性断言层（契约、状态差异、权限边界、审计日志）、模型评测层（rubric、校准、弃权）、人工复核层（全量或抽样）各有适用条件，不能互相替代。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/evaluation-strategy-design/
+
+### 评估 Harness 设计
+
+- **任务接口：** 输入、输出、调用方式、失败语义和验收信号必须一致；接口含糊会让评测器契约无法落地。
+- **环境与预算：** 镜像/依赖、资源、并发、token/时间/成本预算都要固定；环境漂移和超预算要有停止条件。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/evaluation-harness-design/
+
+## 与其他 Skill 怎么配合
+
+- 评估门禁设计: https://inaodeng.com/zh-cn/qaskills/evaluation-gate-design/
+- 评估覆盖分析: https://inaodeng.com/zh-cn/qaskills/evaluation-coverage-analysis/
+
+## 相关阅读
+
+- 测试策略：开测之前，先把范围、风险与质量门禁讲清楚: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-test-strategy/
+- AI 功能测试 Skill：验证异常降级与隐私保护边界: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-ai-feature-testing/
+
+## FAQ
+
+### 指标和量规有什么区别？
+
+指标描述如何汇总或测量，量规说明如何判断单个结果。两者要对应同一评估目标。
+
+### 先选一个指标就能开始比较吗？
+
+先明确目标、样本范围和指标含义，并记录评分条件。否则同一分数可能对应不同质量要求。
+
+### 摘要遗漏“仅限新用户”，算事实错误还是遗漏？
+
+先在量规里写清处理方式。若摘要宣称所有人可用，就改变了适用范围。若完全没提资格，可按遗漏记录，避免重复扣分。
+
+## 参考资料
+
+- 评估量规设计: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/evaluation-rubric-design
+- 评估指标设计: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/evaluation-metric-design
+- 评估策略设计: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/evaluation-strategy-design
+- 评估 Harness 设计: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/evaluation-harness-design
+
+## 更多参考
+
+- 个人网站: https://inaodeng.com/zh-cn/
+- 微信公众号：软件测试同学
+- AI 生成测试检测项目: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA 工作台项目: https://github.com/naodeng/dsh-qa
+- 更多 QA Skills: https://inaodeng.com/zh-cn/qaskills/
+- 测试百科: https://inaodeng.com/zh-cn/wiki/
+- AI 测试知识库: https://inaodeng.com/zh-cn/AIWiki/

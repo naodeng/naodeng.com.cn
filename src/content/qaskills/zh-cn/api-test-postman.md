@@ -6,7 +6,7 @@
 - slug: api-test-postman
 - category: type
 - hasEvals: true
-- syncedAt: 2026-11-25
+- syncedAt: 2026-12-15
 - sourceSkillUrl: https://github.com/naodeng/awesome-qa-skills/blob/main/skills/zh/testing-types/api-test-postman/SKILL.md
 - description: Use this skill when you need to design Postman collections, environments, scripts, and Newman-ready API regression plans; triggers include Postman API testing, API testing, and api-test-postman.
 
@@ -35,7 +35,7 @@ name: api-test-postman
 description: Use this skill when you need to design Postman collections, environments, scripts, and Newman-ready API regression plans; triggers include Postman API testing, API testing, and api-test-postman.
 license: PolyForm-Noncommercial-1.0.0
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   compatibility: ""
   author: "Awesome QA Skills contributors"
   language: "zh-CN"
@@ -82,6 +82,15 @@ metadata:
 - 从 prompt 文件开始，只补充真正影响结果的上下文。
 - 输出保持风险驱动，并能直接用于执行或评审。
 - 信息不完整时，先给可用版本，再标清缺口。
+
+## 按需加载与环境适配
+
+- 每次执行时阅读主流程 [prompts/api-test-postman.md](prompts/api-test-postman.md)，遵循其中的范围和输出约定。
+- 任务涉及“Postman API 测试框架说明”时，再读取 [references/framework-spec.md](references/framework-spec.md)；其他任务无需加载。
+- 任务涉及“Postman API 测试安装与 CI 说明”时，再读取 [references/setup-and-ci.md](references/setup-and-ci.md)；其他任务无需加载。
+- 需要核对示例格式或领域样例时，读取 `examples/sample-context.md`。
+- 只有任务需要且已获授权时才使用包内脚本；先检查脚本及参数，再按当前项目环境执行并如实报告结果。
+- 根据项目提供的工具、Host 和版本适配命令；先核实可用性与权限，不假定插件、凭证或运行环境已就绪。
 ```
 
 ## 安装

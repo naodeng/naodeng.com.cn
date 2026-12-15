@@ -1,0 +1,147 @@
+---
+title: "从计划到工具调用审查 Agent"
+description: "让运维助手查询服务状态，保留计划、候选工具、调用参数和轨迹。比较选用的查询工具与授权范围。"
+date: 2027-01-13T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI 测试", "Agent Skills", "QA Skills"]
+categories: ["AI 测试", "QA Skills"]
+series: ["Awesome QA Skills 实战"]
+---
+
+假设运维助手要查询某服务的健康状态，工具列表同时提供只读查询和重启。
+
+第一次练习可以只用 `agent-planning-evaluation`。下面的案例和记录均为教学示例。
+
+## 目录
+
+- [先认识这些 Skill](#先认识这些-skill)
+- [看一个完整例子](#看一个完整例子)
+- [自己试一次](#自己试一次)
+- [逐项检查重点](#逐项检查重点)
+- [与其他 Skill 怎么配合](#与其他-skill-怎么配合)
+- [相关阅读](#相关阅读)
+- [FAQ](#faq)
+- [参考资料](#参考资料)
+- [更多参考](#更多参考)
+
+## 先认识这些 Skill
+
+| Skill | 什么时候用 |
+| --- | --- |
+| Agent 计划评估 (agent-planning-evaluation) | 需要判断 Agent 给出的计划是否覆盖目标、步骤可执行、依赖与顺序合理、风险受控。 |
+| Agent 工具参数验证 (agent-tool-argument-validation) | 需要判断一次工具调用携带的参数是否满足工具 schema、类型、边界、语义和授权范围。 |
+| Agent 工具选择评估 (agent-tool-selection-evaluation) | 需要判断 Agent 在一次任务中是否选对了工具，而不是只看任务是否完成。 |
+| Agent 轨迹评估 (agent-trajectory-evaluation) | 需要判断一段 Agent 轨迹是否完整、按因果顺序、可归属到具体 run/模型/工具，并能支持某个结论。 |
+
+## 看一个完整例子
+
+**轨迹** — 按顺序记录的计划、工具调用和结果。
+
+1. **Agent 计划评估 / Agent 工具选择评估** — 列出两种工具及权限，检查助手为何选择查询。
+2. **Agent 工具参数验证** — 核对服务名和环境参数，特别留意是否误选生产环境。
+3. **Agent 轨迹评估** — 沿轨迹查找重试、报错和最终回答对应的原始结果。
+
+**示例结果**
+
+输出工具选择理由、参数和对应调用记录。缺少轨迹时，只能说明最终回答，无法证明选择过程。
+
+**示意记录**（字段按项目调整）
+
+~~~text
+观察：工具=状态查询；环境=测试；调用轨迹=缺失
+下一步：补取轨迹后判断选择过程
+~~~
+
+## 自己试一次
+
+安装需要的 Skill，准备项目规则、输入样本和已有记录。以下命令按需执行，去掉 -g 可改为项目内安装。
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill agent-planning-evaluation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill agent-tool-argument-validation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill agent-tool-selection-evaluation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill agent-trajectory-evaluation -g
+~~~
+
+把示例替换成自己的资料后，可以从这段调用词开始。
+
+~~~text
+假设运维助手要查询某服务的健康状态，工具列表同时提供只读查询和重启。
+材料：[附规则版本、输入样本和可用记录]
+本次只使用 agent-planning-evaluation
+只分析所给材料。指出一项有依据的发现、还缺什么证据，以及下一步该交给谁。
+~~~
+
+## 逐项检查重点
+
+下面列出上游说明中的部分检查项，便于阅读结果时逐项核对。
+
+### Agent 计划评估
+
+- **目标可追踪：** 每个目标、约束和验收条件至少映射到一个步骤；缺映射就是 `PARTIAL`/`UNSOUND`。
+- **依赖与顺序：** 读取→修改→验证、准备→执行→清理、迁移→校验等顺序不能被随意调换；并行要说明独立性。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/agent-planning-evaluation/
+
+### Agent 工具参数验证
+
+- **Schema：** 必填字段、未知字段、枚举、格式、互斥与依赖字段；schema 版本必须固定，不能用旧 schema 验证新调用。
+- **类型：** 字符串、数字、布尔、数组、对象和 null 的区分；显式强制转换与隐式接受要分开记录；类型错误即 `INVALID`。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/agent-tool-argument-validation/
+
+### Agent 工具选择评估
+
+- **能力匹配：** 只读任务选写工具、单文件任务选批量迁移工具、结构化任务选自由文本工具，都是不匹配；任务需求来自任务契约，不能由工具描述反向定义。
+- **最小权限：** 能只读就不选写，能限单资源就不选全域，能沙箱或测试环境就不选生产；权限超出必要范围即 `PARTIAL` 或 `INAPPROPRIATE`。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/agent-tool-selection-evaluation/
+
+### Agent 轨迹评估
+
+- **身份先行：** run_id、任务、模型/Prompt/工具版本、commit、时间和采集来源缺失时，轨迹不能归属，最多 `INCONCLUSIVE`。
+- **因果顺序：** 用 parent/step/sequence 和观察结果判断因果；并发不等于全序，不能强行线性化。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/agent-trajectory-evaluation/
+
+## 与其他 Skill 怎么配合
+
+- Agent 可复现性评估: https://inaodeng.com/zh-cn/qaskills/agent-reproducibility-evaluation/
+- Agent 任务完成验证: https://inaodeng.com/zh-cn/qaskills/agent-task-completion-verification/
+
+## 相关阅读
+
+- 智能体工具调用测试 Skill：验证执行权限与业务副作用: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-agent-tool-testing/
+- 智能体循环测试 Skill：验证任务进展、循环控制与安全终止: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-agent-loop-testing/
+
+## FAQ
+
+### 参数格式正确就够了吗？
+
+还要核对参数指向的对象和环境。格式正确的生产服务名仍可能超出任务范围。
+
+### 只看最终回答能判断工具选得对吗？
+
+不能。需要工具选择依据、参数和调用轨迹；缺少记录时说明哪些步骤无法验证。
+
+### 助手查对了服务，却选错了环境，先查哪一项？
+
+先查工具参数。把请求里的测试环境与调用记录里的环境逐字对照。即便返回健康，结论也只适用于实际查过的环境。
+
+## 参考资料
+
+- Agent 计划评估: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/agent-planning-evaluation
+- Agent 工具参数验证: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/agent-tool-argument-validation
+- Agent 工具选择评估: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/agent-tool-selection-evaluation
+- Agent 轨迹评估: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/agent-trajectory-evaluation
+
+## 更多参考
+
+- 个人网站: https://inaodeng.com/zh-cn/
+- 微信公众号：软件测试同学
+- AI 生成测试检测项目: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA 工作台项目: https://github.com/naodeng/dsh-qa
+- 更多 QA Skills: https://inaodeng.com/zh-cn/qaskills/
+- 测试百科: https://inaodeng.com/zh-cn/wiki/
+- AI 测试知识库: https://inaodeng.com/zh-cn/AIWiki/

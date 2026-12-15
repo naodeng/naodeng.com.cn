@@ -1,0 +1,157 @@
+---
+title: "评估成本与统计结果怎样一起看"
+description: "比较两种测试生成方案时，记录样本数、运行成本、耗时和结果分布。分析重复运行的方差，并说明预算限制。"
+date: 2027-03-12T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI 测试", "Agent Skills", "QA Skills"]
+categories: ["AI 测试", "QA Skills"]
+series: ["Awesome QA Skills 实战"]
+---
+
+假设两种测试生成方案分别运行三次，方案 A 单次更便宜，但需要更多人工修订。数字和方案均为示例。
+
+第一次练习可以只用 `agent-cost-efficiency-evaluation`。下面的案例和记录均为教学示例。
+
+## 目录
+
+- [先认识这些 Skill](#先认识这些-skill)
+- [看一个完整例子](#看一个完整例子)
+- [自己试一次](#自己试一次)
+- [逐项检查重点](#逐项检查重点)
+- [与其他 Skill 怎么配合](#与其他-skill-怎么配合)
+- [相关阅读](#相关阅读)
+- [FAQ](#faq)
+- [参考资料](#参考资料)
+- [更多参考](#更多参考)
+
+## 先认识这些 Skill
+
+| Skill | 什么时候用 |
+| --- | --- |
+| Agent 成本效率评估 (agent-cost-efficiency-evaluation) | 需要判断 Agent 运行消耗的 token、工具调用和时间成本是否与结果价值匹配。 |
+| 评估成本优化 (evaluation-cost-optimization) | 需要判断评测降本方案（缓存、分层抽样、级联 Judge、批处理或并发调整）是否在预算内且不破坏覆盖与质量门禁。 |
+| AI 测试生成基准评估 (ai-test-generation-benchmarking) | 需要比较两个或多个 AI 测试生成器、模型版本、提示词策略或工具链在测试生成任务上的表现。 |
+| 评估结果方差分析 (evaluation-result-variance-analysis) | 同一模型、提示词、工具集和配置下存在多次重复评测运行，需要判断分数差异是噪声还是真实差异。 |
+| 评估统计分析 (evaluation-statistical-analysis) | 需要用评测结果支撑质量结论、模型对比或发布决策，而不是只看一个分数或一句“显著提升”。 |
+
+## 看一个完整例子
+
+**方差** — 描述多次结果分散程度的一种统计量。
+
+1. **Agent 成本效率评估 / AI 测试生成基准评估** — 固定相同任务、样本和质量标准，记录每次成本与耗时。
+2. **评估结果方差分析 / 评估统计分析** — 比较通过评审的用例、修订时间和重复运行的波动。
+3. **评估成本优化** — 说明样本量限制，必要时按任务类型继续收集结果。
+
+**示例结果**
+
+报告可列出每次成本、质量结果和波动范围。三次运行不足以支持广泛结论。
+
+**示意记录**（字段按项目调整）
+
+~~~text
+观察：方案 A=调用成本较低；人工修订=较多；运行次数=3
+下一步：比较达到同一质量目标的总投入
+~~~
+
+## 自己试一次
+
+安装需要的 Skill，准备项目规则、输入样本和已有记录。以下命令按需执行，去掉 -g 可改为项目内安装。
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill agent-cost-efficiency-evaluation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill evaluation-cost-optimization -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill ai-test-generation-benchmarking -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill evaluation-result-variance-analysis -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill evaluation-statistical-analysis -g
+~~~
+
+把示例替换成自己的资料后，可以从这段调用词开始。
+
+~~~text
+假设两种测试生成方案分别运行三次，方案 A 单次更便宜，但需要更多人工修订。数字和方案均为示例。
+材料：[附规则版本、输入样本和可用记录]
+本次只使用 agent-cost-efficiency-evaluation
+只分析所给材料。指出一项有依据的发现、还缺什么证据，以及下一步该交给谁。
+~~~
+
+## 逐项检查重点
+
+下面列出上游说明中的部分检查项，便于阅读结果时逐项核对。
+
+### Agent 成本效率评估
+
+- **成本口径：** token（输入/输出/缓存）、工具调用、外部 API、墙钟时间和重试必须带单位与来源；同一成本不得重复计入。
+- **结果价值：** 用独立 rubric、验收记录和正确性证据评估价值；任务完成、最终回答或文件存在都不能单独代表价值。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/agent-cost-efficiency-evaluation/
+
+### 评估成本优化
+
+- **基线与口径：** token、调用、金额和时长单位，时间窗口，模型与 Judge 版本，失败/重试/人工成本必须同口径；没有基线不能判 `EFFICIENT`。
+- **分层抽样：** 按风险、能力、语言和严重度分层；高风险层全量或给出漏判上界，并记录比例、随机种子、样本量与置信区间。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/evaluation-cost-optimization/
+
+### AI 测试生成基准评估
+
+- **任务钉住：** 任务 ID、来源、版本或哈希、选择标准、难度分布和留出集必须固定；临时替换任务会破坏可比性。
+- **数据集与 Oracle：** 数据集 commit、fixture、期望产物、判定器版本和验收阈值要一致；Oracle 改变时不能直接比较分数。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/ai-test-generation-benchmarking/
+
+### 评估结果方差分析
+
+- **重复运行：** 方差只能从同一配置下的多次重复运行估计；每个任务至少 2 次，关键任务建议 3–5 次，并记录运行 ID 与顺序。
+- **任务内/任务间：** 先按任务分组估计运行波动，再估计任务难度差异；不能把重复运行当独立样本，也不能只报总体均值。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/evaluation-result-variance-analysis/
+
+### 评估统计分析
+
+- **先定决策再算数：** 指标、比较组、阈值和 MDE 必须在看结果前固定；事后修改阈值只能作为探索性分析。
+- **样本与独立性：** 明确样本单位是 case、用户、会话还是重复运行；重复测量、配对和聚类结构不能按独立样本处理。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/evaluation-statistical-analysis/
+
+## 与其他 Skill 怎么配合
+
+- 评估基线管理: https://inaodeng.com/zh-cn/qaskills/evaluation-baseline-management/
+- 评估回归分析: https://inaodeng.com/zh-cn/qaskills/evaluation-regression-analysis/
+
+## 相关阅读
+
+- 自动化投资回报分析 Skill：量化投入产出与投资回收周期: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-automation-roi-analysis/
+- 告别凭感觉优化 AI Skill：如何用可复现的评测案例验证改进效果: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-skill-evaluation/
+
+## FAQ
+
+### 如何算完整成本？
+
+记录模型调用、重试和人工复核时间，说明计量范围。比较达到相同质量目标时的总投入。
+
+### 一次运行更便宜就能认定方案更好吗？
+
+还要比较相同样本与质量目标下的结果，考虑波动和失败重试成本。样本不足时保留不确定性。
+
+### 调用费少了 2 元，人工多花 5 分钟，真的省钱吗？
+
+假设复核每小时 60 元，多出的 5 分钟成本为 5 元。两种方案质量相同时，这次反而多花 3 元。
+
+## 参考资料
+
+- Agent 成本效率评估: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/agent-cost-efficiency-evaluation
+- 评估成本优化: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/evaluation-cost-optimization
+- AI 测试生成基准评估: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/ai-test-generation-benchmarking
+- 评估结果方差分析: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/evaluation-result-variance-analysis
+- 评估统计分析: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/evaluation-statistical-analysis
+
+## 更多参考
+
+- 个人网站: https://inaodeng.com/zh-cn/
+- 微信公众号：软件测试同学
+- AI 生成测试检测项目: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA 工作台项目: https://github.com/naodeng/dsh-qa
+- 更多 QA Skills: https://inaodeng.com/zh-cn/qaskills/
+- 测试百科: https://inaodeng.com/zh-cn/wiki/
+- AI 测试知识库: https://inaodeng.com/zh-cn/AIWiki/

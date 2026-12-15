@@ -1,0 +1,156 @@
+---
+title: "Interpreting evaluation cost and statistical results"
+description: "When comparing two test-generation approaches, record sample counts, cost, latency and result distributions. Analyze variance across repeat runs and document budget limits."
+date: 2027-03-12T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI Testing", "Agent Skills", "QA Skills"]
+categories: ["AI Testing", "QA Skills"]
+series: ["Awesome QA Skills Field Guides"]
+---
+
+Two test-generation approaches each run three times. Approach A costs less per run but needs more human revision. The example is illustrative.
+
+For your first exercise, start with `agent-cost-efficiency-evaluation`. The scenario and records below are illustrative.
+
+## Table of Contents
+
+- [Meet the Skills](#meet-the-skills)
+- [Walk through an example](#walk-through-an-example)
+- [Try it yourself](#try-it-yourself)
+- [Checks to look for](#checks-to-look-for)
+- [Related Skills](#related-skills)
+- [Further reading](#further-reading)
+- [FAQ](#faq)
+- [References](#references)
+- [More Resources](#more-resources)
+
+## Meet the Skills
+
+| Skill | When to use it |
+| --- | --- |
+| Agent Cost Efficiency Evaluation (agent-cost-efficiency-evaluation) | You need to decide whether an agent run's token, tool-call, and time cost matches the value of its outcome. |
+| Evaluation Cost Optimization (evaluation-cost-optimization) | You need to decide whether evaluation cost reductions (caching, stratified sampling, cascaded judges, batching or concurrency changes) fit the budget without damaging coverage or quality gates. |
+| AI Test Generation Benchmarking (ai-test-generation-benchmarking) | You need to compare two or more AI test generators, model versions, prompting strategies, or toolchains on test-generation work. |
+| Evaluation Result Variance Analysis (evaluation-result-variance-analysis) | A model, prompt, tool set, and configuration have multiple repeated evaluation runs, and you must separate noise from real differences. |
+| Evaluation Statistical Analysis (evaluation-statistical-analysis) | Evaluation results must support a quality claim, model comparison, or release decision, not just a score or a claim of "significant improvement". |
+
+## Walk through an example
+
+**Variance** — A statistical measure of how spread out repeated results are.
+
+1. **Agent Cost Efficiency Evaluation / AI Test Generation Benchmarking** — Fix tasks, samples and quality criteria, recording cost and latency for each run.
+2. **Evaluation Result Variance Analysis / Evaluation Statistical Analysis** — Compare accepted cases, revision time and variation across repeats.
+3. **Evaluation Cost Optimization** — State sample-size limits and collect more results by task type when needed.
+
+**Example result**
+
+Report per-run cost, quality and variation. Three runs do not support broad conclusions.
+
+**Illustrative record** (adapt the fields to your project)
+
+~~~text
+Observation: Approach A=lower call cost; more revision; runs=3
+Next step: Compare total effort at the same quality target
+~~~
+
+## Try it yourself
+
+Install the relevant Skills and prepare project rules, sample inputs and available records. Run the commands as needed. Omit -g for project installation.
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill agent-cost-efficiency-evaluation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill evaluation-cost-optimization -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill ai-test-generation-benchmarking -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill evaluation-result-variance-analysis -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill evaluation-statistical-analysis -g
+~~~
+
+Replace the example with your materials and start with this request.
+
+~~~text
+Two test-generation approaches each run three times. Approach A costs less per run but needs more human revision. The example is illustrative.
+Materials: [attach rule versions, sample inputs and available records]
+For this exercise use only agent-cost-efficiency-evaluation
+Use only the supplied material. Give one supported finding, the missing evidence and who should act next.
+~~~
+
+## Checks to look for
+
+These selected checks come from the upstream instructions and can help you review the result.
+
+### Agent Cost Efficiency Evaluation
+
+- **Cost basis:** tokens (input/output/cache), tool calls, external APIs, wall-clock time, and retries carry units and sources; the same cost is never counted twice.
+- **Outcome value:** assess value with an independent rubric, acceptance record, and correctness evidence; task completion, the final answer, or file existence alone is not value.
+
+Skill page: https://inaodeng.com/en/qaskills/agent-cost-efficiency-evaluation/
+
+### Evaluation Cost Optimization
+
+- **Baseline and unit:** token, call, money, and time units; time window; model and judge versions; failure, retry, and Human cost must share one unit; no baseline means no `EFFICIENT`.
+- **Stratified sampling:** stratify by risk, capability, language, and severity; high-risk tiers are full-coverage or carry a miss upper bound, with ratio, seed, sample size, and confidence interval recorded.
+
+Skill page: https://inaodeng.com/en/qaskills/evaluation-cost-optimization/
+
+### AI Test Generation Benchmarking
+
+- **Pinned tasks:** task IDs, sources, versions or hashes, selection criteria, difficulty distribution, and held-out sets are fixed; swapping tasks breaks comparability.
+- **Dataset and oracle:** dataset commit, fixtures, expected artifacts, judge version, and acceptance thresholds must match; changing the oracle makes scores incomparable.
+
+Skill page: https://inaodeng.com/en/qaskills/ai-test-generation-benchmarking/
+
+### Evaluation Result Variance Analysis
+
+- **Repeated runs:** variance can only be estimated from repeated runs under the same configuration; at least 2 repeats per task, 3-5 for critical tasks, with run IDs and order recorded.
+- **Within/between task:** estimate run-to-run variance per task first, then between-task difficulty; never treat repeats as independent samples or report only the overall mean.
+
+Skill page: https://inaodeng.com/en/qaskills/evaluation-result-variance-analysis/
+
+### Evaluation Statistical Analysis
+
+- **Fix the decision before computing:** metrics, comparison groups, thresholds, and MDE are fixed before results; changing a threshold afterwards is exploratory only.
+- **Sample and independence:** identify whether the sample unit is a case, user, session, or repeated run; paired, repeated-measure, and clustered structures must not be treated as independent samples.
+
+Skill page: https://inaodeng.com/en/qaskills/evaluation-statistical-analysis/
+
+## Related Skills
+
+- Evaluation Baseline Management: https://inaodeng.com/en/qaskills/evaluation-baseline-management/
+- Evaluation Regression Analysis: https://inaodeng.com/en/qaskills/evaluation-regression-analysis/
+
+## Further reading
+
+- Automation ROI Analysis Skill: Costs, Savings and Break-Even: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-automation-roi-analysis/
+- Skill Evaluation: Use Reproducible Cases to Tell Whether a Change Helped: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-skill-evaluation/
+
+## FAQ
+
+### What belongs in total cost?
+
+Record model calls, retries and human review time, with the measurement scope. Compare effort at the same quality target.
+
+### Is the cheaper single run necessarily better?
+
+Compare results on the same samples and quality targets, including variation and retry costs. Preserve uncertainty when samples are insufficient.
+
+### Calls cost 2 yuan less but review takes five more minutes. Is that cheaper?
+
+At an illustrative review rate of 60 yuan per hour, five minutes costs 5 yuan. At equal quality, the run costs 3 yuan more overall.
+
+## References
+
+- Agent Cost Efficiency Evaluation: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/agent-cost-efficiency-evaluation
+- Evaluation Cost Optimization: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/evaluation-cost-optimization
+- AI Test Generation Benchmarking: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/ai-test-generation-benchmarking
+- Evaluation Result Variance Analysis: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/evaluation-result-variance-analysis
+- Evaluation Statistical Analysis: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/evaluation-statistical-analysis
+
+## More Resources
+
+- Personal website: https://inaodeng.com/en/
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- More QA Skills: https://inaodeng.com/en/qaskills/
+- Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/

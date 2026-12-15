@@ -1,0 +1,153 @@
+---
+title: "LLM Judge 的分数可信吗"
+description: "用一组人工标注的客服回答比较 Judge 评分，分析分歧、偏差和重复评分波动，再校准量规。保留争议样本。"
+date: 2027-02-18T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI 测试", "Agent Skills", "QA Skills"]
+categories: ["AI 测试", "QA Skills"]
+series: ["Awesome QA Skills 实战"]
+---
+
+假设模型评委给摘要打分，人工认为遗漏关键限制，模型却给高分。Judge 指用于评判输出的模型或评审器。
+
+第一次练习可以只用 `human-judge-agreement-analysis`。下面的案例和记录均为教学示例。
+
+## 目录
+
+- [先认识这些 Skill](#先认识这些-skill)
+- [看一个完整例子](#看一个完整例子)
+- [自己试一次](#自己试一次)
+- [逐项检查重点](#逐项检查重点)
+- [与其他 Skill 怎么配合](#与其他-skill-怎么配合)
+- [相关阅读](#相关阅读)
+- [FAQ](#faq)
+- [参考资料](#参考资料)
+- [更多参考](#更多参考)
+
+## 先认识这些 Skill
+
+| Skill | 什么时候用 |
+| --- | --- |
+| 评估分歧分析 (evaluation-disagreement-analysis) | 同一评估样本出现人工标注者、Judge 或评审方之间的判定或分数分歧，需要定位分歧的性质与影响。 |
+| 人工 Judge 一致性分析 (human-judge-agreement-analysis) | 需要判断多名人工标注者（Human Judge）对同一批样本的标签是否足够一致，能否作为基准真值。 |
+| LLM Judge 偏差分析 (llm-judge-bias-analysis) | 需要判断 LLM Judge 的判定或评分是否被位置、长度、来源身份、样式、顺序、语言或参考格式影响。 |
+| LLM Judge 校准 (llm-judge-calibration) | 需要判断某个 Judge 配置能否作为评分或门禁依据，而不是只看总体准确率。 |
+| LLM Judge 可靠性评估 (llm-judge-reliability-evaluation) | 需要判断同一 LLM Judge 在固定样本与配置下重复运行是否给出稳定判定或分数。 |
+
+## 看一个完整例子
+
+**Judge** — 用于评判输出的模型或评审器。
+
+1. **人工 Judge 一致性分析** — 准备人工标注样本和评分量规，记录标注依据。
+2. **评估分歧分析 / LLM Judge 偏差分析 / LLM Judge 可靠性评估** — 对比分歧并按样本类型分组，重复评分检查波动。
+3. **LLM Judge 校准** — 调整量规后用同一批样本复核，保留新旧评分。
+
+**示例结果**
+
+报告列出遗漏限制类的分歧和校准结果。人工标签有争议时记录争议，不强行当作真值。
+
+**示意记录**（字段按项目调整）
+
+~~~text
+观察：人工=遗漏限制；Judge=高分；分歧=待复核
+下一步：保留样本和量规，复核评分依据
+~~~
+
+## 自己试一次
+
+安装需要的 Skill，准备项目规则、输入样本和已有记录。以下命令按需执行，去掉 -g 可改为项目内安装。
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill evaluation-disagreement-analysis -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill human-judge-agreement-analysis -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill llm-judge-bias-analysis -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill llm-judge-calibration -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill llm-judge-reliability-evaluation -g
+~~~
+
+把示例替换成自己的资料后，可以从这段调用词开始。
+
+~~~text
+假设模型评委给摘要打分，人工认为遗漏关键限制，模型却给高分。Judge 指用于评判输出的模型或评审器。
+材料：[附规则版本、输入样本和可用记录]
+本次只使用 human-judge-agreement-analysis
+只分析所给材料。指出一项有依据的发现、还缺什么证据，以及下一步该交给谁。
+~~~
+
+## 逐项检查重点
+
+下面列出上游说明中的部分检查项，便于阅读结果时逐项核对。
+
+### 评估分歧分析
+
+- **独立性与来源：** 评分者/Judge 是否独立、是否同源、是否经过校准；同源副本不能算独立证据，必须记录身份、版本和关系。
+- **原始判定与理由：** 每个样本保留各方原始判定、分数、理由、证据片段、参考结论和版本；缺理由或缺证据就是缺口。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/evaluation-disagreement-analysis/
+
+### 人工 Judge 一致性分析
+
+- **指标口径：** 两名标注者名义标签用 Cohen's kappa，有序等级用加权 kappa，三名以上固定标注者用 Fleiss' kappa，标注者数不固定或存在缺失时用 Krippendorff's alpha；同时报告原始一致率、机会一致和样本量，不能只报一个指标。
+- **分层：** 分层方案必须在看结果前声明（严重度、类别、语言、模型、任务类型、风险层）；总体达标不能掩盖关键层失败，每层报告标签数、一致率和区间。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/human-judge-agreement-analysis/
+
+### LLM Judge 偏差分析
+
+- **维度覆盖：** 明确区分位置偏差（position，先后槽位）、长度/冗余偏差（verbosity）、自我偏好（self-preference，候选来源身份）、样式（style，格式/语气）、顺序（order，样本与呈现顺序）、语言偏差（language）和参考格式偏差（reference-format）。
+- **受控配对：** 每对样本同任务、同事实、同 Rubric、同参考，仅改变一个维度；A/B 双向交换，长度匹配，来源身份盲化。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/llm-judge-bias-analysis/
+
+### LLM Judge 校准
+
+- **冻结标注集：** 人工标签需版本化、不可变，记录来源、标注者、裁决和标签定义；标签变更必须新版本并重跑。
+- **独立性：** 校准/验收数据不能用于调参、改提示或改阈值；记录切分指纹、样本 ID 和冻结时间。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/llm-judge-calibration/
+
+### LLM Judge 可靠性评估
+
+- **重复设计：** 固定配置重复至少 3 次或按预先约定；独立运行、记录 run ID；不同 seed/temperature 必须分组，不能混算一致性。
+- **重测一致性（intra-rater）：** 同一 Judge 同配置重复的判定/分数一致性；按尺度选择一致率、kappa、ICC 或等级内相关，并报告原始一致率与 chance-corrected 结果。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/llm-judge-reliability-evaluation/
+
+## 与其他 Skill 怎么配合
+
+- 评估分歧分析: https://inaodeng.com/zh-cn/qaskills/evaluation-disagreement-analysis/
+- 人工 Judge 一致性分析: https://inaodeng.com/zh-cn/qaskills/human-judge-agreement-analysis/
+
+## 相关阅读
+
+- 告别凭感觉优化 AI Skill：如何用可复现的评测案例验证改进效果: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-skill-evaluation/
+- AI 生成测试评审 Skill：识别需求覆盖缺口与虚假质量信心: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-ai-generated-test-review/
+
+## FAQ
+
+### 一致率很高还需要检查吗？
+
+需要按类别查看分歧和偏差。总体一致率可能掩盖少数高风险样本的问题。
+
+### 人工和模型意见相反时，谁来改分？
+
+先让另一位评审者依据同一量规独立打分。若争议源于量规含糊，补充判例后复评，保留原分和改分理由。
+
+## 参考资料
+
+- 评估分歧分析: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/evaluation-disagreement-analysis
+- 人工 Judge 一致性分析: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/human-judge-agreement-analysis
+- LLM Judge 偏差分析: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/llm-judge-bias-analysis
+- LLM Judge 校准: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/llm-judge-calibration
+- LLM Judge 可靠性评估: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/llm-judge-reliability-evaluation
+
+## 更多参考
+
+- 个人网站: https://inaodeng.com/zh-cn/
+- 微信公众号：软件测试同学
+- AI 生成测试检测项目: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA 工作台项目: https://github.com/naodeng/dsh-qa
+- 更多 QA Skills: https://inaodeng.com/zh-cn/qaskills/
+- 测试百科: https://inaodeng.com/zh-cn/wiki/
+- AI 测试知识库: https://inaodeng.com/zh-cn/AIWiki/

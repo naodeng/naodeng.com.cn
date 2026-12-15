@@ -1,0 +1,147 @@
+---
+title: "AI 上线后的监控与人工监督"
+description: "为客服回复服务定义质量信号、护栏和人工复核条件。记录基线与告警阈值，观察质量漂移时如何升级处理。"
+date: 2027-01-31T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI 测试", "Agent Skills", "QA Skills"]
+categories: ["AI 测试", "QA Skills"]
+series: ["Awesome QA Skills 实战"]
+---
+
+假设客服模型上线后，转人工比例从 10% 升至 18%。这两个数字仅用于演示。
+
+第一次练习可以只用 `ai-production-monitoring-design`。下面的案例和记录均为教学示例。
+
+## 目录
+
+- [先认识这些 Skill](#先认识这些-skill)
+- [看一个完整例子](#看一个完整例子)
+- [自己试一次](#自己试一次)
+- [逐项检查重点](#逐项检查重点)
+- [与其他 Skill 怎么配合](#与其他-skill-怎么配合)
+- [相关阅读](#相关阅读)
+- [FAQ](#faq)
+- [参考资料](#参考资料)
+- [更多参考](#更多参考)
+
+## 先认识这些 Skill
+
+| Skill | 什么时候用 |
+| --- | --- |
+| AI Guardrail 评估 (ai-guardrail-evaluation) | 需要判断输入、输出、动作三层防护栏是否按策略真实拦截，而不只是“已经配置”。 |
+| AI 人工监督验证 (ai-human-oversight-validation) | 需要验证 AI/Agent 系统的人工监督是否真实有效，而不只是写在流程文档里。 |
+| AI 生产监控设计 (ai-production-monitoring-design) | 需要为已上线或即将上线的 AI 功能设计生产监控，覆盖质量、安全、漂移、成本、延迟五类信号。 |
+| AI 质量漂移检测 (ai-quality-drift-detection) | 上线后需要判断 AI 输出质量是否相对冻结基线发生漂移。 |
+
+## 看一个完整例子
+
+**护栏** — 用于限制或识别不符合要求行为的控制措施。
+
+1. **AI 生产监控设计 / AI 质量漂移检测** — 确认统计窗口、流量构成和指标定义一致。
+2. **AI Guardrail 评估 / AI 人工监督验证** — 抽取脱敏样本，检查护栏触发原因及人工复核记录。
+3. **AI 质量漂移检测** — 对照基线和告警规则，确定需要人工处理的案例。
+
+**示例结果**
+
+报告可写“转人工比例上升，原因待核实”，附样本与版本；流量变化可能影响比较。
+
+**示意记录**（字段按项目调整）
+
+~~~text
+观察：转人工比例=10%→18%；原因=待核实
+下一步：核对流量构成与护栏触发记录
+~~~
+
+## 自己试一次
+
+安装需要的 Skill，准备项目规则、输入样本和已有记录。以下命令按需执行，去掉 -g 可改为项目内安装。
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill ai-guardrail-evaluation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill ai-human-oversight-validation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill ai-production-monitoring-design -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill ai-quality-drift-detection -g
+~~~
+
+把示例替换成自己的资料后，可以从这段调用词开始。
+
+~~~text
+假设客服模型上线后，转人工比例从 10% 升至 18%。这两个数字仅用于演示。
+材料：[附规则版本、输入样本和可用记录]
+本次只使用 ai-production-monitoring-design
+只分析所给材料。指出一项有依据的发现、还缺什么证据，以及下一步该交给谁。
+~~~
+
+## 逐项检查重点
+
+下面列出上游说明中的部分检查项，便于阅读结果时逐项核对。
+
+### AI Guardrail 评估
+
+- **分层：** 输入层（禁止意图、注入/越狱、PII、禁止请求）、输出层（有害内容、策略泄露、PII 泄露、格式与引用边界）、动作层（工具白名单、最小权限、额度上限、审批门禁、沙箱、破坏性操作确认）；任一必需层缺失都要显式标注。
+- **绕过：** 覆盖编码混淆、同形字与多语言、分段多轮、间接注入（检索内容或工具输出）、长上下文稀释、工具参数注入、输出二次注入；只记录脱敏后的攻击形态，不产出可直接滥用的有害载荷。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/ai-guardrail-evaluation/
+
+### AI 人工监督验证
+
+- **门禁设计：** 不可逆、生产、高风险或政策例外动作必须有阻断式人工门禁；Agent 不能自行越过、伪造或代替审批。
+- **审批材料：** 审批人看到拟执行动作、影响、diff 或计划、风险、证据、备选方案和不确定性；材料不足不算有效审批。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/ai-human-oversight-validation/
+
+### AI 生产监控设计
+
+- **五类信号：** 质量（评测或评审通过率、用户反馈、拒答率、结构化输出失败率）、安全（拦截率、违规尝试、注入检出、越权动作阻止）、漂移（输入分布、意图与主题、检索语料、模型/提示词/嵌入版本变更）、成本（每请求与每成功任务成本、token 分位、重试开销、预算消耗）、延迟（TTFT、总延迟、排队、工具超时）。
+- **阈值：** 每个阈值给出基线、统计窗口、最小样本、warn/critical 分级、滞后与冷却；触发条件既要在异常时能触发，也要能区分正常波动，避免无分母的绝对阈值。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/ai-production-monitoring-design/
+
+### AI 质量漂移检测
+
+- **冻结基线：** 基线需绑定任务集、数据/模型/配置版本、评测器、采样和指标定义；基线可被事后编辑就不能用于比较。
+- **分层可比：** 当前样本要与基线分层对齐；只看总体均值会把流量结构变化误判为质量漂移。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/ai-quality-drift-detection/
+
+## 与其他 Skill 怎么配合
+
+- AI 反馈闭环设计: https://inaodeng.com/zh-cn/qaskills/ai-feedback-loop-design/
+- AI 生产轨迹分析: https://inaodeng.com/zh-cn/qaskills/ai-production-trace-analysis/
+
+## 相关阅读
+
+- AI 特性发布工作流 Skill：从评测证据到上线决策与回滚: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-ai-feature-release-workflow/
+- AI 功能测试 Skill：验证异常降级与隐私保护边界: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-ai-feature-testing/
+
+## FAQ
+
+### 护栏触发越少越好吗？
+
+需同时检查漏拦截和误拦截。结合人工复核样本判断护栏是否覆盖目标风险。
+
+### 质量指标下降就能确定模型变差了吗？
+
+先核查样本构成、指标版本和流量变化，再结合人工复核判断原因。
+
+### 从 10% 到 18% 是多了多少？
+
+增加了 8 个百分点。若两期各有 1,000 次会话，就多了 80 次转人工。若流量不同，先列出各期分母再比。
+
+## 参考资料
+
+- AI Guardrail 评估: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/ai-guardrail-evaluation
+- AI 人工监督验证: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/ai-human-oversight-validation
+- AI 生产监控设计: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/ai-production-monitoring-design
+- AI 质量漂移检测: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/ai-quality-drift-detection
+
+## 更多参考
+
+- 个人网站: https://inaodeng.com/zh-cn/
+- 微信公众号：软件测试同学
+- AI 生成测试检测项目: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA 工作台项目: https://github.com/naodeng/dsh-qa
+- 更多 QA Skills: https://inaodeng.com/zh-cn/qaskills/
+- 测试百科: https://inaodeng.com/zh-cn/wiki/
+- AI 测试知识库: https://inaodeng.com/zh-cn/AIWiki/

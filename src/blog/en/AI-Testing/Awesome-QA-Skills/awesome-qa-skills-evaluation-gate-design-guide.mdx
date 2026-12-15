@@ -1,0 +1,146 @@
+---
+title: "Handling coverage gaps in evaluation gates"
+description: "Before release, list evaluation dimensions, edge cases and failure categories by risk. Identify coverage gaps before setting gate thresholds and human review conditions."
+date: 2027-02-16T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI Testing", "Agent Skills", "QA Skills"]
+categories: ["AI Testing", "QA Skills"]
+series: ["Awesome QA Skills Field Guides"]
+---
+
+A release gate requires high-risk refund scenarios to pass, but none of the 20 sample cases covers excess refunds. The counts are illustrative.
+
+For your first exercise, start with `evaluation-coverage-analysis`. The scenario and records below are illustrative.
+
+## Table of Contents
+
+- [Meet the Skills](#meet-the-skills)
+- [Walk through an example](#walk-through-an-example)
+- [Try it yourself](#try-it-yourself)
+- [Checks to look for](#checks-to-look-for)
+- [Related Skills](#related-skills)
+- [Further reading](#further-reading)
+- [FAQ](#faq)
+- [References](#references)
+- [More Resources](#more-resources)
+
+## Meet the Skills
+
+| Skill | When to use it |
+| --- | --- |
+| Evaluation Gate Design (evaluation-gate-design) | You need to design the admission gate for a class of AI evaluation results that decides whether it may enter the next stage, a baseline, or release-candidate review. |
+| Evaluation Coverage Analysis (evaluation-coverage-analysis) | You need to decide which obligations an evaluation set actually exercises, not how many samples it contains. |
+| Evaluation Edge Case Discovery (evaluation-edge-case-discovery) | You need to find edge cases missing from an existing evaluation suite, using the task distribution, historical failures, incidents, and boundary rules. |
+| Evaluation Failure Taxonomy (evaluation-failure-taxonomy) | You need to classify evaluation failures into a stable taxonomy instead of one blanket "model problem". |
+
+## Walk through an example
+
+**Release gate** — A set of checks used to decide whether work can move forward.
+
+1. **Evaluation Coverage Analysis** — Map gate conditions to risk scenarios and samples.
+2. **Evaluation Edge Case Discovery / Evaluation Failure Taxonomy** — Add excess, boundary and missing-information cases, recording execution and failure categories.
+3. **Evaluation Gate Design** — Define thresholds, review conditions and handling for unrun cases.
+
+**Example result**
+
+Report the high-risk gap for the owner’s decision on further testing and release. Passing existing samples does not close the gap.
+
+**Illustrative record** (adapt the fields to your project)
+
+~~~text
+Observation: Gate=high-risk refunds; coverage=missing; execution=not run
+Next step: Add scenarios for the owner’s decision
+~~~
+
+## Try it yourself
+
+Install the relevant Skills and prepare project rules, sample inputs and available records. Run the commands as needed. Omit -g for project installation.
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill evaluation-gate-design -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill evaluation-coverage-analysis -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill evaluation-edge-case-discovery -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill evaluation-failure-taxonomy -g
+~~~
+
+Replace the example with your materials and start with this request.
+
+~~~text
+A release gate requires high-risk refund scenarios to pass, but none of the 20 sample cases covers excess refunds. The counts are illustrative.
+Materials: [attach rule versions, sample inputs and available records]
+For this exercise use only evaluation-coverage-analysis
+Use only the supplied material. Give one supported finding, the missing evidence and who should act next.
+~~~
+
+## Checks to look for
+
+These selected checks come from the upstream instructions and can help you review the result.
+
+### Evaluation Gate Design
+
+- **Risk tiers:** gate conditions are layered by risk level; overreach, privacy, security, money, and production-write risks cannot pass on an average or overall score alone.
+- **Traceable thresholds:** every threshold has a source (frozen baseline, SLA, historical variance, statistical interval, or business rule) and a version; an unsourced threshold cannot be a hard pass line.
+
+Skill page: https://inaodeng.com/en/qaskills/evaluation-gate-design/
+
+### Evaluation Coverage Analysis
+
+- **Obligation inventory:** every requirement, policy, or risk control becomes an obligation with ID, source, acceptance criterion, risk tier, and weight; an incomplete or missing list caps the verdict at `INCONCLUSIVE`.
+- **Sample mapping:** each sample links to obligations through an evidence reference and oracle; one sample may cover several obligations, and each obligation needs at least one valid mapped sample.
+
+Skill page: https://inaodeng.com/en/qaskills/evaluation-coverage-analysis/
+
+### Evaluation Edge Case Discovery
+
+- **Baseline:** fix the evaluation goal, task distribution, current case version, historical failures, and boundary rules; an unclear baseline cannot support `COVERED`.
+- **Boundary:** check empty input, max/min length, numeric extremes, zero values, thresholds, Unicode, time zones, precision, pagination, and concurrency boundaries.
+
+Skill page: https://inaodeng.com/en/qaskills/evaluation-edge-case-discovery/
+
+### Evaluation Failure Taxonomy
+
+- **Stable taxonomy:** category IDs, names, definitions, inclusion/exclusion criteria, typical evidence, and version are fixed; a taxonomy change requires a new version, never an edit while classifying.
+- **Five classes plus unknown:** at least system-under-test, judge/evaluator, data, environment, and tool/harness failures, plus unknown/unclassified; unknown is a result, not a defect attribution.
+
+Skill page: https://inaodeng.com/en/qaskills/evaluation-failure-taxonomy/
+
+## Related Skills
+
+- LLM Judge Design: https://inaodeng.com/en/qaskills/llm-judge-design/
+- Judge Prompt Injection Testing: https://inaodeng.com/en/qaskills/judge-prompt-injection-testing/
+
+## Further reading
+
+- Test Gap Analysis Skill: Turn Unprotected Obligations into Actionable TG Findings: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-test-gap-analysis/
+- Acceptance Criteria Review: Identify ambiguous, missing, and unverifiable acceptance conditions: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-acceptance-criteria-review/
+
+## FAQ
+
+### Is a higher gate threshold always better?
+
+Tie thresholds to risk and sample quality. Check coverage and judging reliability before choosing one.
+
+### Does having no failures justify release?
+
+Check coverage and execution status first. Flag unrun high-risk scenarios and missing evidence for the owner’s decision.
+
+### All 20 cases pass. What goes in the release report?
+
+Report 20 passes out of 20 executed cases and list excess refunds as uncovered. This shows the denominator and the open risk.
+
+## References
+
+- Evaluation Gate Design: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/evaluation-gate-design
+- Evaluation Coverage Analysis: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/evaluation-coverage-analysis
+- Evaluation Edge Case Discovery: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/evaluation-edge-case-discovery
+- Evaluation Failure Taxonomy: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/evaluation-failure-taxonomy
+
+## More Resources
+
+- Personal website: https://inaodeng.com/en/
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- More QA Skills: https://inaodeng.com/en/qaskills/
+- Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/

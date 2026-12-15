@@ -1,0 +1,153 @@
+---
+title: "测试证据怎样做到可追踪"
+description: "为一次发布回归记录版本、环境、用例、执行时间和结果来源。审查证据是否完整，能否从结论追到原始运行。"
+date: 2027-03-06T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI 测试", "Agent Skills", "QA Skills"]
+categories: ["AI 测试", "QA Skills"]
+series: ["Awesome QA Skills 实战"]
+---
+
+假设发布报告写“回归通过”，但截图来自旧构建，当前构建只有部分日志。
+
+第一次练习可以只用 `test-evidence-integrity-review`。下面的案例和记录均为教学示例。
+
+## 目录
+
+- [先认识这些 Skill](#先认识这些-skill)
+- [看一个完整例子](#看一个完整例子)
+- [自己试一次](#自己试一次)
+- [逐项检查重点](#逐项检查重点)
+- [与其他 Skill 怎么配合](#与其他-skill-怎么配合)
+- [相关阅读](#相关阅读)
+- [FAQ](#faq)
+- [参考资料](#参考资料)
+- [更多参考](#更多参考)
+
+## 先认识这些 Skill
+
+| Skill | 什么时候用 |
+| --- | --- |
+| 测试证据完整性评审 (test-evidence-integrity-review) | 一个结论声称“测试通过/已修复/已覆盖”，需要核对其证据链是否完整、一致、未缺失。 |
+| 测试证据可追踪性 (test-evidence-traceability) | 需要判断“测试通过/需求已覆盖/缺陷已修复”等主张能否沿 claim→test→run→artifact→source 链追溯到来源。 |
+| 测试执行证据采集 (test-execution-evidence-collection) | 测试已经或即将执行，需要定义“必须采集什么”才能让结果可复核。 |
+| 测试结果来源核验 (test-result-provenance-review) | 测试报告、日志或产物被用来证明某个 commit、版本或环境的结果，需要确认它们真的属于那次运行。 |
+| 质量证据完整性评审 (quality-evidence-integrity-review) | 需要在审计、发布、验收、结项或争议处理前，判断质量证据本身是否可信：来源可追溯、未被篡改、覆盖完整、内容一致、授权有效、保留合规。 |
+
+## 看一个完整例子
+
+**证据来源** — 能说明结果由哪次运行、哪个版本和环境产生的信息。
+
+1. **测试证据完整性评审** — 把结论拆成具体版本、环境、用例和结果。
+2. **测试执行证据采集 / 测试证据可追踪性 / 测试结果来源核验** — 核对运行 ID、命令、退出码、报告来源及可用哈希。
+3. **质量证据完整性评审** — 标出旧截图与当前构建的冲突，补采缺失证据。
+
+**示例结果**
+
+报告应注明旧截图无法证明当前版本，当前回归仍缺哪些记录。保留原始产物位置。
+
+**示意记录**（字段按项目调整）
+
+~~~text
+观察：截图构建=旧版本；当前构建=日志不完整
+下一步：补采当前运行的原始报告
+~~~
+
+## 自己试一次
+
+安装需要的 Skill，准备项目规则、输入样本和已有记录。以下命令按需执行，去掉 -g 可改为项目内安装。
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill test-evidence-integrity-review -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill test-evidence-traceability -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill test-execution-evidence-collection -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill test-result-provenance-review -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill quality-evidence-integrity-review -g
+~~~
+
+把示例替换成自己的资料后，可以从这段调用词开始。
+
+~~~text
+假设发布报告写“回归通过”，但截图来自旧构建，当前构建只有部分日志。
+材料：[附规则版本、输入样本和可用记录]
+本次只使用 test-evidence-integrity-review
+只分析所给材料。指出一项有依据的发现、还缺什么证据，以及下一步该交给谁。
+~~~
+
+## 逐项检查重点
+
+下面列出上游说明中的部分检查项，便于阅读结果时逐项核对。
+
+### 测试证据完整性评审
+
+- **主张先拆小：** “已修复”要拆成代码变更、目标测试通过、回归通过、无越权副作用等可核验主张。
+- **链路完整：** 每条主张至少绑定证据项、产物、哈希、run/来源和审批（如需要）；缺环即 `PARTIAL` 或 `UNSUPPORTED`。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/test-evidence-integrity-review/
+
+### 测试证据可追踪性
+
+- **主张拆小：** 把“已通过/已覆盖”拆成 obligation、测试、结果和范围，一条主张对应可核验单元。
+- **链路完整：** claim→test→run→artifact→source 每环有稳定 ID；缺环即 `PARTIAL` 或 `UNTRACEABLE`。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/test-evidence-traceability/
+
+### 测试执行证据采集
+
+- **运行身份先于日志：** commit/tree、run_id、runner 版本、环境和时间窗口缺失时，日志无法绑定到本次执行。
+- **命令与退出码：** 记录实际命令、工作目录、退出码和信号；只有日志没有退出码是 `INCOMPLETE`。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/test-execution-evidence-collection/
+
+### 测试结果来源核验
+
+- **先固定主张：** 没有明确“证明哪个 commit/环境的什么结果”，就无法判断来源是否匹配。
+- **哈希优先：** 能重算就重算，记录算法与结果；不能重算时标 `UNBOUND` 或 `INCONCLUSIVE`。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/test-result-provenance-review/
+
+### 质量证据完整性评审
+
+- **来源（provenance）：** 每份证据可追溯到来源系统、流水线或任务 ID、commit、生成者、生成时间和传递链；来源不明或可被任意人改写时不能判 `INTACT`。
+- **篡改（tampering）：** 核对哈希与签名、版本历史、编辑痕迹和时间线；哈希不匹配、内容被替换、时间倒签或事后补录记为 `COMPROMISED`。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/quality-evidence-integrity-review/
+
+## 与其他 Skill 怎么配合
+
+- 测试实现耦合评审: https://inaodeng.com/zh-cn/qaskills/test-implementation-coupling-review/
+- 测试 Mock 有效性分析: https://inaodeng.com/zh-cn/qaskills/test-mock-effectiveness-analysis/
+
+## 相关阅读
+
+- 测试报告评审：核对结论、证据与发布影响是否一致: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-test-report-review/
+- 测试有效性分析 Skill：从覆盖指标走向真实缺陷检测能力: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-test-effectiveness-analysis/
+
+## FAQ
+
+### 截图内容看起来正确，为什么还不够？
+
+截图需要与运行身份和原始记录对应。无法确认来源时应标记证据不足。
+
+### 报告和日志写着不同的构建号，应该信哪一个？
+
+先保留冲突。按运行 ID 查流水线记录和产物清单，确认各自对应的提交。无法对应时，重新采集当前构建的结果。
+
+## 参考资料
+
+- 测试证据完整性评审: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/test-evidence-integrity-review
+- 测试证据可追踪性: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/test-evidence-traceability
+- 测试执行证据采集: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/test-execution-evidence-collection
+- 测试结果来源核验: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/test-result-provenance-review
+- 质量证据完整性评审: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/quality-evidence-integrity-review
+
+## 更多参考
+
+- 个人网站: https://inaodeng.com/zh-cn/
+- 微信公众号：软件测试同学
+- AI 生成测试检测项目: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA 工作台项目: https://github.com/naodeng/dsh-qa
+- 更多 QA Skills: https://inaodeng.com/zh-cn/qaskills/
+- 测试百科: https://inaodeng.com/zh-cn/wiki/
+- AI 测试知识库: https://inaodeng.com/zh-cn/AIWiki/

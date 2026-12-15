@@ -1,0 +1,136 @@
+---
+title: "Turning production traces into evaluations"
+description: "Select repeated human-handoff cases from sanitized support traces. Retain context versions and failure signals, then design reproducible evaluation samples for the feedback loop."
+date: 2027-02-02T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI Testing", "Agent Skills", "QA Skills"]
+categories: ["AI Testing", "QA Skills"]
+series: ["Awesome QA Skills Field Guides"]
+---
+
+A week of support traces repeatedly shows “refund policy not found,” and logs contain user identifiers.
+
+For your first exercise, start with `ai-production-trace-analysis`. The scenario and records below are illustrative.
+
+## Table of Contents
+
+- [Meet the Skills](#meet-the-skills)
+- [Walk through an example](#walk-through-an-example)
+- [Try it yourself](#try-it-yourself)
+- [Checks to look for](#checks-to-look-for)
+- [Related Skills](#related-skills)
+- [Further reading](#further-reading)
+- [FAQ](#faq)
+- [References](#references)
+- [More Resources](#more-resources)
+
+## Meet the Skills
+
+| Skill | When to use it |
+| --- | --- |
+| AI Feedback Loop Design (ai-feedback-loop-design) | You need to design a complete loop from feedback signal to fix, verification, and closure for an AI product or evaluation system. |
+| AI Production Trace Analysis (ai-production-trace-analysis) | A production incident, quality complaint, or regression needs observable evidence extracted from production traces. |
+| Production Trace to Evaluation (production-trace-to-eval) | You need to convert an authorized production trace or incident into a reproducible evaluation case. |
+
+## Walk through an example
+
+**Replay** — Running saved inputs and settings again to compare results.
+
+1. **AI Production Trace Analysis** — Check permission to use logs, remove identifiers and retain only context needed for reproduction.
+2. **Production Trace to Evaluation** — Turn the question, policy version, retrieval results and expected behavior into a sample.
+3. **AI Feedback Loop Design** — Replay under a fixed configuration and send results to the feedback owner.
+
+**Example result**
+
+Deliver reproducible samples with provenance. Mark samples not replayed as pending verification.
+
+**Illustrative record** (adapt the fields to your project)
+
+~~~text
+Observation: Failure=refund policy not retrieved; identifiers=removed
+Next step: Pin versions, replay and record results
+~~~
+
+## Try it yourself
+
+Install the relevant Skills and prepare project rules, sample inputs and available records. Run the commands as needed. Omit -g for project installation.
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill ai-feedback-loop-design -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill ai-production-trace-analysis -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill production-trace-to-eval -g
+~~~
+
+Replace the example with your materials and start with this request.
+
+~~~text
+A week of support traces repeatedly shows “refund policy not found,” and logs contain user identifiers.
+Materials: [attach rule versions, sample inputs and available records]
+For this exercise use only ai-production-trace-analysis
+Use only the supplied material. Give one supported finding, the missing evidence and who should act next.
+~~~
+
+## Checks to look for
+
+These selected checks come from the upstream instructions and can help you review the result.
+
+### AI Feedback Loop Design
+
+- **Signal capture:** sources include user feedback, support tickets, evaluation failures, production alerts, and telemetry; record sampling bias, duplicates, noise, authorization, masking, and version.
+- **Triage:** deduplication key, merge rules, severity, impact, reproducibility, and owning domain must be explicit; unverified feedback stays in the candidate area only.
+
+Skill page: https://inaodeng.com/en/qaskills/ai-feedback-loop-design/
+
+### AI Production Trace Analysis
+
+- **Identity and versions:** run/trace IDs, model, prompt, configuration, tools, knowledge/index versions, and the time window must be re-checkable; without identity the evidence cannot be tied to a version.
+- **Sampling:** sampling policy, sample size, and inclusion/exclusion rules determine representativeness; one trace is not the population.
+
+Skill page: https://inaodeng.com/en/qaskills/ai-production-trace-analysis/
+
+### Production Trace to Evaluation
+
+- **Authorization and purpose:** record trace source, collection and use basis, scope, retention, and data classification; missing authorization means refuse and return `INCONCLUSIVE`/`NOT_RUN`, never convert the trace.
+- **Failure evidence:** require a concrete signal (error, wrong output, failed assertion, incident or ticket) plus context (input, version, environment, time); a trace with no failure evidence is not yet an eval case.
+
+Skill page: https://inaodeng.com/en/qaskills/production-trace-to-eval/
+
+## Related Skills
+
+- AI Guardrail Evaluation: https://inaodeng.com/en/qaskills/ai-guardrail-evaluation/
+- AI Human Oversight Validation: https://inaodeng.com/en/qaskills/ai-human-oversight-validation/
+
+## Further reading
+
+- AI Feature Testing: Validate AI product functionality, degradation, privacy, and feedback mechanisms: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-ai-feature-testing/
+- Test Report Review: Check whether conclusions, evidence, and release impact align: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-test-report-review/
+
+## FAQ
+
+### Does one failed trace represent all users?
+
+No. Record sampling and coverage, then add other scenarios and normal controls.
+
+### Can raw production logs go straight into the dataset?
+
+Check authorization, sensitive data and sampling bias first. Sanitize the logs and retain only the context needed for reproduction.
+
+### Can you replay the issue after removing the region?
+
+If policy varies by region, deletion changes the question. Use an approved fictional region with a matching test policy and label the replay as simulated.
+
+## References
+
+- AI Feedback Loop Design: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/ai-feedback-loop-design
+- AI Production Trace Analysis: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/ai-production-trace-analysis
+- Production Trace to Evaluation: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/production-trace-to-eval
+
+## More Resources
+
+- Personal website: https://inaodeng.com/en/
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- More QA Skills: https://inaodeng.com/en/qaskills/
+- Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/

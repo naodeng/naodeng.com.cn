@@ -1,0 +1,137 @@
+---
+title: "跨系统流程测试前检查什么"
+description: "为开户流程列出身份服务、账户服务和通知服务的依赖，确认环境、数据与权限，再验证失败重试和流程终态。"
+date: 2027-02-06T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI 测试", "Agent Skills", "QA Skills"]
+categories: ["AI 测试", "QA Skills"]
+series: ["Awesome QA Skills 实战"]
+---
+
+假设开户流程依赖身份核验、账户创建和通知服务，测试环境的通知服务暂不可用。
+
+第一次练习可以只用 `test-environment-readiness-review`。下面的案例和记录均为教学示例。
+
+## 目录
+
+- [先认识这些 Skill](#先认识这些-skill)
+- [看一个完整例子](#看一个完整例子)
+- [自己试一次](#自己试一次)
+- [逐项检查重点](#逐项检查重点)
+- [与其他 Skill 怎么配合](#与其他-skill-怎么配合)
+- [相关阅读](#相关阅读)
+- [FAQ](#faq)
+- [参考资料](#参考资料)
+- [更多参考](#更多参考)
+
+## 先认识这些 Skill
+
+| Skill | 什么时候用 |
+| --- | --- |
+| 业务工作流测试 (business-workflow-testing) | 需要验证一条端到端业务路径从触发到终态：谁在什么状态下做什么、经过哪些审批、异常如何处理。 |
+| 跨系统端到端测试 (cross-system-e2e-testing) | 需要验证一条跨多个系统的端到端链路：调用方、被调方、消息或事件、数据落地都在链路内。 |
+| 测试环境就绪评审 (test-environment-readiness-review) | 在测试执行、回归、性能压测或发布验证前，需要判断目标环境是否具备执行条件。 |
+
+## 看一个完整例子
+
+**端到端测试** — 观察一个流程从起点到终点的行为。
+
+1. **测试环境就绪评审** — 列出服务依赖、测试账号、权限和环境版本。
+2. **业务工作流测试** — 确认能否在隔离环境验证通知失败后的重试与账户状态。
+3. **跨系统端到端测试** — 将未执行路径和阻塞原因写入结果，环境恢复后补跑。
+
+**示例结果**
+
+示例状态是“账户创建已验证，通知重试未执行”，不能把整个开户流程标为通过。
+
+**示意记录**（字段按项目调整）
+
+~~~text
+观察：账户创建=已验证；通知重试=未执行
+下一步：通知环境恢复后补跑
+~~~
+
+## 自己试一次
+
+安装需要的 Skill，准备项目规则、输入样本和已有记录。以下命令按需执行，去掉 -g 可改为项目内安装。
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill business-workflow-testing -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill cross-system-e2e-testing -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill test-environment-readiness-review -g
+~~~
+
+把示例替换成自己的资料后，可以从这段调用词开始。
+
+~~~text
+假设开户流程依赖身份核验、账户创建和通知服务，测试环境的通知服务暂不可用。
+材料：[附规则版本、输入样本和可用记录]
+本次只使用 test-environment-readiness-review
+只分析所给材料。指出一项有依据的发现、还缺什么证据，以及下一步该交给谁。
+~~~
+
+## 逐项检查重点
+
+下面列出上游说明中的部分检查项，便于阅读结果时逐项核对。
+
+### 业务工作流测试
+
+- **路径覆盖：** happy path 与至少一条拒绝、异常或回退分支都要走到终态；只走正向演示不算通过。
+- **角色与权限：** 每个步骤写明执行角色、资源归属和职责分离；越权角色能完成步骤即阻断。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/business-workflow-testing/
+
+### 跨系统端到端测试
+
+- **系统边界：** 列出参与系统、版本、环境、所有跨系统跳转和每跳责任方；遗漏一跳就不算端到端。
+- **契约：** 请求、响应和事件 schema、必填字段、枚举、版本兼容、语义与单位；契约漂移要单独记录。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/cross-system-e2e-testing/
+
+### 测试环境就绪评审
+
+- **配置可核对：** 环境变量、功能开关、服务端点、超时、重试和资源配额都要有期望值与实测值；只写“已配置”不构成证据。
+- **版本可追踪：** 应用构建号、数据库 schema 版本、依赖版本、配置哈希和数据快照版本必须可定位；测试环境与目标版本不一致要显式标出。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/test-environment-readiness-review/
+
+## 与其他 Skill 怎么配合
+
+- 业务状态一致性测试: https://inaodeng.com/zh-cn/qaskills/business-state-consistency-testing/
+- CDC 一致性测试: https://inaodeng.com/zh-cn/qaskills/cdc-consistency-testing/
+
+## 相关阅读
+
+- 迭代测试工作流 Skill：让 AI QA 融入真实研发交付节奏: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-sprint-testing-workflow/
+- 代码改完了，到底应该回归哪些测试？从变更假设到实际证据: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-change-to-regression/
+
+## FAQ
+
+### 可以用模拟服务代替吗？
+
+可验证约定范围内的交互，需注明模拟边界。真实服务联通和行为仍需相应证据。
+
+### 环境没准备好还能报告流程通过吗？
+
+记录阻塞的依赖和未执行路径。环境就绪后再运行对应流程，保留实际证据。
+
+### 通知恢复后，是否应该重新创建账户？
+
+先用原请求标识查账户是否已创建。若已创建，只验证通知补发路径，同时检查没有出现第二个账户。
+
+## 参考资料
+
+- 业务工作流测试: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/business-workflow-testing
+- 跨系统端到端测试: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/cross-system-e2e-testing
+- 测试环境就绪评审: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/test-environment-readiness-review
+
+## 更多参考
+
+- 个人网站: https://inaodeng.com/zh-cn/
+- 微信公众号：软件测试同学
+- AI 生成测试检测项目: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA 工作台项目: https://github.com/naodeng/dsh-qa
+- 更多 QA Skills: https://inaodeng.com/zh-cn/qaskills/
+- 测试百科: https://inaodeng.com/zh-cn/wiki/
+- AI 测试知识库: https://inaodeng.com/zh-cn/AIWiki/

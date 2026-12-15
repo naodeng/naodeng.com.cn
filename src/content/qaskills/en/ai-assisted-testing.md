@@ -6,7 +6,7 @@ Author: naodeng
 - slug: ai-assisted-testing
 - category: type
 - hasEvals: true
-- syncedAt: 2026-11-25
+- syncedAt: 2026-12-15
 - sourceSkillUrl: https://github.com/naodeng/awesome-qa-skills/blob/main/skills/en/testing-types/ai-assisted-testing/SKILL.md
 - description: Use this skill when you want AI to draft, analyze, review, or prioritize ordinary QA work under human verification; triggers include AI-assisted testing and AI for QA.
 
@@ -67,7 +67,7 @@ name: ai-assisted-testing
 description: Use this skill when you want AI to draft, analyze, review, or prioritize ordinary QA work under human verification; triggers include AI-assisted testing and AI for QA.
 license: PolyForm-Noncommercial-1.0.0
 metadata:
-  version: "2.0.0"
+  version: "2.0.1"
   compatibility: ""
   author: "Awesome QA Skills contributors"
   language: "en"

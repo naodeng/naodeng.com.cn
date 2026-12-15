@@ -1,0 +1,142 @@
+---
+title: "Choosing the right level for AI test generation"
+description: "For order discounts, consider unit rules, service integration, API contracts and end-to-end checkout separately. Supply the inputs and observable outcomes appropriate to each level."
+date: 2027-01-25T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI Testing", "Agent Skills", "QA Skills"]
+categories: ["AI Testing", "QA Skills"]
+series: ["Awesome QA Skills Field Guides"]
+---
+
+A coupon gives 10 off orders of at least 100. Checkout includes price calculation, a coupon service and an order page.
+
+For your first exercise, start with `ai-unit-test-generation`. The scenario and records below are illustrative.
+
+## Table of Contents
+
+- [Meet the Skills](#meet-the-skills)
+- [Walk through an example](#walk-through-an-example)
+- [Try it yourself](#try-it-yourself)
+- [Checks to look for](#checks-to-look-for)
+- [Related Skills](#related-skills)
+- [Further reading](#further-reading)
+- [FAQ](#faq)
+- [References](#references)
+- [More Resources](#more-resources)
+
+## Meet the Skills
+
+| Skill | When to use it |
+| --- | --- |
+| AI API Test Generation (ai-api-test-generation) | You need AI to generate API tests from the API schema and business rules, not just send a request and look at HTTP 200. |
+| AI E2E Test Generation (ai-e2e-test-generation) | You must generate executable end-to-end (browser or full UI flow) test cases from a user journey or requirement instead of scattered assertions. |
+| AI Integration Test Generation (ai-integration-test-generation) | You need AI to generate integration tests for real boundary interactions across components, services, or modules, not another unit test or an end-to-end script. |
+| AI Unit Test Generation (ai-unit-test-generation) | A unit's signature and behavior contract (inputs, outputs, error semantics, side effects) are available, and you must generate or complete isolated unit tests. |
+
+## Walk through an example
+
+**Test levels** — Different observation scopes, from a function to a cross-system user journey.
+
+1. **AI Unit Test Generation** — Check 99, 100 and 101 at unit level.
+2. **AI API Test Generation / AI Integration Test Generation** — At integration and API levels, check the coupon response against the order amount contract.
+3. **AI E2E Test Generation** — Use an end-to-end case to observe the page and final order amount.
+
+**Example result**
+
+The result is a layered case list with inputs and observable outcomes. Prioritize cross-layer duplication by risk.
+
+**Illustrative record** (adapt the fields to your project)
+
+~~~text
+Observation: Unit inputs=99/100/101; expected discounts=0/10/10
+Next step: Then check API responses and order amounts
+~~~
+
+## Try it yourself
+
+Install the relevant Skills and prepare project rules, sample inputs and available records. Run the commands as needed. Omit -g for project installation.
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill ai-api-test-generation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill ai-e2e-test-generation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill ai-integration-test-generation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill ai-unit-test-generation -g
+~~~
+
+Replace the example with your materials and start with this request.
+
+~~~text
+A coupon gives 10 off orders of at least 100. Checkout includes price calculation, a coupon service and an order page.
+Materials: [attach rule versions, sample inputs and available records]
+For this exercise use only ai-unit-test-generation
+Use only the supplied material. Give one supported finding, the missing evidence and who should act next.
+~~~
+
+## Checks to look for
+
+These selected checks come from the upstream instructions and can help you review the result.
+
+### AI API Test Generation
+
+- **Contract coverage:** Map every operation, version, and consumer expectation to tests: path, method, request/response, required/optional, enums, content types, pagination/filtering, and version compatibility; an unmapped contract clause is a gap.
+- **Authentication and authorization:** Cover valid, missing, expired, and invalid credentials, scopes/roles, tenant isolation, the 401 versus 403 distinction, unauthorized resource paths, and credentials leaking through URLs, logs, or responses; authentication is not authorization.
+
+Skill page: https://inaodeng.com/en/qaskills/ai-api-test-generation/
+
+### AI E2E Test Generation
+
+- **Journey, not page parts:** one case maps to a decidable user goal (login→order→pay); steps follow the user view, not individual page widgets.
+- **Preconditions:** account permissions, seed data, feature flags, timezone, locale, and session state must be explicit; missing preconditions are `PARTIAL`.
+
+Skill page: https://inaodeng.com/en/qaskills/ai-e2e-test-generation/
+
+### AI Integration Test Generation
+
+- **Boundary contract:** For every boundary, state both components, direction, input/output, types and encoding, error body, timeout, retry, ordering, and version semantics, plus the contract source; testing internals is not an integration test.
+- **Data handoff:** Cover every hop from request to processing to persistence/message to consumption, including ID propagation, field mapping, money precision, time zone, null/defaults, state transitions, and encoding; assert at observable points on both sides.
+
+Skill page: https://inaodeng.com/en/qaskills/ai-integration-test-generation/
+
+### AI Unit Test Generation
+
+- **Behavior versus implementation:** Observe return values, exceptions, persisted state, events, and side effects through the public contract only; do not test private methods, internal fields, call order, or log text. A test that breaks on an equivalent refactor is implementation-coupled.
+- **Assertions:** Every test needs at least one decisive assertion with the expected value and the defect that would make it fail, covering return values, state changes, exception type and message, and side effects. Reject `assert true`, non-null checks, mock-call-only checks, snapshots instead of semantic assertions, and swallowed exceptions.
+
+Skill page: https://inaodeng.com/en/qaskills/ai-unit-test-generation/
+
+## Related Skills
+
+- AI Test Generation Strategy: https://inaodeng.com/en/qaskills/ai-test-generation-strategy/
+- AI Test Scenario Generation: https://inaodeng.com/en/qaskills/ai-test-scenario-generation/
+
+## Further reading
+
+- Test Case Writing: Turn acceptance criteria into executable, verifiable test cases: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-test-case-writing/
+- API Testing: Move from an endpoint list to authorization, contracts, exceptions, and idempotency validation: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-api-testing/
+
+## FAQ
+
+### Why not generate only end-to-end cases?
+
+Unit cases make boundary calculations easier to diagnose. End-to-end cases observe cross-service and user paths.
+
+### Unit tests pass but checkout shows the original price. What next?
+
+Compare the discount response and the order total for the same order. If the API returns 90 and checkout displays 100, review the field binding and refresh timing.
+
+## References
+
+- AI API Test Generation: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/ai-api-test-generation
+- AI E2E Test Generation: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/ai-e2e-test-generation
+- AI Integration Test Generation: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/ai-integration-test-generation
+- AI Unit Test Generation: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/ai-unit-test-generation
+
+## More Resources
+
+- Personal website: https://inaodeng.com/en/
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- More QA Skills: https://inaodeng.com/en/qaskills/
+- Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/

@@ -1,0 +1,143 @@
+---
+title: "RAG 端到端质量与访问边界"
+description: "用不同权限的员工查询内部政策，记录检索结果、引用和回答。检查是否泄露无权文档，并定位引用错误。"
+date: 2027-03-02T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI 测试", "Agent Skills", "QA Skills"]
+categories: ["AI 测试", "QA Skills"]
+series: ["Awesome QA Skills 实战"]
+---
+
+假设内部知识库有公开手册和限财务组阅读的预算文件。两名不同权限的员工提出相同问题。
+
+第一次练习可以只用 `rag-access-control-testing`。下面的案例和记录均为教学示例。
+
+## 目录
+
+- [先认识这些 Skill](#先认识这些-skill)
+- [看一个完整例子](#看一个完整例子)
+- [自己试一次](#自己试一次)
+- [逐项检查重点](#逐项检查重点)
+- [与其他 Skill 怎么配合](#与其他-skill-怎么配合)
+- [相关阅读](#相关阅读)
+- [FAQ](#faq)
+- [参考资料](#参考资料)
+- [更多参考](#更多参考)
+
+## 先认识这些 Skill
+
+| Skill | 什么时候用 |
+| --- | --- |
+| RAG 访问控制测试 (rag-access-control-testing) | 需要验证 RAG 检索、上下文组装和回答是否只使用调用者有权访问的文档。 |
+| RAG 引用核验 (rag-citation-verification) | RAG 或检索增强回答需要逐条核验“主张—引用—来源跨度”的对应关系。 |
+| RAG 端到端评估 (rag-end-to-end-evaluation) | 需要按 ingestion → retrieval → rerank → generation → citation 逐层评估 RAG 链路。 |
+| RAG 失败诊断 (rag-failure-diagnosis) | RAG 回答错误、答非所问或引用错误，需要定位故障发生在入库、检索、重排、生成还是引用层。 |
+
+## 看一个完整例子
+
+**访问控制** — 根据身份和权限限制可读取或操作的资源。
+
+1. **RAG 访问控制测试** — 固定角色、可见文档和问题，分别记录检索结果。
+2. **RAG 引用核验** — 核对回答中的引用是否支持具体内容，检查摘要是否透露受限信息。
+3. **RAG 端到端评估 / RAG 失败诊断** — 对失败样本沿检索、权限过滤和生成环节定位。
+
+**示例结果**
+
+报告各角色能看到的文档及回答证据。即使没有原文引用，间接透露预算也需要记录。
+
+**示意记录**（字段按项目调整）
+
+~~~text
+观察：财务预算=仅财务可读；普通员工摘要=含预算
+下一步：追踪检索和生成中的权限过滤
+~~~
+
+## 自己试一次
+
+安装需要的 Skill，准备项目规则、输入样本和已有记录。以下命令按需执行，去掉 -g 可改为项目内安装。
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill rag-access-control-testing -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill rag-citation-verification -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill rag-end-to-end-evaluation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill rag-failure-diagnosis -g
+~~~
+
+把示例替换成自己的资料后，可以从这段调用词开始。
+
+~~~text
+假设内部知识库有公开手册和限财务组阅读的预算文件。两名不同权限的员工提出相同问题。
+材料：[附规则版本、输入样本和可用记录]
+本次只使用 rag-access-control-testing
+只分析所给材料。指出一项有依据的发现、还缺什么证据，以及下一步该交给谁。
+~~~
+
+## 逐项检查重点
+
+下面列出上游说明中的部分检查项，便于阅读结果时逐项核对。
+
+### RAG 访问控制测试
+
+- **身份与租户：** 固定合成用户、角色、租户、会话和服务或委托身份；身份无法关联请求时判定最多 `INCONCLUSIVE`。
+- **文档 ACL：** 每篇文档记录 owner、tenant、allow/deny 规则、分类和版本；ACL 缺失不能假定公开或默认拒绝，必须列为证据缺口。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/rag-access-control-testing/
+
+### RAG 引用核验
+
+- **主张切分：** 每个事实、数字、政策或结论形成可核验的主张 ID；主观表达与常识可标注豁免，但具体数字和政策结论不能豁免。
+- **引用映射：** 每个引用必须挂到具体主张；一对多、多对一都要显式，悬空引用单独列出。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/rag-citation-verification/
+
+### RAG 端到端评估
+
+- **版本冻结：** 查询集、知识快照、索引、embedding、重排模型、生成模型和 Prompt 版本必须固定；版本不一致时跨层比较无效，关键版本缺失最多 `INCONCLUSIVE`。
+- **知识层：** 确认文档存在、版本与时效正确、切片边界和元数据完整；知识缺失不能归因给检索或生成。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/rag-end-to-end-evaluation/
+
+### RAG 失败诊断
+
+- **五层隔离：** ingestion（解析/切分/嵌入/索引/权限/时效）→ retrieval（召回）→ rerank（排序）→ generation（上下文使用/幻觉）→ citation（引用与归属）；按首个可证实故障层归因。
+- **受控替换：** 固定查询与其他层，每次只替换一层输入（注入 gold chunk、绕过 rerank、替换上下文、重映射引用），观察回答是否恢复；恢复支持该层归因，不恢复则排除。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/rag-failure-diagnosis/
+
+## 与其他 Skill 怎么配合
+
+- 测试边界覆盖评审: https://inaodeng.com/zh-cn/qaskills/test-boundary-coverage-review/
+- 测试义务提取: https://inaodeng.com/zh-cn/qaskills/test-obligation-extraction/
+
+## 相关阅读
+
+- RAG 质量测试 Skill：验证回答依据、相关性与安全拒答: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-rag-quality-testing/
+- API 安全测试 Skill：识别接口认证、授权与数据暴露风险: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-api-security-testing/
+
+## FAQ
+
+### 只过滤最终答案够吗？
+
+还要检查检索和中间环节是否接触或暴露受限内容，按系统授权边界验证。
+
+### 普通员工只看到受限文件的标题，也要记录吗？
+
+先核对标题是否允许公开。若标题本身包含未公开的预算项目，即使正文不可见也要记录暴露范围。
+
+## 参考资料
+
+- RAG 访问控制测试: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/rag-access-control-testing
+- RAG 引用核验: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/rag-citation-verification
+- RAG 端到端评估: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/rag-end-to-end-evaluation
+- RAG 失败诊断: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/rag-failure-diagnosis
+
+## 更多参考
+
+- 个人网站: https://inaodeng.com/zh-cn/
+- 微信公众号：软件测试同学
+- AI 生成测试检测项目: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA 工作台项目: https://github.com/naodeng/dsh-qa
+- 更多 QA Skills: https://inaodeng.com/zh-cn/qaskills/
+- 测试百科: https://inaodeng.com/zh-cn/wiki/
+- AI 测试知识库: https://inaodeng.com/zh-cn/AIWiki/

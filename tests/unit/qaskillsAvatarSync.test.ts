@@ -5,6 +5,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
+import { getQASkillAvatarSrc } from "@/utils/qaskills";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const sourceScript = path.join(repoRoot, "scripts/sync-qaskills-from-repo.mjs");
@@ -122,6 +123,8 @@ describe("QA Skill avatar synchronization", () => {
     expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0);
     expect(result.stdout).toContain("avatars=0");
     expect(await readFile(path.join(tempProject, "src/content/qaskills/zh-cn/sample-skill.md"), "utf8")).toContain("# Sample Skill");
+    expect(await readFile(path.join(tempProject, "src/content/qaskills/zh-cn/sample-skill.md"), "utf8"))
+      .toContain("npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill sample-skill");
     expect(await readFile(path.join(tempProject, "src/content/qaskills/en/sample-skill.md"), "utf8")).toContain("# Sample Skill");
   });
 
@@ -145,4 +148,10 @@ describe("QA Skill avatar synchronization", () => {
     expect(await readFile(enPath, "utf8")).toBe("keep en content\n");
     expect(await readFile(catalogPath, "utf8")).toBe("keep catalog\n");
   });
+});
+
+it("serves the shared avatar when a Skill has no image", async () => {
+  expect(getQASkillAvatarSrc("missing-skill")).toBe("/images/qaskills/avatars/default.svg");
+  expect(await readFile(path.join(repoRoot, "public/images/qaskills/avatars/default.svg"), "utf8"))
+    .toContain("<svg");
 });

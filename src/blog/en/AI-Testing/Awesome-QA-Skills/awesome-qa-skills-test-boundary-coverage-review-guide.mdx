@@ -1,0 +1,136 @@
+---
+title: "Tracing test coverage to obligations"
+description: "Extract testable obligations from refund rules, map boundary and exception cases, and identify semantic duplicates. Retain uncovered rules and their sources."
+date: 2027-03-04T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI Testing", "Agent Skills", "QA Skills"]
+categories: ["AI Testing", "QA Skills"]
+series: ["Awesome QA Skills Field Guides"]
+---
+
+A refund rule allows returns within seven days of delivery and forbids a second refund. The suite already contains similar cases.
+
+For your first exercise, start with `test-obligation-extraction`. The scenario and records below are illustrative.
+
+## Table of Contents
+
+- [Meet the Skills](#meet-the-skills)
+- [Walk through an example](#walk-through-an-example)
+- [Try it yourself](#try-it-yourself)
+- [Checks to look for](#checks-to-look-for)
+- [Related Skills](#related-skills)
+- [Further reading](#further-reading)
+- [FAQ](#faq)
+- [References](#references)
+- [More Resources](#more-resources)
+
+## Meet the Skills
+
+| Skill | When to use it |
+| --- | --- |
+| Test Boundary Coverage Review (test-boundary-coverage-review) | A requirement has numeric ranges, a state machine, date rules, or a permission matrix, and boundary coverage must be checked against the test cases. |
+| Test Obligation Extraction (test-obligation-extraction) | Requirements, acceptance criteria, business rules, contracts, or policies must become independently judgeable test obligations. |
+| Test Case Semantic Deduplication (test-case-semantic-deduplication) | A test case set is being merged, reviewed, trimmed for regression, or migrated, and you must find semantic duplicates. |
+
+## Walk through an example
+
+**Test obligation** — A specific behavior derived from a requirement that needs verification.
+
+1. **Test Obligation Extraction** — Write each rule as a testable obligation and record its source.
+2. **Test Boundary Coverage Review / Test Case Semantic Deduplication** — Map normal, boundary and negative cases, identifying scenarios that differ only in wording.
+3. **Test Boundary Coverage Review** — List uncovered obligations and prioritize high-risk gaps.
+
+**Example result**
+
+A trace table can map day seven to a boundary case and list duplicate refunds as a separate obligation.
+
+**Illustrative record** (adapt the fields to your project)
+
+~~~text
+Observation: Day seven=boundary covered; duplicate refund=uncovered
+Next step: Add a distinct duplicate-request case
+~~~
+
+## Try it yourself
+
+Install the relevant Skills and prepare project rules, sample inputs and available records. Run the commands as needed. Omit -g for project installation.
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill test-boundary-coverage-review -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill test-obligation-extraction -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill test-case-semantic-deduplication -g
+~~~
+
+Replace the example with your materials and start with this request.
+
+~~~text
+A refund rule allows returns within seven days of delivery and forbids a second refund. The suite already contains similar cases.
+Materials: [attach rule versions, sample inputs and available records]
+For this exercise use only test-obligation-extraction
+Use only the supplied material. Give one supported finding, the missing evidence and who should act next.
+~~~
+
+## Checks to look for
+
+These selected checks come from the upstream instructions and can help you review the result.
+
+### Test Boundary Coverage Review
+
+- **Four boundary families:** numeric (bounds, zero, negative, precision and rounding, capacity), state (initial/intermediate/final, illegal transitions, concurrency, retry and idempotency), date (time zone and daylight saving, month-end and leap day, inclusive/exclusive ends, expiry instant), permission (roles, ownership, tenants, inside/outside, elevation, revocation and anonymous).
+- **On/off pairs:** every boundary needs an accept side (on) and a reject side (off), each with an observable assertion and oracle; one side alone is a gap.
+
+Skill page: https://inaodeng.com/en/qaskills/test-boundary-coverage-review/
+
+### Test Obligation Extraction
+
+- **Source traceability:** Every obligation keeps at least one source ID, path, or original location. Secondary summaries do not replace source text; missing sources stay `UNKNOWN`.
+- **Atomicity:** One obligation answers one decidable proposition. Split "eligible and on time and refunded to the original channel" into eligibility, time window, channel, and state.
+
+Skill page: https://inaodeng.com/en/qaskills/test-obligation-extraction/
+
+### Test Case Semantic Deduplication
+
+- **Semantic equivalence:** for the same behavior under test, preconditions, actions and inputs, oracles and post-state must match, with no unique obligation, before cases can merge; similar titles or wording are not evidence of duplication.
+- **Variants are not duplicates:** cases with the same title but different permissions, tenants, data, environments, states, or time zones are variants and must not merge; same title with different permissions is a classic counterexample.
+
+Skill page: https://inaodeng.com/en/qaskills/test-case-semantic-deduplication/
+
+## Related Skills
+
+- Test Evidence Integrity Review: https://inaodeng.com/en/qaskills/test-evidence-integrity-review/
+- Test Evidence Traceability: https://inaodeng.com/en/qaskills/test-evidence-traceability/
+
+## Further reading
+
+- Test Case Writing: Turn acceptance criteria into executable, verifiable test cases: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-test-case-writing/
+- Acceptance Criteria Review: Identify ambiguous, missing, and unverifiable acceptance conditions: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-acceptance-criteria-review/
+
+## FAQ
+
+### Can semantic deduplication remove needed cases?
+
+Compare business conditions and expected results first. Keep cases covering distinct risks and have the maintainer confirm removals.
+
+### Does a larger case count mean more coverage?
+
+Map cases to distinct obligations and boundaries. Duplicate scenarios can increase counts while leaving risk gaps open.
+
+### Can two cases called “apply on day seven” be merged?
+
+Check order state. A first claim tests the time boundary. A second claim after refund tests duplicate handling. Keep both expectations and clarify the titles.
+
+## References
+
+- Test Boundary Coverage Review: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/test-boundary-coverage-review
+- Test Obligation Extraction: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/test-obligation-extraction
+- Test Case Semantic Deduplication: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/test-case-semantic-deduplication
+
+## More Resources
+
+- Personal website: https://inaodeng.com/en/
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- More QA Skills: https://inaodeng.com/en/qaskills/
+- Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/

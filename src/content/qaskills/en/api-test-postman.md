@@ -6,7 +6,7 @@ Author: naodeng
 - slug: api-test-postman
 - category: type
 - hasEvals: true
-- syncedAt: 2026-11-25
+- syncedAt: 2026-12-15
 - sourceSkillUrl: https://github.com/naodeng/awesome-qa-skills/blob/main/skills/en/testing-types/api-test-postman/SKILL.md
 - description: Use this skill when you need to design Postman collections, environments, scripts, and Newman-ready API regression plans; triggers include Postman API testing, API testing, and api-test-postman.
 
@@ -35,7 +35,7 @@ name: api-test-postman
 description: Use this skill when you need to design Postman collections, environments, scripts, and Newman-ready API regression plans; triggers include Postman API testing, API testing, and api-test-postman.
 license: PolyForm-Noncommercial-1.0.0
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   compatibility: ""
   author: "Awesome QA Skills contributors"
   language: "en"
@@ -82,6 +82,15 @@ Markdown by default unless the request explicitly asks for another format.
 - Start from the prompt file, then add only the context that matters.
 - Keep the output risk-driven and executable.
 - If the request is incomplete, return a usable first version and mark gaps.
+
+## Progressive Disclosure and Host Adaptation
+
+- Read the primary workflow [prompts/api-test-postman.md](prompts/api-test-postman.md) for each task and follow its scope and output contract.
+- For tasks involving “Postman API Testing Framework Notes”, load [references/framework-spec.md](references/framework-spec.md); skip it for unrelated tasks.
+- For tasks involving “Postman API Testing Setup and CI Notes”, load [references/setup-and-ci.md](references/setup-and-ci.md); skip it for unrelated tasks.
+- Read `examples/sample-context.md` when checking an example format or domain scenario.
+- Use packaged scripts only when the task needs them and execution is authorized; inspect the script and arguments first, then run them in the actual project environment and report the result.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
 ```
 
 ## Install

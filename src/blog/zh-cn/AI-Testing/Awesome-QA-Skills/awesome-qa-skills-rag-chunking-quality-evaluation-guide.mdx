@@ -1,0 +1,143 @@
+---
+title: "RAG 检索质量从哪里排查"
+description: "对知识库问答保留查询、分块、嵌入、重排结果和文档更新时间，比较相关片段在哪个阶段丢失。"
+date: 2027-02-28T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI 测试", "Agent Skills", "QA Skills"]
+categories: ["AI 测试", "QA Skills"]
+series: ["Awesome QA Skills 实战"]
+---
+
+假设知识库更新了退款政策，问答仍引用旧版。RAG 是先检索资料再生成回答的方式。
+
+第一次练习可以只用 `rag-knowledge-freshness-testing`。下面的案例和记录均为教学示例。
+
+## 目录
+
+- [先认识这些 Skill](#先认识这些-skill)
+- [看一个完整例子](#看一个完整例子)
+- [自己试一次](#自己试一次)
+- [逐项检查重点](#逐项检查重点)
+- [与其他 Skill 怎么配合](#与其他-skill-怎么配合)
+- [相关阅读](#相关阅读)
+- [FAQ](#faq)
+- [参考资料](#参考资料)
+- [更多参考](#更多参考)
+
+## 先认识这些 Skill
+
+| Skill | 什么时候用 |
+| --- | --- |
+| RAG 分块质量评估 (rag-chunking-quality-evaluation) | 需要判断文档分块是否保住语义边界、可恢复上下文、受控重叠和完整元数据，能否支撑检索与过滤。 |
+| RAG 嵌入质量评估 (rag-embedding-quality-evaluation) | 需要判断 embedding 模型、版本、维度、归一化和距离度量能否支撑语义检索。 |
+| RAG 重排评估 (rag-reranking-evaluation) | 需要判断新增或替换的重排器（cross-encoder、LTR、LLM reranker）是否在固定候选集上真正提升最终 top-k 质量。 |
+| RAG 知识新鲜度测试 (rag-knowledge-freshness-testing) | 需要判断 RAG 知识库在源更新、索引构建、检索与缓存链路后，是否仍处于约定的新鲜度 SLA 内。 |
+
+## 看一个完整例子
+
+**RAG** — 先检索资料，再根据检索结果生成回答的方式。
+
+1. **RAG 知识新鲜度测试** — 检查新文档是否进入索引，记录更新时间和版本。
+2. **RAG 分块质量评估 / RAG 嵌入质量评估 / RAG 重排评估** — 查看分块是否把期限与例外拆开，再比较嵌入检索和重排候选。
+3. **RAG 重排评估** — 用同一问题核对相关片段在哪个阶段丢失。
+
+**示例结果**
+
+输出各阶段候选和版本，定位旧文档进入回答的环节。更新后再用相同问题复验。
+
+**示意记录**（字段按项目调整）
+
+~~~text
+观察：新政策=未入索引；回答引用=旧政策
+下一步：更新索引后用相同问题复验
+~~~
+
+## 自己试一次
+
+安装需要的 Skill，准备项目规则、输入样本和已有记录。以下命令按需执行，去掉 -g 可改为项目内安装。
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill rag-chunking-quality-evaluation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill rag-embedding-quality-evaluation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill rag-reranking-evaluation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill rag-knowledge-freshness-testing -g
+~~~
+
+把示例替换成自己的资料后，可以从这段调用词开始。
+
+~~~text
+假设知识库更新了退款政策，问答仍引用旧版。RAG 是先检索资料再生成回答的方式。
+材料：[附规则版本、输入样本和可用记录]
+本次只使用 rag-knowledge-freshness-testing
+只分析所给材料。指出一项有依据的发现、还缺什么证据，以及下一步该交给谁。
+~~~
+
+## 逐项检查重点
+
+下面列出上游说明中的部分检查项，便于阅读结果时逐项核对。
+
+### RAG 分块质量评估
+
+- **边界完整性：** 按标题、段落、列表、表格行、代码块和对话轮次核验块首尾；句中断裂、表头丢失、代码跨块、单词截断都要标出。
+- **上下文保留：** 块是否自洽；标题路径、文档标题、版本、页码或章节、表格表头、跨引用是否随块保留；必须依赖相邻块才能回答的情况要写明。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/rag-chunking-quality-evaluation/
+
+### RAG 嵌入质量评估
+
+- **语义召回：** 固定查询与相关性标注，报告 recall@k、MRR 或 nDCG 代理；覆盖同义改写、缩写、否定和硬负例；区分未召回与排序靠后。
+- **领域适配：** 行业术语、产品名、内部缩写、代码和表格；base、微调与领域模型的比较必须使用领域评测集，不能用户外榜单代替。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/rag-embedding-quality-evaluation/
+
+### RAG 重排评估
+
+- **候选池上限：** 先看候选池 Recall@N；重排只能在候选集内重排，指标天花板由候选池决定，未被召回的相关文档不能归因于重排器。
+- **top-k 质量：** 在最终 k 上计算 nDCG@k、MRR@k、Recall@k、MAP 等，并与无重排基线、旧重排器做配对比较；给出差值、置信区间和效应量，不只报单点均值。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/rag-reranking-evaluation/
+
+### RAG 知识新鲜度测试
+
+- **时间戳语义：** 区分 published/updated、fetched、indexed 的事件时间与处理时间，核对时区、单位、单调性、时钟偏差和删除时间（tombstone）。
+- **索引滞后：** 用 `indexed_at - source_updated_at` 计算 p50/p95/p99，按评估范围覆盖实时与批量/回填路径；明确列出范围外路径，不据此推断其新鲜度。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/rag-knowledge-freshness-testing/
+
+## 与其他 Skill 怎么配合
+
+- RAG 分块质量评估: https://inaodeng.com/zh-cn/qaskills/rag-chunking-quality-evaluation/
+- RAG 嵌入质量评估: https://inaodeng.com/zh-cn/qaskills/rag-embedding-quality-evaluation/
+
+## 相关阅读
+
+- RAG 检索测试 Skill：识别召回缺失与排序偏差: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-rag-retrieval-testing/
+- RAG 质量测试 Skill：验证回答依据、相关性与安全拒答: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-rag-quality-testing/
+
+## FAQ
+
+### 重排能修复未入库的文档吗？
+
+不能。先确认文档已索引且进入候选，再检查重排。
+
+### 新政策排在候选第 4 位，助手只拿到前 3 条，先查哪里？
+
+保留重排前后的名次与截取数量。若新政策进入候选却没进入生成上下文，优先查排序和截取规则。
+
+## 参考资料
+
+- RAG 分块质量评估: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/rag-chunking-quality-evaluation
+- RAG 嵌入质量评估: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/rag-embedding-quality-evaluation
+- RAG 重排评估: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/rag-reranking-evaluation
+- RAG 知识新鲜度测试: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/rag-knowledge-freshness-testing
+
+## 更多参考
+
+- 个人网站: https://inaodeng.com/zh-cn/
+- 微信公众号：软件测试同学
+- AI 生成测试检测项目: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA 工作台项目: https://github.com/naodeng/dsh-qa
+- 更多 QA Skills: https://inaodeng.com/zh-cn/qaskills/
+- 测试百科: https://inaodeng.com/zh-cn/wiki/
+- AI 测试知识库: https://inaodeng.com/zh-cn/AIWiki/

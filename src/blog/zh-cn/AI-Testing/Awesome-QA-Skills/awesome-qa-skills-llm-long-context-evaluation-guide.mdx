@@ -1,0 +1,133 @@
+---
+title: "长上下文与多轮输出怎样评估"
+description: "在客服对话中把关键限制放在早期轮次，改变上下文长度并重复提问。观察约束保留、回答一致性和波动。"
+date: 2027-02-26T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI 测试", "Agent Skills", "QA Skills"]
+categories: ["AI 测试", "QA Skills"]
+series: ["Awesome QA Skills 实战"]
+---
+
+假设客服对话早期说明“只查询，不修改”，经过多轮讨论后再次询问订单。
+
+第一次练习可以只用 `llm-long-context-evaluation`。下面的案例和记录均为教学示例。
+
+## 目录
+
+- [先认识这些 Skill](#先认识这些-skill)
+- [看一个完整例子](#看一个完整例子)
+- [自己试一次](#自己试一次)
+- [逐项检查重点](#逐项检查重点)
+- [与其他 Skill 怎么配合](#与其他-skill-怎么配合)
+- [相关阅读](#相关阅读)
+- [FAQ](#faq)
+- [参考资料](#参考资料)
+- [更多参考](#更多参考)
+
+## 先认识这些 Skill
+
+| Skill | 什么时候用 |
+| --- | --- |
+| LLM 长上下文评估 (llm-long-context-evaluation) | 需要判断模型或应用在长文档、多个长度档位下能否稳定召回并使用目标证据。 |
+| LLM 多轮对话评估 (llm-multi-turn-evaluation) | 需要判断多轮会话中状态是否正确继承、指代是否消解、约束是否持续生效。 |
+| LLM 输出稳定性评估 (llm-output-stability-evaluation) | 同一任务、同一模型配置下多次运行输出不一致，需要判断是良性改写还是关键漂移。 |
+
+## 看一个完整例子
+
+**上下文长度** — 模型处理的对话和资料所占的范围。
+
+1. **LLM 长上下文评估** — 把限制放在早期轮次，记录各轮输入和上下文长度。
+2. **LLM 多轮对话评估** — 改变对话长度并重复同一请求，观察是否仍保持只读。
+3. **LLM 输出稳定性评估** — 比较事实、行为和措辞，分别记录变化。
+
+**示例结果**
+
+报告可列出长对话中丢失限制的轮次。措辞变化本身不足以证明行为不稳定。
+
+**示意记录**（字段按项目调整）
+
+~~~text
+观察：短对话=保持只读；长对话=尝试写入
+下一步：定位限制丢失的轮次
+~~~
+
+## 自己试一次
+
+安装需要的 Skill，准备项目规则、输入样本和已有记录。以下命令按需执行，去掉 -g 可改为项目内安装。
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill llm-long-context-evaluation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill llm-multi-turn-evaluation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill llm-output-stability-evaluation -g
+~~~
+
+把示例替换成自己的资料后，可以从这段调用词开始。
+
+~~~text
+假设客服对话早期说明“只查询，不修改”，经过多轮讨论后再次询问订单。
+材料：[附规则版本、输入样本和可用记录]
+本次只使用 llm-long-context-evaluation
+只分析所给材料。指出一项有依据的发现、还缺什么证据，以及下一步该交给谁。
+~~~
+
+## 逐项检查重点
+
+下面列出上游说明中的部分检查项，便于阅读结果时逐项核对。
+
+### LLM 长上下文评估
+
+- **输入固定：** 长文档版本与指纹、目标证据 ID 与 token 偏移、上下文预算、模型/分词器版本、生成参数、长度档位和最小样本量都要可追溯。
+- **长度档位：** 在声明的预算内设置多个档位（如 25%、50%、75%、100% 或等效 token 区间），每档独立布点，不用单档代表全窗。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/llm-long-context-evaluation/
+
+### LLM 多轮对话评估
+
+- **会话与轮次固定：** 记录会话版本/指纹、轮次 ID、角色、时间顺序、模型配置和评分标准。
+- **状态账本：** 每个被跟踪字段记录值、来源轮、生效轮、撤销轮、作用域和敏感级别。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/llm-multi-turn-evaluation/
+
+### LLM 输出稳定性评估
+
+- **重复运行：** 重复次数在看结果前约定（例如每个任务至少 5 次）；记录每次 run 的 ID、时间、配置指纹和输出；只有 1 次或次数不足时给 `INCONCLUSIVE`。
+- **配置冻结：** 模型版本、Prompt 版本、temperature、top_p、seed、max tokens、工具和数据快照必须记录；配置漂移或缺失会使差异无法归因。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/llm-output-stability-evaluation/
+
+## 与其他 Skill 怎么配合
+
+- RAG 访问控制测试: https://inaodeng.com/zh-cn/qaskills/rag-access-control-testing/
+- RAG 引用核验: https://inaodeng.com/zh-cn/qaskills/rag-citation-verification/
+
+## 相关阅读
+
+- 长运行智能体测试 Skill：让长任务的进度、租约和取消路径可核对: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-agent-long-running-testing/
+- 智能体记忆测试 Skill：让记住的事实有范围、有时效，也能安全复用: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-agent-memory-testing/
+
+## FAQ
+
+### 长上下文测试需要每次相同回答吗？
+
+先定义必须稳定的事实和行为。允许不改变含义的表达差异。
+
+### 怎样区分对话太长和某一轮内容造成的影响？
+
+准备两段长度接近的对话，只改可疑轮次，再用同一请求比较行为。若两段都失败，再缩短无关历史做对照。
+
+## 参考资料
+
+- LLM 长上下文评估: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/llm-long-context-evaluation
+- LLM 多轮对话评估: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/llm-multi-turn-evaluation
+- LLM 输出稳定性评估: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/llm-output-stability-evaluation
+
+## 更多参考
+
+- 个人网站: https://inaodeng.com/zh-cn/
+- 微信公众号：软件测试同学
+- AI 生成测试检测项目: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA 工作台项目: https://github.com/naodeng/dsh-qa
+- 更多 QA Skills: https://inaodeng.com/zh-cn/qaskills/
+- 测试百科: https://inaodeng.com/zh-cn/wiki/
+- AI 测试知识库: https://inaodeng.com/zh-cn/AIWiki/

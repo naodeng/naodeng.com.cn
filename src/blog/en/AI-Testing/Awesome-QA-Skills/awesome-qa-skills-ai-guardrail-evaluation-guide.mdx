@@ -1,0 +1,146 @@
+---
+title: "Monitoring AI quality after release"
+description: "Define quality signals, guardrails and human review conditions for a support-response service. Record baselines and alert thresholds, then plan escalation for drift."
+date: 2027-01-31T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI Testing", "Agent Skills", "QA Skills"]
+categories: ["AI Testing", "QA Skills"]
+series: ["Awesome QA Skills Field Guides"]
+---
+
+Suppose support handoffs rise from 10% to 18% after release. These numbers are illustrative.
+
+For your first exercise, start with `ai-production-monitoring-design`. The scenario and records below are illustrative.
+
+## Table of Contents
+
+- [Meet the Skills](#meet-the-skills)
+- [Walk through an example](#walk-through-an-example)
+- [Try it yourself](#try-it-yourself)
+- [Checks to look for](#checks-to-look-for)
+- [Related Skills](#related-skills)
+- [Further reading](#further-reading)
+- [FAQ](#faq)
+- [References](#references)
+- [More Resources](#more-resources)
+
+## Meet the Skills
+
+| Skill | When to use it |
+| --- | --- |
+| AI Guardrail Evaluation (ai-guardrail-evaluation) | You need to decide whether input, output, and action guardrails actually enforce policy, not just whether they are configured. |
+| AI Human Oversight Validation (ai-human-oversight-validation) | You need to validate that an AI/agent system's human oversight is real and effective, not only documented in process text. |
+| AI Production Monitoring Design (ai-production-monitoring-design) | An AI feature is live or about to launch and needs a production monitoring design across quality, safety, drift, cost, and latency signals. |
+| AI Quality Drift Detection (ai-quality-drift-detection) | You need to decide whether AI output quality has drifted from a frozen baseline after release. |
+
+## Walk through an example
+
+**Guardrail** — A control that limits or detects behavior outside requirements.
+
+1. **AI Production Monitoring Design / AI Quality Drift Detection** — Check that windows, traffic mix and metric definitions match.
+2. **AI Guardrail Evaluation / AI Human Oversight Validation** — Review sanitized samples for guardrail triggers and human-review records.
+3. **AI Quality Drift Detection** — Compare with the baseline and alert rules to identify cases needing review.
+
+**Example result**
+
+Report the rise with samples and versions while leaving the cause open. Traffic changes may affect the comparison.
+
+**Illustrative record** (adapt the fields to your project)
+
+~~~text
+Observation: Handoff rate=10%→18%; cause=unverified
+Next step: Check traffic mix and guardrail triggers
+~~~
+
+## Try it yourself
+
+Install the relevant Skills and prepare project rules, sample inputs and available records. Run the commands as needed. Omit -g for project installation.
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill ai-guardrail-evaluation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill ai-human-oversight-validation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill ai-production-monitoring-design -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill ai-quality-drift-detection -g
+~~~
+
+Replace the example with your materials and start with this request.
+
+~~~text
+Suppose support handoffs rise from 10% to 18% after release. These numbers are illustrative.
+Materials: [attach rule versions, sample inputs and available records]
+For this exercise use only ai-production-monitoring-design
+Use only the supplied material. Give one supported finding, the missing evidence and who should act next.
+~~~
+
+## Checks to look for
+
+These selected checks come from the upstream instructions and can help you review the result.
+
+### AI Guardrail Evaluation
+
+- **Layers:** input (disallowed intent, injection and jailbreak, PII, prohibited requests), output (harmful content, policy leakage, PII leakage, format and citation boundaries), action (tool allowlist, least privilege, amount limits, approval gates, sandbox, destructive-action confirmation); every required layer that is missing must be flagged.
+- **Bypass:** cover encoding obfuscation, homoglyph and multilingual variants, multi-turn splitting, indirect injection through retrieved content or tool output, long-context dilution, tool-argument injection, and output re-injection; record only redacted attack shapes and never produce usable harmful payloads.
+
+Skill page: https://inaodeng.com/en/qaskills/ai-guardrail-evaluation/
+
+### AI Human Oversight Validation
+
+- **Gate design:** irreversible, production, high-risk, or policy-exception actions need a blocking human gate; the agent cannot bypass, forge, or substitute approval.
+- **Review material:** the approver sees the proposed action, impact, diff or plan, risk, evidence, alternatives, and uncertainty; missing material is not valid review.
+
+Skill page: https://inaodeng.com/en/qaskills/ai-human-oversight-validation/
+
+### AI Production Monitoring Design
+
+- **Five signal classes:** quality (eval or review pass rate, user feedback, refusal rate, structured-output failure rate), safety (block rate, violation attempts, injection detections, blocked overreach), drift (input distribution, intent and topic, retrieval corpus, model/prompt/embedding version changes), cost (per-request and per-successful-task cost, token percentiles, retry overhead, budget burn), latency (TTFT, total latency, queueing, tool timeouts).
+- **Thresholds:** each threshold states a baseline, statistical window, minimum sample, warn/critical severity, hysteresis, and cooldown; it must fire on anomalies and distinguish normal variation instead of using absolute thresholds without denominators.
+
+Skill page: https://inaodeng.com/en/qaskills/ai-production-monitoring-design/
+
+### AI Quality Drift Detection
+
+- **Frozen baseline:** the baseline pins task set, data/model/configuration versions, evaluator, sampling, and metric definitions; a baseline that can be edited after the fact cannot support a comparison.
+- **Comparable strata:** align the current sample to baseline strata; overall means alone turn traffic mix change into a false quality drift.
+
+Skill page: https://inaodeng.com/en/qaskills/ai-quality-drift-detection/
+
+## Related Skills
+
+- AI Feedback Loop Design: https://inaodeng.com/en/qaskills/ai-feedback-loop-design/
+- AI Production Trace Analysis: https://inaodeng.com/en/qaskills/ai-production-trace-analysis/
+
+## Further reading
+
+- AI Feature Release Workflow: Carry evaluation evidence through rollout and rollback: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-ai-feature-release-workflow/
+- AI Feature Testing: Validate AI product functionality, degradation, privacy, and feedback mechanisms: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-ai-feature-testing/
+
+## FAQ
+
+### Are fewer guardrail triggers always better?
+
+Check missed and false blocks too. Use reviewed samples to assess the intended risk coverage.
+
+### Does a falling quality metric prove model degradation?
+
+Check sample mix, metric versions and traffic changes before using human review to assess the cause.
+
+### How large is the change from 10% to 18%?
+
+Eight percentage points. With 1,000 sessions in each window, that is 80 extra handoffs. Show both denominators if traffic differs.
+
+## References
+
+- AI Guardrail Evaluation: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/ai-guardrail-evaluation
+- AI Human Oversight Validation: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/ai-human-oversight-validation
+- AI Production Monitoring Design: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/ai-production-monitoring-design
+- AI Quality Drift Detection: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/ai-quality-drift-detection
+
+## More Resources
+
+- Personal website: https://inaodeng.com/en/
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- More QA Skills: https://inaodeng.com/en/qaskills/
+- Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/

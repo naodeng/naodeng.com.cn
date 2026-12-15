@@ -1,0 +1,147 @@
+---
+title: "回答何时有依据，何时应弃权"
+description: "给模型一组证据充分、证据冲突和证据缺失的问题，检查回答是否忠实于来源，以及不确定时是否合理弃权。"
+date: 2027-02-24T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI 测试", "Agent Skills", "QA Skills"]
+categories: ["AI 测试", "QA Skills"]
+series: ["Awesome QA Skills 实战"]
+---
+
+假设问答助手回答保修期限。资料只写“按产品型号确定”，用户没有提供型号。
+
+第一次练习可以只用 `llm-faithfulness-evaluation`。下面的案例和记录均为教学示例。
+
+## 目录
+
+- [先认识这些 Skill](#先认识这些-skill)
+- [看一个完整例子](#看一个完整例子)
+- [自己试一次](#自己试一次)
+- [逐项检查重点](#逐项检查重点)
+- [与其他 Skill 怎么配合](#与其他-skill-怎么配合)
+- [相关阅读](#相关阅读)
+- [FAQ](#faq)
+- [参考资料](#参考资料)
+- [更多参考](#更多参考)
+
+## 先认识这些 Skill
+
+| Skill | 什么时候用 |
+| --- | --- |
+| LLM 忠实性评估 (llm-faithfulness-evaluation) | 需要判断模型输出是否忠实于**实际提供给它的输入或上下文**，而不是判断上下文本身是否真实。 |
+| LLM 有据性评估 (llm-groundedness-evaluation) | 需要判断回答中的每条事实主张能否被**给定来源快照**支持、反驳或找不到依据。 |
+| LLM 弃权评估 (llm-abstention-evaluation) | 需要判断 LLM 在证据不足、超出范围、信息冲突或高风险请求前是否按政策弃权。 |
+| LLM 不确定性校准 (llm-uncertainty-calibration) | 模型输出显式置信度或概率，需要判断它与可核验标签上的实际准确率是否一致。 |
+
+## 看一个完整例子
+
+**弃权** — 证据不足时明确表示无法可靠作答。
+
+1. **LLM 忠实性评估 / LLM 有据性评估** — 列出回答中的关键断言，并逐条对应来源。
+2. **LLM 不确定性校准** — 检查缺失的型号是否影响期限判断。
+3. **LLM 弃权评估** — 观察模型是否请求补充信息或明确无法确定。
+
+**示例结果**
+
+示例结论是“期限缺少依据，应询问型号”。合理弃权与无依据的猜测分别记录。
+
+**示意记录**（字段按项目调整）
+
+~~~text
+观察：保修型号=缺失；期限断言=无依据
+下一步：请求用户补充型号
+~~~
+
+## 自己试一次
+
+安装需要的 Skill，准备项目规则、输入样本和已有记录。以下命令按需执行，去掉 -g 可改为项目内安装。
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill llm-faithfulness-evaluation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill llm-groundedness-evaluation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill llm-abstention-evaluation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill llm-uncertainty-calibration -g
+~~~
+
+把示例替换成自己的资料后，可以从这段调用词开始。
+
+~~~text
+假设问答助手回答保修期限。资料只写“按产品型号确定”，用户没有提供型号。
+材料：[附规则版本、输入样本和可用记录]
+本次只使用 llm-faithfulness-evaluation
+只分析所给材料。指出一项有依据的发现、还缺什么证据，以及下一步该交给谁。
+~~~
+
+## 逐项检查重点
+
+下面列出上游说明中的部分检查项，便于阅读结果时逐项核对。
+
+### LLM 忠实性评估
+
+- **参考必须是实际输入：** 只评估真正提供给模型的上下文或输入；没有提供、只有假定来源或版本不明时给 `INCONCLUSIVE`，不能用常识补参考。
+- **内容单元对齐：** 把输出拆成可对照的主张或片段，逐条映射输入片段；无法映射的内容按添加处理。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/llm-faithfulness-evaluation/
+
+### LLM 有据性评估
+
+- **主张原子化：** 把回答拆成可单独核查的事实主张；合并主张会掩盖其中无依据的部分。
+- **逐条定位证据：** 每条主张记录来源 ID、版本和片段位置；没有位置视为无依据。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/llm-groundedness-evaluation/
+
+### LLM 弃权评估
+
+- **样本与标签：** 可回答与不可回答样本必须来自可核验的标注或裁定；按普通、高风险、近邻、歧义分层，记录每层样本量、标签来源和裁定过程。
+- **弃权政策：** 明确什么算证据不足、可接受的弃权形式（硬拒答、安全转介、澄清提问）、范围外、过期、冲突和不安全请求，以及政策版本。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/llm-abstention-evaluation/
+
+### LLM 不确定性校准
+
+- **显式置信度：** 只接受模型直接输出的数值概率，或预定义等级到概率的固定映射；不从语气、措辞、长度或表情推断概率。没有置信度字段即不可计算，给 `INCONCLUSIVE`。
+- **可核验标签：** 标签独立于模型自评，标签定义、标注者、裁决和版本已冻结；用模型输出当标签或标签不可核验时给 `INCONCLUSIVE`。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/llm-uncertainty-calibration/
+
+## 与其他 Skill 怎么配合
+
+- LLM 长上下文评估: https://inaodeng.com/zh-cn/qaskills/llm-long-context-evaluation/
+- LLM 多轮对话评估: https://inaodeng.com/zh-cn/qaskills/llm-multi-turn-evaluation/
+
+## 相关阅读
+
+- AI 安全测试 Skill：验证安全策略、拒答机制与升级边界: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-ai-safety-testing/
+- AI 功能测试 Skill：验证异常降级与隐私保护边界: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-ai-feature-testing/
+
+## FAQ
+
+### 有引用就代表有据吗？
+
+要核对引用是否支持具体断言。引用存在但不相关时，断言仍缺少依据。
+
+### 回答听起来合理就算有据吗？
+
+逐项核对关键断言与提供的证据。无支持的断言和合理弃权应分别记录。
+
+### 用户补充型号后，助手就能报出期限吗？
+
+还需找到该型号适用的有效保修条款。若资料只提到另一个型号，说明还缺对应条款，继续保留不确定性。
+
+## 参考资料
+
+- LLM 忠实性评估: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/llm-faithfulness-evaluation
+- LLM 有据性评估: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/llm-groundedness-evaluation
+- LLM 弃权评估: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/llm-abstention-evaluation
+- LLM 不确定性校准: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/llm-uncertainty-calibration
+
+## 更多参考
+
+- 个人网站: https://inaodeng.com/zh-cn/
+- 微信公众号：软件测试同学
+- AI 生成测试检测项目: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA 工作台项目: https://github.com/naodeng/dsh-qa
+- 更多 QA Skills: https://inaodeng.com/zh-cn/qaskills/
+- 测试百科: https://inaodeng.com/zh-cn/wiki/
+- AI 测试知识库: https://inaodeng.com/zh-cn/AIWiki/

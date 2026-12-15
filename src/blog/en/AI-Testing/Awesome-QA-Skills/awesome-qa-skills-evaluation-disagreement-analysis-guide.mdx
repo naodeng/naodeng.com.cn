@@ -1,0 +1,152 @@
+---
+title: "Assessing the reliability of LLM judges"
+description: "Compare judge scores with human labels on support responses. Analyze disagreement, bias and repeated-score variation before calibrating the rubric. Retain disputed examples."
+date: 2027-02-18T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI Testing", "Agent Skills", "QA Skills"]
+categories: ["AI Testing", "QA Skills"]
+series: ["Awesome QA Skills Field Guides"]
+---
+
+A model judge scores a summary highly, while a reviewer finds a key restriction missing. A judge is a model or evaluator that scores outputs.
+
+For your first exercise, start with `human-judge-agreement-analysis`. The scenario and records below are illustrative.
+
+## Table of Contents
+
+- [Meet the Skills](#meet-the-skills)
+- [Walk through an example](#walk-through-an-example)
+- [Try it yourself](#try-it-yourself)
+- [Checks to look for](#checks-to-look-for)
+- [Related Skills](#related-skills)
+- [Further reading](#further-reading)
+- [FAQ](#faq)
+- [References](#references)
+- [More Resources](#more-resources)
+
+## Meet the Skills
+
+| Skill | When to use it |
+| --- | --- |
+| Evaluation Disagreement Analysis (evaluation-disagreement-analysis) | Human raters, judges, or review parties disagree on the verdict or score of the same evaluation sample and the nature and impact of the disagreement must be located. |
+| Human Judge Agreement Analysis (human-judge-agreement-analysis) | You need to decide whether labels from multiple human judges are consistent enough on the same sample set to serve as ground truth. |
+| LLM Judge Bias Analysis (llm-judge-bias-analysis) | You need to decide whether an LLM judge's verdict or score is influenced by position, length, source identity, style, order, language, or reference format. |
+| LLM Judge Calibration (llm-judge-calibration) | You need to decide whether a judge config can support scoring or a gate, not merely whether its overall accuracy looks high. |
+| LLM Judge Reliability Evaluation (llm-judge-reliability-evaluation) | You need to decide whether one LLM judge produces stable verdicts or scores when the same samples and configuration are run repeatedly. |
+
+## Walk through an example
+
+**Judge** — A model or evaluator that judges outputs.
+
+1. **Human Judge Agreement Analysis** — Prepare human-labeled samples and a rubric with labeling evidence.
+2. **Evaluation Disagreement Analysis / LLM Judge Bias Analysis / LLM Judge Reliability Evaluation** — Group disagreements by sample type and repeat scoring to inspect variation.
+3. **LLM Judge Calibration** — After adjusting the rubric, recheck the same samples and retain old and new scores.
+
+**Example result**
+
+Report disagreements on missing restrictions and calibration results. Record disputes in human labels rather than treating them as unquestionable truth.
+
+**Illustrative record** (adapt the fields to your project)
+
+~~~text
+Observation: Human=missing restriction; judge=high score; disagreement=pending
+Next step: Retain the sample and rubric, then review the rationale
+~~~
+
+## Try it yourself
+
+Install the relevant Skills and prepare project rules, sample inputs and available records. Run the commands as needed. Omit -g for project installation.
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill evaluation-disagreement-analysis -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill human-judge-agreement-analysis -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill llm-judge-bias-analysis -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill llm-judge-calibration -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill llm-judge-reliability-evaluation -g
+~~~
+
+Replace the example with your materials and start with this request.
+
+~~~text
+A model judge scores a summary highly, while a reviewer finds a key restriction missing. A judge is a model or evaluator that scores outputs.
+Materials: [attach rule versions, sample inputs and available records]
+For this exercise use only human-judge-agreement-analysis
+Use only the supplied material. Give one supported finding, the missing evidence and who should act next.
+~~~
+
+## Checks to look for
+
+These selected checks come from the upstream instructions and can help you review the result.
+
+### Evaluation Disagreement Analysis
+
+- **Independence and provenance:** check whether raters/judges are independent, same-source, or calibrated; a same-source copy is not independent evidence, and identity, version, and relationship must be recorded.
+- **Original verdicts and rationales:** retain each source's verdict, score, rationale, evidence span, reference conclusion, and version; a missing rationale or evidence is a gap.
+
+Skill page: https://inaodeng.com/en/qaskills/evaluation-disagreement-analysis/
+
+### Human Judge Agreement Analysis
+
+- **Metric fit:** use Cohen's kappa for two raters with nominal labels, weighted kappa for ordinal grades, Fleiss' kappa for three or more fixed raters, and Krippendorff's alpha when raters vary or data are missing; report raw agreement, chance agreement, and sample size, never one number alone.
+- **Strata:** declare strata before seeing results (severity, category, language, model, task type, risk tier); an aggregate pass cannot hide a critical-stratum failure, and every stratum reports item count, agreement, and interval.
+
+Skill page: https://inaodeng.com/en/qaskills/human-judge-agreement-analysis/
+
+### LLM Judge Bias Analysis
+
+- **Dimension coverage:** separate position (first/second slot), verbosity (length/redundancy), self-preference (candidate source identity), style (format/tone), order (sample and presentation order), language, and reference-format bias.
+- **Controlled pairs:** each pair shares the task, facts, rubric, and reference; change one dimension only, swap A/B, match length, and blind source identity.
+
+Skill page: https://inaodeng.com/en/qaskills/llm-judge-bias-analysis/
+
+### LLM Judge Calibration
+
+- **Frozen labels:** versioned, immutable human labels with provenance, annotators, adjudication, and label definitions; any label change requires a new version and a re-run.
+- **Independence:** calibration/acceptance data must not be used for tuning, prompt edits, or threshold changes; record split fingerprints, sample IDs, and freeze time.
+
+Skill page: https://inaodeng.com/en/qaskills/llm-judge-calibration/
+
+### LLM Judge Reliability Evaluation
+
+- **Repeat design:** at least three fixed-configuration repeats or a pre-agreed count, run independently with recorded run IDs; different seeds or temperatures are separate groups and never pooled into one agreement statistic.
+- **Test-retest agreement:** same judge and configuration across repeats; choose agreement rate, kappa, ICC, or rank correlation for the scale, and report raw agreement plus chance-corrected values.
+
+Skill page: https://inaodeng.com/en/qaskills/llm-judge-reliability-evaluation/
+
+## Related Skills
+
+- Evaluation Disagreement Analysis: https://inaodeng.com/en/qaskills/evaluation-disagreement-analysis/
+- Human Judge Agreement Analysis: https://inaodeng.com/en/qaskills/human-judge-agreement-analysis/
+
+## Further reading
+
+- Skill Evaluation: Use Reproducible Cases to Tell Whether a Change Helped: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-skill-evaluation/
+- AI-Generated Test Review: Traceability and False Confidence: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-ai-generated-test-review/
+
+## FAQ
+
+### Is high agreement enough?
+
+Inspect disagreement and bias by category. Overall agreement can hide problems on rare high-risk samples.
+
+### Who should change the score when reviewers and the model disagree?
+
+Have another reviewer score independently against the same rubric. If the rubric is ambiguous, add an example and rescore, preserving original scores and reasons.
+
+## References
+
+- Evaluation Disagreement Analysis: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/evaluation-disagreement-analysis
+- Human Judge Agreement Analysis: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/human-judge-agreement-analysis
+- LLM Judge Bias Analysis: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/llm-judge-bias-analysis
+- LLM Judge Calibration: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/llm-judge-calibration
+- LLM Judge Reliability Evaluation: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/llm-judge-reliability-evaluation
+
+## More Resources
+
+- Personal website: https://inaodeng.com/en/
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- More QA Skills: https://inaodeng.com/en/qaskills/
+- Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/

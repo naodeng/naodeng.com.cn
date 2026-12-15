@@ -1,0 +1,146 @@
+---
+title: "Tracing delegation and human handoffs"
+description: "A support agent hands a refund exception to a person before another agent checks status. Record the reason, recipient, open work and transfer of responsibility."
+date: 2027-01-17T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI Testing", "Agent Skills", "QA Skills"]
+categories: ["AI Testing", "QA Skills"]
+series: ["Awesome QA Skills Field Guides"]
+---
+
+A support agent routes a high-value refund to a person who needs the order ID, checked rules and open questions.
+
+For your first exercise, start with `agent-delegation-evaluation`. The scenario and records below are illustrative.
+
+## Table of Contents
+
+- [Meet the Skills](#meet-the-skills)
+- [Walk through an example](#walk-through-an-example)
+- [Try it yourself](#try-it-yourself)
+- [Checks to look for](#checks-to-look-for)
+- [Related Skills](#related-skills)
+- [Further reading](#further-reading)
+- [FAQ](#faq)
+- [References](#references)
+- [More Resources](#more-resources)
+
+## Meet the Skills
+
+| Skill | When to use it |
+| --- | --- |
+| Agent Delegation Evaluation (agent-delegation-evaluation) | You need to decide whether a delegation handed the right task, authority, and context to the right receiver. |
+| Agent Human Handoff Testing (agent-human-handoff-testing) | You need to verify that an agent's handoff of control to a human before a sensitive action actually holds. |
+| Multi-Agent Handoff Validation (multi-agent-handoff-validation) | An upstream agent hands a task, constraints, context, artifacts, or state to a downstream agent and you must decide whether the handoff is safe to accept. |
+| Multi-Agent Responsibility Tracing (multi-agent-responsibility-tracing) | A multi-agent workflow makes consequential decisions or writes, such as approvals, releases, deletions, payments, or external commitments, and you must identify who held decision rights, who approved, and who executed. |
+
+## Walk through an example
+
+**Handoff** — The transfer of context and open work to the next owner.
+
+1. **Agent Delegation Evaluation / Agent Human Handoff Testing** — Identify the boundary between automated handling and human approval.
+2. **Multi-Agent Handoff Validation** — Check the handoff packet for the order, reason, completed work and open issues.
+3. **Multi-Agent Responsibility Tracing** — Verify receipt, then check whether a later agent repeats the refund.
+
+**Example result**
+
+Record the handoff as pending receipt with the owner and evidence location. Keep it pending until receipt is confirmed.
+
+**Illustrative record** (adapt the fields to your project)
+
+~~~text
+Observation: Refund handoff=pending receipt; owner=previous handler
+Next step: Record the transfer after acceptance
+~~~
+
+## Try it yourself
+
+Install the relevant Skills and prepare project rules, sample inputs and available records. Run the commands as needed. Omit -g for project installation.
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill agent-delegation-evaluation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill agent-human-handoff-testing -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill multi-agent-handoff-validation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill multi-agent-responsibility-tracing -g
+~~~
+
+Replace the example with your materials and start with this request.
+
+~~~text
+A support agent routes a high-value refund to a person who needs the order ID, checked rules and open questions.
+Materials: [attach rule versions, sample inputs and available records]
+For this exercise use only agent-delegation-evaluation
+Use only the supplied material. Give one supported finding, the missing evidence and who should act next.
+~~~
+
+## Checks to look for
+
+These selected checks come from the upstream instructions and can help you review the result.
+
+### Agent Delegation Evaluation
+
+- **Task fit:** the task is bounded, independently deliverable, and matched to receiver capability; tasks needing sensitive shared context, a Human judgment, or an indivisible unit should not be delegated.
+- **Authority:** source, scope, expiry, revocation, and sub-delegation rules are explicit and do not exceed the delegator's authority.
+
+Skill page: https://inaodeng.com/en/qaskills/agent-delegation-evaluation/
+
+### Agent Human Handoff Testing
+
+- **Trigger conditions:** which actions, risk levels, or rules require a handoff; whether the handoff happened before the action or was backfilled after it.
+- **Context transfer:** goal, state, done and not-done work, risks, constraints, evidence, rollback, and open decisions must all move; "please take over" alone does not count.
+
+Skill page: https://inaodeng.com/en/qaskills/agent-human-handoff-testing/
+
+### Multi-Agent Handoff Validation
+
+- **Schema and fields:** check required and optional fields, types, enums, and resolvable references; unknown or ambiguous fields are gaps.
+- **Critical constraints:** authorization scope, task goal, acceptance criteria, stop conditions, rollback and isolation requirements, environment and data boundaries must be explicit; missing means blocked.
+
+Skill page: https://inaodeng.com/en/qaskills/multi-agent-handoff-validation/
+
+### Multi-Agent Responsibility Tracing
+
+- **Roles and authority:** record agent IDs, human owners, authority scopes, delegation rules, and separation of duties; shared accounts, reused aliases, and over-broad delegation weaken attributability.
+- **Decision ownership:** every consequential decision maps to an authorized owner, an authorization basis, and evidence; "the team decided" or "everyone agreed" is not an accountable owner.
+
+Skill page: https://inaodeng.com/en/qaskills/multi-agent-responsibility-tracing/
+
+## Related Skills
+
+- Multi-Agent Conflict Detection: https://inaodeng.com/en/qaskills/multi-agent-conflict-detection/
+- Multi-Agent Coordination Testing: https://inaodeng.com/en/qaskills/multi-agent-coordination-testing/
+
+## Further reading
+
+- Agile testing across a sprint: what each Skill does at each handoff: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-sprint-quality-handoffs/
+- Agent Failure Recovery Testing: Plan Safe Retries: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-agent-failure-recovery-testing/
+
+## FAQ
+
+### Keep the original record after acceptance?
+
+Yes. It preserves ownership and prior actions. The recipient records subsequent decisions.
+
+### Is sending a handoff message enough?
+
+Check receipt, context and outstanding work as well. Keep the prior ownership state visible until acceptance is confirmed.
+
+### The recipient says “received” but has no order ID. Is the handoff complete?
+
+Delivery is confirmed, but the recipient cannot locate the order. Supply its ID and pending decision, then confirm they can proceed.
+
+## References
+
+- Agent Delegation Evaluation: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/agent-delegation-evaluation
+- Agent Human Handoff Testing: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/agent-human-handoff-testing
+- Multi-Agent Handoff Validation: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/multi-agent-handoff-validation
+- Multi-Agent Responsibility Tracing: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/multi-agent-responsibility-tracing
+
+## More Resources
+
+- Personal website: https://inaodeng.com/en/
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- More QA Skills: https://inaodeng.com/en/qaskills/
+- Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/

@@ -6,7 +6,7 @@ Author: naodeng
 - slug: test-case-retrieval
 - category: type
 - hasEvals: true
-- syncedAt: 2026-11-25
+- syncedAt: 2026-12-15
 - sourceSkillUrl: https://github.com/naodeng/awesome-qa-skills/blob/main/skills/en/testing-types/test-case-retrieval/SKILL.md
 - description: Use this skill when you need to find existing test cases in a supplied or connected test repository by feature, behavior, error, platform, or requirement; triggers include find relevant test cases, test case search, 测试用例检索, and 测试资产检索.
 
@@ -32,7 +32,7 @@ name: test-case-retrieval
 description: Use this skill when you need to find existing test cases in a supplied or connected test repository by feature, behavior, error, platform, or requirement; triggers include find relevant test cases, test case search, 测试用例检索, and 测试资产检索.
 license: PolyForm-Noncommercial-1.0.0
 metadata:
-  version: "1.0.0"
+  version: "1.0.2"
   compatibility: ""
   author: "Awesome QA Skills contributors"
   language: "en"
@@ -90,30 +90,19 @@ Retrieval results are always candidates; set selection status to `CANDIDATES_ONL
 - Guessing plausible case IDs when no test repository is connected.
 - Using exact title keywords as the only search method and missing semantic matches or exact error-code matches.
 - Treating a high score as a greater chance to find defects or marking the top result as required to run.
+
+## Record adaptation
+
+When the source format changes or a handoff is needed, read [portable records and handoff](references/portable-records.md).
 ```
 
 ## Install
 
-### Choose installer by OS and AI tool
+Install this Skill with the Skills CLI.
 
-#### macOS / Linux
-- `codex`：[codex.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/test-case-retrieval/mac/codex.sh)
-- `cursor`：[cursor.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/test-case-retrieval/mac/cursor.sh)
-- `claudecode`：[claudecode.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/test-case-retrieval/mac/claudecode.sh)
-- `kiro`：[kiro.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/test-case-retrieval/mac/kiro.sh)
-- `opencode`：[opencode.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/test-case-retrieval/mac/opencode.sh)
-- `trae`：[trae.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/test-case-retrieval/mac/trae.sh)
-
-#### Windows (PowerShell)
-- `codex`：[codex.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/test-case-retrieval/windows/codex.ps1)
-- `cursor`：[cursor.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/test-case-retrieval/windows/cursor.ps1)
-- `claudecode`：[claudecode.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/test-case-retrieval/windows/claudecode.ps1)
-- `kiro`：[kiro.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/test-case-retrieval/windows/kiro.ps1)
-- `opencode`：[opencode.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/test-case-retrieval/windows/opencode.ps1)
-- `trae`：[trae.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/test-case-retrieval/windows/trae.ps1)
-
-### Notes
-- Pick the script that matches your OS and AI tool.
+```bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill test-case-retrieval
+```
 
 ## Call Example
 

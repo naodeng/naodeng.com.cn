@@ -1,0 +1,142 @@
+---
+title: "Checking business consistency across systems"
+description: "For order cancellation, compare order, inventory and ledger states. Observe CDC delay, contract changes and distributed compensation, including allowed inconsistency windows."
+date: 2027-02-04T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI Testing", "Agent Skills", "QA Skills"]
+categories: ["AI Testing", "QA Skills"]
+series: ["Awesome QA Skills Field Guides"]
+---
+
+After cancellation, the order service updates first and inventory and ledger follow through change data capture, or CDC.
+
+For your first exercise, start with `business-state-consistency-testing`. The scenario and records below are illustrative.
+
+## Table of Contents
+
+- [Meet the Skills](#meet-the-skills)
+- [Walk through an example](#walk-through-an-example)
+- [Try it yourself](#try-it-yourself)
+- [Checks to look for](#checks-to-look-for)
+- [Related Skills](#related-skills)
+- [Further reading](#further-reading)
+- [FAQ](#faq)
+- [References](#references)
+- [More Resources](#more-resources)
+
+## Meet the Skills
+
+| Skill | When to use it |
+| --- | --- |
+| Business State Consistency Testing (business-state-consistency-testing) | You need to decide whether a business state machine and its invariants stay consistent through normal transitions, concurrent transitions, failure retries, and reconciliation. |
+| CDC Consistency Testing (cdc-consistency-testing) | A database or log-based CDC pipeline must be checked so the target converges with the source at the same watermark. |
+| Contract Drift Analysis (contract-drift-analysis) | You need to decide whether a producer-consumer contract has drifted in fields, types, required flags, enums, semantics, defaults, or versions. |
+| Distributed Transaction Testing (distributed-transaction-testing) | You need to decide whether a cross-service transaction stays consistent through partial commits, timeouts, retries, duplicate delivery, or compensation failure. |
+
+## Walk through an example
+
+**CDC** — Change data capture, a way to send data changes downstream.
+
+1. **Business State Consistency Testing** — Write the business invariants for order, inventory and ledger states.
+2. **CDC Consistency Testing / Contract Drift Analysis** — Record event times, versions and the allowed delay window.
+3. **Distributed Transaction Testing** — Simulate duplicate or delayed events and check compensation and contract fields.
+
+**Example result**
+
+Separate waiting within the window from failure to converge. Attach event and state evidence for duplicate reversals.
+
+**Illustrative record** (adapt the fields to your project)
+
+~~~text
+Observation: Order=cancelled; inventory=released; ledger=pending reversal
+Next step: Check the allowed delay and final state
+~~~
+
+## Try it yourself
+
+Install the relevant Skills and prepare project rules, sample inputs and available records. Run the commands as needed. Omit -g for project installation.
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill business-state-consistency-testing -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill cdc-consistency-testing -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill contract-drift-analysis -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill distributed-transaction-testing -g
+~~~
+
+Replace the example with your materials and start with this request.
+
+~~~text
+After cancellation, the order service updates first and inventory and ledger follow through change data capture, or CDC.
+Materials: [attach rule versions, sample inputs and available records]
+For this exercise use only business-state-consistency-testing
+Use only the supplied material. Give one supported finding, the missing evidence and who should act next.
+~~~
+
+## Checks to look for
+
+These selected checks come from the upstream instructions and can help you review the result.
+
+### Business State Consistency Testing
+
+- **Invariants:** every state's invariants must be explicit and decidable (paid amount equals ledger total, available balance not negative, inventory reservation not above total).
+- **State machine:** states, allowed transitions, guards, terminal states, and rollback paths; illegal transitions and skipped states must be detectable.
+
+Skill page: https://inaodeng.com/en/qaskills/business-state-consistency-testing/
+
+### CDC Consistency Testing
+
+- **Capture completeness:** every committed change in the window appears at least once; snapshot-to-stream handoff has no gap or overlap; DDL is captured or explicitly excluded.
+- **Ordering:** changes to the same key apply in commit order; an older event must not overwrite newer state; cross-key order is checked only when the business requires it.
+
+Skill page: https://inaodeng.com/en/qaskills/cdc-consistency-testing/
+
+### Contract Drift Analysis
+
+- **Both sides aligned:** compare producer output and consumer reads field by field; cover implicit contracts in HTTP/JSON, gRPC, events/messages, databases, files, and shared libraries.
+- **Change classification:** field removal, type change, required-field tightening, enum narrowing, and semantic/unit/default changes are breaking; an added optional field is a compatible extension but still needs both-side confirmation.
+
+Skill page: https://inaodeng.com/en/qaskills/contract-drift-analysis/
+
+### Distributed Transaction Testing
+
+- **Transaction boundary:** pin each participant's local transaction scope, commit point, timeout, and failure visibility; an unclear boundary cannot be `PASS`.
+- **Pattern differences:** saga pairs forward steps with compensations; 2PC checks blocking and coordinator failure across prepare/commit/rollback; outbox checks atomicity between event write and publish plus duplicate delivery.
+
+Skill page: https://inaodeng.com/en/qaskills/distributed-transaction-testing/
+
+## Related Skills
+
+- Business Workflow Testing: https://inaodeng.com/en/qaskills/business-workflow-testing/
+- Cross-System E2E Testing: https://inaodeng.com/en/qaskills/cross-system-e2e-testing/
+
+## Further reading
+
+- State Transition Testing Skill: Derive Reachable and Abnormal Paths from Real Rules: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-state-transition-testing/
+- API Contract Testing: Identify consumer compatibility and migration risk from API changes: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-api-contract-testing/
+
+## FAQ
+
+### Does CDC delay mean transaction failure?
+
+Check the agreed window and final state. Trace events when the window is exceeded or an invariant breaks.
+
+### Could matching final amounts still hide a defect?
+
+Yes. A duplicate reversal followed by a manual correction can produce the right total. Check event IDs, counts and the source of corrections.
+
+## References
+
+- Business State Consistency Testing: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/business-state-consistency-testing
+- CDC Consistency Testing: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/cdc-consistency-testing
+- Contract Drift Analysis: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/contract-drift-analysis
+- Distributed Transaction Testing: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/distributed-transaction-testing
+
+## More Resources
+
+- Personal website: https://inaodeng.com/en/
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- More QA Skills: https://inaodeng.com/en/qaskills/
+- Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/

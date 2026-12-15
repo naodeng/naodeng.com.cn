@@ -1,0 +1,142 @@
+---
+title: "Diagnosing RAG retrieval quality"
+description: "For knowledge-base QA, retain queries, chunks, embeddings, reranked results and document timestamps. Compare stages to locate where relevant passages disappear."
+date: 2027-02-28T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI Testing", "Agent Skills", "QA Skills"]
+categories: ["AI Testing", "QA Skills"]
+series: ["Awesome QA Skills Field Guides"]
+---
+
+A knowledge base updates its refund policy, but answers still cite the old version. RAG retrieves material before generating an answer.
+
+For your first exercise, start with `rag-knowledge-freshness-testing`. The scenario and records below are illustrative.
+
+## Table of Contents
+
+- [Meet the Skills](#meet-the-skills)
+- [Walk through an example](#walk-through-an-example)
+- [Try it yourself](#try-it-yourself)
+- [Checks to look for](#checks-to-look-for)
+- [Related Skills](#related-skills)
+- [Further reading](#further-reading)
+- [FAQ](#faq)
+- [References](#references)
+- [More Resources](#more-resources)
+
+## Meet the Skills
+
+| Skill | When to use it |
+| --- | --- |
+| RAG Chunking Quality Evaluation (rag-chunking-quality-evaluation) | You need to decide whether document chunks keep semantic boundaries, recoverable context, controlled overlap, and complete metadata that retrieval and filtering can rely on. |
+| RAG Embedding Quality Evaluation (rag-embedding-quality-evaluation) | You need to decide whether an embedding model, version, dimension, normalization, and distance metric can support semantic retrieval. |
+| RAG Reranking Evaluation (rag-reranking-evaluation) | You need to decide whether a new or replacement reranker (cross-encoder, LTR, or LLM reranker) truly improves final top-k quality over a fixed candidate set. |
+| RAG Knowledge Freshness Testing (rag-knowledge-freshness-testing) | You need to decide whether a RAG knowledge base stays within its freshness SLA after source updates, index builds, retrieval, and caching. |
+
+## Walk through an example
+
+**RAG** — Retrieval-augmented generation retrieves material before generating an answer.
+
+1. **RAG Knowledge Freshness Testing** — Check whether the new document was indexed, recording its timestamp and version.
+2. **RAG Chunking Quality Evaluation / RAG Embedding Quality Evaluation / RAG Reranking Evaluation** — Inspect whether chunking separated the deadline from exceptions, then compare retrieval and reranking candidates.
+3. **RAG Reranking Evaluation** — Use the same query to locate where the relevant passage was lost.
+
+**Example result**
+
+Record candidates and versions at each stage to locate the stale content. Repeat the query after an update.
+
+**Illustrative record** (adapt the fields to your project)
+
+~~~text
+Observation: New policy=not indexed; cited policy=old
+Next step: Update the index and repeat the query
+~~~
+
+## Try it yourself
+
+Install the relevant Skills and prepare project rules, sample inputs and available records. Run the commands as needed. Omit -g for project installation.
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill rag-chunking-quality-evaluation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill rag-embedding-quality-evaluation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill rag-reranking-evaluation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill rag-knowledge-freshness-testing -g
+~~~
+
+Replace the example with your materials and start with this request.
+
+~~~text
+A knowledge base updates its refund policy, but answers still cite the old version. RAG retrieves material before generating an answer.
+Materials: [attach rule versions, sample inputs and available records]
+For this exercise use only rag-knowledge-freshness-testing
+Use only the supplied material. Give one supported finding, the missing evidence and who should act next.
+~~~
+
+## Checks to look for
+
+These selected checks come from the upstream instructions and can help you review the result.
+
+### RAG Chunking Quality Evaluation
+
+- **Boundary integrity:** verify chunk starts and ends across headings, paragraphs, lists, table rows, code blocks, and turns; flag mid-sentence splits, lost table headers, split code, and truncated words.
+- **Context preservation:** chunk self-containment; heading path, document title, version, page or section, table header, and cross-references carried with the chunk; state when answering needs adjacent chunks.
+
+Skill page: https://inaodeng.com/en/qaskills/rag-chunking-quality-evaluation/
+
+### RAG Embedding Quality Evaluation
+
+- **Semantic recall:** fixed queries and relevance labels; report recall@k, MRR, or nDCG proxies; cover paraphrases, abbreviations, negation, and hard negatives; separate not-retrieved from ranked-low.
+- **Domain fit:** industry terms, product names, internal abbreviations, code, and tables; compare base, fine-tuned, and domain models on the domain evaluation set, never substitute a public leaderboard.
+
+Skill page: https://inaodeng.com/en/qaskills/rag-embedding-quality-evaluation/
+
+### RAG Reranking Evaluation
+
+- **Candidate-pool ceiling:** check Recall@N first; a reranker can only reorder the candidate set, so the metric ceiling comes from that pool and unrecalled relevant documents cannot be blamed on the reranker.
+- **Top-k quality:** compute nDCG@k, MRR@k, Recall@k, MAP, and peers at the final k, then compare in pairs with the no-rerank baseline and the previous reranker; report deltas, confidence intervals, and effect size, not a single mean.
+
+Skill page: https://inaodeng.com/en/qaskills/rag-reranking-evaluation/
+
+### RAG Knowledge Freshness Testing
+
+- **Timestamp semantics:** separate published/updated, fetched, and indexed event time from processing time; check timezone, units, monotonicity, clock skew, and deletion time (tombstone).
+- **Index lag:** compute p50/p95/p99 for `indexed_at - source_updated_at` across realtime and batch/backfill paths included in the assessment scope; list excluded paths and do not infer their freshness.
+
+Skill page: https://inaodeng.com/en/qaskills/rag-knowledge-freshness-testing/
+
+## Related Skills
+
+- RAG Chunking Quality Evaluation: https://inaodeng.com/en/qaskills/rag-chunking-quality-evaluation/
+- RAG Embedding Quality Evaluation: https://inaodeng.com/en/qaskills/rag-embedding-quality-evaluation/
+
+## Further reading
+
+- RAG Retrieval Testing Skill: Find Recall and Ranking Gaps Before They Reach Answers: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-rag-retrieval-testing/
+- RAG Quality Testing Skill: Check Grounding, Relevance, and Safe Abstention: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-rag-quality-testing/
+
+## FAQ
+
+### Can reranking fix a document missing from the index?
+
+No. Verify indexing and candidate retrieval before reviewing reranking.
+
+### The policy ranks fourth and the assistant receives three passages. Where do you look?
+
+Record ranks before and after reranking and the cutoff. If the policy was retrieved but never reached generation, inspect ranking and selection.
+
+## References
+
+- RAG Chunking Quality Evaluation: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/rag-chunking-quality-evaluation
+- RAG Embedding Quality Evaluation: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/rag-embedding-quality-evaluation
+- RAG Reranking Evaluation: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/rag-reranking-evaluation
+- RAG Knowledge Freshness Testing: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/rag-knowledge-freshness-testing
+
+## More Resources
+
+- Personal website: https://inaodeng.com/en/
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- More QA Skills: https://inaodeng.com/en/qaskills/
+- Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/

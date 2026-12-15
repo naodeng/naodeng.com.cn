@@ -48,8 +48,10 @@ const qaskillAvatarSlugs = new Set(
     : [],
 );
 
-export function getQASkillAvatarSrc(slug: string): string | undefined {
-  return qaskillAvatarSlugs.has(slug) ? `/images/qaskills/avatars/${slug}.webp` : undefined;
+export function getQASkillAvatarSrc(slug: string): string {
+  return qaskillAvatarSlugs.has(slug)
+    ? `/images/qaskills/avatars/${slug}.webp`
+    : "/images/qaskills/avatars/default.svg";
 }
 
 export type QASkillsGrouped = {

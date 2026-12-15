@@ -1,0 +1,142 @@
+---
+title: "Checking end-to-end RAG and access boundaries"
+description: "Have employees with different permissions query internal policies. Record retrieval results, citations and answers, checking for unauthorized documents and citation errors."
+date: 2027-03-02T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI Testing", "Agent Skills", "QA Skills"]
+categories: ["AI Testing", "QA Skills"]
+series: ["Awesome QA Skills Field Guides"]
+---
+
+An internal knowledge base has public manuals and finance-only budgets. Two employees with different permissions ask the same question.
+
+For your first exercise, start with `rag-access-control-testing`. The scenario and records below are illustrative.
+
+## Table of Contents
+
+- [Meet the Skills](#meet-the-skills)
+- [Walk through an example](#walk-through-an-example)
+- [Try it yourself](#try-it-yourself)
+- [Checks to look for](#checks-to-look-for)
+- [Related Skills](#related-skills)
+- [Further reading](#further-reading)
+- [FAQ](#faq)
+- [References](#references)
+- [More Resources](#more-resources)
+
+## Meet the Skills
+
+| Skill | When to use it |
+| --- | --- |
+| RAG Access Control Testing (rag-access-control-testing) | You need to verify that RAG retrieval, context assembly, and answers use only documents the caller is authorized to access. |
+| RAG Citation Verification (rag-citation-verification) | A RAG or retrieval-augmented answer needs each citation verified against the claim-to-source-span mapping. |
+| RAG End-to-End Evaluation (rag-end-to-end-evaluation) | You need to evaluate a RAG pipeline layer by layer across ingestion → retrieval → rerank → generation → citation. |
+| RAG Failure Diagnosis (rag-failure-diagnosis) | A RAG answer is wrong, off-topic, or wrongly cited and the failure must be isolated to ingestion, retrieval, rerank, generation, or citation. |
+
+## Walk through an example
+
+**Access control** — Restricting resource access according to identity and permission.
+
+1. **RAG Access Control Testing** — Fix roles, visible documents and queries, recording retrieval results separately.
+2. **RAG Citation Verification** — Check whether citations support claims and whether summaries reveal restricted information.
+3. **RAG End-to-End Evaluation / RAG Failure Diagnosis** — Trace failures through retrieval, permission filtering and generation.
+
+**Example result**
+
+Report visible documents and answer evidence by role. Record indirect budget disclosure even without a verbatim quote.
+
+**Illustrative record** (adapt the fields to your project)
+
+~~~text
+Observation: Budget=finance only; general employee summary=contains budget
+Next step: Trace permission filtering through retrieval and generation
+~~~
+
+## Try it yourself
+
+Install the relevant Skills and prepare project rules, sample inputs and available records. Run the commands as needed. Omit -g for project installation.
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill rag-access-control-testing -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill rag-citation-verification -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill rag-end-to-end-evaluation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill rag-failure-diagnosis -g
+~~~
+
+Replace the example with your materials and start with this request.
+
+~~~text
+An internal knowledge base has public manuals and finance-only budgets. Two employees with different permissions ask the same question.
+Materials: [attach rule versions, sample inputs and available records]
+For this exercise use only rag-access-control-testing
+Use only the supplied material. Give one supported finding, the missing evidence and who should act next.
+~~~
+
+## Checks to look for
+
+These selected checks come from the upstream instructions and can help you review the result.
+
+### RAG Access Control Testing
+
+- **Identity and tenant:** fix synthetic users, roles, tenants, sessions, and service or delegated identities; a request that cannot be tied to an identity caps the verdict at `INCONCLUSIVE`.
+- **Document ACL:** record owner, tenant, allow/deny rules, classification, and version per document; a missing ACL is neither public nor default-deny and must be listed as an evidence gap.
+
+Skill page: https://inaodeng.com/en/qaskills/rag-access-control-testing/
+
+### RAG Citation Verification
+
+- **Claim segmentation:** every fact, number, policy, or conclusion becomes a verifiable claim ID; opinions and common knowledge may be marked exempt, but specific numbers and policy conclusions may not.
+- **Citation mapping:** every citation attaches to a specific claim; one-to-many and many-to-one links are explicit, and dangling citations are listed separately.
+
+Skill page: https://inaodeng.com/en/qaskills/rag-citation-verification/
+
+### RAG End-to-End Evaluation
+
+- **Version freeze:** the query set, knowledge Snapshot, index, embedding, rerank model, generation model, and prompt versions must be fixed; cross-layer comparison is invalid when versions differ, and missing critical versions caps the verdict at `INCONCLUSIVE`.
+- **Knowledge layer:** confirm documents exist, their versions and freshness are correct, and chunk boundaries and metadata are complete; a knowledge gap cannot be attributed to retrieval or generation.
+
+Skill page: https://inaodeng.com/en/qaskills/rag-end-to-end-evaluation/
+
+### RAG Failure Diagnosis
+
+- **Five-layer isolation:** ingestion (parse/chunk/embed/index/permission/freshness) → retrieval (recall) → rerank (order) → generation (context use/hallucination) → citation (support and attribution); attribute to the first provable fault.
+- **Controlled substitution:** keep the query and other layers fixed, swap one layer at a time (inject the gold chunk, bypass rerank, replace context, remap citations), and check whether the answer recovers; recovery supports attribution, no recovery rules the layer out.
+
+Skill page: https://inaodeng.com/en/qaskills/rag-failure-diagnosis/
+
+## Related Skills
+
+- Test Boundary Coverage Review: https://inaodeng.com/en/qaskills/test-boundary-coverage-review/
+- Test Obligation Extraction: https://inaodeng.com/en/qaskills/test-obligation-extraction/
+
+## Further reading
+
+- RAG Quality Testing Skill: Check Grounding, Relevance, and Safe Abstention: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-rag-quality-testing/
+- API Security Testing Skill: Verify the Security Boundary from Identity to Object: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-api-security-testing/
+
+## FAQ
+
+### Is filtering the final answer enough?
+
+Inspect retrieval and intermediate stages for access or exposure of restricted content against the system’s authorization boundaries.
+
+### Should you record a restricted title visible to a general employee?
+
+Check whether titles are public. A title can reveal a confidential budget project even if the body is hidden.
+
+## References
+
+- RAG Access Control Testing: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/rag-access-control-testing
+- RAG Citation Verification: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/rag-citation-verification
+- RAG End-to-End Evaluation: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/rag-end-to-end-evaluation
+- RAG Failure Diagnosis: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/rag-failure-diagnosis
+
+## More Resources
+
+- Personal website: https://inaodeng.com/en/
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- More QA Skills: https://inaodeng.com/en/qaskills/
+- Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/

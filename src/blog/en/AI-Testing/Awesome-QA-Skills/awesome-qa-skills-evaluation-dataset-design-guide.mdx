@@ -1,0 +1,156 @@
+---
+title: "Designing evaluation datasets without contamination"
+description: "Build golden samples for knowledge QA, recording sources, versions and splits. Review duplicates and training-test leakage, and document each change."
+date: 2027-02-12T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI Testing", "Agent Skills", "QA Skills"]
+categories: ["AI Testing", "QA Skills"]
+series: ["Awesome QA Skills Field Guides"]
+---
+
+A golden QA dataset has 50 samples, five identical to question-answer pairs in training material. These counts are illustrative.
+
+For your first exercise, start with `evaluation-dataset-design`. The scenario and records below are illustrative.
+
+## Table of Contents
+
+- [Meet the Skills](#meet-the-skills)
+- [Walk through an example](#walk-through-an-example)
+- [Try it yourself](#try-it-yourself)
+- [Checks to look for](#checks-to-look-for)
+- [Related Skills](#related-skills)
+- [Further reading](#further-reading)
+- [FAQ](#faq)
+- [References](#references)
+- [More Resources](#more-resources)
+
+## Meet the Skills
+
+| Skill | When to use it |
+| --- | --- |
+| Evaluation Dataset Design (evaluation-dataset-design) | You must turn a target population, task strata, and source authorization into an executable sampling frame, stratified quotas, dev/holdout split, and data card. |
+| Evaluation Dataset Quality Review (evaluation-dataset-quality-review) | An evaluation dataset must be reviewed read-only before it is used for evaluation, a gate, or a version comparison. |
+| Evaluation Dataset Versioning (evaluation-dataset-versioning) | You must publish an evaluation dataset as immutable versions and freeze its manifest, hashes, splits, and label version. |
+| Evaluation Dataset Contamination Detection (evaluation-dataset-contamination-detection) | You must confirm whether training data and an evaluation set overlap before its scores are used, compared, or published. |
+| Golden Dataset Construction (golden-dataset-construction) | Candidate samples (QA pairs, tasks, trajectories, judgment samples) must become a reusable golden dataset. |
+
+## Walk through an example
+
+**Golden dataset** — A set of evaluation examples with confirmed, traceable answers.
+
+1. **Evaluation Dataset Design / Evaluation Dataset Versioning** — Record source, rule version and split for each sample.
+2. **Evaluation Dataset Contamination Detection / Evaluation Dataset Quality Review** — Check exact and near duplicates, distinguishing shared short answers from identical question-answer pairs.
+3. **Golden Dataset Construction** — Arrange independent review and adjudication for label conflicts before freezing the version.
+
+**Example result**
+
+Report contamination hits, pending adjudication and version changes. Verify the origin of duplicates before deciding their treatment.
+
+**Illustrative record** (adapt the fields to your project)
+
+~~~text
+Observation: Samples=50; identical training pairs=5; provenance=pending
+Next step: Verify source and split before deciding treatment
+~~~
+
+## Try it yourself
+
+Install the relevant Skills and prepare project rules, sample inputs and available records. Run the commands as needed. Omit -g for project installation.
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill evaluation-dataset-design -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill evaluation-dataset-quality-review -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill evaluation-dataset-versioning -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill evaluation-dataset-contamination-detection -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill golden-dataset-construction -g
+~~~
+
+Replace the example with your materials and start with this request.
+
+~~~text
+A golden QA dataset has 50 samples, five identical to question-answer pairs in training material. These counts are illustrative.
+Materials: [attach rule versions, sample inputs and available records]
+For this exercise use only evaluation-dataset-design
+Use only the supplied material. Give one supported finding, the missing evidence and who should act next.
+~~~
+
+## Checks to look for
+
+These selected checks come from the upstream instructions and can help you review the result.
+
+### Evaluation Dataset Design
+
+- **Population before frame:** state the objects, time window, channel, inclusion/exclusion rules, and unreachable part; the sampling frame must explain how it covers the population.
+- **Convenience is not population:** when only existing logs, customer lists, or public data are available, label the convenience sample and its limits; never claim it represents an unknown population.
+
+Skill page: https://inaodeng.com/en/qaskills/evaluation-dataset-design/
+
+### Evaluation Dataset Quality Review
+
+- **Version and scope:** fix the snapshot, hash, data card version, and review scope; an unknown version cannot be `CLEAN`.
+- **Missing data:** check missing samples, fields, labels, stratum quotas, and required metadata; distinguish "not collected" from "not executed".
+
+Skill page: https://inaodeng.com/en/qaskills/evaluation-dataset-quality-review/
+
+### Evaluation Dataset Versioning
+
+- **Immutable snapshot:** a frozen version is append-only and cannot be rewritten in place; record version ID, freeze time, freezing owner, and storage location. When golden labels are overwritten in place, the version identity is broken and reproducibility can no longer be claimed.
+- **Manifest:** record at least name, version, parent version, hash algorithm, whole-package and per-file/per-split hashes, row count, schema, label version, sample ID digest, split assignment digest, freeze time/owner, and environment references.
+
+Skill page: https://inaodeng.com/en/qaskills/evaluation-dataset-versioning/
+
+### Evaluation Dataset Contamination Detection
+
+- **Inputs and scope:** fix the dataset name, version, snapshot hash, sample count, task and language, strata, split definitions and group keys; declare the checked fields (prompt, answer, metadata), coverage ratio, and exclusions. An unclear scope cannot support a claim about the whole corpus.
+- **Exact overlap:** normalize Unicode, whitespace, case, and punctuation, then hash prompt, answer, and prompt-answer pairs separately. Identical answers may be legitimate for short fact questions; an identical prompt-answer pair is strong leakage evidence. Cite sample ID, field, and hash for every hit.
+
+Skill page: https://inaodeng.com/en/qaskills/evaluation-dataset-contamination-detection/
+
+### Golden Dataset Construction
+
+- **Authoritative basis first:** every frozen answer cites a traceable source (policy document version, section, ticket, specification); an answer without a traceable source cannot be frozen.
+- **Double independent labeling:** two labelers label without seeing each other's work, recording labeler ID, time, and rule version; one person labeling twice or mutually visible labeling is not independent.
+
+Skill page: https://inaodeng.com/en/qaskills/golden-dataset-construction/
+
+## Related Skills
+
+- Evaluation Rubric Design: https://inaodeng.com/en/qaskills/evaluation-rubric-design/
+- Evaluation Metric Design: https://inaodeng.com/en/qaskills/evaluation-metric-design/
+
+## Further reading
+
+- Test Data Generation: Systematically cover normal, boundary, exceptional, and permission scenarios: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-test-data-generation/
+- Test Data Requirement Analysis Skill: Specify the Data a Test Can Safely Consume: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-test-data-requirement-analysis/
+
+## FAQ
+
+### Who confirms golden answers?
+
+Use traceable domain evidence and independent review where needed. Record adjudication before freezing conflicting labels.
+
+### Can golden datasets be edited freely?
+
+Check labeling evidence and representativeness, version the change and record its impact. Include dataset versions when comparing historical scores.
+
+### Two answers both say “yes.” Is that contamination?
+
+A short shared answer is weak evidence. Compare questions, answer pairs, splits and provenance, prioritizing exact matches across splits.
+
+## References
+
+- Evaluation Dataset Design: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/evaluation-dataset-design
+- Evaluation Dataset Quality Review: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/evaluation-dataset-quality-review
+- Evaluation Dataset Versioning: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/evaluation-dataset-versioning
+- Evaluation Dataset Contamination Detection: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/evaluation-dataset-contamination-detection
+- Golden Dataset Construction: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/golden-dataset-construction
+
+## More Resources
+
+- Personal website: https://inaodeng.com/en/
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- More QA Skills: https://inaodeng.com/en/qaskills/
+- Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/

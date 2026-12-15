@@ -112,7 +112,18 @@ export const QA_SKILL_CATALOG: QASkillCatalogGroup[] = [
           "combinatorial-testing",
           "model-based-testing",
           "property-based-testing",
-          "metamorphic-testing"
+          "metamorphic-testing",
+          "test-obligation-extraction",
+          "test-oracle-design",
+          "fake-test-detection",
+          "test-oracle-validation",
+          "test-implementation-coupling-review",
+          "test-mock-effectiveness-analysis",
+          "test-data-representativeness-review",
+          "test-case-semantic-deduplication",
+          "test-boundary-coverage-review",
+          "test-negative-path-effectiveness",
+          "test-coverage-illusion-analysis"
         ]
       },
       {
@@ -127,7 +138,19 @@ export const QA_SKILL_CATALOG: QASkillCatalogGroup[] = [
           "manual-testing",
           "mobile-testing",
           "accessibility-testing",
-          "security-testing"
+          "security-testing",
+          "test-execution-evidence-collection",
+          "test-result-provenance-review",
+          "test-evidence-integrity-review",
+          "ai-test-failure-triage",
+          "ai-test-repair",
+          "test-repair-validation",
+          "self-healing-test-review",
+          "contract-drift-analysis",
+          "business-workflow-testing",
+          "cross-system-e2e-testing",
+          "distributed-transaction-testing",
+          "business-state-consistency-testing"
         ]
       },
       {
@@ -220,13 +243,48 @@ export const QA_SKILL_CATALOG: QASkillCatalogGroup[] = [
           "quality-debt-analysis",
           "quality-maturity-assessment",
           "test-effectiveness-analysis",
+          "evaluation-strategy-design",
+          "evaluation-dataset-design",
+          "golden-dataset-construction",
+          "evaluation-rubric-design",
+          "evaluation-metric-design",
+          "evaluation-dataset-quality-review",
+          "evaluation-coverage-analysis",
+          "production-trace-to-eval",
+          "llm-judge-design",
+          "llm-judge-calibration",
+          "llm-judge-bias-analysis",
+          "llm-judge-reliability-evaluation",
+          "evaluation-harness-design",
+          "evaluation-baseline-management",
           "automation-roi-analysis",
           "testing-bottleneck-analysis",
+          "quality-friction-analysis",
           "regression-optimization",
           "ci-test-optimization",
           "test-runtime-optimization",
           "test-maintenance-cost-analysis",
-          "quality-productivity-metrics"
+          "quality-productivity-metrics",
+          "evaluation-regression-analysis",
+          "evaluation-failure-taxonomy",
+          "evaluation-result-variance-analysis",
+          "cross-model-evaluation",
+          "evaluation-gate-design",
+          "evaluation-reproducibility-review",
+          "test-evidence-traceability",
+          "quality-evidence-integrity-review",
+          "evaluation-dataset-contamination-detection",
+          "evaluation-dataset-versioning",
+          "synthetic-evaluation-data-generation",
+          "evaluation-edge-case-discovery",
+          "human-judge-agreement-analysis",
+          "multi-judge-evaluation",
+          "pairwise-response-evaluation",
+          "evaluation-disagreement-analysis",
+          "evaluation-statistical-analysis",
+          "cross-provider-evaluation",
+          "evaluation-cost-optimization",
+          "evaluation-replay-validation"
         ]
       },
       {
@@ -248,7 +306,11 @@ export const QA_SKILL_CATALOG: QASkillCatalogGroup[] = [
           "api-pagination-testing",
           "api-rate-limit-testing",
           "api-version-compatibility-testing",
-          "api-error-contract-testing"
+          "api-error-contract-testing",
+          "ai-code-change-verification",
+          "agent-generated-pr-validation",
+          "ai-bugfix-verification",
+          "ai-generated-code-verification"
         ]
       },
       {
@@ -275,7 +337,13 @@ export const QA_SKILL_CATALOG: QASkillCatalogGroup[] = [
           "ui-test-selector-review",
           "ui-test-wait-strategy-review",
           "visual-regression-testing",
-          "cross-browser-testing"
+          "cross-browser-testing",
+          "data-pipeline-testing",
+          "data-reconciliation-testing",
+          "data-migration-validation",
+          "data-quality-rule-design",
+          "cdc-consistency-testing",
+          "test-environment-readiness-review"
         ]
       },
       {
@@ -375,7 +443,18 @@ export const QA_SKILL_CATALOG: QASkillCatalogGroup[] = [
         },
         "slugs": [
           "ai-feature-testing",
-          "structured-output-testing"
+          "structured-output-testing",
+          "ai-coding-task-quality-review",
+          "ai-implementation-plan-review",
+          "ai-test-generation-strategy",
+          "test-generation-context-engineering",
+          "ai-test-scenario-generation",
+          "ai-unit-test-generation",
+          "ai-integration-test-generation",
+          "ai-api-test-generation",
+          "ai-e2e-test-generation",
+          "ai-test-data-synthesis",
+          "ai-test-generation-benchmarking"
         ]
       },
       {
@@ -391,7 +470,24 @@ export const QA_SKILL_CATALOG: QASkillCatalogGroup[] = [
           "rag-quality-testing",
           "rag-retrieval-testing",
           "llm-hallucination-testing",
-          "llm-consistency-testing"
+          "llm-consistency-testing",
+          "llm-groundedness-evaluation",
+          "llm-faithfulness-evaluation",
+          "llm-long-context-evaluation",
+          "llm-multi-turn-evaluation",
+          "llm-model-upgrade-validation",
+          "rag-citation-verification",
+          "rag-access-control-testing",
+          "rag-end-to-end-evaluation",
+          "llm-abstention-evaluation",
+          "llm-uncertainty-calibration",
+          "llm-output-stability-evaluation",
+          "rag-chunking-quality-evaluation",
+          "rag-embedding-quality-evaluation",
+          "rag-reranking-evaluation",
+          "rag-knowledge-freshness-testing",
+          "rag-failure-diagnosis",
+          "multimodal-ai-evaluation"
         ]
       },
       {
@@ -403,6 +499,16 @@ export const QA_SKILL_CATALOG: QASkillCatalogGroup[] = [
         "slugs": [
           "ai-agent-testing",
           "agent-tool-testing",
+          "agent-task-success-evaluation",
+          "agent-trajectory-evaluation",
+          "agent-planning-evaluation",
+          "agent-side-effect-verification",
+          "agent-goal-drift-detection",
+          "agent-instruction-adherence-evaluation",
+          "agent-reproducibility-evaluation",
+          "agent-context-integrity-testing",
+          "multi-agent-handoff-validation",
+          "multi-agent-workflow-evaluation",
           "mcp-server-testing",
           "prompt-injection-testing",
           "agent-loop-testing",
@@ -411,7 +517,32 @@ export const QA_SKILL_CATALOG: QASkillCatalogGroup[] = [
           "agent-failure-recovery-testing",
           "agent-long-running-testing",
           "multi-agent-testing",
-          "ai-safety-testing"
+          "ai-safety-testing",
+          "agent-scope-drift-review",
+          "agent-task-completion-verification",
+          "ai-data-leakage-testing",
+          "agent-excessive-agency-testing",
+          "agent-tool-output-trust-testing",
+          "agent-untrusted-context-testing",
+          "ai-human-oversight-validation",
+          "ai-guardrail-evaluation",
+          "ai-production-monitoring-design",
+          "ai-quality-drift-detection",
+          "ai-production-trace-analysis",
+          "ai-feedback-loop-design",
+          "agent-tool-selection-evaluation",
+          "agent-tool-argument-validation",
+          "agent-termination-evaluation",
+          "agent-cost-efficiency-evaluation",
+          "agent-human-handoff-testing",
+          "agent-environment-grounding-evaluation",
+          "agent-delegation-evaluation",
+          "multi-agent-coordination-testing",
+          "multi-agent-conflict-detection",
+          "multi-agent-state-consistency-testing",
+          "multi-agent-error-propagation-testing",
+          "multi-agent-responsibility-tracing",
+          "judge-prompt-injection-testing"
         ]
       }
     ]
