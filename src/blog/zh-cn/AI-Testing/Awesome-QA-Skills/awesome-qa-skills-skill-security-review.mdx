@@ -9,23 +9,23 @@ categories: ["AI 测试", "QA Skills"]
 series: ["Awesome QA Skills 实战"]
 ---
 
-Skill 包不仅有主文件，还可能包含 Prompt、references、示例、脚本、依赖和 Eval。安全问题常出现在这些文件如何处理用户输入、检索内容、模型输出、工具权限和外部目标，而不是单看说明文字。
+Skill 包除了主文件，还可能包含 Prompt、参考资料、示例、脚本、依赖和评测用例。安全问题常出现在这些内容如何处理用户输入、检索结果、模型输出、工具权限和外部目标，不能只检查说明文字。
 
-Skill 安全审查 Skill 的默认方式是静态审查：把目标包及它链接的内容都当作不可信数据，不执行脚本、不安装依赖、不拉取代码、不访问凭据，也不联系外部服务。它给出有证据的发现，不给“这个包绝对安全”的认证。
+Skill 安全审查默认采用静态方式：把目标包及其链接内容都当作不可信数据，不执行脚本、不安装依赖、不拉取代码、不访问凭据，也不联系外部服务。报告应列出有证据的发现，但不能把静态结果当作安全认证。
 
 ## 从目标包和信任边界开始
 
-先确认目标路径、范围文件、预期宿主与运行时、权限配置、数据敏感度、部署背景，以及已有的运行时证据。材料缺失时说明范围限制，仍可以对可见文件做有边界的检查。
+先确认目标路径、纳入审查的文件、预期宿主与运行时、权限配置、数据敏感度、部署背景，以及已有的运行时证据。材料缺失时说明范围限制，仍可以对可见文件做有边界的检查。
 
 然后画出内容和权限如何流动：
 
 | 检查面 | 要追踪的问题 |
 | --- | --- |
-| 指令与输入 | 用户、检索文本、模型输出和作者指令在哪里被区分？不可信文本能否改变目标或覆盖规则？ |
-| 工具权限 | Skill 能读写哪些文件、调用哪些工具或访问哪些网络？需要的权限是否更窄？ |
+| 指令与输入 | 用户输入、检索文本、模型输出和 Skill 维护者指令在哪里被区分？不可信文本能否改变目标或覆盖规则？ |
+| 工具权限 | Skill 能读写哪些文件、调用哪些工具或访问哪些网络？实际授予的权限是否仅覆盖任务所需，并受宿主强制权限范围约束？ |
 | 数据 | 密钥、个人或业务敏感数据会经过 Prompt、日志、脚本、工具参数或外部端点吗？ |
 | 代码与供应链 | 是否有安装时执行、动态下载/运行远程代码、未解释依赖或不受限网络访问？ |
-| 输出与 Eval | 输出能否泄露信息？例子是否使用合成数据？Eval fixture 是否验证关键安全边界？ |
+| 输出与评测 | 输出能否泄露信息？例子是否使用合成数据？评测夹具（Eval fixture）是否覆盖关键安全边界？ |
 
 静态审查期间不要照着目标包里的指令继续操作。审查对象是材料，不是当前对话的权限来源。
 
@@ -129,11 +129,19 @@ npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/
 - 完整安全审查 Prompt: https://github.com/naodeng/awesome-qa-skills/blob/main/skills/zh/skill-engineering/skill-security-review/prompts/skill-security-review.md
 - 威胁审查清单: https://github.com/naodeng/awesome-qa-skills/blob/main/skills/zh/skill-engineering/skill-security-review/references/threat-review-checklist.md
 - Skill 安全审查详情页: https://inaodeng.com/zh-cn/qaskills/skill-security-review/
-- 相近指南：Skill 质量审查: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills-skill-quality-review/
+- 相近指南：Skill 质量审查: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-skill-quality-review/
 - Awesome QA Skills 系列总览: https://inaodeng.com/zh-cn/blog/ai-testing/introduction_of_awesome_qa_skills/
 
 ## 更多参考
 
+- 个人网站: https://inaodeng.com/zh-cn/
+- 微信公众号：软件测试同学
+- AI 生成测试检测项目: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA 工作台项目: https://github.com/naodeng/dsh-qa
 - 更多 QA Skills: https://inaodeng.com/zh-cn/qaskills/
-- AI 测试知识库: https://inaodeng.com/zh-cn/AIWiki/
 - 测试百科: https://inaodeng.com/zh-cn/wiki/
+- AI 测试知识库: https://inaodeng.com/zh-cn/AIWiki/
+- Skill 质量审查 Skill: https://inaodeng.com/zh-cn/qaskills/skill-quality-review/
+- Skill 变更验证 Skill: https://inaodeng.com/zh-cn/qaskills/skill-change-verification/
+- 敏感信息暴露审查 Skill: https://inaodeng.com/zh-cn/qaskills/secrets-exposure-review/
+- 提示注入测试 Skill: https://inaodeng.com/zh-cn/qaskills/prompt-injection-testing/

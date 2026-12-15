@@ -1,3 +1,4 @@
+import { readSet, persist } from "./storage";
 import { DIRECTORY_TASKS } from "@/data/qaSkillTaskPaths";
 import {
   indexSkill,
@@ -63,26 +64,8 @@ const entries = Array.from(
 );
 const available = new Set(entries.map((entry) => entry.slug));
 
-// 只接受当前目录中存在的条目。禁用浏览器存储时仍可在本页使用。
-function readSet(key: string) {
-  try {
-    const values: unknown = JSON.parse(localStorage.getItem(key) || "[]");
-    return new Set<string>(
-      Array.isArray(values) ? values.filter((slug) => available.has(slug)) : [],
-    );
-  } catch {
-    return new Set<string>();
-  }
-}
-function persist(key: string, values: Set<string>) {
-  try {
-    localStorage.setItem(key, JSON.stringify([...values]));
-  } catch {
-    // 隐私模式可能不允许写入。
-  }
-}
-const saved = readSet("qa.saved");
-const recent = readSet("qa.recent");
+let saved = readSet("qa.saved", available);
+const recent = readSet("qa.recent", available);
 const option = (key: string, choices: HTMLButtonElement[], field: string) =>
   choices.find((button) => button.dataset[field] === params.get(key))?.dataset[
     field
@@ -443,3 +426,10 @@ matchMedia("(min-width: 801px)").onchange = (event) => {
 };
 size.value = params.get("size") || "";
 render(Number(params.get("page")));
+
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) {
+    saved = readSet("qa.saved", available);
+    render(page);
+  }
+});

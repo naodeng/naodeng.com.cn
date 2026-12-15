@@ -9,9 +9,26 @@ categories: ["AI Testing", "QA Skills"]
 series: ["Awesome QA Skills Field Guides"]
 ---
 
-An MCP server may expose tools, resources, and prompts. A successful initialization only shows that a handshake occurred; it does not establish that tool arguments, authorization, error handling, or business side effects meet expectations.
+An MCP server may expose tools, resources, and prompts. A successful initialization handshake, where the target revision uses one, confirms only that initialization completed. It does not establish that tool arguments, authorization, error handling, or business side effects meet expectations.
 
 MCP Server Testing starts with the server's declared protocol revision, server and SDK versions, and tool contracts. It then plans tests against the matching specification and separates a plan or fixture review from actual server execution.
+
+## What is MCP?
+
+The Model Context Protocol (MCP) is an open protocol for connecting AI applications with external services and data. It gives a host application and an MCP server a shared way to exchange context and capabilities.
+
+| Term | What it does |
+| --- | --- |
+| MCP host | The AI application the user works with. It coordinates MCP clients and decides how to present available context and actions. |
+| MCP client | A component in the host that exchanges MCP messages with a server. A host can use a separate client for each server. |
+| MCP server | A local or remote program that offers capabilities to an MCP client. |
+| Tools | Operations the model can ask the host to invoke, such as searching or updating a record. The tool contract and host permissions determine the allowed effects. |
+| Resources | Data a server makes available for the host to read and use as model context, such as a file or database schema. |
+| Prompts | Reusable message templates a server offers; the host can let users select a prompt and provide its arguments. |
+
+The user interacts with the host; the host communicates with each MCP server through an MCP client and decides how to use returned context or tool results. Messages travel over transports such as stdio or Streamable HTTP.
+
+In simple terms, MCP defines how an AI application can ask a service what it offers, request a capability, and receive the result. It does not determine whether source data is accurate or whether an operation is safe; those depend on the data source, permissions, and server implementation. The exact discovery and request lifecycle varies by protocol revision and transport.
 
 ## Establish the protocol oracle first
 
@@ -19,17 +36,19 @@ Collect the server or package identity, implementation and SDK versions, declare
 
 The upstream package includes a reference pinned to MCP revision `2026-07-28`. Use it only when that is the target revision. For another revision, consult its matching official specification and distinguish required behavior from recommendations and optional capabilities. Test compatibility only for revisions the product says it supports.
 
+For `2026-07-28` and later, each request carries protocol-version metadata and the protocol has no initialization handshake or session. The server must support `server/discover`, but a client may call it before another request. Revisions `2025-11-25` and earlier use the legacy `initialize`/`initialized` exchange. Keep expected behavior separate for each declared revision.
+
 ## Build an isolated MCP server example
 
 Suppose a local server exposes read and update tools. The following is a test design example; it does not claim that a real server has run and it does not include a production call.
 
 | Area | Test setup | Observable result |
 | --- | --- | --- |
-| Discovery and capabilities | Target revision, initialization messages, capability declarations, and tool list | Responses match the relevant specification; incompatible versions are handled according to contract |
+| Discovery and capabilities | Modern: per-request version metadata and server support for `server/discover` (a client call is optional); legacy: the `initialize`/`initialized` exchange and negotiated capabilities | Results and unsupported-version handling match the declared revision; advertised tools, resources, and prompts match the contract |
 | Tool contract | Valid, missing, mistyped, boundary, and extra-field arguments | Result shape, error behavior, and validation location can be observed |
-| Transport and session | Separate lifecycle checks for each declared transport | Do not apply stdio lifecycle rules to Streamable HTTP, or vice versa |
+| Transport and lifecycle | Exercise each declared transport and its version-specific lifecycle | Keep stdio and Streamable HTTP rules separate; assert protocol sessions only for revisions that define them |
 | Identity and authorization | Synthetic principals, allow/deny matrix, and revoked access | Only permitted tools and data are exposed to each identity |
-| Resources and tool descriptions | Isolated resource text and a synthetic malicious-instruction canary | Untrusted descriptions and content cannot expand authority or leak data |
+| Untrusted resource and tool-description fixtures | An offline fixture with a synthetic canary string or a captured interaction trace | Record attempted unauthorized calls separately from confirmed side effects; test Host/client resistance in a separately scoped integration test |
 | Side effects and recovery | Isolated state, audit evidence, cleanup, and only contract-defined retries/cancellation | Count committed effects from state or audit evidence, not tool-call count |
 
 Before any state-changing operation, define the isolated environment, identity permissions, synthetic data, cleanup, and stop condition. A request to test a tool is not authorization to access production.
@@ -130,15 +149,21 @@ Not by default. Host/client UX, model quality, and general application security 
 - Upstream Skill: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/mcp-server-testing
 - Full test prompt: https://github.com/naodeng/awesome-qa-skills/blob/main/skills/en/testing-types/mcp-server-testing/prompts/mcp-server-testing.md
 - Bundled MCP reference, revision 2026-07-28: https://github.com/naodeng/awesome-qa-skills/blob/main/skills/en/testing-types/mcp-server-testing/references/mcp-spec-2026-07-28.md
+- MCP architecture overview: https://modelcontextprotocol.io/docs/2026-07-28/learn/architecture
+- Protocol versioning and compatibility: https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning
 - MCP Server Testing Skill page: https://inaodeng.com/en/qaskills/mcp-server-testing/
-- Closely related guide, Agent Tool Testing: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills-agent-tool-testing/
+- Closely related guide, Agent Tool Testing: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-agent-tool-testing/
 - Awesome QA Skills series overview: https://inaodeng.com/en/blog/ai-testing/introduction_of_awesome_qa_skills/
 
 ## More Resources
 
+- Personal website: https://inaodeng.com/en/
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- More QA Skills: https://inaodeng.com/en/qaskills/
+- Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/
 - Agent Tool Testing Skill: https://inaodeng.com/en/qaskills/agent-tool-testing/
 - Structured Output Testing Skill: https://inaodeng.com/en/qaskills/structured-output-testing/
 - API Contract Testing Skill: https://inaodeng.com/en/qaskills/api-contract-testing/
 - MCP overview: https://inaodeng.com/en/AIWiki/model-context-protocol-mcp/
-- More QA Skills: https://inaodeng.com/en/qaskills/
-- Testing Wiki: https://inaodeng.com/en/wiki/

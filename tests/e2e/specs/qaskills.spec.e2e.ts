@@ -46,6 +46,7 @@ test("QA Skills category and lifecycle filters combine before opening the matchi
   await browser.locator('a.card[data-slug="requirements-analysis"]').click();
 
   await expect(browser).toHaveURL(/\/zh-cn\/qaskills\/requirements-analysis\/?$/);
+  await browser.locator(".problem-details summary").click();
   await expect(browser.locator("#section-problem")).toContainText("验收标准无法直接验证");
   await expect(browser.locator("#quick-start")).toBeVisible();
   await browser.locator('[data-locale-trigger]').first().click();
@@ -260,17 +261,39 @@ for (const locale of ["en", "zh-cn"] as const) {
     await browser.emulateMedia({ reducedMotion: "reduce" });
     await browser.setViewport({ width: 390, height: 844 });
     await app.open(`/${locale}/qaskills/requirements-analysis/`);
-    for (const selector of [".console-button", ".console-source-link", ".elevator-link", ".quick-install-top button", ".quick-doc-top button"]) {
+    const checkHeight = async (selector: string) => {
       const heights = await browser.evaluate((query) =>
         Array.from(document.querySelectorAll(query), (element) => element.getBoundingClientRect().height), selector);
       expect(heights.length, `${selector} exists`).toBeGreaterThan(0);
       expect(Math.min(...heights), selector).toBeGreaterThanOrEqual(44);
-    }
+    };
+    await checkHeight(".console-hero .console-button");
+    await checkHeight(".console-source-link");
+    await browser.locator(".toc-toggle").click();
+    await checkHeight(".elevator-link");
+    await browser.locator(".console-hero [data-use-now]").click();
+    await expect(browser.locator(".sheet")).toBeVisible();
+    await checkHeight(".quick-install-top button");
+    await browser.locator('[data-preview="prompt"]').click();
+    await checkHeight(".quick-doc-top button");
+    const position = await browser.evaluate(() => {
+      const rect = document.querySelector(".documents")!.getBoundingClientRect();
+      return { top: rect.top, left: rect.left, right: innerWidth - rect.right };
+    });
+    expect(Math.min(position.top, position.left, position.right)).toBeGreaterThan(0);
+    await browser.locator(".documents [data-close]").click();
     const width = await browser.evaluate(() => {
       const element = document.querySelector(".console-hero-command pre")!;
       return { scroll: element.scrollWidth, client: element.clientWidth };
     });
     expect(width.scroll).toBeLessThanOrEqual(width.client + 1);
+    await browser.locator(".sheet [data-close]").click();
+    await expect(browser.locator(".sheet")).toBeHidden();
+    await browser.locator('[href="#section-how-it-works"]').click();
+    await expect(browser.locator(".how-it-works")).toBeVisible();
+    await expect(browser.locator(".dock")).toBeVisible();
+    await browser.locator(".dock [data-use-now]").click();
+    await expect(browser.locator(".sheet")).toBeVisible();
   });
 }
 
@@ -312,7 +335,14 @@ for (const item of [
     await screen.getByRole("link", { name: item.useLabel }).click();
     await expect(browser).toHaveURL(/#quick-start$/);
     await expect(browser.locator("#quick-start")).toBeVisible();
-    await expect(browser.locator("#quick-start h2")).toContainText(/快速开始|Quick Start/i);
+    await expect(browser.locator("#quick-start h2")).toContainText(/快速使用|Quick Start/i);
+    await expect(browser.locator(".console-hero-command")).not.toContainText("Codex");
+    await browser.locator(".console-hero-command button").click();
+    const clipboard = () => browser.evaluate(() => (window as Window & { __e2eClipboard?: string }).__e2eClipboard);
+    await expect.poll(clipboard).toBe("@skill requirements-analysis");
+    await browser.locator(".quick-panel .console-button").click();
+    await expect.poll(clipboard).toContain(item.locale === "zh-cn" ? "[粘贴需求内容]" : "[Paste requirement here]");
+    await browser.locator('[data-preview="prompt"]').click();
     const promptTab = browser.locator('[data-doc-tab="prompt"]');
     const skillTab = screen.getByRole("tab", { name: "SKILL.md" });
     await promptTab.press("ArrowRight");
@@ -327,6 +357,17 @@ for (const item of [
     await promptTab.click();
     await expect(promptTab).toHaveAttribute("aria-selected", "true");
 
+    await browser.locator(".documents [data-close]").click();
+    await browser.locator('[data-preview="skill"]').click();
+    await expect(skillTab).toHaveAttribute("aria-selected", "true");
+    await browser.locator("[data-doc-copy]").click();
+    await expect.poll(clipboard).toContain("name: requirements-analysis");
+    await browser.locator(".documents [data-close]").click();
+    await browser.locator(".actions [data-copy]").click();
+    await expect.poll(clipboard).toContain(`/${item.locale}/qaskills/requirements-analysis/`);
+    await browser.locator(".example-step button").click();
+    await expect.poll(clipboard).toContain("@skill requirements-analysis");
+    await expect.poll(clipboard).toContain("10,000");
     const installCopy = browser.locator("#install-section [data-copy]");
     const installCommand = await installCopy.getAttribute("data-copy");
     expect(installCommand).toContain("npx skills add");
@@ -642,5 +683,87 @@ for (const locale of ["zh-cn", "en"] as const) {
     await browser.setViewport({width:390,height:844});
     await expect(browser.locator("#open-filters")).toBeVisible();
     expect(await browser.evaluate(() => document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+  });
+}
+
+for (const locale of ["zh-cn", "en"] as const) {
+  test(`${locale} skill detail shares favorites and restores directory state`, async ({ app, browser }) => {
+    await browser.setViewport({ width: 1440, height: 900 });
+    await app.open(`/${locale}/qaskills/?page=2&layout=list`);
+    const path = await browser.evaluate(() => location.pathname + location.search);
+    const first = browser.locator(".cards li:not([hidden]) a").first();
+    const slug = await first.getAttribute("data-slug");
+    await first.click();
+    await browser.locator("[data-save]").click();
+    await expect(browser.locator("[data-save]")).toHaveAttribute("aria-pressed", "true");
+    await browser.locator("[data-back]").click();
+    await expect(browser.locator(".cards.list")).toBeVisible();
+    expect(await browser.evaluate(() => location.pathname + location.search)).toBe(path);
+    await browser.locator('[data-view="saved"]').click();
+    await expect(first).toHaveAttribute("data-slug", slug!);
+    await first.click();
+    await browser.locator("[data-save]").click();
+    await expect(browser.locator("[data-save]")).toHaveAttribute("aria-pressed", "false");
+  });
+
+  test(`${locale} skill detail fits desktop, 2K and 4K`, async ({ app, browser }) => {
+    await app.open(`/${locale}/qaskills/requirements-analysis/`);
+    for (const width of [1440, 2560, 3840]) {
+      await browser.setViewport({ width, height: width === 1440 ? 900 : width * 9 / 16 });
+      const layout = await browser.evaluate(() => {
+        const rect = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+        return {
+          columns: rect(".detail-nav").right < rect(".detail-main").left && rect(".detail-main").right < rect(".quick-home").left,
+          visible: rect(".quick-panel .console-button").bottom <= innerHeight,
+          overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          width: rect(".skill-console").width,
+        };
+      });
+      expect(layout.columns).toBe(true);
+      expect(layout.visible).toBe(true);
+      expect(layout.overflow).toBeLessThanOrEqual(1);
+      if (width >= 2560) expect(layout.width).toBeGreaterThan(2000);
+    }
+  });
+}
+
+for (const locale of ["zh-cn", "en"] as const) {
+  test(`${locale} skill detail keeps steps readable and recommendations distinct`, async ({ app, browser }) => {
+    for (const slug of ["requirements-analysis", "daily-testing-workflow"]) {
+      await app.open(`/${locale}/qaskills/${slug}/`);
+      await expect(browser.locator("#section-problem .skill-facts dd")).toHaveCount(3);
+      await expect(browser.locator("#quick-start .skill-facts")).toHaveCount(0);
+      await expect(browser.locator(".skill-facts")).toContainText(locale === "zh-cn" ? "中文 / 英文" : "Chinese / English");
+      if (slug === "requirements-analysis") {
+        await browser.locator(".output-more summary").click();
+        await expect(browser.locator(".output-more ol")).toBeVisible();
+        await expect(browser.locator("#section-related-skills .output-next-step a")).toHaveAttribute(
+          "href", `/${locale}/qaskills/test-strategy/`,
+        );
+      }
+      await browser.locator("#section-how-it-works summary").click();
+      for (const width of [390, 1024, 1440, 2560]) {
+        await browser.setViewport({ width, height: 900 });
+        const result = await browser.evaluate(() => {
+          const numbers = Array.from(document.querySelectorAll(".output-sections b, .how-it-works b"));
+          const links = Array.from(document.querySelectorAll<HTMLAnchorElement>(".output-next-step a, .relation-card"), a => a.href);
+          return {
+            factRows: new Set(Array.from(document.querySelectorAll(".skill-facts > div"), el => el.getBoundingClientRect().top)).size,
+            singleLine: numbers.length > 0 && numbers.every(el => {
+              const range = document.createRange();
+              range.selectNodeContents(el);
+              return range.getClientRects().length === 1;
+            }),
+            distinct: links.length > 0 && new Set(links).size === links.length,
+            overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          };
+        });
+        if (width === 1024) expect([1, 3]).toContain(result.factRows);
+        else expect(result.factRows).toBe(width === 390 ? 3 : 1);
+        expect(result.singleLine).toBe(true);
+        expect(result.distinct).toBe(true);
+        expect(result.overflow).toBeLessThanOrEqual(1);
+      }
+    }
   });
 }

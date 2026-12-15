@@ -24,6 +24,10 @@ Welcome to my blog! This blog is dedicated to sharing my thoughts and ideas on v
 
 The [skill directory](https://inaodeng.com/en/qaskills/) searches bilingual names, task aliases and descriptions locally. Maintain shortcuts, specialist summaries and related keywords in `src/data/qaSkillTaskPaths.ts`. Pages show 12 skills by default, with options for 24 or 48. URLs preserve filters, view, page and page size. Saved and recently opened skills stay in the current browser.
 
+详情页在桌面侧栏和移动端抽屉中提供安装命令、调用示例与文档预览。目录和详情页通过 `src/components/qaskills/storage.ts` 共用浏览器内的收藏记录。
+
+Skill details show installation instructions, invocation examples and document previews in a desktop sidebar or mobile drawer. The directory and detail pages share browser-local favorites through `src/components/qaskills/storage.ts`.
+
 ## 🚀 技术栈 | Tech Stack
 
 <div align="center">

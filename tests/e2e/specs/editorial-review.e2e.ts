@@ -18,10 +18,15 @@ for (const locale of ["en", "zh-cn"] as const) {
     expect(detailPath).toBeTruthy();
     await app.open(String(detailPath));
     await expect(browser.locator(".detail-main")).toBeVisible();
-    const layout = await browser.evaluate(() => ({
-      cap: Number.parseFloat(getComputedStyle(document.querySelector(".qaskill-detail")!).maxInlineSize),
-      width: document.querySelector(".detail-main")!.getBoundingClientRect().width,
-    }));
+    const layout = await browser.evaluate(() => {
+      const article = document.querySelector(".qaskill-detail")!;
+      return {
+        cap: Number.parseFloat(getComputedStyle(article).maxInlineSize),
+        width: document.querySelector(".detail-main")!.getBoundingClientRect().width,
+      };
+    });
+    expect(Number.isFinite(layout.cap)).toBe(true);
+    expect(layout.cap).toBeGreaterThan(0);
     expect(layout.width).toBeLessThanOrEqual(layout.cap + 1);
   });
 

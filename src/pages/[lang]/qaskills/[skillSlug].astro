@@ -6,7 +6,7 @@ import { getQASkillAvatarSrc, getQASkills } from "@/utils/qaskills";
 import { getRelatedQASkills } from "@/utils/qaskillsRelated";
 import { buildQASkillMetaDescription } from "@/utils/seoDescription.mjs";
 import { getQASkillCardIntro, getQASkillCardSummary, getQASkillPageDescription } from "@/data/qaSkillLibrary";
-import { QA_SKILL_TASK_PATHS } from "@/data/qaSkillTaskPaths";
+import { directoryTitle, QA_SKILL_TASK_PATHS } from "@/data/qaSkillTaskPaths";
 import { buildGenericQASkillDetailData, getQASkillDetailData } from "@/data/qaSkillDetail";
 import ArticleShare from "@/components/ArticleShare.astro";
 import Giscus from "@/components/Giscus.astro";
@@ -30,61 +30,60 @@ if (!skill) throw new Error(`QASkill not found: ${lang}/${skillSlug}`);
 const avatarSrc = getQASkillAvatarSrc(skill.slug);
 
 const related = getRelatedQASkills(allSkills, skill.slug, 5);
-const displayName = lang === "zh-cn" ? (skill.chineseName || skill.title) : skill.title;
-const heroTitleLines = (() => {
-  const match = displayName.match(/^(.*?)(\s*[（(][^）)]*[）)])$/);
-  return match ? [match[1].trim(), match[2].trim()] : [displayName];
-})();
-const secondaryName = skill.slug === "requirements-analysis"
-  ? lang === "zh-cn" ? "" : "需求分析"
-  : "";
+const displayName = lang === "zh-cn" ? (skill.chineseName || skill.title) : directoryTitle(skill);
+const zh = lang === "zh-cn";
+const t = (cn: string, en: string) => zh ? cn : en;
+const alternate = (await getQASkills(zh ? "en" : "zh-cn")).find(item => item.slug === skillSlug);
+const secondaryName = alternate && directoryTitle(alternate);
+const category = skill.category === "plus" || skill.slug.endsWith("-plus") ? "Plus"
+  : skill.category === "workflow" ? t("工作流", "Workflow") : t("单项技能", "Skill");
 const localizedIntro = getQASkillCardIntro(skill, lang);
 
 const text = lang === "zh-cn" ? {
   home: "首页", list: "QA 技能库", consoleName: "Skill 详情", skillDetail: "技能详情",
-  source: "GitHub 源码", sourceSkill: "源 SKILL.md", useNow: "立即使用", copyPrompt: "复制调用示例",
-  copy: "复制", copied: "已复制", copyFailed: "复制失败，请手动复制", synced: "同步日期", noSyncDate: "暂无同步日期",
+  source: "GitHub 源码", sourceSkill: "源 SKILL.md", useNow: "立即使用", copyPrompt: "复制完整 Prompt",
+  copy: "复制", copied: "已复制", copyFailed: "复制失败，请手动复制", synced: "最近同步", noSyncDate: "暂无同步日期",
   status: "状态", stable: "稳定", type: "类型", domain: "领域", sdlc: "生命周期", roles: "适合角色",
   language: "语言", languageValue: "中文 / 英文", evals: "评测", evalsAvailable: "有评测 ✓", noEvals: "暂无评测",
-  install: "安装命令", shell: "SHELL", problem: "解决什么问题", recommended: "适用场景", recommendedLabel: "推荐使用",
+  install: "安装命令", shell: "SHELL", problem: "技能概览", recommended: "适用场景", recommendedLabel: "推荐使用",
   notRecommended: "不建议直接使用", input: "输入", minimum: "最低输入",
   recommendedInput: "推荐输入", optional: "可选上下文", output: "输出",
   outputHint: "以下是 Skill 对预期产出的要求，不代表它已在真实项目中执行。", preview: "输出预览", priority: "优先级",
-  finding: "发现", evidence: "证据", impact: "影响", action: "行动", example: "真实示例", before: "输入",
+  finding: "发现", evidence: "证据", impact: "影响", action: "行动", example: "使用示例", before: "输入",
   runSkill: "调用", after: "结果", fullExample: "查看完整示例", howItWorks: "工作原理",
   workflow: "Skill 工作流", workflowHint: "当前 Skill 在质量工作流中的位置",
   info: "Skill 信息", examples: "示例", related: "相关 Skill", beforeSkill: "前置 Skill",
   noPrerequisite: "无需前置 Skill", deepen: "深入分析", continueTo: "下一步", similar: "相似 Skill",
-  purpose: "主要解决的问题", timing: "推荐时机", quickStart: "安装与快速开始",
+  purpose: "主要解决的问题", timing: "推荐时机", quickStart: "快速使用",
   promptTab: "Prompt", skillMdTab: "SKILL.md", moreDetails: "更多详情", outputFull: "查看完整输出结构", advanced: "高级用法",
   deepDive: "深入阅读", resources: "资源", sourceFiles: "源文件", references: "参考资料", agentConfig: "Agent 配置",
   noContent: "当前 Skill 暂无可展示内容。", notProvided: "未单独定义", relatedHint: "继续探索相邻的质量能力。", nextSkill: "下一步 Skill",
   nextHint: "这是当前任务路径上的常见下一步；请按实际范围调整。", noMatch: "暂无可用 Skill",
-  rawMissing: "暂无源文件预览，请打开 GitHub 查看。", onThisPage: "本页导航", categoryType: "测试类型",
-  categoryWorkflow: "工作流", categoryPlus: "增强 Skill", skillAttributes: "技能属性", heroCommand: "调用入口", heroCommandKind: "调用命令", heroCommandHint: "在 Codex 中输入以下命令即可开始使用。",
+  rawMissing: "暂无源文件预览，请打开 GitHub 查看。", onThisPage: "本页目录", categoryType: "测试类型",
+  categoryWorkflow: "工作流", categoryPlus: "增强 Skill", skillAttributes: "技能属性", heroCommand: "调用入口", heroCommandKind: "调用命令", heroCommandHint: "调用方式因工具而异。",
   prompt: `@skill ${skill.slug}\n\n${skill.slug === "requirements-analysis" ? "分析这个需求，识别业务规则、边界、依赖、信息缺口和质量风险。\n\n需求：\n[粘贴需求内容]" : "结合当前项目上下文，按该 Skill 的要求给出可执行结果。\n\n补充上下文：\n[粘贴项目背景或需求]"}`,
 } : {
   home: "Home", list: "QA Skills", consoleName: "Skill Detail", skillDetail: "SKILL DETAIL", source: "GitHub source",
-  sourceSkill: "Source SKILL.md", useNow: "Use now", copyPrompt: "Copy call example", copy: "Copy", copied: "Copied",
-  copyFailed: "Copy failed. Please copy manually.", synced: "Synced", noSyncDate: "No sync date", status: "Status",
+  sourceSkill: "Source SKILL.md", useNow: "Use now", copyPrompt: "Copy full prompt", copy: "Copy", copied: "Copied",
+  copyFailed: "Copy failed. Please copy manually.", synced: "Last synced", noSyncDate: "No sync date", status: "Status",
   stable: "Stable", type: "Type", domain: "Domain", sdlc: "SDLC", roles: "Good for", language: "Language",
   languageValue: "Chinese / English", evals: "Evals", evalsAvailable: "Evals ✓", noEvals: "No evals yet",
-  install: "Install command", shell: "SHELL", problem: "Why this Skill", recommended: "When to use", recommendedLabel: "Use this Skill",
+  install: "Install command", shell: "SHELL", problem: "Overview", recommended: "When to use", recommendedLabel: "Use this Skill",
   notRecommended: "When not to use", input: "Input", minimum: "Minimum Input",
   recommendedInput: "Recommended Input", optional: "Optional Context", output: "Output",
   outputHint: "These are the Skill's expected output requirements, not evidence that it ran in a real project.", preview: "Output preview",
-  priority: "Priority", finding: "Finding", evidence: "Evidence", impact: "Impact", action: "Action", example: "Real example",
+  priority: "Priority", finding: "Finding", evidence: "Evidence", impact: "Impact", action: "Action", example: "Usage example",
   before: "Before", runSkill: "Run Skill", after: "After", fullExample: "View full example", howItWorks: "How It Works",
   workflow: "Skill Workflow", workflowHint: "Where this Skill sits in the quality workflow",
   info: "Skill information", examples: "Examples", related: "Related Skills", beforeSkill: "Before This Skill",
   noPrerequisite: "No prerequisite Skill required", deepen: "Deepen the Analysis", continueTo: "Continue To", similar: "Similar Skills",
-  purpose: "Main problem solved", timing: "Recommended timing", quickStart: "Install & Quick Start",
+  purpose: "Main problem solved", timing: "Recommended timing", quickStart: "Quick start",
   promptTab: "Prompt", skillMdTab: "SKILL.md", moreDetails: "More details", outputFull: "View full output structure", advanced: "Advanced",
   deepDive: "Deep dive", resources: "Resources", sourceFiles: "Source files", references: "References", agentConfig: "Agent config",
   noContent: "No content is available for this Skill yet.", notProvided: "Not specified", relatedHint: "Continue exploring adjacent quality capabilities.", nextSkill: "Next Skill",
   nextHint: "A common next step in this task path; adjust it to the actual scope.", noMatch: "No matching Skill available",
   rawMissing: "Raw preview unavailable. Open GitHub instead.", onThisPage: "On this page", categoryType: "Testing type",
-  categoryWorkflow: "Workflow", categoryPlus: "Enhanced Skill", skillAttributes: "Skill attributes", heroCommand: "Call this Skill", heroCommandKind: "Command", heroCommandHint: "Enter this command in Codex to start.",
+  categoryWorkflow: "Workflow", categoryPlus: "Enhanced Skill", skillAttributes: "Skill attributes", heroCommand: "Call this Skill", heroCommandKind: "Command", heroCommandHint: "Invocation syntax varies by tool.",
   prompt: `@skill ${skill.slug}\n\n${skill.slug === "requirements-analysis" ? "Analyze this requirement. Identify business rules, boundaries, dependencies, information gaps, and quality risks.\n\nRequirement:\n[Paste requirement here]" : "Using the current project context, produce an actionable result following this Skill.\n\nAdditional context:\n[Paste project context or requirement]"}`,
 };
 
@@ -101,7 +100,7 @@ const heroIntro = /当前质量任务|current quality task/i.test(localizedDescr
   ? summary.whenToUse
   : localizedDescription;
 const configuredDetail = getQASkillDetailData(skill.slug);
-  const genericDetail = buildGenericQASkillDetailData({
+const genericDetail = buildGenericQASkillDetailData({
     skill,
   lang,
   summary,
@@ -120,9 +119,7 @@ const detail = {
   example: detailSource.example ? { before: local(detailSource.example.before), run: local(detailSource.example.run), after: local(detailSource.example.after), full: local(detailSource.example.full) } : null,
   howItWorks: local(detailSource.howItWorks), workflow: detailSource.workflow, relations: detailSource.relations, similarNotes: detailSource.similarNotes,
 };
-const problemItems = configuredDetail
-  ? detail.problem
-  : detail.problem.filter((item) => item.trim() !== heroIntro.trim());
+const problemItems = detail.problem.filter((item) => item.trim() !== heroIntro.trim());
 
 const skillMap = new Map(allSkills.map((item) => [item.slug, item]));
 const nextTaskPath = QA_SKILL_TASK_PATHS.find((path) => path.skillSlug === skill.slug);
@@ -132,6 +129,11 @@ const beforeCards = relationCards(detail.relations.before);
 const deepenCards = relationCards(detail.relations.deepen);
 const continueCards = relationCards(detail.relations.continueTo);
 const similarCards = relationCards(detail.relations.similar);
+const inputGroups = [
+  { label: text.minimum, items: detail.input.minimum },
+  { label: text.recommendedInput, items: detail.input.recommended },
+  { label: text.optional, items: detail.input.optional },
+].filter(group => group.items.length);
 const outputHighlights = detail.outputSections.slice(0, 4);
 const outputMore = detail.outputSections.slice(4);
 const relatedPreviewCards = [
@@ -139,7 +141,10 @@ const relatedPreviewCards = [
   ...deepenCards.slice(0, 1).map((item) => ({ item, kind: text.deepen })),
   ...continueCards.slice(0, 1).map((item) => ({ item, kind: text.continueTo })),
   ...similarCards.map((item) => ({ item, kind: text.similar })),
-].filter((entry, index, entries) => entries.findIndex((candidate) => candidate.item.slug === entry.item.slug) === index).slice(0, 6);
+].filter((entry, index, entries) =>
+  entry.item.slug !== nextTaskSkill?.slug &&
+  entries.findIndex(candidate => candidate.item.slug === entry.item.slug) === index
+).slice(0, 6);
 const relationDescription = (item: { slug: string; intro: string }, kind: string) => {
   const notes = kind === text.similar ? configuredDetail?.similarNotes[item.slug] : undefined;
   return notes ? `${local(notes.problem)} · ${local(notes.timing)}` : item.intro;
@@ -149,8 +154,7 @@ const installerLang = lang === "zh-cn" ? "zh" : "en";
 const skillKindMatch = (skill.sourceSkillUrl || "").match(/\/skills\/(?:zh|en)\/(testing-types|testing-workflows|skill-engineering)\//);
 const skillKind = skillKindMatch?.[1] || (skill.category === "workflow" ? "testing-workflows" : "testing-types");
 const installTarget = `https://github.com/naodeng/awesome-qa-skills/tree/main/skills/${installerLang}/${skillKind}/${skill.slug}`;
-const npxInstallCommand = `npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/${installerLang}/${skillKind}/${skill.slug} -g`;
-const npxInstallCommandDisplay = ["npx skills add \\", `  ${installTarget}`, "  -g"].join("\n");
+const npxInstallCommand = "npx skills add " + installTarget + " -g";
 const siteOrigin = Astro.site?.toString().replace(/\/$/, "") || "https://inaodeng.com";
 const canonicalUrl = `${siteOrigin}${getRelativeLocaleUrl(lang, `/qaskills/${skill.slug}/`)}`;
 const pageLocale = (lang === "zh-cn" ? "zh-cn" : "en") as "en" | "zh-cn";
@@ -164,11 +168,16 @@ const pageDescription = getQASkillPageDescription(skill.slug, lang) ?? buildQASk
 const pageKeywords = [skill.title, skill.chineseName, detail.domain, lang === "zh-cn" ? "软件测试技能库" : "QA skill library"].filter(Boolean).join(", ");
 const skillSchema = { "@context": "https://schema.org", "@type": "TechArticle", headline: displayName, description: pageDescription, url: canonicalUrl, inLanguage: lang === "zh-cn" ? "zh-CN" : "en", dateModified: skill.updatedAt || undefined, author: { "@type": "Person", name: skill.author || "naodeng" }, publisher: { "@type": "Organization", name: "naodeng", url: siteOrigin }, mainEntityOfPage: canonicalUrl };
 const tocHeadings = [
-  { slug: "section-problem", text: text.problem }, { slug: "section-when", text: text.recommended }, { slug: "section-input", text: text.input }, { slug: "section-output", text: text.output },
-  ...(detail.outputPreview.length ? [{ slug: "section-output-preview", text: text.preview }] : []), ...(detail.example ? [{ slug: "section-real-example", text: text.example }] : []),
+  { slug: "section-problem", text: text.problem },
+  { slug: "section-when", text: text.recommended },
+  { slug: "section-input", text: t("输入与输出", "Input & output") },
+  ...(detail.example ? [{ slug: "section-real-example", text: text.example }] : []),
+  ...(detail.outputPreview.length ? [{ slug: "section-output-preview", text: text.preview }] : []),
   ...(detail.howItWorks.length ? [{ slug: "section-how-it-works", text: text.howItWorks }] : []),
-  { slug: "quick-start", text: text.quickStart }, { slug: "section-related-skills", text: text.related },
+  { slug: "section-related-skills", text: text.related },
 ];
+const command = "@skill " + skill.slug;
+const closeLabel = t("关闭", "Close");
 ---
 
 <Base
@@ -183,66 +192,152 @@ const tocHeadings = [
   ]}
   extraStructuredData={[skillSchema]}
 >
-  <article class="qaskill-detail skill-console">
+
+  <article class="qaskill-detail skill-console" data-slug={skill.slug}>
     <header class="console-hero">
-      <div class="console-hero-main">
-        <div class="console-hero-copy">
-          <div class="console-hero-heading">
-            {avatarSrc && <img class="console-hero-avatar" src={avatarSrc} alt="" width="88" height="88" decoding="async" />}
-            <h1 aria-label={displayName}>{heroTitleLines.map((line) => <span class="console-hero-title-line">{line.split(/(?<=\/)/).map((part, index) => <Fragment>{index > 0 && <wbr />}{part}</Fragment>)}</span>)}</h1>
-          </div>
-          {secondaryName && <p class="console-hero-alias">{secondaryName}</p>}
-          <p class="console-hero-intro">{heroIntro}</p>
-          <div class="console-actions">
-            <a href="#quick-start" class="console-button console-button--primary" data-use-now>{text.useNow} <span aria-hidden="true">→</span></a>
-            {skill.sourceSkillUrl && <a class="console-source-link" href={skill.sourceSkillUrl} target="_blank" rel="noopener noreferrer">{text.source} ↗</a>}
-          </div>
-        </div>
-        <div class="console-hero-side">
-          <aside class="console-hero-command" aria-label={text.heroCommand}>
-            <div class="console-hero-command-meta">
-              <span class="console-hero-command-meta-label">{text.skillAttributes}</span>
-              <div class="console-tag-row" aria-label={text.skillAttributes}><span class="tag">{detail.domain}</span><span class="tag">{detail.sdlc}</span><span class="tag">{detail.type}</span></div>
-            </div>
-            <div class="console-hero-command-head"><span>{text.heroCommand}</span><span class="console-hero-command-kind">{text.heroCommandKind}</span></div>
-            <pre><code>@skill {skill.slug}</code></pre>
-            <p>{text.heroCommandHint}</p>
-          </aside>
-        </div>
+      <div class="actions">
+        <a data-back href={getRelativeLocaleUrl(lang, "/qaskills/")}>← {t("返回技能库", "All skills")}</a>
+        <button data-save aria-pressed="false" data-on={t("★ 已收藏", "★ Saved")} data-off={t("☆ 收藏", "☆ Save")}>{t("☆ 收藏", "☆ Save")}</button>
+        <button data-copy={canonicalUrl}>{t("分享", "Share")}</button>
+        {skill.sourceSkillUrl && <a class="console-source-link" href={skill.sourceSkillUrl} target="_blank" rel="noopener noreferrer">GitHub ↗</a>}
       </div>
+      <div class="identity">
+        {avatarSrc && <img src={avatarSrc} alt="" width="84" height="84" />}
+        <h1>{displayName} {secondaryName && secondaryName !== displayName && <small>{secondaryName}</small>}</h1>
+        <p>{heroIntro}</p>
+      </div>
+      <div id="skill-info-strip" class="metadata">
+        <strong>{detail.status}</strong><span>{category}</span><span>{detail.domain}</span>
+        {skill.hasEvals && <span>{text.evalsAvailable}</span>}
+        {skill.updatedAt && <time datetime={skill.updatedAt}>↻ {text.synced} · {skill.updatedAt}</time>}
+      </div>
+      <a class="console-button" href="#quick-start" data-use-now>{text.useNow} <span aria-hidden="true">→</span></a>
     </header>
-
-    <section class="console-info-strip" id="skill-info-strip" aria-label={text.info}>
-      <div><span>{text.status}</span><strong>{detail.status}</strong></div><div><span>{text.type}</span><strong>{detail.type}</strong></div><div><span>{text.domain}</span><strong>{detail.domain}</strong></div><div><span>{text.sdlc}</span><strong>{detail.sdlc}</strong></div><div><span>{text.roles}</span><strong>{detail.roles.length ? detail.roles.join(" / ") : text.notProvided}</strong></div><div><span>{text.language}</span><strong>{text.languageValue}</strong></div><div><span>{text.evals}</span><strong>{skill.hasEvals ? text.evalsAvailable : text.noEvals}</strong></div><div><span>{text.synced}</span><strong>{skill.updatedAt || text.noSyncDate}</strong></div>
-    </section>
-
-    <nav class="detail-nav" id="skill-elevator" aria-label={text.onThisPage}>
-      <p class="elevator-title">{text.onThisPage}</p>
-      <ul class="elevator-list">{tocHeadings.map((item) => <li><a class="elevator-link" href={`#${item.slug}`} data-elevator-target={item.slug}>{item.text}</a></li>)}</ul>
-      <DetailPageActions lang={lang} />
-    </nav>
-
     <div class="detail-layout">
+      <nav class="detail-nav" id="skill-elevator" aria-label={text.onThisPage}>
+        <button class="toc-toggle" aria-expanded="false" aria-controls="skill-links">{text.onThisPage} ▾</button>
+        <p class="elevator-title">{text.onThisPage}</p>
+        <ul class="elevator-list" id="skill-links">
+          {tocHeadings.map(item => <li><a class="elevator-link" href={"#" + item.slug} data-elevator-target={item.slug}>{item.text}</a></li>)}
+        </ul>
+        <DetailPageActions lang={lang} />
+      </nav>
       <div class="detail-main">
-        <div class="console-grid">
-          <section class="console-panel console-panel--wide" id="section-problem">
-            <div class="console-panel-head"><h2>{text.problem}</h2></div>
-            <div class="problem-layout"><div class="problem-lead">{configuredDetail && <p>{localizedDescription}</p>}<p class="problem-value">{detail.problemValue}</p></div><ul class="problem-list">{problemItems.map((item) => <li>{item}</li>)}</ul></div>
-          </section>
-
-          <section class="console-panel console-panel--wide" id="section-when">
+        <section class="console-panel" id="section-problem">
+          <div class="console-panel-head"><h2>{text.problem}</h2></div>
+          <div class="overview-card">
+            <div class="overview">
+              <div><b>{text.input}</b><p>{detail.input.minimum.join(zh ? "、" : " · ") || summary.input}</p></div>
+              <div><b>{text.output}</b><p>{nextTaskPath?.output[pageLocale] ?? summary.output}</p></div>
+            </div>
+            <dl class="skill-facts">
+              <div>
+                <dt>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="9" cy="7" r="3.5" />
+                    <path d="M2 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 4a3.5 3.5 0 0 1 0 6.5M18 13.5a5 5 0 0 1 4 5V20" />
+                  </svg>
+                  {text.roles}
+                </dt>
+                <dd>{detail.roles.join(" / ") || text.notProvided}</dd>
+              </div>
+              <div>
+                <dt>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <ellipse cx="12" cy="12" rx="4" ry="9" />
+                    <path d="M3 12h18" />
+                  </svg>
+                  {text.language}
+                </dt>
+                <dd>{text.languageValue}</dd>
+              </div>
+              <div>
+                <dt>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="5" cy="6" r="2.5" />
+                    <circle cx="19" cy="18" r="2.5" />
+                    <path d="M7.5 6H17a3 3 0 0 1 0 6H7a3 3 0 0 0 0 6h9.5" />
+                  </svg>
+                  {text.sdlc}
+                </dt>
+                <dd>{detail.sdlc}</dd>
+              </div>
+            </dl>
+          </div>
+          <details class="problem-details">
+            <summary>{t("查看具体解决的问题", "Problems this skill addresses")}</summary>
+            <p>{detail.problemValue}</p>
+            <ul class="problem-list">{problemItems.map(item => <li>{item}</li>)}</ul>
+          </details>
+        </section>
+          <section class="console-panel" id="section-when">
             <div class="console-panel-head"><h2>{text.recommended}</h2></div>
             <div class="decision-grid"><div class="decision-card decision-card--yes"><span>{text.recommendedLabel}</span><ul>{detail.whenToUse.map((item) => <li>{item}</li>)}</ul></div><div class="decision-card decision-card--no"><span>{detail.notRecommendedLabel}</span><ul>{detail.whenNotToUse.length ? detail.whenNotToUse.map((item) => <li>{item}</li>) : <li>{text.noContent}</li>}</ul></div></div>
           </section>
 
-          <section class="console-panel console-panel--wide" id="section-input">
+          <section class="console-panel" id="section-input">
             <div class="console-panel-head"><h2>{text.input}</h2></div>
-            <div class="contract-grid"><div class="contract-card contract-card--required"><span>{text.minimum}</span><ul>{detail.input.minimum.map((item) => <li>{item}</li>)}</ul></div><div class="contract-card"><span>{text.recommendedInput}</span><ul>{detail.input.recommended.length ? detail.input.recommended.map((item) => <li>{item}</li>) : <li>{text.noContent}</li>}</ul></div><div class="contract-card"><span>{text.optional}</span><ul>{detail.input.optional.length ? detail.input.optional.map((item) => <li>{item}</li>) : <li>{text.noContent}</li>}</ul></div></div>
+            <div class="input-rows">
+              {inputGroups.map(group => (
+                <div class="input-row">
+                  <b>{group.label}</b>
+                  <ul>{group.items.map(item => <li>{item}</li>)}</ul>
+                </div>
+              ))}
+            </div>
           </section>
 
-          <section class="console-panel console-panel--wide" id="section-output">
+          <section class="console-panel" id="section-output">
             <div class="console-panel-head"><h2>{text.output}</h2></div>
-            <div class="output-layout"><div class="output-summary"><p>{detail.outputSummary}</p><p class="output-hint">{text.outputHint}</p></div><div><ol class="output-sections">{outputHighlights.map((item, index) => <li><b>{String(index + 1).padStart(2, "0")}</b><span>{item}</span></li>)}</ol>{outputMore.length > 0 && <details class="output-more"><summary>{text.outputFull}<span aria-hidden="true">▾</span></summary><ol class="output-sections output-sections--more">{outputMore.map((item, index) => <li><b>{String(index + outputHighlights.length + 1).padStart(2, "0")}</b><span>{item}</span></li>)}</ol></details>}</div></div>
+            <p class="output-summary">{detail.outputSummary}</p>
+            <div class="output-list">
+              <ol class="output-sections">
+                {outputHighlights.map((item, index) => <li><b>{String(index + 1).padStart(2, "0")}</b><span>{item}</span></li>)}
+              </ol>
+              {outputMore.length > 0 && (
+                <details class="output-more">
+                  <summary>{text.outputFull}</summary>
+                  <ol class="output-sections" start={outputHighlights.length + 1}>
+                    {outputMore.map((item, index) => <li><b>{String(index + outputHighlights.length + 1).padStart(2, "0")}</b><span>{item}</span></li>)}
+                  </ol>
+                </details>
+              )}
+            </div>
+            <p class="output-hint">{text.outputHint}</p>
+          </section>
+          {detail.example && (
+            <section class="console-panel" id="section-real-example">
+              <div class="console-panel-head"><h2>{text.example}</h2></div>
+              <div class="example-flow">
+                <div class="example-step">
+                  <b>{text.before}</b>
+                  <p>{detail.example.before}</p>
+                </div>
+                <div class="example-step">
+                  <div class="example-command">
+                    <b>{text.runSkill}</b>
+                    <button data-copy={detail.example.run + "\n\n" + detail.example.before}>{t("复制示例", "Copy example")}</button>
+                  </div>
+                  <pre><code>{detail.example.run}</code></pre>
+                </div>
+                <div class="example-step">
+                  <b>{text.after}</b>
+                  <ul>{detail.example.after.map(item => <li><strong>{item.label}</strong><span>{item.value}</span></li>)}</ul>
+                </div>
+              </div>
+            </section>
+          )}
+          {detail.outputPreview.length > 0 && <section class="console-panel" id="section-output-preview"><div class="console-panel-head"><h2>{text.preview}</h2></div><div class="preview-table" role="table" aria-label={text.preview}><div class="preview-row preview-row--head" role="row"><span role="columnheader">{text.priority}</span><span role="columnheader">{text.finding}</span><span role="columnheader">{text.evidence}</span><span role="columnheader">{text.impact}</span><span role="columnheader">{text.action}</span></div>{detail.outputPreview.map((row) => <div class="preview-row" role="row"><strong role="cell" class:list={["priority", `priority--${row.priority.toLowerCase()}`]} data-label={text.priority}>{row.priority}</strong><span role="cell" data-label={text.finding}>{row.finding}</span><span role="cell" data-label={text.evidence}>{row.evidence}</span><span role="cell" data-label={text.impact}>{row.impact}</span><span role="cell" data-label={text.action}>{row.action}</span></div>)}</div></section>}
+
+        {detail.howItWorks.length > 0 &&
+          <details class="console-panel" id="section-how-it-works">
+            <summary>{text.howItWorks}</summary>
+            <ol class="how-it-works">{detail.howItWorks.map((step, index) =>
+              <li><b>{String(index + 1).padStart(2, "0")}</b><span>{step}</span></li>)}</ol>
+          </details>}
+        <section class="console-panel" id="section-related-skills">
+          <div class="console-panel-head"><h2>{text.related}</h2></div>
             {nextTaskSkill && (
               <div class="output-next-step">
                 <div class="output-next-step-copy">
@@ -256,22 +351,73 @@ const tocHeadings = [
                 </a>
               </div>
             )}
-          </section>
-
-          {detail.outputPreview.length > 0 && <section class="console-panel console-panel--wide" id="section-output-preview"><div class="console-panel-head"><h2>{text.preview}</h2></div><div class="preview-table" role="table" aria-label={text.preview}><div class="preview-row preview-row--head" role="row"><span role="columnheader">{text.priority}</span><span role="columnheader">{text.finding}</span><span role="columnheader">{text.evidence}</span><span role="columnheader">{text.impact}</span><span role="columnheader">{text.action}</span></div>{detail.outputPreview.map((row) => <div class="preview-row" role="row"><strong role="cell" class:list={["priority", `priority--${row.priority.toLowerCase()}`]} data-label={text.priority}>{row.priority}</strong><span role="cell" data-label={text.finding}>{row.finding}</span><span role="cell" data-label={text.evidence}>{row.evidence}</span><span role="cell" data-label={text.impact}>{row.impact}</span><span role="cell" data-label={text.action}>{row.action}</span></div>)}</div></section>}
-
-          {detail.example && <section class="console-panel console-panel--wide" id="section-real-example"><div class="console-panel-head"><h2>{text.example}</h2></div><div class="example-flow"><div class="example-step"><span>{text.before}</span><p>{detail.example.before}</p></div><div class="example-step"><span>{text.runSkill}</span><pre><code>{detail.example.run}</code></pre></div><div class="example-step example-step--after"><span>{text.after}</span><ul>{detail.example.after.map((item) => <li><b>{item.label}</b><span>{item.value}</span></li>)}</ul></div></div></section>}
-
-          {detail.howItWorks.length > 0 && <section class="console-panel console-panel--wide" id="section-how-it-works"><div class="console-panel-head"><h2>{text.howItWorks}</h2></div><ol class="how-it-works">{detail.howItWorks.map((step, index) => <li><b>{String(index + 1).padStart(2, "0")}</b><span>{step}</span></li>)}</ol></section>}
-
-        </div>
-
-        <section class="console-panel console-panel--wide console-panel--quick" id="quick-start" tabindex="-1"><div class="console-panel-head"><h2>{text.quickStart}</h2></div><div class="quick-install-block" id="install-section"><div class="quick-install-top"><span>{text.install} / {text.shell}</span><button type="button" data-copy={npxInstallCommand}>{text.copy}</button></div><pre><code id="npx-install-code">{npxInstallCommandDisplay}</code></pre></div><div class="quick-start-tabs" role="tablist" aria-label={text.quickStart}><button type="button" id="quick-tab-prompt" role="tab" aria-selected="true" aria-controls="quick-prompt" data-doc-tab="prompt">{text.promptTab}</button><button type="button" id="quick-tab-skill" role="tab" aria-selected="false" aria-controls="quick-skill-md" data-doc-tab="skill">{text.skillMdTab}</button></div><div class="quick-doc-card"><div class="quick-doc-top"><span data-doc-title>{skill.slug}.prompt</span><button type="button" data-doc-copy>{text.copy}</button></div><div id="quick-prompt" class="quick-doc-panel" data-doc-panel="prompt" role="tabpanel" aria-labelledby="quick-tab-prompt" tabindex="0"><pre><code>{text.prompt}</code></pre></div><div id="quick-skill-md" class="quick-doc-panel" data-doc-panel="skill" role="tabpanel" aria-labelledby="quick-tab-skill" tabindex="0" hidden><div class="raw-wrap">{skill.rawSkillMarkdown ? <pre class="skill-raw"><code id="raw-skill-code">{skill.rawSkillMarkdown}</code></pre> : <p class="console-empty">{text.rawMissing}</p>}</div></div></div></section>
-
-        <section class="console-panel console-panel--wide" id="section-related-skills"><div class="console-panel-head"><h2>{text.related}</h2></div>{detail.workflow.length > 1 && <div class="related-workflow" id="section-workflow"><div class="related-subhead"><span>{text.workflow}</span><small>{text.workflowHint}</small></div><ol class="workflow-track">{detail.workflow.map((slug, index) => { const item = skillMap.get(slug); const label = item ? (lang === "zh-cn" ? (item.chineseName || item.title) : item.title) : slug; return <li class:list={[slug === skill.slug && "is-current"]}>{item ? <a href={getRelativeLocaleUrl(lang, `/qaskills/${slug}/`)}>{label}</a> : <span>{label}</span>}{index < detail.workflow.length - 1 && <b aria-hidden="true">→</b>}</li>; })}</ol></div>}{relatedPreviewCards.length ? <div class="related-preview-grid">{relatedPreviewCards.map(({ item, kind }) => <a class="relation-card" href={getRelativeLocaleUrl(lang, `/qaskills/${item.slug}/`)}><span class="relation-card-kind">{kind}</span><b>{item.name}</b><small>{relationDescription(item, kind)}</small></a>)}</div> : <p class="relation-empty">{text.noMatch}</p>}</section>
+          {detail.workflow.length > 1 && (
+            <div class="related-workflow" id="section-workflow">
+              <div class="related-subhead"><span>{text.workflow}</span><small>{text.workflowHint}</small></div>
+              <ol class="workflow-track">
+                {detail.workflow.map(slug => {
+                  const item = skillMap.get(slug);
+                  return <li>{item ? (
+                    <a href={getRelativeLocaleUrl(lang, "/qaskills/" + slug + "/")} aria-current={slug === skill.slug ? "page" : undefined}>
+                      {zh ? item.chineseName || item.title : directoryTitle(item)}
+                    </a>
+                  ) : <span>{slug}</span>}</li>;
+                })}
+              </ol>
+            </div>
+          )}
+          {relatedPreviewCards.length > 0 && (
+            <div class="related-preview-grid">
+              {relatedPreviewCards.map(({ item, kind }) => (
+                <a class="relation-card" href={getRelativeLocaleUrl(lang, "/qaskills/" + item.slug + "/")}>
+                  <img src={getQASkillAvatarSrc(item.slug)} width="44" height="44" loading="lazy" alt="" />
+                  <div>
+                    <span>{kind}</span>
+                    <b>{item.name}</b>
+                    <small>{relationDescription(item, kind)}</small>
+                  </div>
+                </a>
+              ))}
+            </div>
+          )}
+          {!nextTaskSkill && !relatedPreviewCards.length && !detail.workflow.length && <p>{text.noMatch}</p>}
+        </section>
       </div>
-
+      <div class="quick-home">
+        <aside id="quick-start" tabindex="-1" aria-label={text.quickStart}>
+          <div class="quick-panel">
+            <div class="quick-head">
+              <h2>{text.quickStart}</h2>
+              <button data-close aria-label={closeLabel}>×</button>
+            </div>
+            <div id="install-section">
+              <div class="quick-install-top"><span>{text.install}</span><button data-copy={npxInstallCommand}>{text.copy}</button></div>
+              <pre><code id="npx-install-code">{npxInstallCommand}</code></pre>
+            </div>
+            <div class="console-hero-command">
+              <div class="quick-install-top"><span>{text.heroCommandKind}</span><button data-copy={command}>{text.copy}</button></div>
+              <pre><code>{command}</code></pre>
+              <small>{text.heroCommandHint}</small>
+            </div>
+            <button class="console-button" data-copy={text.prompt}>{text.copyPrompt}</button>
+            <div class="doc-links">
+              <button data-preview="prompt">{t("查看 Prompt", "View prompt")}</button>
+              <button data-preview="skill">{t("查看 SKILL.md", "View SKILL.md")}</button>
+            </div>
+          </div>
+        </aside>
+      </div>
     </div>
+    <div class="dock" hidden>
+      <button data-copy={text.prompt}>{t("复制 Prompt","Copy prompt")}</button>
+      <a class="console-button" data-use-now href="#quick-start">{text.quickStart}</a>
+    </div>
+    <dialog class="sheet" aria-label={text.quickStart}></dialog>
+    <dialog class="documents" aria-label={text.info}>
+      <button data-close aria-label={closeLabel}>×</button>
+      <div class="quick-start-tabs" role="tablist" aria-label={text.quickStart}><button type="button" id="quick-tab-prompt" role="tab" aria-selected="true" aria-controls="quick-prompt" data-doc-tab="prompt">{text.promptTab}</button><button type="button" id="quick-tab-skill" role="tab" aria-selected="false" aria-controls="quick-skill-md" data-doc-tab="skill">{text.skillMdTab}</button></div><div class="quick-doc-card"><div class="quick-doc-top"><span data-doc-title>{skill.slug}.prompt</span><button type="button" data-doc-copy>{text.copy}</button></div><div id="quick-prompt" class="quick-doc-panel" data-doc-panel="prompt" role="tabpanel" aria-labelledby="quick-tab-prompt" tabindex="0"><pre><code>{text.prompt}</code></pre></div><div id="quick-skill-md" class="quick-doc-panel" data-doc-panel="skill" role="tabpanel" aria-labelledby="quick-tab-skill" tabindex="0" hidden><div class="raw-wrap">{skill.rawSkillMarkdown ? <pre class="skill-raw"><code id="raw-skill-code">{skill.rawSkillMarkdown}</code></pre> : <p class="console-empty">{text.rawMissing}</p>}</div></div></div>
+
+    </dialog>
 
     <ArticleShare title={displayName} url={canonicalUrl} locale={pageLocale} showLabel={false} />
     <Giscus lang={lang === "zh-cn" ? "zh-CN" : "en"} theme="preferred_color_scheme" inputPosition="bottom" reactionsEnabled={true} loading="eager" discussionId="page-discussion" />
@@ -290,118 +436,205 @@ const tocHeadings = [
     const quickStart = root.querySelector("#quick-start");
     const applyDoc = (doc) => {
       const selected = doc === "skill" ? "skill" : "prompt";
-      docTabs.forEach((tab) => { const isSelected = tab.getAttribute("data-doc-tab") === selected; tab.setAttribute("aria-selected", String(isSelected)); tab.setAttribute("tabindex", isSelected ? "0" : "-1"); });
-      docPanels.forEach((panel) => { panel.hidden = panel.getAttribute("data-doc-panel") !== selected; });
+      docTabs.forEach((tab) => {
+        const isSelected = tab.getAttribute("data-doc-tab") === selected;
+        tab.setAttribute("aria-selected", String(isSelected));
+        tab.setAttribute("tabindex", isSelected ? "0" : "-1");
+      });
+      docPanels.forEach((panel) => {
+        panel.hidden = panel.getAttribute("data-doc-panel") !== selected;
+      });
       if (docTitle) docTitle.textContent = selected === "skill" ? "SKILL.md" : promptTitle;
-      if (docCopyButton) { const content = selected === "skill" ? root.querySelector("#raw-skill-code")?.textContent || "" : root.querySelector("#quick-prompt code")?.textContent || ""; docCopyButton.setAttribute("data-copy", content); docCopyButton.textContent = copyLabel; }
+      if (docCopyButton) {
+        const content =
+          selected === "skill"
+            ? root.querySelector("#raw-skill-code")?.textContent || ""
+            : root.querySelector("#quick-prompt code")?.textContent || "";
+        docCopyButton.setAttribute("data-copy", content);
+        docCopyButton.textContent = copyLabel;
+      }
     };
     docTabs.forEach((tab) => {
       tab.addEventListener("click", () => applyDoc(tab.getAttribute("data-doc-tab") || "prompt"));
-      tab.addEventListener("keydown", (event) => { const currentIndex = docTabs.indexOf(tab); if (currentIndex < 0) return; let nextIndex = currentIndex; if (event.key === "ArrowRight" || event.key === "ArrowDown") nextIndex = (currentIndex + 1) % docTabs.length; if (event.key === "ArrowLeft" || event.key === "ArrowUp") nextIndex = (currentIndex - 1 + docTabs.length) % docTabs.length; if (event.key === "Home") nextIndex = 0; if (event.key === "End") nextIndex = docTabs.length - 1; if (nextIndex === currentIndex) return; event.preventDefault(); const nextTab = docTabs[nextIndex]; nextTab.focus(); applyDoc(nextTab.getAttribute("data-doc-tab") || "prompt"); });
+      tab.addEventListener("keydown", (event) => {
+        const currentIndex = docTabs.indexOf(tab);
+        if (currentIndex < 0) return;
+        let nextIndex = currentIndex;
+        if (event.key === "ArrowRight" || event.key === "ArrowDown")
+          nextIndex = (currentIndex + 1) % docTabs.length;
+        if (event.key === "ArrowLeft" || event.key === "ArrowUp")
+          nextIndex = (currentIndex - 1 + docTabs.length) % docTabs.length;
+        if (event.key === "Home") nextIndex = 0;
+        if (event.key === "End") nextIndex = docTabs.length - 1;
+        if (nextIndex === currentIndex) return;
+        event.preventDefault();
+        const nextTab = docTabs[nextIndex];
+        nextTab.focus();
+        applyDoc(nextTab.getAttribute("data-doc-tab") || "prompt");
+      });
     });
     applyDoc("prompt");
-    const focusQuickStart = () => {
-      if (!quickStart) return;
-      const url = new URL(window.location.href);
-      url.hash = "quick-start";
-      window.history.replaceState({}, "", url);
-      window.setTimeout(() => {
-        const headerHeight = document.querySelector(".l-header")?.getBoundingClientRect().height || 0;
-        const targetTop = quickStart.getBoundingClientRect().top + window.scrollY - headerHeight - 16;
-        window.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
-      }, 0);
-      quickStart.classList.remove("is-highlighted");
-      window.requestAnimationFrame(() => { quickStart.classList.add("is-highlighted"); quickStart.focus({ preventScroll: true }); });
-      window.setTimeout(() => quickStart.classList.remove("is-highlighted"), 1800);
+
+    const sheet = root.querySelector(".sheet");
+    const documents = root.querySelector(".documents");
+    const mobile = matchMedia("(max-width: 1023px)");
+    const home = root.querySelector(".quick-home");
+    const dock = root.querySelector(".dock");
+    const toggle = root.querySelector(".toc-toggle");
+    const how = root.querySelector("#section-how-it-works");
+    const list = root.querySelector("[data-back]");
+    if (document.referrer) {
+      const from = new URL(document.referrer);
+      if (from.origin === location.origin && from.pathname === list.pathname) list.search = from.search;
+    }
+    toggle.onclick = () =>
+      toggle.setAttribute("aria-expanded", String(toggle.getAttribute("aria-expanded") !== "true"));
+    root.querySelectorAll("[data-close]").forEach((button) => {
+      button.onclick = () => button.closest("dialog").close();
+    });
+    root.querySelectorAll("[data-preview]").forEach((button) => {
+      button.onclick = () => {
+        applyDoc(button.dataset.preview);
+        documents.showModal();
+        docTabs.find((tab) => tab.getAttribute("aria-selected") === "true").focus();
+      };
+    });
+
+    // 桌面侧栏和手机抽屉共用同一份命令及复制操作。
+    const openQuickStart = () => {
+      if (mobile.matches) {
+        sheet.append(quickStart);
+        sheet.showModal();
+      } else {
+        quickStart.focus({ preventScroll: true });
+        quickStart.scrollIntoView({ block: "nearest" });
+      }
     };
-    root.querySelector("[data-use-now]")?.addEventListener("click", (event) => { event.preventDefault(); applyDoc("prompt"); focusQuickStart(); });
-    if (window.location.hash === "#quick-start") window.setTimeout(focusQuickStart, 0);
-    const bindCopy = (button) => { button.addEventListener("click", async () => { const content = button.getAttribute("data-copy") || ""; if (!content) return; const defaultLabel = button.dataset.defaultLabel || button.textContent || copyLabel; button.dataset.defaultLabel = defaultLabel; try { await navigator.clipboard.writeText(content); button.textContent = copiedLabel; window.setTimeout(() => { button.textContent = defaultLabel; }, 1200); } catch { button.textContent = copyFailedLabel; window.setTimeout(() => { button.textContent = defaultLabel; }, 1200); } }); };
-    root.querySelectorAll("[data-copy]").forEach(bindCopy);
-    const elevatorLinks = Array.from(root.querySelectorAll("[data-elevator-target]"));
-    const setActiveElevator = (slug) => { elevatorLinks.forEach((link) => { const active = link.getAttribute("data-elevator-target") === slug; link.classList.toggle("is-active", active); if (active) link.setAttribute("aria-current", "location"); else link.removeAttribute("aria-current"); }); };
-    elevatorLinks.forEach((link) => link.addEventListener("click", () => setActiveElevator(link.getAttribute("data-elevator-target") || "")));
-    const observed = elevatorLinks.map((link) => document.getElementById(link.getAttribute("data-elevator-target") || "")).filter(Boolean);
-    if (observed.length && "IntersectionObserver" in window) { const io = new IntersectionObserver((entries) => { const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]; if (visible?.target?.id) setActiveElevator(visible.target.id); }, { rootMargin: "-20% 0px -55% 0px", threshold: [0.1, 0.35, 0.6] }); observed.forEach((element) => io.observe(element)); }
+    sheet.onclose = () => {
+      home.append(quickStart);
+      if (location.hash === "#quick-start")
+        history.replaceState(history.state, "", location.pathname + location.search);
+    };
+    mobile.onchange = () => {
+      if (!mobile.matches) sheet.close();
+    };
+    root.querySelectorAll("[data-use-now]").forEach((link) => {
+      link.onclick = (event) => {
+        event.preventDefault();
+        history.replaceState(history.state, "", "#quick-start");
+        openQuickStart();
+      };
+    });
+    const followAnchor = () => {
+      if (location.hash === "#quick-start") openQuickStart();
+      if (how && location.hash === "#section-how-it-works") how.open = true;
+    };
+    followAnchor();
+    window.addEventListener("hashchange", followAnchor);
+    root.querySelectorAll("[data-copy]").forEach((button) => {
+      button.onclick = async () => {
+        const content = button.dataset.copy;
+        if (!content) return;
+        const label = button.textContent;
+        button.disabled = true;
+        try {
+          await navigator.clipboard.writeText(content);
+          button.textContent = copiedLabel;
+        } catch {
+          button.textContent = copyFailedLabel;
+          window.prompt(copyFailedLabel, content);
+        }
+        setTimeout(() => {
+          button.textContent = label;
+          button.disabled = false;
+        }, 1200);
+      };
+    });
+    const links = Array.from(root.querySelectorAll("[data-elevator-target]"));
+    const sections = links.map((link) => document.getElementById(link.dataset.elevatorTarget));
+    links.forEach(
+      (link) =>
+        (link.onclick = () => {
+          toggle.setAttribute("aria-expanded", "false");
+          if (link.hash === "#section-how-it-works") how.open = true;
+        }),
+    );
+    const hero = root.querySelector(".console-hero");
+    let current;
+    const trackSection = () => {
+      dock.hidden = hero.getBoundingClientRect().bottom > 0;
+      const index = sections.findLastIndex((section) => section.getBoundingClientRect().top <= 140);
+      const active = links[Math.max(0, index)];
+      if (active === current) return;
+      current?.removeAttribute("aria-current");
+      active.setAttribute("aria-current", "location");
+      current = active;
+    };
+    window.addEventListener("scroll", trackSection, { passive: true });
+    window.addEventListener("resize", trackSection);
+    trackSection();
   })();
 </script>
 
+<script>
+  import { readSet, persist } from "@/components/qaskills/storage";
+  const root = document.querySelector<HTMLElement>(".skill-console")!;
+  const save = root.querySelector<HTMLButtonElement>("[data-save]")!;
+  const slug = root.dataset.slug!;
+  const showSaved = (selected: boolean) => {
+    save.setAttribute("aria-pressed", String(selected));
+    save.textContent = selected ? save.dataset.on! : save.dataset.off!;
+  };
+  showSaved(readSet("qa.saved").has(slug));
+  save.onclick = () => {
+    const saved = readSet("qa.saved");
+    if (save.getAttribute("aria-pressed") === "true") saved.delete(slug);
+    else saved.add(slug);
+    persist("qa.saved", saved);
+    showSaved(saved.has(slug));
+  };
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) showSaved(readSet("qa.saved").has(slug));
+  });
+</script>
+
 <style>
-  :global(.l-main:has(.qaskill-detail)) { margin-block-start: 0; }
-  .qaskill-detail { width: 100%; max-width: var(--layout-max); margin: 0 auto; padding: 0; overflow: visible; color: var(--color-main); }
-  .console-hero { padding: clamp(1.25rem, 3vw, 2.4rem) clamp(1rem, 3vw, 3rem) 2.6rem; border-bottom: 1px solid var(--color-border); background: transparent; }
-  .console-hero-main { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(340px, 0.95fr); align-items: start; gap: clamp(1.75rem, 4vw, 4rem); max-width: var(--layout-max); margin: 0 auto; min-width: 0; }
-  .console-hero-copy { display: flex; flex-direction: column; gap: 0.7rem; max-width: min(100%, clamp(900px, 48vw, 1200px)); min-width: 0; }
-  .console-hero-heading { display: flex; align-items: flex-start; gap: 1rem; min-width: 0; }
-  .console-hero-avatar { flex: 0 0 5.5rem; width: 5.5rem; height: 5.5rem; margin-top: 0.2rem; border: 2px solid var(--color-border); border-radius: 50%; background: var(--color-surface-muted); object-fit: cover; }
-  .console-hero-side { display: flex; flex-direction: column; align-items: stretch; gap: 0.7rem; min-width: 0; }
-  .console-kicker, .quick-install-top { margin: 0; color: var(--color-theme); font-size: 0.64rem; font-style: normal; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase; }
-  .console-tag-row { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 0.35rem; }
-  .tag { display: inline-flex; align-items: center; padding: 0.18rem 0.5rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: transparent; color: var(--color-text-secondary); font-size: 0.68rem; font-weight: 800; }
-  .console-hero-title-line { display: block; }
-  .console-hero h1 { flex: 1 1 auto; min-width: 0; max-width: 100%; margin: 0; color: var(--color-main); font-size: clamp(2.35rem, 4.5vw, 3.8rem); line-height: 1.04; letter-spacing: -0.04em; text-wrap: balance; word-break: normal; overflow-wrap: anywhere; }
-  .console-hero-alias { margin: -0.35rem 0 0; color: var(--color-theme); font-size: clamp(0.95rem, 2vw, 1.35rem); font-weight: 700; letter-spacing: -0.02em; }
-  .console-hero-intro { max-width: 62ch; margin: 0; color: var(--color-text-secondary); line-height: 1.65; }
-  .console-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; margin-top: 0.2rem; }
-  .console-button { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 44px; padding: 0.5rem 1rem; border: 1px solid transparent; border-radius: var(--radius-sm); font: inherit; font-size: 0.95rem; font-weight: 700; line-height: 1; text-decoration: none; white-space: nowrap; cursor: pointer; transition: var(--transition-fast); }
-  .console-button--primary { border-color: var(--color-theme); background: var(--color-theme); color: var(--color-theme-on-dark); box-shadow: none; }
-  .console-button--primary:hover, .console-button--primary:focus-visible { border-color: var(--color-theme-focus); background: var(--color-theme-focus); color: var(--color-theme-on-dark); }
-  .console-source-link { color: var(--color-theme); font-size: 0.95rem; font-weight: 700; text-decoration: none; }
-  .console-source-link:hover { color: var(--color-theme); }
-  .console-source-link { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 0.35rem; }
   .quick-install-top button, .quick-doc-top button { min-height: 44px; min-width: 44px; }
-  .console-hero-command pre { white-space: pre-wrap; overflow-wrap: anywhere; }
-  .console-hero-command { justify-self: stretch; width: 100%; max-width: none; padding: 1.15rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface-muted); }
-  .console-hero-command-meta { display: grid; gap: 0.55rem; margin-bottom: 0.9rem; padding-bottom: 0.85rem; border-bottom: 1px solid var(--color-border); }
-  .console-hero-command-meta-label { color: var(--color-text-tertiary); font-size: 0.64rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; }
-  .console-hero-command-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; color: var(--color-theme); font-size: 0.68rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; }
-  .console-hero-command-kind { color: var(--color-text-tertiary); }
-  .console-hero-command pre { margin: 0.85rem 0 0.75rem; padding: 0.85rem; overflow: auto; border: 1px solid var(--color-border); border-left: 1px solid var(--color-border-strong); background: var(--color-code-surface); color: var(--color-text-primary); font-size: 0.86rem; line-height: 1.5; }
-  .console-hero-command code { font: inherit; }
-  .console-hero-command p { margin: 0; color: var(--color-text-secondary); font-size: 0.8rem; line-height: 1.55; }
-  .quick-install-top, .quick-doc-top { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.5rem 0.7rem; border-bottom: 1px solid var(--color-border); }
-  .quick-install-top button, .quick-doc-top button { border: 1px solid color-mix(in srgb, var(--color-theme) 38%, transparent); border-radius: var(--radius-sm); background: transparent; color: var(--color-theme); padding: 0.24rem 0.65rem; font: inherit; font-size: 0.875rem; font-weight: 700; cursor: pointer; }
-  .quick-install-top button:hover, .quick-install-top button:focus-visible, .quick-doc-top button:hover, .quick-doc-top button:focus-visible { background: var(--color-theme); color: var(--color-theme-on-dark); }
-  .quick-install-block pre { margin: 0; padding: 0.9rem 1rem; overflow: auto; color: var(--color-text-primary); font-size: 0.875rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .quick-install-block code { font: inherit; }
-  .console-info-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--color-border); background: var(--color-base); }
-  .console-info-strip > div { min-width: 0; padding: 1rem 1.05rem; border-right: 1px solid var(--color-border); }
-  .console-info-strip > div:last-child, .console-info-strip > div:nth-child(4n) { border-right: 0; }
-  .console-info-strip span { display: block; color: var(--color-text-tertiary); font-size: 0.62rem; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; }
-  .console-info-strip strong { display: block; margin-top: 0.35rem; color: var(--color-main); font-size: 1rem; font-weight: 700; line-height: 1.4; }
-  .detail-nav { display: flex; align-items: center; gap: 1rem; padding: 0.65rem 1rem; border-bottom: 1px solid var(--color-border); background: var(--color-base); }
-  .detail-layout, .detail-main { min-width: 0; background: transparent; }
-  .elevator-title { flex: 0 0 auto; margin: 0; color: var(--color-text-tertiary); font-size: 0.68rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; }
-  .elevator-list { display: flex; flex: 1 1 auto; flex-wrap: wrap; gap: 0.35rem; min-width: 0; margin: 0; padding: 0; list-style: none; }
-  .detail-nav :global(.detail-page-actions) { inline-size: auto; flex: 0 0 auto; gap: 0.4rem; margin: 0 0 0 auto; }
-  .detail-nav :global(.detail-page-actions a) { min-block-size: 44px; padding-inline: 0.65rem; }
-  .elevator-link { display: block; padding: 0.28rem 0.7rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); color: var(--color-text-secondary); font-size: 0.875rem; font-weight: 700; line-height: 1.35; text-decoration: none; }
-  .elevator-link:hover, .elevator-link.is-active { border-color: var(--color-theme); background: var(--color-theme-soft); color: var(--color-theme); }
-  .elevator-link { display: flex; align-items: center; min-height: 44px; }
-  .console-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; background: transparent; }
-  .console-panel { grid-column: 1 / -1; min-width: 0; padding: clamp(1.35rem, 2.8vw, 2.1rem) 0; border-top: 1px solid var(--color-border); background: transparent; scroll-margin-top: calc(var(--header-height) + 1rem); }
-  .console-panel:first-child { border-top: 0; }
   .console-panel-head { margin-bottom: 1rem; }
   .console-panel-head h2 { margin: 0; color: var(--color-main); font-size: clamp(1.35rem, 1.1rem + 0.6vw, 1.6rem); letter-spacing: -0.03em; line-height: 1.2; }
-  .problem-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, 0.95fr); gap: 1.2rem; }
-  .problem-lead p { margin: 0; color: var(--color-text-secondary); line-height: 1.7; }
-  .problem-lead .problem-value { margin-top: 0.9rem; padding-top: 0.8rem; border-top: 1px solid var(--color-border); color: var(--color-main); font-weight: 700; }
-  .problem-list, .decision-card ul, .contract-card ul { display: grid; gap: 0.55rem; margin: 0; padding: 0; list-style: none; }
+  .problem-list, .decision-card ul { display: grid; gap: 0.55rem; margin: 0; padding: 0; list-style: none; }
   .problem-list li, .decision-card li { position: relative; padding-left: 1.15rem; color: var(--color-text-secondary); line-height: 1.55; }
   .problem-list li::before, .decision-card li::before { position: absolute; left: 0; top: 0.55em; width: 0.42rem; height: 0.42rem; border-radius: 50%; background: var(--color-theme); content: ""; }
-  .decision-grid, .contract-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 0.75rem; }
-  .decision-card, .contract-card { min-width: 0; padding: 0.9rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface-muted); }
-  .contract-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .decision-card > span, .contract-card > span, .preview-row--head, .relation-card-kind { color: var(--color-theme); font-size: 0.64rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; }
-  .decision-card--no > span { color: var(--color-text-secondary); }
-  .decision-card ul, .contract-card ul { margin-top: 0.7rem; }
-  .contract-card li { color: var(--color-text-secondary); font-size: 0.84rem; line-height: 1.45; }
-  .contract-card li::before { content: "○"; margin-right: 0.45rem; color: var(--color-theme); }
-  .contract-card--required { border-color: color-mix(in srgb, var(--color-theme) 38%, var(--color-border)); background: var(--color-theme-soft); }
-  .output-layout { display: grid; grid-template-columns: minmax(230px, 0.8fr) minmax(0, 1.2fr); gap: 1.5rem 2rem; align-items: start; }
-  .output-summary p { margin: 0; color: var(--color-text-secondary); line-height: 1.7; }
-  .output-hint { margin-top: 0.9rem !important; color: var(--color-theme) !important; font-size: 0.78rem; font-weight: 800; }
-  .output-next-step { display: grid; grid-template-columns: minmax(12rem, 0.75fr) minmax(0, 1.25fr); gap: 1rem; align-items: center; margin-top: 1.25rem; padding: 0.9rem 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-theme-soft); }
+  .detail-main {container-type:inline-size;min-width:0}
+  .decision-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+  .decision-card > span, .input-row b, .example-step b {font-size:1em;font-weight:650;color:var(--color-theme)}
+  .decision-card--no > span {color:var(--color-main)}
+  .decision-card ul {margin-top:.7rem}
+  .input-rows, .output-list, .example-flow, .preview-table, .related-preview-grid {
+    border-radius:14px;
+    border:1px solid var(--color-border);
+    background:var(--color-surface);
+    overflow:hidden;
+  }
+  .input-row, .example-step {padding:1em 1.25em}
+  .input-row + .input-row, .example-step + .example-step, .relation-card + .relation-card {
+    border-top:1px solid var(--color-border);
+  }
+  .input-row, .example-step li {
+    display:grid;
+    grid-template-columns:minmax(7em, 22%) minmax(0,1fr);
+    gap:.5em 1em;
+    line-height:1.6;
+  }
+  .input-row ul, .example-step ul, .output-sections, .how-it-works, .workflow-track {
+    margin:0;padding:0;list-style:none;
+  }
+  .input-row ul {display:flex;flex-wrap:wrap;gap:.45em 1.35em}
+  .input-row li {position:relative;padding-left:.85em;max-width:100%}
+  .input-row li::before {content:"";position:absolute;left:0;top:.66em;width:.3em;height:.3em;background:var(--color-theme);border-radius:50%}
+  .output-summary {margin:0 0 .85em;max-width:72ch;line-height:1.65}
+  .output-hint {margin:.65em 0 0;font-size:.88em;color:var(--color-text-secondary);line-height:1.5}
+  .output-next-step { display: grid; grid-template-columns: minmax(12rem, 0.75fr) minmax(0, 1.25fr); gap: 1rem; align-items: center; margin-bottom: 1rem; padding: 1em 1.25em; border-radius: 14px; background: var(--color-theme-soft); }
   .output-next-step-copy strong { display: block; color: var(--color-main); font-size: 0.9rem; }
   .output-next-step-copy p { margin: 0.3rem 0 0; color: var(--color-text-secondary); font-size: 0.8125rem; line-height: 1.5; }
   .output-next-step > a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.2rem 0.8rem; min-width: 0; min-height: 44px; color: var(--color-theme); text-decoration: none; transition: transform 0.18s cubic-bezier(.22,1,.36,1); }
@@ -411,54 +644,55 @@ const tocHeadings = [
   .output-next-step-title { font-size: 0.95rem; font-weight: 800; line-height: 1.35; }
   .output-next-step-intro { color: var(--color-text-secondary); font-size: 0.8125rem; line-height: 1.45; }
   .output-next-step-arrow { grid-column: 2; grid-row: 1 / span 2; color: var(--color-theme); font-size: 1.15rem; font-weight: 800; }
-  .output-sections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem 1.25rem; margin: 0; padding: 0; list-style: none; }
-  .output-sections li { display: flex; gap: 0.55rem; align-items: baseline; color: var(--color-main); font-size: 0.95rem; line-height: 1.45; }
-  .output-sections b, .how-it-works b { color: var(--color-theme); font-size: 0.875rem; font-weight: 700; }
-  .output-more { margin-top: 1rem; border-top: 1px solid var(--color-border); }
-  .output-more summary { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 44px; padding-top: 0.7rem; color: var(--color-theme); font-size: 0.9rem; font-weight: 700; cursor: pointer; list-style: none; }
-  .output-more summary::-webkit-details-marker { display: none; }
-  .output-more summary span { float: none; }
-  .output-more[open] summary span { transform: rotate(180deg); }
-  .output-sections--more { margin-top: 0.7rem; }
-  .preview-table { overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-sm); }
-  .preview-row { display: grid; grid-template-columns: 0.45fr 1.2fr 0.7fr 1fr 1fr; gap: 0.7rem; align-items: start; padding: 0.8rem 0.9rem; background: var(--color-surface-muted); color: var(--color-text-secondary); font-size: 0.875rem; line-height: 1.5; }
+  .output-sections, .how-it-works {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9em 1.4em;
+    padding:1.1em 1.25em;
+  }
+  .output-sections li, .how-it-works li {display:grid;grid-template-columns:2ch minmax(0,1fr);gap:.8em;line-height:1.55}
+  .output-sections b, .how-it-works b {white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--color-theme)}
+  .output-more {border-top:1px solid var(--color-border)}
+  .output-more summary {padding:.75em 1.25em;font-size:.92em;font-weight:600}
+  .output-more .output-sections {padding-top:0}
+  .preview-row { display: grid; grid-template-columns: minmax(4.2em, .6fr) 1.4fr .85fr 1fr 1fr; gap: 0.7rem; align-items: start; padding: 0.8rem 0.9rem; color: var(--color-text-secondary); font-size: .93em; line-height: 1.55; }
   .preview-row + .preview-row { border-top: 1px solid var(--color-border); }
   .preview-row--head { background: color-mix(in srgb, var(--color-theme) 8%, var(--color-surface-muted)); }
   .priority { font-weight: 900; }
   .priority--p0 { color: var(--color-caution); }
   .priority--p1 { color: var(--color-theme); }
-  .example-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 0.75rem; }
-  .example-step { min-width: 0; padding: 0.9rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface-muted); }
-  .example-step > span, .relation-group > span { display: block; color: var(--color-theme); font-size: 0.64rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; }
-  .example-step p { margin: 0.55rem 0 0; color: var(--color-text-secondary); line-height: 1.6; }
-  .example-step pre { margin: 0.55rem 0 0; padding: 0.65rem; overflow: auto; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-code-surface); color: var(--color-text-primary); white-space: pre-wrap; overflow-wrap: anywhere; }
-  .example-step code { font: inherit; }
-  .example-step--after ul { display: grid; gap: 0.5rem; margin: 0.55rem 0 0; padding: 0; list-style: none; }
-  .example-step--after li { display: grid; gap: 0.12rem; color: var(--color-text-secondary); font-size: 0.78rem; line-height: 1.45; }
-  .example-step--after b { color: var(--color-main); }
-  .how-it-works { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0.65rem; margin: 0; padding: 0; list-style: none; }
-  .how-it-works li { display: grid; align-content: start; gap: 0.4rem; min-width: 0; padding: 0.9rem 0.85rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface-muted); }
-  .how-it-works b { color: var(--color-theme); font-size: 0.875rem; font-weight: 700; }
-  .how-it-works span { min-inline-size: 0; overflow-wrap: anywhere; color: var(--color-main); font-size: 0.95rem; font-weight: 700; line-height: 1.4; }
-  .workflow-track { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin: 0; padding: 0; list-style: none; }
-  .workflow-track li { display: inline-flex; align-items: center; gap: 0.35rem; min-width: 0; }
-  .workflow-track a, .workflow-track li > span { display: inline-flex; align-items: center; min-height: 44px; padding: 0.45rem 0.7rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface-muted); color: var(--color-text-secondary); font-size: 0.875rem; font-weight: 700; text-decoration: none; }
-  .workflow-track li.is-current a { border-color: var(--color-theme); background: var(--color-theme-soft); color: var(--color-theme); }
-  .workflow-track li > b { color: var(--color-text-tertiary); }
-  .related-workflow { margin-bottom: 1rem; padding: 0.8rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface-muted); }
-  .related-subhead { display: flex; align-items: baseline; justify-content: space-between; gap: 0.8rem; margin-bottom: 0.65rem; }
-  .related-subhead span { color: var(--color-main); font-size: 0.95rem; font-weight: 700; }
-  .related-subhead small { color: var(--color-text-secondary); font-size: 0.8125rem; font-weight: 700; }
-  .related-preview-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.65rem; }
-  .relation-group { min-width: 0; }
-  .relation-group > span { margin-bottom: 0.55rem; }
-  .relation-card { display: grid; gap: 0.25rem; padding: 0.7rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface-muted); color: inherit; text-decoration: none; }
-  .relation-card:hover { border-color: var(--color-theme); background: var(--color-theme-soft); }
-  .relation-card b { color: var(--color-theme); font-size: 0.95rem; line-height: 1.35; }
-  .relation-card small { display: -webkit-box; overflow: hidden; color: var(--color-text-secondary); font-size: 0.8125rem; line-height: 1.45; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-  .relation-empty { margin: 0; padding: 0.7rem; border: 1px dashed var(--color-border); color: var(--color-text-tertiary); font-size: 0.78rem; line-height: 1.45; }
-  .console-panel--quick { scroll-margin-top: calc(var(--header-height) + 1rem); }
-  .quick-install-block { margin-bottom: 0.75rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-code-surface); }
+  .example-step p {margin:.45em 0 0;line-height:1.65;max-width:72ch}
+  .example-command {display:flex;justify-content:space-between;align-items:center;margin-top:-.45em}
+  .example-command button {font-size:.9em;font-weight:600}
+  .example-step pre {margin:.35em 0 0;padding:1em;background:var(--color-surface-muted);border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.9em;line-height:1.6}
+  .example-step code {font:inherit;white-space:inherit}
+  .example-step li {padding:.55em 0}
+  .example-step li + li {border-top:1px solid var(--color-border)}
+  .example-step strong {font-weight:550;color:var(--color-text-secondary)}
+  #section-how-it-works {border-block:1px solid var(--color-border)}
+  #section-how-it-works summary {padding:.9em 0;font-size:1.15em;font-weight:650;color:var(--color-main)}
+  .how-it-works {padding:0 0 1.25em}
+  .related-workflow {margin:1.25em 0}
+  .related-subhead {display:flex;align-items:baseline;flex-wrap:wrap;gap:.3em 1em;margin-bottom:.6em}
+  .related-subhead span {font-weight:650}
+  .related-subhead small,.relation-card small {color:var(--color-text-secondary);font-size:.9em}
+  .workflow-track {display:flex;flex-wrap:wrap;gap:.35em .65em}
+  .workflow-track li {display:flex;align-items:center;gap:.65em;font-size:.9em}
+  .workflow-track li+li::before {content:"→";color:var(--color-text-secondary)}
+  .workflow-track a, .workflow-track span {display:flex;align-items:center;min-height:44px}
+  .workflow-track [aria-current] {padding:0 .6em;border-radius:8px;background:var(--color-theme-soft);color:var(--color-theme);font-weight:650}
+  .relation-card {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:1em;padding:1em 1.25em}
+  .relation-card::after {content:"→";color:var(--color-theme)}
+  .relation-card img {border-radius:10px;background:var(--color-theme-soft)}
+  .relation-card span {font-size:.85em;color:var(--color-theme);margin-right:.8em}
+  .relation-card small {display:block;line-height:1.5;margin-top:.25em}
+  .relation-card:hover {background:var(--color-theme-soft);text-decoration:none}
+  @container (max-width: 34rem) {
+    .input-row, .example-step li, .output-sections, .how-it-works, .decision-grid, .output-next-step {grid-template-columns:minmax(0,1fr)}
+    .relation-card {gap:.75em;padding:1em}
+    .relation-card span {display:block;margin-bottom:.2em}
+    .workflow-track {display:grid}
+    .workflow-track li + li::before {content:"↓"}
+    .input-row, .example-step {padding:1em}
+  }
   .quick-start-tabs { display: inline-flex; gap: 0.25rem; margin-bottom: 0.75rem; padding: 0.25rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface-muted); }
   .quick-start-tabs button { border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; color: var(--color-text-secondary); min-height: 44px; padding: 0.42rem 0.85rem; font: inherit; font-size: 0.9rem; font-weight: 700; letter-spacing: 0; cursor: pointer; }
   .quick-start-tabs button:hover, .quick-start-tabs button:focus-visible { color: var(--color-theme); }
@@ -471,76 +705,157 @@ const tocHeadings = [
   .quick-doc-panel code { font: inherit; line-height: 1.6; }
   .raw-wrap { border: 0; background: transparent; }
   .skill-raw { max-height: 420px; overflow: auto; margin: 0; padding: 0.85rem; color: var(--color-text-primary); font-size: 0.82rem; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
-  .console-panel.is-highlighted { outline: 2px solid var(--color-theme); outline-offset: -2px; animation: console-quick-pulse 1.8s ease-out; }
-  @keyframes console-quick-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-theme) 42%, transparent); } 100% { box-shadow: 0 0 0 16px transparent; } }
-  :global(.qaskill-detail .prose) { color: var(--color-text-secondary); line-height: 1.7; }
-  :global(.qaskill-detail .prose ul), :global(.qaskill-detail .prose ol) { margin: 0.65rem 0; padding-inline-start: 1.35rem; }
-  :global(.qaskill-detail .prose li + li) { margin-top: 0.4rem; }
-  .console-empty { margin: 0; color: var(--color-text-tertiary); line-height: 1.6; }
-  @media (min-width: 1280px) {
-    .console-hero-main {
-      grid-template-columns: minmax(0, 1fr) minmax(340px, 420px);
-      justify-content: center;
-      gap: clamp(2rem, 3vw, 3rem);
-      max-width: 100%;
-    }
-  }
   @media (prefers-reduced-motion: reduce) {
-    .console-panel.is-highlighted { animation: none; }
-    .console-button--primary:hover, .console-button--primary:focus-visible { transform: none; }
     .output-next-step > a { transition: none; }
     .output-next-step > a:hover, .output-next-step > a:active { transform: none; }
   }
-  @media (max-width: 900px) {
-    .console-hero-main { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
-    .console-hero-side { align-items: stretch; }
-    .console-tag-row { justify-content: flex-start; }
-    .console-hero-command { justify-self: stretch; max-width: none; }
-    .problem-layout, .output-layout { grid-template-columns: minmax(0, 1fr); }
-    .output-next-step { grid-template-columns: minmax(0, 1fr); }
-    .how-it-works { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+  :global(.l-main.l-content:has(.skill-console)) {
+    inline-size:min(92%,1500px);max-inline-size:none;margin-block-start:0;
   }
-  @media (max-width: 680px) {
-    .console-hero-heading { gap: 0.75rem; }
-    .console-hero-avatar { flex-basis: 4rem; width: 4rem; height: 4rem; }
-    .detail-nav { display: block; }
-    .elevator-title { margin-bottom: 0.45rem; }
-    .detail-nav :global(.detail-page-actions) { inline-size: min(100%, 18rem); margin: 0.65rem 0 0; }
-    .console-info-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .console-info-strip > div:nth-child(2n) { border-right: 0; }
-    .decision-grid, .contract-grid, .example-flow, .related-preview-grid { grid-template-columns: minmax(0, 1fr); }
-    .output-sections { grid-template-columns: minmax(0, 1fr); }
-    .elevator-list { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 0.2rem; scrollbar-width: thin; }
-    .elevator-list li { flex: 0 0 auto; }
+  .skill-console {
+    --offset: calc(var(--header-height, 72px) + 1rem);
+    inline-size: 100%;
+    max-inline-size: var(--site-shell-max);
+    margin-inline: auto;
+    color: var(--color-main);
+    overflow-wrap: anywhere;
+  }
+  button, .console-button { font: inherit; cursor:pointer; color:var(--color-theme); border:0; background:none; padding:0; min-height:44px; }
+  a { text-decoration:none; color:inherit }
+  a:hover,button:hover,summary:hover {color:var(--color-theme);text-decoration:underline}
+  .actions,.metadata,.quick-install-top,.quick-head,.doc-links {display:flex; align-items:center; justify-content:space-between; gap:1rem;flex-wrap:wrap}
+  .actions,.metadata,.console-hero-command small,.doc-links,.detail-nav {font-size:.9rem;color:var(--color-text-secondary)}
+  .actions {padding:1rem 0}
+  .actions a {display:inline-flex;align-items:center;min-height:44px}
+  .actions a:first-child {margin-right:auto}
+  .actions button {color:inherit}
+  .actions [aria-pressed=true],.overview b,summary {color:var(--color-theme)}
+  .console-hero {border-bottom:1px solid var(--color-border);position:relative}
+  .identity {padding-right:10rem;display:grid;grid-template-columns:auto minmax(0,1fr);gap:.45rem 1.25rem;align-items:center}
+  .identity img {grid-row:span 2;width:5.25rem;height:auto;border-radius:22%;background:var(--color-theme-soft)}
+  h1 {font-size:2.15rem;margin:0;line-height:1.3}
+  h1 small {font-size:1.12rem;font-weight:500;color:var(--color-text-secondary)}
+  .identity p {margin:0;font-size:1.07rem;line-height:1.6}
+  .metadata {justify-content:flex-start; padding:1.2rem 0 1.6rem}
+  .metadata strong,.elevator-link[aria-current] {background:var(--color-theme-soft);color:var(--color-theme);border-radius:.45rem;font-weight:650}
+  .metadata strong {padding:.15rem .6rem}
+  .metadata time {margin-left:auto}
+  .console-button {gap:.4rem;display:flex;align-items:center;justify-content:center;background:var(--color-theme);color:var(--color-theme-on-dark);font-weight:650;border-radius:.55rem;padding:.6rem 1rem}
+  .console-button:hover {color:var(--color-theme-on-dark);filter:brightness(1.08)}
+  .console-hero .console-button {position:absolute;right:0;top:50%;transform:translateY(-50%)}
+  .detail-layout {display:grid;grid-template-columns:12.5% minmax(0,1fr) 26%;gap:3%;align-items:start;padding:2rem 0}
+  .detail-nav,.quick-home {position:sticky;top:var(--offset);max-height:calc(100dvh - var(--offset) - 1rem);overflow:auto;scrollbar-width:thin}
+  .detail-nav p,.elevator-link {display:flex;align-items:center;min-height:44px;padding:.45rem .8rem;margin:0}
+  .elevator-list {list-style:none;padding:0;margin:0}
+  .toc-toggle,.dock,[data-close] {display:none}
+  .console-panel {min-width:0;scroll-margin-top:var(--offset);margin-bottom:2rem}
+  .overview-card,.quick-panel,dialog {border-radius:14px;background:var(--color-surface);border:1px solid var(--color-border)}
+  .overview {display:grid;grid-template-columns:1fr 1fr;position:relative}
+  .overview div {padding:1.4rem 1.75rem}
+  .overview div+div {border-left:1px solid var(--color-border)}
+  .overview p {text-wrap:pretty;margin:.5rem 0 0;line-height:1.65}
+  .overview:after {display:grid;place-items:center;height:2rem;content:"→";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%;background:var(--color-theme);color:var(--color-theme-on-dark);width:2rem;text-align:center;line-height:1}
+  .problem-details {margin-top:.8rem;font-size:.93rem}
+  summary {cursor:pointer;line-height:1.6}
+  .decision-card {padding:1.15rem;border:0;border-radius:12px;background:var(--color-theme-soft)}
+  .decision-card--no {background:color-mix(in srgb,#db9829 10%,var(--color-surface))}
+  .decision-card--no li:before {background:#b27c20}
+  .quick-panel {padding:1.3rem}
+  .quick-head h2 {font-size:1.2rem;margin:0}
+  .quick-install-top {margin-top:.5rem}
+  .quick-panel pre {margin:0;background:var(--color-surface-muted);padding:.8rem;white-space:pre-wrap;word-break:break-all;font-size:.83rem;line-height:1.6;border-radius:.5rem}
+  .quick-panel code {font-size:inherit;white-space:inherit}
+  .quick-panel .console-button {margin:1rem 0 .25rem;width:100%}
+  .doc-links {justify-content:space-around;gap:.25rem}
+  .skill-facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0;
+    padding: 1em 0;
+    border-top: 1px solid var(--color-border);
+    border-radius: 0 0 14px 14px;
+    background: color-mix(in srgb, var(--color-theme) 4%, var(--color-surface));
+    font-size: .9em;
+    line-height: 1.5;
+  }
+  .skill-facts > div {padding-inline: 1.4em}
+  .skill-facts > div + div {border-inline-start: 1px solid var(--color-border)}
+  .skill-facts dt {display: flex; align-items: center; gap: .5em; color: var(--color-text-secondary)}
+  .skill-facts svg {
+    width: 1.15em;
+    height: 1.15em;
+    stroke: var(--color-theme);
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    fill: none;
+  }
+  .skill-facts dd {margin: .25em 0 0 1.65em; font-weight: 600}
+  @container (max-width: 37rem) {
+    .skill-facts {grid-template-columns: 1fr; gap: .65em; padding: 1rem}
+    .skill-facts > div {display: grid; grid-template-columns: 7em minmax(0, 1fr); gap: .6em; padding: 0}
+    .skill-facts > div + div {border: 0}
+    .skill-facts dd {margin: 0}
+  }
+  #quick-start {scroll-margin-top:var(--offset);outline-offset:-2px}
+  dialog {width:min(94%, 760px);color:var(--color-main);max-height:88dvh}
+  .documents {
+    margin: auto;
+    padding: clamp(.75rem, 2vw, 1.35rem);
+    box-shadow: 0 1rem 3rem rgb(0 0 0 / 18%);
+  }
+  dialog::backdrop {background:#10262e66}
+  dialog [data-close] {display:block;float:right;width:44px;font-size:1.4rem}
+  .quick-doc-panel pre {white-space:pre-wrap;overflow-wrap:anywhere}
+  :global(body:has(.skill-console dialog:modal)) {overflow:hidden}
+  @media(min-width:1750px){
+    :global(.l-main.l-content:has(.skill-console)) {inline-size:min(var(--site-shell-max),calc(100% - 2 * var(--layout-gutter)))}
+    .skill-console {font-size:clamp(1rem,.85vw,1.3rem)}
+    .identity p,.quick-head h2 {font-size:1.1em}
+    .metadata,.actions,.detail-nav,.quick-install-top,.quick-panel small,.doc-links {font-size:.9em}
+    .quick-panel pre {font-size:.8em}
+    .detail-layout {grid-template-columns:clamp(210px,10vw,260px) minmax(0,1fr) clamp(370px,18vw,480px);gap:3.6%}
+  }
+  @media(max-width:1279px){
+    .detail-layout {grid-template-columns:minmax(0,1fr) 320px;row-gap:1rem;padding-top:.65rem}
+    .detail-nav {grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;position:static;max-height:none;overflow:visible}
+    .detail-nav :global(.detail-page-actions) {width:auto;inline-size:auto;margin:0 0 0 auto}
+    .detail-nav .elevator-title {display:none}
+    .toc-toggle {display:block}
+    .elevator-list {order:3;width:100%}
+    .toc-toggle[aria-expanded=false] ~ ul {display:none}
+
+  }
+  @media(max-width:1023px){
+    .detail-layout {display:block}
+    .detail-nav {margin-bottom:1.2rem}
+    .quick-home {display:none}
+    .identity {padding:0}
+    .console-hero .console-button {position:static;transform:none;margin-bottom:1rem}
+    .sheet {margin:auto 0 0;width:100%;max-width:none;padding:0 0 env(safe-area-inset-bottom);border-radius:18px 18px 0 0}
+    .sheet .quick-panel {border:none}
+    .dock:not([hidden]) {display:flex;position:fixed;bottom:0;left:0;width:100%;padding:.7rem 4% calc(.7rem + env(safe-area-inset-bottom));background:var(--color-surface);z-index:20;border-top:1px solid var(--color-border)}
+    .dock>* {flex:1}
+    .skill-console {padding-bottom:5rem}
+  }
+  @media(max-width:680px){
+    .actions {gap:.6rem;font-size:.83rem;padding:.5rem 0}
+    .identity {gap:.7rem}
+    .identity img {grid-row:auto;width:3.8rem}
+    h1 {font-size:1.55rem}
+    h1 small {display:block;font-size:.95rem;margin-top:.15rem}
+    .identity p {grid-column:1/-1;font-size:1rem}
+    .metadata {gap:.6rem;padding:1rem 0;font-size:.83rem}
+    .metadata time {width:100%;margin:0}
+    .overview {grid-template-columns:1fr}
+    .overview div {padding:1rem}
+    .overview div+div {border-left:none;border-top:1px solid var(--color-border)}
+    .overview:after {display:none}
     .preview-row--head { display: none; }
     .preview-row { grid-template-columns: minmax(0, 1fr); gap: 0.45rem; }
     .preview-row > * { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 0.55rem; align-items: start; }
-    .preview-row > *::before { content: attr(data-label); color: var(--color-text-tertiary); font-size: 0.62rem; font-weight: 900; letter-spacing: 0.06em; line-height: 1.45; text-transform: uppercase; }
-    .related-subhead { display: grid; gap: 0.25rem; }
-    .how-it-works { grid-template-columns: repeat(auto-fit, minmax(8.25rem, 1fr)); }
+    .preview-row > *::before { content: attr(data-label); color: var(--color-text-tertiary); font-size:.9em; }
     .quick-start-tabs { max-width: 100%; }
     .quick-start-tabs button { padding-inline: 0.55rem; }
   }
-  @media (max-width: 640px) {
-    .output-next-step > a { margin-inline-end: 3.25rem; }
-  }
-  .console-kicker,
-  .quick-install-top,
-  .console-hero-command-meta-label,
-  .console-hero-command-head,
-  .console-info-strip span,
-  .elevator-title,
-  .decision-card > span,
-  .contract-card > span,
-  .preview-row--head,
-  .relation-card-kind,
-  .example-step > span,
-  .relation-group > span,
-  .preview-row > *::before {
-    font-size: 0.8125rem;
-    font-weight: 700;
-    letter-spacing: 0;
-    text-transform: none;
-    line-height: 1.4;
-  }
+  .elevator-title,.preview-row--head,.preview-row > *::before {font-weight:650;line-height:1.4}
 </style>

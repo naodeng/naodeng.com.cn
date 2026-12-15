@@ -22,7 +22,7 @@ Then trace how content and authority move through the package:
 | Review area | Questions to trace |
 | --- | --- |
 | Instructions and inputs | Where are user input, retrieved text, model output, and maintainer instructions distinguished? Can untrusted text change scope or override a boundary? |
-| Tool authority | Which files, tools, and network destinations can the Skill access? Are permissions narrower than the host's maximum authority? |
+| Tool authority | Which files, tools, and network destinations can the Skill access? Are effective permissions limited to the task and constrained by the host's enforced grants? |
 | Data | Can credentials, personal data, or business-sensitive content enter prompts, logs, arguments, scripts, or external requests? |
 | Code and supply chain | Is there install-time execution, dynamic download-and-run behavior, unexplained dependency use, or broad network access? |
 | Output and evaluations | Could output leak data? Are examples synthetic? Do evaluation cases exercise important safety boundaries? |
@@ -132,14 +132,18 @@ When the conclusion depends on host permissions, an actual execution path, or ne
 - Full security review prompt: https://github.com/naodeng/awesome-qa-skills/blob/main/skills/en/skill-engineering/skill-security-review/prompts/skill-security-review.md
 - Threat review checklist: https://github.com/naodeng/awesome-qa-skills/blob/main/skills/en/skill-engineering/skill-security-review/references/threat-review-checklist.md
 - Skill Security Review Skill page: https://inaodeng.com/en/qaskills/skill-security-review/
-- Closely related guide, Skill Quality Review: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills-skill-quality-review/
+- Closely related guide, Skill Quality Review: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-skill-quality-review/
 - Awesome QA Skills series overview: https://inaodeng.com/en/blog/ai-testing/introduction_of_awesome_qa_skills/
 
 ## More Resources
 
+- Personal website: https://inaodeng.com/en/
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- More QA Skills: https://inaodeng.com/en/qaskills/
+- Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/
 - Skill Quality Review Skill: https://inaodeng.com/en/qaskills/skill-quality-review/
 - Skill Change Verification Skill: https://inaodeng.com/en/qaskills/skill-change-verification/
 - Secrets Exposure Review Skill: https://inaodeng.com/en/qaskills/secrets-exposure-review/
 - Prompt Injection Testing Skill: https://inaodeng.com/en/qaskills/prompt-injection-testing/
-- More QA Skills: https://inaodeng.com/en/qaskills/
-- AI Wiki: https://inaodeng.com/en/AIWiki/

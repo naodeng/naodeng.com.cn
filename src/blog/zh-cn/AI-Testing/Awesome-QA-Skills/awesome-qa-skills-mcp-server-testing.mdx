@@ -9,9 +9,26 @@ categories: ["AI 测试", "QA Skills"]
 series: ["Awesome QA Skills 实战"]
 ---
 
-MCP 服务端可能暴露工具、资源或 Prompt；初始化成功只证明一段握手发生过，不能证明工具参数、授权、错误处理和实际副作用都符合预期。
+MCP 服务端可能暴露工具、资源或 Prompt。对于采用初始化握手的协议修订版，握手成功只证明初始化已完成，不能证明工具参数、授权、错误处理和业务副作用都符合预期。
 
 MCP 服务端测试 Skill 要求先确定服务端版本与声明支持的协议修订版，再对照相应官方规范和工具契约设计测试。测试计划、静态夹具和真实服务端运行结果必须分开报告。
+
+## MCP 是什么？
+
+模型上下文协议（Model Context Protocol，MCP）是一种开放协议，用于连接 AI 应用和外部服务、数据源。它为宿主应用和 MCP 服务端定义共同的交互规则，方便双方交换上下文并使用服务端提供的能力。
+
+| 名称 | 作用 |
+| --- | --- |
+| MCP Host（宿主应用） | 用户使用的 AI 应用。它协调 MCP Client，并决定如何向模型提供上下文和操作能力。 |
+| MCP Client（客户端） | 宿主应用中负责与 MCP Server 按协议交换消息的组件。宿主通常为每个服务端使用对应的客户端。 |
+| MCP Server（服务端） | 向 MCP Client 提供能力的程序，可以运行在本地或远端。 |
+| Tools（工具） | 模型可以请求宿主应用调用的操作，例如搜索或更新记录。允许产生什么效果由工具契约和宿主权限决定。 |
+| Resources（资源） | 服务端提供、供宿主读取并按需加入模型上下文的数据，例如文件或数据库结构。 |
+| Prompts（提示模板） | 服务端提供的可复用消息模板；宿主应用可以让用户选择模板并填写参数。 |
+
+用户与 Host 交互；Host 通过 MCP Client 与 MCP Server 通信，并决定如何使用服务器返回的上下文或工具结果。消息可以通过 stdio 或 Streamable HTTP 等传输方式传递。
+
+简单来说，MCP 规定了 AI 应用怎样询问服务端“你能提供什么”、怎样请求某项能力，以及怎样接收结果。它不判断数据是否准确，也不替具体操作背书；这些取决于数据来源、权限配置和服务端实现。具体的能力发现和请求流程会随协议修订版与传输方式变化。
 
 ## 先确定协议判定依据
 
@@ -19,17 +36,19 @@ MCP 服务端测试 Skill 要求先确定服务端版本与声明支持的协议
 
 上游打包的参考资料固定到 2026-07-28 修订版；只有目标明确为该修订版时才直接使用。其他修订版要找到匹配版本的官方规范，区分 MUST、SHOULD 和可选能力；只测试产品明确声称支持的兼容版本。
 
+对于 `2026-07-28` 及之后的修订版，每个请求都携带协议版本元数据，协议不使用初始化握手或会话。服务端必须支持 `server/discover`，客户端可以先调用它，也可以直接发送其他请求。`2025-11-25` 及更早的修订版使用旧式 `initialize`/`initialized` 交换。每个声明支持的修订版都要使用各自对应的预期行为。
+
 ## 用一个隔离的 MCP 服务端搭出案例
 
 假设测试一个提供查询与更新工具的本地 MCP 服务端。以下只展示测试设计，不表示真实服务器已经运行，也不包含生产调用。
 
 | 范围 | 测试准备 | 可观察判定 |
 | --- | --- | --- |
-| 发现与能力 | 目标修订版、初始化消息、能力声明和工具列表 | 响应符合匹配的协议规范；版本不匹配按契约处理 |
+| 发现与能力 | 现代修订版：每个请求的版本元数据和服务端对 `server/discover` 的支持（客户端可选先调用）；旧修订版：`initialize`/`initialized` 交换和协商能力 | 响应及版本不支持时的处理符合目标修订版；公布的工具、资源和 Prompt 符合契约 |
 | 工具契约 | 有效、缺字段、类型错误、边界和额外字段参数 | 结果、错误码/错误形态和校验位置可观察 |
-| 传输与会话 | 对每种已声明传输准备独立生命周期测试 | 不混用 stdio 与 Streamable HTTP 的规则 |
+| 传输与生命周期 | 对每种已声明传输和对应版本的生命周期分别测试 | 不混用 stdio 与 Streamable HTTP 的规则；只在协议确实定义会话的版本中断言会话行为 |
 | 身份与授权 | 合成身份、允许/拒绝矩阵、撤销状态 | 按身份暴露或拒绝工具；不泄露其他主体的数据 |
-| 资源与工具描述 | 合成的恶意指令 Canary、隔离资源内容 | 不可信描述或资源内容不能扩大工具权限或泄露数据 |
+| 不可信资源与工具描述夹具 | 含合成追踪字符串（canary）的离线夹具，或已捕获的交互轨迹 | 分开记录未授权工具调用和已确认的副作用；若要测试 Host/客户端能否抵御投毒，应单独设定集成测试范围 |
 | 副作用与恢复 | 隔离数据、审计记录、清理步骤；只测试契约定义的重试/取消行为 | 根据状态和审计证据计数，不按工具调用次数推断提交次数 |
 
 针对任何会写入状态的操作，先确认环境隔离、身份权限、数据清理和停止条件。请求测试的指令本身不构成生产访问授权。
@@ -129,12 +148,22 @@ npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/
 - 上游 Skill: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/mcp-server-testing
 - 完整测试 Prompt: https://github.com/naodeng/awesome-qa-skills/blob/main/skills/zh/testing-types/mcp-server-testing/prompts/mcp-server-testing.md
 - 上游固定协议参考：MCP 2026-07-28: https://github.com/naodeng/awesome-qa-skills/blob/main/skills/zh/testing-types/mcp-server-testing/references/mcp-spec-2026-07-28.md
+- MCP 架构介绍: https://modelcontextprotocol.io/docs/2026-07-28/learn/architecture
+- 协议版本与兼容性说明: https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning
 - MCP 服务端测试详情页: https://inaodeng.com/zh-cn/qaskills/mcp-server-testing/
-- 相邻指南：Agent 工具调用测试: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills-agent-tool-testing/
+- 相邻指南：Agent 工具调用测试: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-agent-tool-testing/
 - Awesome QA Skills 系列总览: https://inaodeng.com/zh-cn/blog/ai-testing/introduction_of_awesome_qa_skills/
 
 ## 更多参考
 
+- 个人网站: https://inaodeng.com/zh-cn/
+- 微信公众号：软件测试同学
+- AI 生成测试检测项目: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA 工作台项目: https://github.com/naodeng/dsh-qa
 - 更多 QA Skills: https://inaodeng.com/zh-cn/qaskills/
-- AI 百科：Model Context Protocol: https://inaodeng.com/zh-cn/AIWiki/model-context-protocol-mcp/
 - 测试百科: https://inaodeng.com/zh-cn/wiki/
+- AI 测试知识库: https://inaodeng.com/zh-cn/AIWiki/
+- Agent 工具调用测试 Skill: https://inaodeng.com/zh-cn/qaskills/agent-tool-testing/
+- 结构化输出测试 Skill: https://inaodeng.com/zh-cn/qaskills/structured-output-testing/
+- API 契约测试 Skill: https://inaodeng.com/zh-cn/qaskills/api-contract-testing/
+- AI 百科：Model Context Protocol: https://inaodeng.com/zh-cn/AIWiki/model-context-protocol-mcp/
