@@ -6,7 +6,7 @@ category: "Performance, Reliability, And Resilience"
 categoryOrder: 5
 sourcePath: "testing-types/en/network-latency-analysis/Standard-version/NetworkLatencyAnalyzerPrompt.md"
 lang: "en"
-order: 124
+order: 256
 ---
 # Network Latency Analysis Prompt
 

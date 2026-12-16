@@ -1,6 +1,6 @@
 ---
 title: "Release Testing Workflow"
-description: "Plan release-scope review, test preparation, feature freeze, candidate validation, go/no-go decisions, and follow-up from T-14 through release day, with QA prompts for each stage."
+description: "Comprehensive testing workflow to ensure release quality and readiness for production deployment."
 workflowType: "release"
 lang: "en"
 order: 3
@@ -15,6 +15,12 @@ order: 3
 - **Timeline**: 1-2 weeks before release
 - **Last Updated**: 2026-01-01
 - **Version**: 1.0
+
+## 🎯 Objective
+
+Comprehensive testing workflow to ensure release quality and readiness for production deployment.
+
+---
 
 ## 📅 Release Timeline
 

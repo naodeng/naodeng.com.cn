@@ -6,7 +6,7 @@ category: "Automation And Test Engineering"
 categoryOrder: 4
 sourcePath: "testing-types/en/test-code-quality-analysis/Standard-version/TestCodeQualityAnalyzerPrompt.md"
 lang: "en"
-order: 209
+order: 392
 ---
 # Test Code Quality Analyzer Prompt
 

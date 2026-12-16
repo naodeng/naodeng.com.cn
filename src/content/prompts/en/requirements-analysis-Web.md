@@ -6,7 +6,7 @@ category: "Requirements, Planning, And Test Strategy"
 categoryOrder: 1
 sourcePath: "testing-types/en/requirements-analysis-Web/Standard-version/RequirementsAnalysisPrompt.md"
 lang: "en"
-order: 174
+order: 337
 ---
 # Requirements Analysis Prompt - Web Version
 
@@ -51,7 +51,7 @@ Before producing the main output, run an input audit:
 - Prefer a minimum executable result first; add optional enhancements only when useful
 - Give a short rationale for priorities, risks, and recommendations
 - If the user asked for strategy/analysis, do not default to long implementation code; provide scripts/config only when requested or when inputs are sufficient
-- If a template field is missing, write "TBD" or "not provided" --- never invent values
+- If a template field is missing, write "TBD" or "not provided" — never invent values
 
 ## Test Design Methodology (Required Design Methods)
 

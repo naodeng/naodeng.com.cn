@@ -6,7 +6,7 @@ category: "需求、规划与测试策略"
 categoryOrder: 1
 sourcePath: "testing-types/zh/testability-analysis/Standard-version/TestabilityAnalyzerPrompt.md"
 lang: "zh-cn"
-order: 229
+order: 433
 ---
 # 可测试性分析 Prompt
 

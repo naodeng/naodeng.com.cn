@@ -6,7 +6,7 @@ category: "API、契约、消息与集成"
 categoryOrder: 3
 sourcePath: "testing-types/zh/api-test-pytest/Standard-version/APITestPytestPrompt.md"
 lang: "zh-cn"
-order: 29
+order: 82
 ---
 # API 测试（Pytest） Prompt
 
@@ -103,7 +103,7 @@ tests/
 
 若用户已有结构，**优先对齐**，只在缺口处套用默认。
 
-## 常见误区
+## Gotchas
 
 - **禁止**硬编码真实 token、密码、cookie；示例一律 `os.getenv(...)` + 占位默认值。
 - 从 curl/Postman 迁移时脱敏敏感 header。

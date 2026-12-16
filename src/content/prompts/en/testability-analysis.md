@@ -6,7 +6,7 @@ category: "Requirements, Planning, And Test Strategy"
 categoryOrder: 1
 sourcePath: "testing-types/en/testability-analysis/Standard-version/TestabilityAnalyzerPrompt.md"
 lang: "en"
-order: 229
+order: 433
 ---
 # Testability Analyzer Prompt
 

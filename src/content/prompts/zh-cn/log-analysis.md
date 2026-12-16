@@ -6,7 +6,7 @@ category: "缺陷、质量与测试治理"
 categoryOrder: 8
 sourcePath: "testing-types/zh/log-analysis/Standard-version/LogAnalyzerPrompt.md"
 lang: "zh-cn"
-order: 110
+order: 226
 ---
 # 日志分析 Prompt
 

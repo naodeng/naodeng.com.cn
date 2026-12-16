@@ -6,7 +6,7 @@ category: "AI 与 LLM 测试"
 categoryOrder: 10
 sourcePath: "testing-types/zh/ai-feature-test-design/Standard-version/AIFeatureTestDesignerPrompt.md"
 lang: "zh-cn"
-order: 7
+order: 39
 ---
 # AI 功能测试设计 Prompt
 

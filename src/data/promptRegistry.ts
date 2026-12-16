@@ -712,17 +712,24 @@ function getPromptCardDescription(body: string, fallback: string, lang: Lang): s
   const withoutComments = body.replace(/<!--[\s\S]*?-->/g, "");
   const taskMatch = withoutComments.match(/\*\*(?:Task|任务)\s*[:：]\*\*\s*([\s\S]*?)(?=\n\s*\n|$)/i);
   const paragraphs = withoutComments.split(/\n\s*\n/);
+  const removeRoleOpening = (value: string) => value.replace(
+    /^(?:你是一名|你是|You are|Act as)\s*[^。！？.!?]+[。！？.!?]\s*/i,
+    "",
+  );
   const candidate = taskMatch?.[1] || paragraphs.find((paragraph) => {
     const lines = paragraph.trim().split("\n").map((line) => line.trim()).filter(Boolean);
     if (!lines.length || lines.every((line) => /^(?:#{1,6}\s+|---\s*$)/.test(line))) return false;
     if (lines.every((line) => /^(?:[-*+]\s+|\|)/.test(line))) return false;
     if (/^\*\*(?:Role|Context|角色|上下文)\s*[:：]\*\*/i.test(lines[0])) return false;
     const cleaned = cleanPromptDescription(paragraph);
-    return cleaned.length >= 30 && !/^\|/.test(cleaned);
+    return removeRoleOpening(cleaned).length >= 30 && !/^\|/.test(cleaned);
   });
   const cleaned = candidate ? cleanPromptDescription(candidate) : "";
-  const withoutRolePrefix = cleaned.replace(/^(?:你是一名|你是|You are)\s*[^。！？.!?]+[。！？.!?]\s*/i, "");
+  const withoutRolePrefix = removeRoleOpening(cleaned);
   const summary = withoutRolePrefix.length >= 30 ? withoutRolePrefix : cleaned;
+  if (/^(?:Treat the following as review material|将以下内容作为待分析材料)/i.test(summary)) {
+    return truncatePromptDescription(fallback, lang);
+  }
   return summary ? truncatePromptDescription(summary, lang) : fallback;
 }
 

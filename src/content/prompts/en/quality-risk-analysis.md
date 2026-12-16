@@ -6,7 +6,7 @@ category: "Defects, Quality, And Test Governance"
 categoryOrder: 8
 sourcePath: "testing-types/en/quality-risk-analysis/Standard-version/QualityRiskAnalyzerPrompt.md"
 lang: "en"
-order: 156
+order: 303
 ---
 # Quality Risk Analysis Prompt
 

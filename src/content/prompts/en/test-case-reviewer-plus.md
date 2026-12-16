@@ -2,11 +2,11 @@
 title: "Test Case Reviewer Plus Prompt"
 description: "Supports Test Case Reviewer Plus by organizing input evidence, constraints, risks, validation priorities, decision criteria, and actionable QA next steps without inventing facts."
 testingType: "test-case-reviewer-plus"
-category: "Other Prompts"
-categoryOrder: 9007199254740991
+category: "Test Analysis And Design"
+categoryOrder: 2
 sourcePath: "testing-types/en/test-case-reviewer-plus/Standard-version/TestCaseReviewerPlusPrompt.md"
 lang: "en"
-order: 204
+order: 386
 ---
 # Test Case Reviewer Plus Prompt
 

@@ -2,11 +2,11 @@
 title: "CI/CD 测试设计 Prompt"
 description: "用于CI/CD 测试设计的风险识别、证据梳理与可执行测试建议输出。"
 testingType: "ci-cd-test-design"
-category: "其他提示词"
-categoryOrder: 9007199254740991
+category: "自动化与测试工程"
+categoryOrder: 4
 sourcePath: "testing-types/zh/ci-cd-test-design/Standard-version/CICDTestDesignerPrompt.md"
 lang: "zh-cn"
-order: 55
+order: 115
 ---
 # CI/CD 测试设计 Prompt
 

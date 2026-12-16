@@ -6,7 +6,7 @@ category: "API, Contract, Messaging, And Integration"
 categoryOrder: 3
 sourcePath: "testing-types/en/api-regression-selector/Standard-version/APIRegressionSelectorPrompt.md"
 lang: "en"
-order: 24
+order: 76
 ---
 # API Regression Test Selection Prompt
 

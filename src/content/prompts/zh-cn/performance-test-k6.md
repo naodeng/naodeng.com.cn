@@ -2,11 +2,11 @@
 title: "性能测试（k6） Prompt"
 description: "用于性能测试（k6）的风险识别、证据梳理与可执行测试建议输出。"
 testingType: "performance-test-k6"
-category: "其他提示词"
-categoryOrder: 9007199254740991
+category: "性能、可靠性与韧性"
+categoryOrder: 5
 sourcePath: "testing-types/zh/performance-test-k6/Standard-version/PerformanceTestK6Prompt.md"
 lang: "zh-cn"
-order: 140
+order: 275
 ---
 # 性能测试（k6） Prompt
 
@@ -125,7 +125,7 @@ thresholds: {
 
 若用户已有 k6 目录或 `options`，**优先对齐现有结构**，只在缺口处套用上述默认。
 
-## 常见误区
+## Gotchas
 
 - **`open()` 只能在 init 全局阶段调用**（读文件/证书等）；不要写进 `default` 函数或每次迭代里。
 - **禁止**硬编码真实 Bearer token、密码、cookie、私钥；用 `__ENV.TOKEN` / 占位符，并说明由 CI secret 或本机 env 注入。

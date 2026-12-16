@@ -2,11 +2,11 @@
 title: "需求分析增强版 Prompt"
 description: "用于需求分析增强版的风险识别、证据梳理与可执行测试建议输出。"
 testingType: "requirements-analysis-plus"
-category: "其他提示词"
-categoryOrder: 9007199254740991
+category: "需求、规划与测试策略"
+categoryOrder: 1
 sourcePath: "testing-types/zh/requirements-analysis-plus/Standard-version/RequirementsAnalysisPlusPrompt.md"
 lang: "zh-cn"
-order: 175
+order: 338
 ---
 # 需求分析增强版 Prompt
 
@@ -149,7 +149,7 @@ order: 175
 - 每条 P0/P1 问题都要有建议动作与建议责任角色。
 - 禁止用空话填充（如「需加强沟通」而不说沟通什么决策）。
 
-## 常见误区
+## 常见误区（Gotchas）
 
 - 把多份材料摘要拼成一篇长文，不做交叉状态标记。
 - 待确认问题不可关闭（没有判定标准或责任角色）。

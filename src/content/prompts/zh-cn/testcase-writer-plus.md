@@ -2,11 +2,11 @@
 title: "测试用例编写增强版 Prompt"
 description: "用于测试用例编写增强版的风险识别、证据梳理与可执行测试建议输出。"
 testingType: "testcase-writer-plus"
-category: "其他提示词"
-categoryOrder: 9007199254740991
+category: "测试分析与测试设计"
+categoryOrder: 2
 sourcePath: "testing-types/zh/testcase-writer-plus/Standard-version/TestCaseWriterPlusPrompt.md"
 lang: "zh-cn"
-order: 230
+order: 434
 ---
 # 测试用例编写增强版 Prompt
 
@@ -151,7 +151,7 @@ order: 230
 - 追踪矩阵与用例列表的 Case ID 必须一致。
 - 不要输出与当前材料无关的通用用例教材。
 
-## 常见误区
+## 常见误区（Gotchas）
 
 - 把多份文档当成一份：漏掉冲突与过期规则。
 - 只有正向路径，异常/边界写在「备注」里不算覆盖。

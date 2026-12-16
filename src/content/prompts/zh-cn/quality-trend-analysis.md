@@ -6,7 +6,7 @@ category: "缺陷、质量与测试治理"
 categoryOrder: 8
 sourcePath: "testing-types/zh/quality-trend-analysis/Standard-version/QualityTrendAnalyzerPrompt.md"
 lang: "zh-cn"
-order: 157
+order: 304
 ---
 # 质量趋势分析 Prompt
 

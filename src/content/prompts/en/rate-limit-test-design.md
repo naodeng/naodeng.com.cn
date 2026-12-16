@@ -6,7 +6,7 @@ category: "API, Contract, Messaging, And Integration"
 categoryOrder: 3
 sourcePath: "testing-types/en/rate-limit-test-design/Standard-version/RateLimitTestDesignerPrompt.md"
 lang: "en"
-order: 158
+order: 315
 ---
 # Rate Limit Test Designer Prompt
 

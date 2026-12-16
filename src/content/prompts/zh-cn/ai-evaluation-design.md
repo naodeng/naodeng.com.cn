@@ -6,7 +6,7 @@ category: "AI 与 LLM 测试"
 categoryOrder: 10
 sourcePath: "testing-types/zh/ai-evaluation-design/Standard-version/AIEvaluationDesignerPrompt.md"
 lang: "zh-cn"
-order: 6
+order: 38
 ---
 # AI Eval 设计 Prompt
 

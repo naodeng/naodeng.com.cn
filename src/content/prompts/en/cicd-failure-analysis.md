@@ -6,7 +6,7 @@ category: "Automation And Test Engineering"
 categoryOrder: 4
 sourcePath: "testing-types/en/cicd-failure-analysis/Standard-version/CICDFailureAnalyzerPrompt.md"
 lang: "en"
-order: 56
+order: 117
 ---
 # CI/CD Failure Analysis Prompt
 

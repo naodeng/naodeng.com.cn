@@ -6,7 +6,7 @@ category: "API、契约、消息与集成"
 categoryOrder: 3
 sourcePath: "testing-types/zh/message-ordering-test-design/Standard-version/MessageOrderingTestDesignerPrompt.md"
 lang: "zh-cn"
-order: 116
+order: 233
 ---
 # 消息顺序测试设计 Prompt
 

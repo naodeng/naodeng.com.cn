@@ -2,11 +2,11 @@
 title: "API Test Postman Prompt"
 description: "Supports API Test Postman by organizing input evidence, constraints, risks, validation priorities, decision criteria, and actionable QA next steps without inventing facts."
 testingType: "api-test-postman"
-category: "Other Prompts"
-categoryOrder: 9007199254740991
+category: "API, Contract, Messaging, And Integration"
+categoryOrder: 3
 sourcePath: "testing-types/en/api-test-postman/Standard-version/APITestPostmanPrompt.md"
 lang: "en"
-order: 28
+order: 81
 ---
 # API Test Postman Prompt
 

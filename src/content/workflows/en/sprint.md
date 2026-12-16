@@ -1,6 +1,6 @@
 ---
 title: "Sprint Testing Workflow"
-description: "Organize story review, test planning, daily execution, regression and integration testing, defect follow-up, and retrospective across a two-week sprint, with prompts for each stage."
+description: "Complete testing workflow for a 2-week sprint cycle, from planning to retrospective."
 workflowType: "sprint"
 lang: "en"
 order: 2
@@ -15,6 +15,12 @@ order: 2
 - **Sprint Duration**: 2 weeks (typical)
 - **Last Updated**: 2026-01-01
 - **Version**: 1.0
+
+## 🎯 Objective
+
+Complete testing workflow for a 2-week sprint cycle, from planning to retrospective.
+
+---
 
 ## 📅 Sprint Planning (Day 1)
 

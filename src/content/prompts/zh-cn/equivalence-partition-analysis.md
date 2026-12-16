@@ -6,7 +6,7 @@ category: "测试分析与测试设计"
 categoryOrder: 2
 sourcePath: "testing-types/zh/equivalence-partition-analysis/Standard-version/EquivalencePartitionAnalyzerPrompt.md"
 lang: "zh-cn"
-order: 84
+order: 159
 ---
 # 等价类分析 Prompt
 

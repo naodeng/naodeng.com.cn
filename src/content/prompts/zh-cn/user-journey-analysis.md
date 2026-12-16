@@ -6,7 +6,7 @@ category: "测试分析与测试设计"
 categoryOrder: 2
 sourcePath: "testing-types/zh/user-journey-analysis/Standard-version/UserJourneyAnalyzerPrompt.md"
 lang: "zh-cn"
-order: 241
+order: 451
 ---
 # 用户旅程分析 Prompt
 

@@ -6,7 +6,7 @@ category: "Test Analysis And Design"
 categoryOrder: 2
 sourcePath: "testing-types/en/testing-heuristics-analysis/Standard-version/TestingHeuristicsAnalyzerPrompt.md"
 lang: "en"
-order: 231
+order: 436
 ---
 # Testing Heuristics Analysis Prompt
 

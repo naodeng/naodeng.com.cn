@@ -6,7 +6,7 @@ category: "Security, Privacy, And Accessibility"
 categoryOrder: 6
 sourcePath: "testing-types/en/wcag-compliance-analysis/Standard-version/WCAGComplianceAnalyzerPrompt.md"
 lang: "en"
-order: 243
+order: 454
 ---
 # WCAG Conformance Analysis Prompt
 

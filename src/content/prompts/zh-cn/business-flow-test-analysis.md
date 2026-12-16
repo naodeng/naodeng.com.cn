@@ -6,7 +6,7 @@ category: "需求、规划与测试策略"
 categoryOrder: 1
 sourcePath: "testing-types/zh/business-flow-test-analysis/Standard-version/BusinessFlowTestAnalysisPrompt.md"
 lang: "zh-cn"
-order: 50
+order: 106
 ---
 # 业务流程测试分析 Prompt
 

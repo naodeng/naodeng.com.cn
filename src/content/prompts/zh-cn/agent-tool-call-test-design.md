@@ -6,7 +6,7 @@ category: "AI 与 LLM 测试"
 categoryOrder: 10
 sourcePath: "testing-types/zh/agent-tool-call-test-design/Standard-version/AgentToolCallTestDesignerPrompt.md"
 lang: "zh-cn"
-order: 3
+order: 25
 ---
 # Agent 工具调用测试设计 Prompt
 

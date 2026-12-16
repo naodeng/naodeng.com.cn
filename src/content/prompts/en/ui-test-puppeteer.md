@@ -2,11 +2,11 @@
 title: "UI Test Puppeteer Prompt"
 description: "Supports UI Test Puppeteer by organizing input evidence, constraints, risks, validation priorities, decision criteria, and actionable QA next steps without inventing facts."
 testingType: "ui-test-puppeteer"
-category: "Other Prompts"
-categoryOrder: 9007199254740991
+category: "Automation And Test Engineering"
+categoryOrder: 4
 sourcePath: "testing-types/en/ui-test-puppeteer/Standard-version/UITestPuppeteerPrompt.md"
 lang: "en"
-order: 237
+order: 444
 ---
 # UI Test Puppeteer Prompt
 

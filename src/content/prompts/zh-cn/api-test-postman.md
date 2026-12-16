@@ -2,11 +2,11 @@
 title: "API 测试（Postman） Prompt"
 description: "用于API 测试（Postman）的风险识别、证据梳理与可执行测试建议输出。"
 testingType: "api-test-postman"
-category: "其他提示词"
-categoryOrder: 9007199254740991
+category: "API、契约、消息与集成"
+categoryOrder: 3
 sourcePath: "testing-types/zh/api-test-postman/Standard-version/APITestPostmanPrompt.md"
 lang: "zh-cn"
-order: 28
+order: 81
 ---
 # API 测试（Postman） Prompt
 

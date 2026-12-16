@@ -2,11 +2,11 @@
 title: "UI Test WebdriverIO Prompt"
 description: "Supports UI Test WebdriverIO by organizing input evidence, constraints, risks, validation priorities, decision criteria, and actionable QA next steps without inventing facts."
 testingType: "ui-test-webdriverio"
-category: "Other Prompts"
-categoryOrder: 9007199254740991
+category: "Automation And Test Engineering"
+categoryOrder: 4
 sourcePath: "testing-types/en/ui-test-webdriverio/Standard-version/UITestWebdriverIOPrompt.md"
 lang: "en"
-order: 240
+order: 450
 ---
 # UI Test WebdriverIO Prompt
 

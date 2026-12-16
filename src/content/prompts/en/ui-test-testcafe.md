@@ -2,11 +2,11 @@
 title: "UI Test TestCafe Prompt"
 description: "Supports UI Test TestCafe by organizing input evidence, constraints, risks, validation priorities, decision criteria, and actionable QA next steps without inventing facts."
 testingType: "ui-test-testcafe"
-category: "Other Prompts"
-categoryOrder: 9007199254740991
+category: "Automation And Test Engineering"
+categoryOrder: 4
 sourcePath: "testing-types/en/ui-test-testcafe/Standard-version/UITestTestCafePrompt.md"
 lang: "en"
-order: 239
+order: 448
 ---
 # UI Test TestCafe Prompt
 

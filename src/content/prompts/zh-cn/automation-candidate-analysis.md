@@ -6,7 +6,7 @@ category: "自动化与测试工程"
 categoryOrder: 4
 sourcePath: "testing-types/zh/automation-candidate-analysis/Standard-version/AutomationCandidateAnalyzerPrompt.md"
 lang: "zh-cn"
-order: 38
+order: 93
 ---
 # 自动化候选分析 Prompt
 

@@ -6,7 +6,7 @@ category: "缺陷、质量与测试治理"
 categoryOrder: 8
 sourcePath: "testing-types/zh/defect-trend-analysis/Standard-version/DefectTrendAnalyzerPrompt.md"
 lang: "zh-cn"
-order: 76
+order: 148
 ---
 # 缺陷趋势分析 Prompt
 
