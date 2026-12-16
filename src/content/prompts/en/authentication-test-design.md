@@ -6,7 +6,7 @@ category: "Security, Privacy, And Accessibility"
 categoryOrder: 6
 sourcePath: "testing-types/en/authentication-test-design/Standard-version/AuthenticationTestDesignerPrompt.md"
 lang: "en"
-order: 36
+order: 89
 ---
 # Authentication Test Design Prompt
 

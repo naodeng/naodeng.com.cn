@@ -6,7 +6,7 @@ category: "API, Contract, Messaging, And Integration"
 categoryOrder: 3
 sourcePath: "testing-types/en/message-consistency-analysis/Standard-version/MessageConsistencyAnalyzerPrompt.md"
 lang: "en"
-order: 114
+order: 231
 ---
 # Message Consistency Analysis Prompt
 

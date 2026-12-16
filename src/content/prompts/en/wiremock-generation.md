@@ -6,7 +6,7 @@ category: "Data, Database, And Test Environment"
 categoryOrder: 7
 sourcePath: "testing-types/en/wiremock-generation/Standard-version/WireMockGeneratorPrompt.md"
 lang: "en"
-order: 245
+order: 456
 ---
 # WireMock Configuration Design Prompt
 

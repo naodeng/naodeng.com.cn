@@ -6,7 +6,7 @@ category: "Data, Database, And Test Environment"
 categoryOrder: 7
 sourcePath: "testing-types/en/sql-generation/Standard-version/SQLGeneratorPrompt.md"
 lang: "en"
-order: 193
+order: 369
 ---
 # SQL Generation Prompt
 

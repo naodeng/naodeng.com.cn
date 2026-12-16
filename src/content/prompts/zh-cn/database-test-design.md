@@ -2,11 +2,11 @@
 title: "数据库测试设计 Prompt"
 description: "用于数据库测试设计的风险识别、证据梳理与可执行测试建议输出。"
 testingType: "database-test-design"
-category: "其他提示词"
-categoryOrder: 9007199254740991
+category: "数据、数据库与测试环境"
+categoryOrder: 7
 sourcePath: "testing-types/zh/database-test-design/Standard-version/DatabaseTestDesignerPrompt.md"
 lang: "zh-cn"
-order: 70
+order: 142
 ---
 # 数据库测试设计 Prompt
 

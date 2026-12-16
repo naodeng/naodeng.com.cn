@@ -2,11 +2,11 @@
 title: "测试用例评审增强版 Prompt"
 description: "用于测试用例评审增强版的风险识别、证据梳理与可执行测试建议输出。"
 testingType: "test-case-reviewer-plus"
-category: "其他提示词"
-categoryOrder: 9007199254740991
+category: "测试分析与测试设计"
+categoryOrder: 2
 sourcePath: "testing-types/zh/test-case-reviewer-plus/Standard-version/TestCaseReviewerPlusPrompt.md"
 lang: "zh-cn"
-order: 204
+order: 386
 ---
 # 测试用例评审增强版 Prompt
 
@@ -115,11 +115,11 @@ order: 204
 - 一句话结论（通过 / 有条件通过 / 不通过）
 - 作为门禁资产的主要阻碍（若有）
 
-### 2. 严重问题
+### 2. 严重问题（Blocker / Critical）
 
 对每条：`级别 | 问题 | 证据 | 业务影响 | 建议改法`
 
-### 3. 一般问题
+### 3. 一般问题（Major / Minor）
 
 同上结构；可按主题分组
 
@@ -142,7 +142,7 @@ order: 204
 - 禁止长篇赞美或教科书式测试理论。
 - 补测顺序必须与严重级别一致，不能把 Minor 排在 Blocker 前。
 
-## 常见误区
+## 常见误区（Gotchas）
 
 - 把格式问题抬成 Critical，或把发布级漏测埋在「建议」里。
 - 只评「写得好不好」，不对照需求/风险做追踪。

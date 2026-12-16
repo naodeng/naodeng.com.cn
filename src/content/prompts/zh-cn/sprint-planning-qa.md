@@ -6,7 +6,7 @@ category: "需求、规划与测试策略"
 categoryOrder: 1
 sourcePath: "testing-types/zh/sprint-planning-qa/Standard-version/SprintPlanningQAAssistantPrompt.md"
 lang: "zh-cn"
-order: 191
+order: 367
 ---
 # Sprint Planning QA Prompt
 

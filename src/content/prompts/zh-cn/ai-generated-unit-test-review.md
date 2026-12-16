@@ -6,7 +6,7 @@ category: "AI 与 LLM 测试"
 categoryOrder: 10
 sourcePath: "testing-types/zh/ai-generated-unit-test-review/Standard-version/AIGeneratedUnitTestReviewPrompt.md"
 lang: "zh-cn"
-order: 12
+order: 47
 ---
 # AI 生成单元测试用例审核 Prompt
 

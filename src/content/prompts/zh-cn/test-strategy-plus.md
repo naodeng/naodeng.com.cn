@@ -2,11 +2,11 @@
 title: "测试策略增强版 Prompt"
 description: "用于测试策略增强版的风险识别、证据梳理与可执行测试建议输出。"
 testingType: "test-strategy-plus"
-category: "其他提示词"
-categoryOrder: 9007199254740991
+category: "需求、规划与测试策略"
+categoryOrder: 1
 sourcePath: "testing-types/zh/test-strategy-plus/Standard-version/TestStrategyPlusPrompt.md"
 lang: "zh-cn"
-order: 228
+order: 431
 ---
 # 测试策略增强版 Prompt
 
@@ -147,7 +147,7 @@ order: 228
 - 「充分测试」「全面覆盖」等不可作为门禁判据。
 - 取舍可见：读者能看出什么被降级或放弃。
 
-## 常见误区
+## 常见误区（Gotchas）
 
 - 写成测试类型百科，没有 Owner、门禁与不覆盖项。
 - 门禁只有「测试完成」而无可检查判据。

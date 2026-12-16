@@ -6,7 +6,7 @@ category: "Release, Production, And Observability"
 categoryOrder: 9
 sourcePath: "testing-types/en/release-change-summary/Standard-version/ReleaseChangeSummaryGeneratorPrompt.md"
 lang: "en"
-order: 163
+order: 322
 ---
 # Release Change Summary Prompt
 

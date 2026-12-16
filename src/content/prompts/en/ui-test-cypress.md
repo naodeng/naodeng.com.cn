@@ -6,7 +6,7 @@ category: "Automation And Test Engineering"
 categoryOrder: 4
 sourcePath: "testing-types/en/ui-test-cypress/Standard-version/UITestCypressPrompt.md"
 lang: "en"
-order: 234
+order: 441
 ---
 # UI Test Cypress Prompt
 

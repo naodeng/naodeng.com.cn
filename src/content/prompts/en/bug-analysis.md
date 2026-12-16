@@ -6,7 +6,7 @@ category: "Defects, Quality, And Test Governance"
 categoryOrder: 8
 sourcePath: "testing-types/en/bug-analysis/Standard-version/BugAnalyzerPrompt.md"
 lang: "en"
-order: 46
+order: 102
 ---
 # Bug Analysis Prompt
 

@@ -6,7 +6,7 @@ category: "缺陷、质量与测试治理"
 categoryOrder: 8
 sourcePath: "testing-types/zh/regression-test-selection/Standard-version/RegressionTestSelectorPrompt.md"
 lang: "zh-cn"
-order: 162
+order: 321
 ---
 # 回归测试选择 Prompt
 

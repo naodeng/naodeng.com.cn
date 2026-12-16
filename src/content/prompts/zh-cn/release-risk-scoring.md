@@ -6,7 +6,7 @@ category: "发布、生产与可观测性"
 categoryOrder: 9
 sourcePath: "testing-types/zh/release-risk-scoring/Standard-version/ReleaseRiskScorerPrompt.md"
 lang: "zh-cn"
-order: 166
+order: 325
 ---
 # 发布风险评分 Prompt
 

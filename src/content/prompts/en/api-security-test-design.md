@@ -6,7 +6,7 @@ category: "Security, Privacy, And Accessibility"
 categoryOrder: 6
 sourcePath: "testing-types/en/api-security-test-design/Standard-version/APISecurityTestDesignerPrompt.md"
 lang: "en"
-order: 26
+order: 78
 ---
 # API Security Test Design Prompt
 

@@ -6,7 +6,7 @@ category: "Performance, Reliability, And Resilience"
 categoryOrder: 5
 sourcePath: "testing-types/en/stress-test-design/Standard-version/StressTestDesignerPrompt.md"
 lang: "en"
-order: 196
+order: 372
 ---
 # Stress Test Designer Prompt
 

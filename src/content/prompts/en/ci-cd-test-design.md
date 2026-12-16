@@ -2,11 +2,11 @@
 title: "CI/CD Test Design Prompt"
 description: "Supports CI/CD Test Design by organizing input evidence, constraints, risks, validation priorities, decision criteria, and actionable QA next steps without inventing facts."
 testingType: "ci-cd-test-design"
-category: "Other Prompts"
-categoryOrder: 9007199254740991
+category: "Automation And Test Engineering"
+categoryOrder: 4
 sourcePath: "testing-types/en/ci-cd-test-design/Standard-version/CICDTestDesignerPrompt.md"
 lang: "en"
-order: 55
+order: 115
 ---
 # CI/CD Test Design Prompt
 

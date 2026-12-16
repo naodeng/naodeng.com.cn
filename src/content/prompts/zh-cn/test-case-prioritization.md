@@ -6,7 +6,7 @@ category: "测试分析与测试设计"
 categoryOrder: 2
 sourcePath: "testing-types/zh/test-case-prioritization/Standard-version/TestCasePrioritizerPrompt.md"
 lang: "zh-cn"
-order: 200
+order: 381
 ---
 # 测试用例优先级分析 Prompt
 

@@ -6,7 +6,7 @@ category: "Test Analysis And Design"
 categoryOrder: 2
 sourcePath: "testing-types/en/internationalization-analysis/Standard-version/InternationalizationAnalyzerPrompt.md"
 lang: "en"
-order: 100
+order: 200
 ---
 # Internationalization Analysis Prompt
 

@@ -6,7 +6,7 @@ category: "Data, Database, And Test Environment"
 categoryOrder: 7
 sourcePath: "testing-types/en/configuration-diff-analysis/Standard-version/ConfigurationDiffAnalyzerPrompt.md"
 lang: "en"
-order: 61
+order: 124
 ---
 # Configuration Difference Analysis Prompt
 

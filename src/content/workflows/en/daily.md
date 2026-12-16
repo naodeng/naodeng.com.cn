@@ -1,6 +1,6 @@
 ---
 title: "Daily Testing Workflow"
-description: "Organize test-plan review, environment setup, case design, automation, exploratory testing, and follow-up into a daily QA routine, with prompt recommendations for each activity."
+description: "A practical workflow guide for QA engineers to efficiently use the QA Prompt Library in their daily testing activities."
 workflowType: "daily"
 lang: "en"
 order: 1
@@ -15,6 +15,12 @@ order: 1
 - **Estimated Time**: Reference guide for daily use
 - **Last Updated**: 2026-01-01
 - **Version**: 1.0
+
+## 🎯 Objective
+
+A practical workflow guide for QA engineers to efficiently use the QA Prompt Library in their daily testing activities.
+
+---
 
 ## 🌅 Morning Routine
 

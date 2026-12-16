@@ -14,7 +14,9 @@ import {
   buildPromptDocument,
   buildWorkflowDocument,
   displayPromptTitle,
+  normalizePromptMarkdown,
   parsePromptCategories,
+  parseVirtualPromptCategories,
   promptDescription,
   rewriteWorkflowLinks,
   selectFullPrompt,
@@ -98,6 +100,41 @@ describe("prompt source selection", () => {
     expect(parsePromptCategories(join(root, "README.md"), "zh")).toEqual(new Map([
       ["api-testing", { title: "需求、规划与测试策略", order: 1 }],
       ["test-case-writing", { title: "测试设计", order: 2 }],
+    ]));
+  });
+
+  it("does not let links in later README sections overwrite categories", () => {
+    const root = makeTemporaryDirectory("awesome-qa-prompt-categories-");
+    writeFixtureFile(root, "README.md", [
+      "### 2. 测试分析与测试设计",
+      "[用例评审](./testing-types/zh/test-case-reviewer/README.md)",
+      "### 10. AI 与 LLM 测试",
+      "[AI](./testing-types/zh/ai-testing/README.md)",
+      "## Prompt 版本",
+      "[用例评审](./testing-types/zh/test-case-reviewer/README.md)",
+    ].join("\n"));
+
+    expect(parsePromptCategories(join(root, "README.md"), "zh").get("test-case-reviewer"))
+      .toEqual({ title: "测试分析与测试设计", order: 2 });
+  });
+
+  it("maps the virtual catalog and its cross-area entries to existing site areas", () => {
+    const root = makeTemporaryDirectory("awesome-qa-prompt-catalog-");
+    writeFixtureFile(root, "catalog.md", [
+      "## Engineering QA Skills",
+      "### Test Data and Automation Implementation",
+      "[UI](../../testing-types/en/ui-test-puppeteer/README.md)",
+      "[API](../../testing-types/en/api-test-bruno/Standard-version/APITestBrunoPrompt.md)",
+      "[Data](../../testing-types/en/data-migration-validation/README.md)",
+      "### Agent, Tool, and Safety Testing",
+      "[Agent](../../testing-types/en/agent-planning-evaluation/README.md)",
+    ].join("\n"));
+
+    expect(parseVirtualPromptCategories(join(root, "catalog.md"))).toEqual(new Map([
+      ["ui-test-puppeteer", 4],
+      ["api-test-bruno", 3],
+      ["data-migration-validation", 7],
+      ["agent-planning-evaluation", 10],
     ]));
   });
 
@@ -204,9 +241,54 @@ describe("site document mapping", () => {
     expect(output).toContain('description: "Daily guide."');
     expect(output).toContain('order: 1');
   });
+
+  it("rewrites current language-specific prompt and workflow links", () => {
+    const body = [
+      "<a href=\"../zh/daily-testing-workflow.md\">中文</a>",
+      "[API](../../testing-types/en/api-testing/README.md)",
+      "[Sprint](sprint-testing-workflow.md)",
+      "[External](https://example.com/)",
+    ].join("\n");
+
+    expect(rewriteWorkflowLinks(body, "en")).toBe([
+      "<a href=\"/zh-cn/prompts/workflows/daily/\">中文</a>",
+      "[API](/en/prompts/api-testing/)",
+      "[Sprint](/en/prompts/workflows/sprint/)",
+      "[External](https://example.com/)",
+    ].join("\n"));
+    expect(rewriteWorkflowLinks('<a href="../en/release-testing-workflow.md">English</a>', "zh-cn"))
+      .toContain('href="/en/prompts/workflows/release/"');
+  });
+
+  it("normalizes Markdown spacing and table separators outside code fences", () => {
+    const source = "# Prompt\n\n\n| A | B | C |\n| --- | --- |\n\n```text\n\n\n| A | B |\n| --- |\n```\n";
+    const expected = "# Prompt\n\n| A | B | C |\n| --- | --- | --- |\n\n```text\n\n\n| A | B |\n| --- |\n```\n";
+    expect(normalizePromptMarkdown(source)).toBe(expected);
+    expect(normalizePromptMarkdown(expected)).toBe(expected);
+  });
 });
 
 describe("repository synchronization", () => {
+  it("uses the virtual catalog for new bilingual prompts missing from the README", () => {
+    const repoRoot = createUpstreamFixture();
+    const siteRoot = makeTemporaryDirectory("qa-site-output-");
+    writeFixtureFile(repoRoot, "docs/catalog/prompts-index_EN.md", [
+      "### Test Design and Preparation",
+      "[API](../../testing-types/en/new-design/README.md)",
+    ].join("\n"));
+    for (const lang of ["en", "zh"]) {
+      writeFixtureFile(repoRoot, lang === "en" ? "README_EN.md" : "README.md",
+        `### 1. ${lang} Requirements\n[API](./testing-types/${lang}/api-testing/README.md)\n### 2. ${lang} Design\n[Other](./testing-types/${lang}/other/README.md)\n`);
+      writeFixtureFile(repoRoot, `testing-types/${lang}/new-design/Standard-version/NewDesignPrompt.md`, "# New Design\n\nDesign tests.\n");
+    }
+
+    syncFromRepo(repoRoot, siteRoot, { failOnLangMismatch: true });
+    expect(readFileSync(join(siteRoot, "src/content/prompts/en/new-design.md"), "utf8"))
+      .toContain('category: "en Design"');
+    expect(readFileSync(join(siteRoot, "src/content/prompts/zh-cn/new-design.md"), "utf8"))
+      .toContain('category: "zh Design"');
+  });
+
   it("skips empty upstream Standard-version directories", () => {
     const repoRoot = createUpstreamFixture();
     const siteRoot = makeTemporaryDirectory("qa-site-output-");

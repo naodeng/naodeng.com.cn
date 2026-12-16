@@ -6,7 +6,7 @@ category: "Performance, Reliability, And Resilience"
 categoryOrder: 5
 sourcePath: "testing-types/en/vu-tps-calculation/Standard-version/VUTPSCalculatorPrompt.md"
 lang: "en"
-order: 242
+order: 453
 ---
 # VU And TPS Estimation Prompt
 

@@ -6,7 +6,7 @@ category: "Automation And Test Engineering"
 categoryOrder: 4
 sourcePath: "testing-types/en/test-refactoring/Standard-version/TestRefactoringAssistantPrompt.md"
 lang: "en"
-order: 221
+order: 420
 ---
 # Test Refactoring Assistant Prompt
 

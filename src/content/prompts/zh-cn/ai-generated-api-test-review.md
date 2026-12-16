@@ -6,7 +6,7 @@ category: "AI 与 LLM 测试"
 categoryOrder: 10
 sourcePath: "testing-types/zh/ai-generated-api-test-review/Standard-version/AIGeneratedAPITestReviewPrompt.md"
 lang: "zh-cn"
-order: 8
+order: 41
 ---
 # AI 生成接口测试用例审核 Prompt
 

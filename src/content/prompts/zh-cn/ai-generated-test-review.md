@@ -6,7 +6,7 @@ category: "AI 与 LLM 测试"
 categoryOrder: 10
 sourcePath: "testing-types/zh/ai-generated-test-review/Standard-version/AIGeneratedTestReviewPrompt.md"
 lang: "zh-cn"
-order: 11
+order: 46
 ---
 # AI 生成测试用例审核 Prompt
 

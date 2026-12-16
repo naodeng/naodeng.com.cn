@@ -2,11 +2,11 @@
 title: "Database Test Design Prompt"
 description: "Supports Database Test Design by organizing input evidence, constraints, risks, validation priorities, decision criteria, and actionable QA next steps without inventing facts."
 testingType: "database-test-design"
-category: "Other Prompts"
-categoryOrder: 9007199254740991
+category: "Data, Database, And Test Environment"
+categoryOrder: 7
 sourcePath: "testing-types/en/database-test-design/Standard-version/DatabaseTestDesignerPrompt.md"
 lang: "en"
-order: 70
+order: 142
 ---
 # Database Test Design Prompt
 

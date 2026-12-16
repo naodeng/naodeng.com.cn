@@ -32,6 +32,70 @@ const LANGUAGE_MAP = {
   zh: "zh-cn",
 };
 
+// Map the upstream virtual catalog to the site's existing ten browsing areas.
+const CATALOG_CATEGORY_ORDERS = {
+  "Discovery and Requirements Analysis": 1,
+  "Solution Design and Test Strategy": 1,
+  "Test Design and Preparation": 2,
+  "Test Execution and Analysis": 2,
+  "Release, Defects, and Reporting": 8,
+  "Requirements and Shift Left": 1,
+  "Reliability and Security": 6,
+  "Quality Engineering and Productivity": 10,
+  "Development and Continuous Integration": 4,
+  "Test Data and Automation Implementation": 4,
+  "Test Execution and Regression Intelligence": 4,
+  "Performance Engineering and Capacity Decisions": 5,
+  "Retrospective and Continuous Improvement": 8,
+  "API, contracts and integration extensions": 3,
+  "Release and Production Verification": 9,
+  "Production Operations and Incident Response": 9,
+  "AI Feature Requirements and Risk": 10,
+  "LLM and Prompt Evaluation Design": 10,
+  "Agent, Tool, and Safety Testing": 10,
+  "Cross-cutting governance": 8,
+};
+
+// Some upstream groups span multiple site areas. Keep their exceptions explicit.
+const CATALOG_CATEGORY_EXCEPTIONS = {
+  "ai-test-failure-triage": 10,
+  "ai-test-repair": 10,
+  "contract-drift-analysis": 3,
+  "security-testing": 6,
+  "self-healing-test-review": 4,
+  "test-evidence-integrity-review": 8,
+  "test-execution-evidence-collection": 8,
+  "test-repair-validation": 8,
+  "test-result-provenance-review": 8,
+  "api-design-quality-review": 3,
+  "database-design-quality-review": 7,
+  "observability-design-review": 9,
+  "test-gap-analysis": 8,
+  "quality-evidence-integrity-review": 8,
+  "quality-friction-analysis": 8,
+  "test-evidence-traceability": 8,
+  "agent-generated-pr-validation": 10,
+  "ai-bugfix-verification": 10,
+  "ai-code-change-verification": 10,
+  "ai-generated-code-review": 10,
+  "ai-generated-code-verification": 10,
+  "api-error-contract-testing": 3,
+  "api-test-bruno": 3,
+  "api-test-postman": 3,
+  "api-test-restassure": 3,
+  "api-test-supertest": 3,
+  "cdc-consistency-testing": 7,
+  "data-migration-validation": 7,
+  "data-pipeline-testing": 7,
+  "data-quality-rule-design": 7,
+  "data-reconciliation-testing": 7,
+  "test-data-requirement-analysis": 7,
+  "test-environment-readiness-review": 7,
+  "database-test-design": 7,
+  "ai-assisted-testing": 10,
+  "mock-quality-review": 3,
+};
+
 export function parseArgs(argv) {
   const options = { repoDir: "", outRoot: ROOT, failOnLangMismatch: false };
   for (let index = 0; index < argv.length; index += 1) {
@@ -108,12 +172,58 @@ export function parsePromptCategories(readmePath, sourceLang) {
       activeCategory = { title: heading[2], order: Number(heading[1]) };
       continue;
     }
+    if (/^#{1,3}\s+/.test(line)) activeCategory = null;
     if (!activeCategory) continue;
     for (const match of line.matchAll(linkPattern)) {
       categories.set(match[1], activeCategory);
     }
   }
   return categories;
+}
+
+export function parseVirtualPromptCategories(catalogPath) {
+  const categories = new Map();
+  let sectionOrder;
+  for (const line of readFileSync(catalogPath, "utf8").split("\n")) {
+    const heading = line.match(/^###\s+(.+?)\s*$/);
+    if (heading) {
+      sectionOrder = CATALOG_CATEGORY_ORDERS[heading[1]];
+      continue;
+    }
+    if (/^##\s+/.test(line)) sectionOrder = undefined;
+    for (const match of line.matchAll(/\]\(\.\.\/\.\.\/testing-types\/en\/([^/\s)]+)\//g)) {
+      const slug = match[1];
+      const order = CATALOG_CATEGORY_EXCEPTIONS[slug] ?? sectionOrder;
+      if (order !== undefined) categories.set(slug, order);
+    }
+  }
+  return categories;
+}
+
+export function normalizePromptMarkdown(markdown) {
+  const result = [];
+  let fence;
+  for (const line of markdown.split("\n")) {
+    const marker = line.match(/^\s*(`{3,}|~{3,})/)?.[1];
+    if (marker && (!fence || (marker[0] === fence[0] && marker.length >= fence.length))) {
+      fence = fence ? undefined : marker;
+      result.push(line);
+      continue;
+    }
+    if (!fence && line === "" && result.at(-1) === "") continue;
+    if (!fence && /^\s*\|\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|\s*$/.test(line)) {
+      const header = result.at(-1)?.trim();
+      if (header && /^\|.*\|$/.test(header)) {
+        const columns = header.split("|").length - 2;
+        if (line.trim().split("|").length - 2 !== columns) {
+          result.push(`| ${Array(columns).fill("---").join(" | ")} |`);
+          continue;
+        }
+      }
+    }
+    result.push(line);
+  }
+  return result.join("\n");
 }
 
 export function selectFullPrompt(files, version, context = "prompt directory") {
@@ -149,14 +259,19 @@ export function buildPromptDocument({ body, category, categoryOrder, lang, testi
     "---",
     "",
   ].join("\n");
-  return `${frontmatter}${body.replace(/\s+$/, "")}\n`;
+  return `${frontmatter}${normalizePromptMarkdown(body).replace(/\s+$/, "")}\n`;
 }
 
 export function rewriteWorkflowLinks(markdown, lang) {
-  return markdown.replace(
-    /\((?:\.\.\/)+testing-types\/([^/\s)]+)\/[^)\s]+\)/g,
-    `(/${lang}/prompts/$1/)`,
-  );
+  return markdown
+    .replace(
+      /\((?:\.\.\/)+testing-types\/(?:(?:en|zh)\/)?([^/\s)]+)\/[^)\s]+\)/g,
+      `(/${lang}/prompts/$1/)`,
+    )
+    .replace(/\(((?:daily|sprint|release)-testing-workflow\.md)\)/g, (_, name) =>
+      `(/${lang}/prompts/workflows/${WORKFLOWS[name].type}/)`)
+    .replace(/href="\.\.\/(en|zh)\/((?:daily|sprint|release)-testing-workflow\.md)"/g, (_, sourceLang, name) =>
+      `href="/${LANGUAGE_MAP[sourceLang]}/prompts/workflows/${WORKFLOWS[name].type}/"`);
 }
 
 export function buildWorkflowDocument({ body, lang, workflowType, order }) {
@@ -241,6 +356,8 @@ export function syncFromRepo(repoRoot, outRoot = ROOT, options = {}) {
   const outputs = new Set();
   const promptKeys = { en: [], "zh-cn": [] };
   const workflowKeys = { en: [], "zh-cn": [] };
+  const catalogPath = join(repoRoot, "docs/catalog/prompts-index_EN.md");
+  const virtualCategories = existsSync(catalogPath) ? parseVirtualPromptCategories(catalogPath) : new Map();
 
   try {
     for (const [sourceLang, siteLang] of Object.entries(LANGUAGE_MAP)) {
@@ -251,6 +368,7 @@ export function syncFromRepo(repoRoot, outRoot = ROOT, options = {}) {
       if (!existsSync(workflowRoot)) throw new Error(`Missing upstream directory: ${workflowRoot}`);
       if (!existsSync(categoryReadme)) throw new Error(`Missing upstream prompt catalog: ${categoryReadme}`);
       const categoryMap = parsePromptCategories(categoryReadme, sourceLang);
+      const categoriesByOrder = new Map([...categoryMap.values()].map((category) => [category.order, category]));
 
       for (const testingType of directoriesAt(testingRoot)) {
         const typeRoot = join(testingRoot, testingType);
@@ -262,7 +380,7 @@ export function syncFromRepo(repoRoot, outRoot = ROOT, options = {}) {
         const sourceFilePath = join(versionRoot, sourceFile);
         const body = readFileSync(sourceFilePath, "utf8");
         const title = displayPromptTitle(firstHeading(body) || testingType);
-        const category = categoryMap.get(testingType) ?? {
+        const category = categoryMap.get(testingType) ?? categoriesByOrder.get(virtualCategories.get(testingType)) ?? {
           title: siteLang === "zh-cn" ? "其他提示词" : "Other Prompts",
           order: Number.MAX_SAFE_INTEGER,
         };

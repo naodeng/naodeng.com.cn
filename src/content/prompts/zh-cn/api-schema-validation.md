@@ -6,7 +6,7 @@ category: "API、契约、消息与集成"
 categoryOrder: 3
 sourcePath: "testing-types/zh/api-schema-validation/Standard-version/APISchemaValidationPrompt.md"
 lang: "zh-cn"
-order: 25
+order: 77
 ---
 # API Schema 校验 Prompt
 

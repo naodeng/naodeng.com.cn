@@ -6,7 +6,7 @@ category: "API、契约、消息与集成"
 categoryOrder: 3
 sourcePath: "testing-types/zh/provider-contract-analysis/Standard-version/ProviderContractAnalyzerPrompt.md"
 lang: "zh-cn"
-order: 152
+order: 291
 ---
 # 提供方契约分析 Prompt
 

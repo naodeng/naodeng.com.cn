@@ -6,7 +6,7 @@ category: "AI And LLM Testing"
 categoryOrder: 10
 sourcePath: "testing-types/en/ai-model-regression-analysis/Standard-version/AIModelRegressionAnalyzerPrompt.md"
 lang: "en"
-order: 13
+order: 52
 ---
 # AI Model Regression Analysis Prompt
 

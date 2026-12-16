@@ -6,7 +6,7 @@ category: "API, Contract, Messaging, And Integration"
 categoryOrder: 3
 sourcePath: "testing-types/en/api-schema-validation/Standard-version/APISchemaValidationPrompt.md"
 lang: "en"
-order: 25
+order: 77
 ---
 # API Schema Validation Prompt
 

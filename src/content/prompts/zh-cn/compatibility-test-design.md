@@ -6,7 +6,7 @@ category: "测试分析与测试设计"
 categoryOrder: 2
 sourcePath: "testing-types/zh/compatibility-test-design/Standard-version/CompatibilityTestDesignerPrompt.md"
 lang: "zh-cn"
-order: 59
+order: 122
 ---
 # 兼容性测试设计 Prompt
 

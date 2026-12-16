@@ -6,7 +6,7 @@ category: "Release, Production, And Observability"
 categoryOrder: 9
 sourcePath: "testing-types/en/smoke-test-generation/Standard-version/SmokeTestGeneratorPrompt.md"
 lang: "en"
-order: 188
+order: 364
 ---
 # Smoke Test Generation Prompt
 

@@ -55,7 +55,11 @@ for (const locale of ["en", "zh-cn"] as const) {
     await browser.addInitScript(() => {
       Object.defineProperty(navigator, "clipboard", {
         configurable: true,
-        value: { writeText: () => Promise.resolve() },
+        value: {
+          writeText: async (url: string) => {
+            (window as Window & { __articleShareCopiedUrl?: string }).__articleShareCopiedUrl = url;
+          },
+        },
       });
     });
     await app.open(articles[locale]);
@@ -71,9 +75,25 @@ for (const locale of ["en", "zh-cn"] as const) {
     }
     await expect(browser.locator('.article-share a[aria-label="Instagram"]')).toHaveCount(0);
 
+    await browser.evaluate(() => {
+      const button = document.querySelector(".article-share-copy");
+      const feedback = document.getElementById("article-share-copy-feedback");
+      if (!button || !feedback) throw new Error("Article share controls were not found");
+      const testWindow = window as Window & { __articleShareFeedback?: string };
+      // Record the visible feedback before the component's reset timer hides it.
+      const observer = new MutationObserver(() => {
+        if (button.getAttribute("data-state") === "copied" && !feedback.hidden && feedback.getClientRects().length) {
+          testWindow.__articleShareFeedback = feedback.textContent?.trim() ?? "";
+          observer.disconnect();
+        }
+      });
+      observer.observe(button, { attributes: true, attributeFilter: ["data-state"] });
+    });
     const copy = browser.locator(".article-share-copy");
     await copy.click();
-    await expect(copy).toHaveAttribute("data-state", "copied");
-    await expect(browser.locator("#article-share-copy-feedback")).toHaveText(copiedText);
+    await expect.poll(() => browser.evaluate(() => {
+      const testWindow = window as Window & { __articleShareCopiedUrl?: string; __articleShareFeedback?: string };
+      return { url: testWindow.__articleShareCopiedUrl, feedback: testWindow.__articleShareFeedback };
+    })).toEqual({ url: `https://inaodeng.com${articles[locale]}`, feedback: copiedText });
   });
 }

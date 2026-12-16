@@ -6,7 +6,7 @@ category: "性能、可靠性与韧性"
 categoryOrder: 5
 sourcePath: "testing-types/zh/performance-test-gatling/Standard-version/PerformanceTestGatlingPrompt.md"
 lang: "zh-cn"
-order: 138
+order: 273
 ---
 # 性能测试（Gatling） Prompt
 
@@ -138,7 +138,7 @@ DSL 示意（按项目语言二选一形态即可，勿强行混写）：
 
 若用户已有 Simulation 包结构，**优先对齐现有结构**，只在缺口处套用上述默认。
 
-## 常见误区
+## Gotchas
 
 - **禁止**硬编码真实 Bearer token、密码、cookie、私钥；用环境变量 / 系统属性占位，并说明由 CI secret 或本机注入。
 - **不要编造**用户未提供的接口 path、query、body 字段或网关前缀；未知处标假设或缺口。

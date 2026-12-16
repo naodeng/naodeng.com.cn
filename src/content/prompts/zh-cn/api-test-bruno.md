@@ -2,11 +2,11 @@
 title: "API 测试（Bruno） Prompt"
 description: "用于API 测试（Bruno）的风险识别、证据梳理与可执行测试建议输出。"
 testingType: "api-test-bruno"
-category: "其他提示词"
-categoryOrder: 9007199254740991
+category: "API、契约、消息与集成"
+categoryOrder: 3
 sourcePath: "testing-types/zh/api-test-bruno/Standard-version/APITestBrunoPrompt.md"
 lang: "zh-cn"
-order: 27
+order: 80
 ---
 # API 测试（Bruno） Prompt
 
@@ -106,7 +106,7 @@ order: 27
 
 若用户已有 collection 结构，**优先对齐现有结构**，只在缺口处套用上述默认。
 
-## 常见误区
+## Gotchas
 
 - **禁止**在示例、环境文件、输出中硬编码真实 Bearer token、密码、cookie、私钥；一律占位符或「读环境变量」说明。
 - 从 curl/Postman 迁移时：**脱敏** Authorization / Cookie / 签名头后再写入方案。

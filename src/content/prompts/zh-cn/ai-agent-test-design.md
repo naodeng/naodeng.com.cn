@@ -6,7 +6,7 @@ category: "AI 与 LLM 测试"
 categoryOrder: 10
 sourcePath: "testing-types/zh/ai-agent-test-design/Standard-version/AIAgentTestDesignerPrompt.md"
 lang: "zh-cn"
-order: 4
+order: 30
 ---
 # Agent 测试设计 Prompt
 

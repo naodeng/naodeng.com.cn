@@ -6,7 +6,7 @@ category: "缺陷、质量与测试治理"
 categoryOrder: 8
 sourcePath: "testing-types/zh/quality-gate-analysis/Standard-version/QualityGateAnalyzerPrompt.md"
 lang: "zh-cn"
-order: 154
+order: 297
 ---
 # 质量门禁分析 Prompt
 

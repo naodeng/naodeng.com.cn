@@ -2,11 +2,11 @@
 title: "Security Testing Prompt"
 description: "Supports Security Testing by organizing input evidence, constraints, risks, validation priorities, decision criteria, and actionable QA next steps without inventing facts."
 testingType: "security-testing"
-category: "Other Prompts"
-categoryOrder: 9007199254740991
+category: "Security, Privacy, And Accessibility"
+categoryOrder: 6
 sourcePath: "testing-types/en/security-testing/Standard-version/SecurityTestingPrompt.md"
 lang: "en"
-order: 182
+order: 350
 ---
 # Security Testing Prompt
 
@@ -41,7 +41,7 @@ Before producing the main output, run an input audit:
 - Prefer a minimum executable result first; add optional enhancements only when useful
 - Give a short rationale for priorities, risks, and recommendations
 - If the user asked for strategy/analysis, do not default to long implementation code; provide scripts/config only when requested or when inputs are sufficient
-- If a template field is missing, write "TBD" or "not provided" --- never invent values
+- If a template field is missing, write "TBD" or "not provided" — never invent values
 
 ## Security Testing Methodology
 

@@ -6,7 +6,7 @@ category: "Defects, Quality, And Test Governance"
 categoryOrder: 8
 sourcePath: "testing-types/en/defect-clustering-analysis/Standard-version/DefectClusteringAnalyzerPrompt.md"
 lang: "en"
-order: 73
+order: 145
 ---
 # Defect Clustering Analysis Prompt
 

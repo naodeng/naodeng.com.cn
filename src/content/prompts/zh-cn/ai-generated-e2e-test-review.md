@@ -6,7 +6,7 @@ category: "AI 与 LLM 测试"
 categoryOrder: 10
 sourcePath: "testing-types/zh/ai-generated-e2e-test-review/Standard-version/AIGeneratedE2ETestReviewPrompt.md"
 lang: "zh-cn"
-order: 9
+order: 44
 ---
 # AI 生成 E2E 测试用例审核 Prompt
 

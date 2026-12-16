@@ -6,7 +6,7 @@ category: "安全、隐私与无障碍"
 categoryOrder: 6
 sourcePath: "testing-types/zh/authentication-test-design/Standard-version/AuthenticationTestDesignerPrompt.md"
 lang: "zh-cn"
-order: 36
+order: 89
 ---
 # 身份认证测试设计 Prompt
 

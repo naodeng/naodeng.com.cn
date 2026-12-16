@@ -6,7 +6,7 @@ category: "AI And LLM Testing"
 categoryOrder: 10
 sourcePath: "testing-types/en/ai-generated-api-test-review/Standard-version/AIGeneratedAPITestReviewPrompt.md"
 lang: "en"
-order: 8
+order: 41
 ---
 # AI-Generated API Test Review Prompt
 
