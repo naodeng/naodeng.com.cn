@@ -1,3 +1,4 @@
+import { syncDirectoryUrl, focusDirectoryResults } from "@/utils/directoryNavigation";
 import { readSet, persist } from "./storage";
 import { DIRECTORY_TASKS } from "@/data/qaSkillTaskPaths";
 import {
@@ -27,8 +28,7 @@ const facets = buttons(
 );
 const tabs = buttons("[data-view]");
 const tasks = buttons("[data-task]");
-const url = new URL(location.href);
-const params = url.searchParams;
+
 const entries = Array.from(
   cards.querySelectorAll<HTMLAnchorElement>("a.card"),
   (link) => {
@@ -65,30 +65,40 @@ const entries = Array.from(
 const available = new Set(entries.map((entry) => entry.slug));
 
 let saved = readSet("qa.saved", available);
-const recent = readSet("qa.recent", available);
-const option = (key: string, choices: HTMLButtonElement[], field: string) =>
-  choices.find((button) => button.dataset[field] === params.get(key))?.dataset[
-    field
-  ] || "";
-let view =
-  location.hash === "#lifecycle-path"
-    ? "stages"
-    : option("view", tabs, "view") || "all";
-let task = view === "tasks" ? option("task", tasks, "task") : "";
-let category = option("category", facets, "filter") || "all";
-let group = option("group", facets, "secondaryFilter");
-let stage = option("stage", facets, "lifecycleFilter");
-let evals = params.get("evals") === "1" && !!find("[data-evals-toggle]");
-let list = params.get("layout") === "list";
-search.value = params.get("q") || "";
-sort.value = params.get("sort") === "name" ? "name" : "rank";
+let recent = readSet("qa.recent", available);
+let view: string, task: string, category: string, group: string, stage: string;
+let evals: boolean, list: boolean;
+function restore() {
+  const params = new URLSearchParams(location.search);
+  const option = (key: string, choices: HTMLButtonElement[], field: string) =>
+    choices.find((button) => button.dataset[field] === params.get(key))?.dataset[
+      field
+    ] || "";
+  view =
+    location.hash === "#lifecycle-path"
+      ? "stages"
+      : option("view", tabs, "view") || "all";
+  task = view === "tasks" ? option("task", tasks, "task") : "";
+  category = option("category", facets, "filter") || "all";
+  group = option("group", facets, "secondaryFilter");
+  stage = option("stage", facets, "lifecycleFilter");
+  evals = params.get("evals") === "1" && !!find("[data-evals-toggle]");
+  list = params.get("layout") === "list";
+  search.value = params.get("q") || "";
+  sort.value = params.get("sort") === "name" ? "name" : "rank";
+  size.value = params.get("size") || "";
+  render(Number(params.get("page")), true);
+}
 
 function pressed(button: HTMLElement, value: boolean) {
   button.setAttribute("aria-pressed", String(value));
   button.classList.toggle("is-active", value);
 }
 
-function render(requestedPage = 1) {
+function render(requestedPage = 1, replace = false) {
+  const rankOption = sort.options[0];
+  rankOption.text = view === "recent" ? rankOption.dataset.recent! : rankOption.dataset.default!;
+  find("#clear-recent").hidden = view !== "recent" || !recent.size;
   const rank = skillRanker(search.value);
   const matchesQuery = entries
     .map((entry) => ({ ...entry, score: rank(entry.index) }))
@@ -263,12 +273,7 @@ function render(requestedPage = 1) {
     layout: list ? "list" : "",
     sort: sort.value === "name" ? "name" : "",
   };
-  for (const [key, value] of Object.entries(state)) {
-    if (value) params.set(key, value);
-    else params.delete(key);
-  }
-  if (view !== "stages" && url.hash === "#lifecycle-path") url.hash = "";
-  if (url.href !== location.href) history.replaceState(history.state, "", url);
+  syncDirectoryUrl(state, replace, view !== "stages" && location.hash === "#lifecycle-path" ? "" : location.hash);
 }
 
 function resetFilters() {
@@ -328,7 +333,7 @@ for (const { star, slug } of entries) {
   star.onclick = () => {
     if (!saved.delete(slug)) saved.add(slug);
     persist("qa.saved", saved);
-    render(page);
+    render(page, true);
   };
 }
 root.addEventListener("click", (event) => {
@@ -358,9 +363,7 @@ find("#qaskills-clear").onclick = () => {
 };
 function turnPage(target: number) {
   render(target);
-  const toolbar = find(".toolbar");
-  toolbar.focus({ preventScroll: true });
-  toolbar.scrollIntoView({ block: "start", behavior: "instant" });
+  focusDirectoryResults(find(".toolbar"));
 }
 previous.onclick = () => turnPage(page - 1);
 nextPage.onclick = () => turnPage(page + 1);
@@ -371,7 +374,7 @@ search.oninput = () => {
   // 从长列表中途使用吸顶搜索时，让首个匹配项回到视口。
   if (find(".toolbar").getBoundingClientRect().top < 0)
     window.scrollTo({ top: 0, behavior: "instant" });
-  render();
+  render(1, true);
 };
 document.addEventListener("keydown", (event) => {
   if (
@@ -424,12 +427,18 @@ find("#reset-filters").onclick = () => {
 matchMedia("(min-width: 801px)").onchange = (event) => {
   if (event.matches) drawer.close();
 };
-size.value = params.get("size") || "";
-render(Number(params.get("page")));
-
+find("#clear-recent").onclick = () => {
+  recent.clear();
+  persist("qa.recent", recent);
+  render(1, true);
+};
+find("#browse-all").onclick = () => changeView("all");
+restore();
+window.addEventListener("popstate", restore);
 window.addEventListener("pageshow", (event) => {
   if (event.persisted) {
     saved = readSet("qa.saved", available);
-    render(page);
+    recent = readSet("qa.recent", available);
+    restore();
   }
 });

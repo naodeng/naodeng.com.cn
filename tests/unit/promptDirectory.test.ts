@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { escapePromptHtml, promptCardHtml, promptDirectoryRank, promptDisplayTitle, type PromptDirectoryEntry } from "@/utils/promptDirectory";
+import { escapePromptHtml, promptCardHtml, indexPrompt, promptRanker, promptDisplayTitle, type PromptDirectoryEntry } from "@/utils/promptDirectory";
 
 const entry: PromptDirectoryEntry = {
   id: "requirements-analysis", slug: "requirements-analysis", title: "需求分析 Prompt",
@@ -9,12 +9,14 @@ const entry: PromptDirectoryEntry = {
   aliases: ["requirements"], order: 1,
 };
 
+const promptDirectoryRank = (item: PromptDirectoryEntry, query: string) => promptRanker(query)(indexPrompt(item));
+
 describe("prompt directory", () => {
   it("ranks bilingual names, aliases and inputs and rejects unmatched terms", () => {
     expect(promptDirectoryRank(entry, "")).toBe(0);
     expect(promptDirectoryRank(entry, "Requirements Analysis Prompt")).toBe(5);
-    expect(promptDirectoryRank(entry, "需求分析")).toBe(4);
-    expect(promptDirectoryRank(entry, "requirements")).toBe(4);
+    expect(promptDirectoryRank(entry, "需求分析")).toBe(6);
+    expect(promptDirectoryRank(entry, "requirements")).toBe(6);
     expect(promptDirectoryRank(entry, "PRD 风险清单")).toBe(1);
     expect(promptDirectoryRank(entry, "missing")).toBe(-1);
     expect(promptDirectoryRank({ ...entry, searchText: "测试用例" }, "写测试用例")).toBe(1);
@@ -28,7 +30,19 @@ describe("prompt directory", () => {
     const html = promptCardHtml({ ...entry, title: "<script>", variant: "plus" }, "en", true);
     expect(html).toContain("&lt;script&gt;");
     expect(html).toContain('aria-pressed="true"');
-    expect(html).toContain("plus");
+    expect(html).toContain("Plus");
     expect(html).toContain("/en/prompts/requirements-analysis/");
   });
+});
+
+it("renders localized card actions and fallback summaries without exposing raw identifiers", () => {
+  const standard = promptCardHtml(entry, "zh-cn");
+  expect(standard).toContain("收藏 需求分析");
+  expect(standard).toContain("需求文档 → 待澄清问题与风险清单");
+  expect(standard).not.toContain(" · standard");
+  const other = { ...entry, id: "other", alternate: "", variant: "lite" as const };
+  expect(promptCardHtml(other, "zh-cn", true)).toContain("取消收藏 需求分析");
+  expect(promptCardHtml(other, "zh-cn")).toContain("精简版");
+  expect(promptCardHtml(other, "en")).toContain("PRD → 风险清单");
+  expect(promptCardHtml(other, "en")).not.toContain("<small>");
 });

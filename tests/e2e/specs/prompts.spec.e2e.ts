@@ -147,3 +147,81 @@ for (const locale of ["en", "zh-cn"] as const) {
     });
   }
 }
+
+test("prompt area counts include mixed-language matches before selecting a facet", async ({ app, browser }) => {
+  await app.open("/zh-cn/prompts/?q=API+测试");
+  const facet = browser.locator('#pd-sidebar [data-value="security-accessibility"]');
+  const count = Number(await browser.locator('#pd-sidebar [data-value="security-accessibility"] span:last-child').textContent());
+  expect(count).toBeGreaterThan(0);
+  await facet.click();
+  await expect(browser.locator("#pd-count")).toContainText(count + " 个提示词");
+  await expect(browser.locator('#pd-cards [data-area="security-accessibility"]')).toHaveCount(Math.min(count, 12));
+});
+
+for (const locale of ["en","zh-cn"]) {
+  test(`${locale} prompt shortcuts retain filters, tasks and workflows use localized data`, async ({ app, browser }) => {
+    await app.open(`/${locale}/prompts/?variant=standard`);
+    const targets = ["requirements-analysis","test-case-writing","api-testing","automation-testing","performance-testing","bug-analysis"];
+    for (const [index,id] of targets.entries()) {
+      const button = browser.locator("[data-query]").nth(index);
+      const label = await button.textContent();
+      await button.click();
+      await expect(browser.locator("#prompt-directory-search")).toHaveValue(label!.trim());
+      await expect(browser.locator("#pd-cards a").first()).toHaveAttribute("data-open",id);
+      await expect(browser).toHaveURL(/variant=standard/);
+    }
+    await browser.locator(".pd-search-clear").click();
+    await browser.locator('[data-view="tasks"]').click();
+    await browser.locator("#pd-task-panel button").first().click();
+    await expect(browser.locator('[data-remove="task"]')).toBeVisible();
+    await browser.locator('[data-view="flows"]').click();
+    await expect(browser.locator(".pd-layout")).toBeHidden();
+    for (const key of ["daily","sprint","release"]) {
+      await expect(browser.locator(`#pd-flow-panel a[href="/${locale}/prompts/workflows/${key}/"]`)).toBeVisible();
+    }
+    await browser.locator("#prompt-directory-search").fill("API");
+    await expect(browser.locator(".pd-layout")).toBeVisible();
+    await browser.locator("#pd-sidebar summary").click();
+    await browser.locator('#pd-sidebar [data-value="intermediate"]').click();
+    await expect(browser.locator('[data-remove="level"]')).toContainText(locale === "en" ? "Intermediate" : "中级");
+  });
+
+  test(`${locale} prompt directory fits wide screens and mobile pagination clears sticky search`, async ({ app,browser }) => {
+    await app.open(`/${locale}/prompts/`);
+    for (const [width, height, columns] of [[2560,1440,4],[3840,2160,6],[390,844,1],[320,640,1]]) {
+      await browser.setViewport({width,height});
+      const layout = await browser.evaluate(() => {
+        const cells = [...document.querySelectorAll("#pd-cards li")].map(el => el.getBoundingClientRect());
+        return {columns:cells.filter(c => c.top === cells[0].top).length, overflow:document.documentElement.scrollWidth - innerWidth};
+      });
+      expect(layout.columns).toBe(columns);
+      expect(layout.overflow).toBeLessThanOrEqual(1);
+    }
+    await browser.locator("#pd-pagination button").last().click();
+    await expect(browser.locator(".pd-toolbar")).toBeFocused();
+    expect(await browser.evaluate(() => document.querySelector(".pd-toolbar")!.getBoundingClientRect().top -
+      document.querySelector(".pd-search")!.getBoundingClientRect().bottom)).toBeGreaterThanOrEqual(0);
+    await expect(browser.locator("#pd-count")).toContainText("13–24");
+  });
+}
+
+test("prompt keyboard navigation, last page and drawer reset", async ({ app,browser }) => {
+  await app.open("/zh-cn/prompts/?page=999");
+  const total = await browser.evaluate(() => JSON.parse(document.querySelector("#pd-data")!.textContent!).entries.length);
+  await expect(browser.locator("#pd-cards li")).toHaveCount(total % 12 || 12);
+  await expect(browser.locator("#pd-pagination button").last()).toHaveAttribute("disabled","");
+  const search = browser.locator("#prompt-directory-search");
+  await search.fill("需求分析");
+  await search.press("ArrowDown");
+  const first = browser.locator("#pd-cards a").first();
+  await expect(first).toBeFocused();
+  await first.press("Escape");
+  await expect(search).toBeFocused();
+  await browser.setViewport({width:390,height:844});
+  await browser.locator("#pd-filter-open").click();
+  await browser.locator('#pd-drawer-filters [data-value="api-integration"]').click();
+  await browser.locator("#pd-clear-filters").click();
+  await browser.locator("#pd-done").click();
+  await expect(search).toHaveValue("需求分析");
+  await expect(first).toHaveAttribute("data-open","requirements-analysis");
+});

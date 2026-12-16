@@ -3,7 +3,8 @@ import { getCollection } from "astro:content";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import type { Lang } from "@/i18n";
 import { buildPromptRegistry, getPromptAreaCounts, getPromptTaskCounts } from "@/data/promptRegistry";
-import { featuredPrompts, promptCardHtml, type PromptDirectoryEntry } from "@/utils/promptDirectory";
+import { syncedAt } from "@/data/promptSync.json";
+import { promptShortcuts, featuredPrompts, promptCardHtml } from "@/utils/promptDirectory";
 import "@/styles/prompt-directory.css";
 
 interface Props { lang: Lang; fullFallback?: boolean; }
@@ -12,36 +13,44 @@ const zh = lang === "zh-cn";
 const source = await getCollection("prompts");
 const registry = buildPromptRegistry(source, lang);
 const other = new Map(buildPromptRegistry(source, zh ? "en" : "zh-cn").map(e => [e.id, e.title]));
-const entries: PromptDirectoryEntry[] = registry.map(({ id, slug, title, areaKey, areaLabel, taskKey, taskLabel, variant, complexity, platform, inputs, outputs, searchText, aliases, order }) => ({
-  id, slug, title, areaKey, areaLabel, taskKey, taskLabel, variant, complexity, platform, inputs, outputs, searchText, aliases, order, alternate: other.get(id) || "",
-}));
+const workflows = (await getCollection("workflows")).filter(w => w.data.lang === lang).sort((a,b) => a.data.order - b.data.order);
+const entries = registry.map(entry => ({ ...entry, alternate: other.get(entry.id) || "" }));
 const priority = (id: string) => featuredPrompts.includes(id) ? featuredPrompts.indexOf(id) : 1000;
 entries.sort((a, b) => priority(a.id) - priority(b.id) || a.order - b.order || a.id.localeCompare(b.id));
 const areas = getPromptAreaCounts(registry, lang).filter(x => x.count > 0).map(({key, label}) => ({key, label}));
-const tasks = getPromptTaskCounts(registry, lang).filter(x => x.count > 0).map(({key, label}) => ({key, label}));
-const data = JSON.stringify({ entries, areas, tasks, lang }).replace(/</g, "\\u003c");
+const tasks = getPromptTaskCounts(registry, lang).filter(x => x.count > 0);
+// 任务与领域信息只传一次，浏览器重建索引，无需发送正文。
+const taskInfo = tasks.map(task => {
+  const entry = entries.find(e => e.taskKey === task.key)!;
+  return { key: task.key, label: task.label, inputs: entry.inputs, outputs: entry.outputs, aliases: task.aliases };
+});
+const compact = entries.map(({id, title, alternate, areaKey, taskKey, variant, complexity, platform, description, category}) =>
+  ({id, title, alternate, areaKey, taskKey, variant, complexity, platform, description, category}));
+const data = JSON.stringify({ entries: compact, areas, tasks: taskInfo, lang }).replace(/</g, "\\u003c");
 const home = getRelativeLocaleUrl(lang, "/prompts/");
 ---
 <div class="prompt-directory" data-prompt-directory>
   <div class="pd-heading">
     <h1>{zh ? "软件测试提示词库" : "QA Prompt Library"}</h1>
-    <span class="pd-badge">{entries.length} Prompts</span>
+    <div class="pd-meta">
+      <span class="pd-badge">{entries.length} Prompts</span>
+      <small class="pd-sync"><span class="material-icons-sharp" aria-hidden="true">sync</span>{zh ? "最近同步" : "Last synced"} · <time datetime={syncedAt}>{syncedAt}</time></small>
+    </div>
     <div class="pd-heading-links">
-      <a href={home + "#quickstart"}>{zh ? "如何使用" : "How to use"}</a>
+      <a href={fullFallback ? home + "#quickstart" : "#quickstart"}>{zh ? "如何使用" : "How to use"}</a>
       <a href="https://github.com/naodeng/awesome-qa-prompt" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
     </div>
   </div>
   <form class="pd-search" role="search" action={getRelativeLocaleUrl(lang, "/prompts/all/")} method="get">
     <span class="material-icons-sharp" aria-hidden="true">search</span>
-    <input type="search" name="q" id="prompt-directory-search" aria-label={zh ? "搜索提示词" : "Search prompts"} placeholder={zh ? "搜索提示词或测试任务，例如「需求分析」" : "Search prompts or tasks, e.g. requirements"} autocomplete="off" />
+    <input type="search" name="q" id="prompt-directory-search" aria-label={zh ? "搜索提示词" : "Search prompts"} placeholder={zh ? "搜索提示词或测试任务，例如「需求分析」" : "Search prompts or tasks…"} autocomplete="off" />
     <kbd>/</kbd>
     <button class="pd-search-clear" type="button" hidden aria-label={zh ? "清空搜索" : "Clear search"}>×</button>
   </form>
   <div class="pd-shortcuts" aria-label={zh ? "快捷查找" : "Quick search"}>
     <span>{zh ? "快捷查找" : "Try"}</span>
-    {(zh ? [["需求分析","requirements analysis"],["写测试用例","test case writing"],["接口测试","API"],["自动化测试","automation"],["性能测试","performance"],["缺陷分析","failure"]] :
-      [["Requirements","requirements analysis"],["Test cases","test case writing"],["API testing","API"],["Automation","automation"],["Performance","performance"],["Failure analysis","failure"]]).map(([label, q]) =>
-      <button type="button" data-query={q}>{label}</button>)}
+    {promptShortcuts.map(([,cn,en]) =>
+      <button type="button" data-query={zh ? cn : en}>{zh ? cn : en}</button>)}
   </div>
   <div class="pd-tabs" role="group" aria-label={zh ? "浏览方式" : "Browse mode"}>
     {[["all",zh ? "全部提示词" : "All prompts"],["tasks",zh ? "按任务" : "Tasks"],["flows",zh ? "测试工作流" : "Workflows"],["saved",zh ? "☆ 收藏" : "☆ Saved"],["recent",zh ? "最近浏览" : "Recent"]].map(([key,label]) =>
@@ -52,19 +61,19 @@ const home = getRelativeLocaleUrl(lang, "/prompts/");
     <div class="pd-task-options">{tasks.map(task => <button type="button" data-task={task.key}>{task.label}</button>)}</div>
   </section>
   <section class="pd-panel" id="pd-flow-panel" hidden>
-    <h2>{zh ? "测试工作流" : "Testing workflows"}</h2>
-    <div class="pd-task-options">{[["daily",zh ? "日常测试" : "Daily testing"],["sprint",zh ? "迭代测试" : "Sprint testing"],["release",zh ? "发布测试" : "Release testing"]].map(([key,label]) =>
-      <a href={getRelativeLocaleUrl(lang, `/prompts/workflows/${key}/`)}>{label} ↗</a>)}</div>
+    <h2 id="workflows-heading">{zh ? "测试工作流" : "Testing workflows"}</h2>
+    <div class="pd-workflows">{workflows.map(({data}) =>
+      <a href={getRelativeLocaleUrl(lang, `/prompts/workflows/${data.workflowType}/`)}><strong>{data.title} ↗</strong><span>{data.description}</span></a>)}</div>
   </section>
   <div class="pd-layout">
     <aside class="pd-sidebar" id="pd-sidebar" aria-label={zh ? "提示词筛选" : "Prompt filters"}></aside>
     <div class="pd-results">
-      <div class="pd-toolbar">
+      <div class="pd-toolbar" tabindex="-1">
         <strong id="pd-count" aria-live="polite">{entries.length} {zh ? "个提示词" : "prompts"} · 1–{Math.min(12,entries.length)}</strong>
         <div class="pd-tools">
           <button class="pd-mobile-filter" type="button" id="pd-filter-open">{zh ? "筛选" : "Filters"}</button>
           <label>{zh ? "每页" : "Per page"} <select id="pd-size" aria-label={zh ? "每页数量" : "Page size"}><option>12</option><option>24</option><option>48</option></select></label>
-          <select id="pd-sort" aria-label={zh ? "排序" : "Sort"}><option value="rank">{zh ? "推荐排序" : "Recommended"}</option><option value="name">{zh ? "名称排序" : "Name"}</option></select>
+          <select id="pd-sort" aria-label={zh ? "排序" : "Sort"}><option value="rank">{zh ? "推荐排序" : "Top picks"}</option><option value="name">{zh ? "名称排序" : "Name"}</option></select>
           <button type="button" id="pd-grid" aria-label={zh ? "卡片" : "Cards"} aria-pressed="true"><span class="material-icons-sharp">view_module</span></button>
           <button type="button" id="pd-list" aria-label={zh ? "列表" : "List"} aria-pressed="false"><span class="material-icons-sharp">view_list</span></button>
         </div>
@@ -72,7 +81,7 @@ const home = getRelativeLocaleUrl(lang, "/prompts/");
       <div class="pd-selected" id="pd-selected" hidden></div>
       <button type="button" id="pd-clear-recent" hidden>{zh ? "清空浏览记录" : "Clear recent history"}</button>
       <ul class="pd-cards" id="pd-cards" role="list" set:html={entries.slice(0,12).map(e => promptCardHtml(e,lang)).join("")} />
-      <div class="pd-empty" id="pd-empty" hidden><p>{zh ? "没有匹配的提示词，请调整搜索或筛选条件。" : "No matching prompts. Try changing your search or filters."}</p><button type="button" id="pd-reset">{zh ? "清除筛选" : "Clear filters"}</button></div>
+      <div class="pd-empty" id="pd-empty" role="status" hidden><p>{zh ? "没有匹配的提示词，请调整搜索或筛选条件。" : "No matching prompts. Try changing your search or filters."}</p><button type="button" id="pd-reset">{zh ? "清除筛选" : "Clear filters"}</button></div>
       <nav class="pd-pagination" id="pd-pagination" aria-label={zh ? "提示词分页" : "Prompt pages"}></nav>
       <noscript>
         {fullFallback ? <ul>{entries.map(e => <li><a href={getRelativeLocaleUrl(lang, `/prompts/${e.slug}/`)}>{e.title}</a></li>)}</ul> :
@@ -80,9 +89,10 @@ const home = getRelativeLocaleUrl(lang, "/prompts/");
       </noscript>
     </div>
   </div>
-  <dialog class="pd-dialog" id="pd-dialog">
-    <h2>{zh ? "筛选提示词" : "Filter prompts"}</h2>
+  <dialog class="pd-dialog" id="pd-dialog" aria-labelledby="pd-filter-heading">
+    <h2 id="pd-filter-heading">{zh ? "筛选提示词" : "Filter prompts"}</h2>
     <div id="pd-drawer-filters"></div>
+    <button type="button" id="pd-clear-filters">{zh ? "重置筛选" : "Reset filters"}</button>
     <button type="button" class="pd-done" id="pd-done">{zh ? "查看结果" : "Show results"}</button>
   </dialog>
   <script type="application/json" id="pd-data" set:html={data}></script>

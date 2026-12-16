@@ -1,11 +1,9 @@
 ---
-import { getCollection } from "astro:content";
 import PromptDirectory from "@/components/prompts/PromptDirectory.astro";
 import Base from "@/layouts/Base.astro";
 import { useTranslations, type Lang } from "@/i18n";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { PROMPTS_PAGE_TITLE } from "@/consts";
-import { buildPromptRegistry } from "@/data/promptRegistry";
 
 export function getStaticPaths() {
   return [{ params: { lang: "en" } }, { params: { lang: "zh-cn" } }];
@@ -13,7 +11,6 @@ export function getStaticPaths() {
 
 const lang = Astro.params.lang as Lang;
 const t = useTranslations(lang);
-const registry = buildPromptRegistry(await getCollection("prompts"), lang);
 const title = lang === "zh-cn" ? "全部 QA 提示词" : "All QA Prompts";
 const description = lang === "zh-cn"
   ? "按 QA 领域、任务和版本筛选软件测试提示词，查看输入材料和预期输出。"
@@ -25,29 +22,13 @@ const breadcrumbs = [
   { name: t(PROMPTS_PAGE_TITLE), url: homeUrl },
   { name: title, url: allUrl },
 ];
-const siteOrigin = Astro.site?.toString().replace(/\/$/, "") || "https://inaodeng.com";
-const itemListSchema = {
-  "@context": "https://schema.org",
-  "@type": "ItemList",
-  name: title,
-  description,
-  url: `${siteOrigin}${allUrl}`,
-  inLanguage: lang === "zh-cn" ? "zh-CN" : "en",
-  numberOfItems: registry.length,
-  itemListElement: registry.map((entry, index) => ({
-    "@type": "ListItem",
-    position: index + 1,
-    name: entry.title,
-    url: `${siteOrigin}${getRelativeLocaleUrl(lang, `/prompts/${entry.slug}/`)}`,
-  })),
-};
 ---
 
 <Base
   title={title}
   description={description}
   keywords={lang === "zh-cn" ? "QA提示词, 软件测试提示词, 测试任务, 提示词筛选" : "QA prompts, software testing prompts, testing tasks, prompt explorer"}
-  extraStructuredData={[itemListSchema]}
+  robots="noindex, follow"
   breadcrumbs={breadcrumbs}
 >
   <PromptDirectory lang={lang} fullFallback />

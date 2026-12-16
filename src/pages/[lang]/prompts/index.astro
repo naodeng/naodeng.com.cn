@@ -9,7 +9,6 @@ import {
   PROMPTS_PAGE_DESCRIPTION,
   PROMPTS_PAGE_TITLE,
   PROMPTS_QUICKSTART_TITLE,
-  PROMPTS_WORKFLOWS_SECTION_TITLE,
 } from "@/consts";
 import { PROMPT_QUICK_STEPS } from "@/data/promptLibrary";
 import {
@@ -24,11 +23,6 @@ const lang = Astro.params.lang as Lang;
 const t = useTranslations(lang);
 const allPrompts = await getCollection("prompts");
 const registry = buildPromptRegistry(allPrompts, lang);
-const allWorkflows = await getCollection("workflows");
-const localeWorkflows = allWorkflows
-  .filter((workflow) => workflow.data.lang === lang)
-  .sort((a, b) => a.data.order - b.data.order);
-
 const promptCount = registry.length;
 const promptUrl = (slug: string) => getRelativeLocaleUrl(lang, `/prompts/${slug}/`);
 const breadcrumbs = [
@@ -55,31 +49,7 @@ const itemListSchema = {
 
 const copy = lang === "zh-cn"
   ? {
-      eyebrow: "QA 提示词库",
-      title: "先说你要完成什么，再找到合适的提示词",
-      intro: "面向软件测试与质量工作的可复用提示词。按任务、测试领域和输入输出浏览，不必先记住提示词名称。",
-      searchLabel: "搜索提示词",
-      searchPlaceholder: "搜索需求分析、API、性能、智能体...",
-      searchButton: "搜索",
-      tryLabel: "试试",
-      browseAll: "浏览全部提示词",
-      source: "查看 GitHub 源码",
-      prompts: "个提示词",
-      areas: "个测试领域",
-      workflows: "个工作流程",
-      taskTitle: "你现在想完成什么？",
-      taskIntro: "选一个更接近当前工作的入口，探索器会保留这个筛选条件。",
-      areaTitle: "把问题放进正确的 QA 上下文",
-      areaIntro: "按稳定的测试领域浏览，从需求一路找到发布后的质量信号。",
-      openArea: "查看这个领域",
       quickIntro: "从输入材料开始，逐步得到可评审的测试分析或设计结果。",
-      workflowIntro: "把单个提示词放进日常、迭代或发布测试流程中。",
-      featuredEyebrow: "精选入口",
-      featuredTitle: "从这些提示词开始",
-      featuredIntro: "先从适合当前任务的提示词开始，需要时再切换其他版本。",
-      input: "需要输入",
-      output: "可期待的输出",
-      vsEyebrow: "提示词还是技能",
       vsTitle: "选择适合当前工作的工具",
       vsIntro: "提示词适合一次任务的分析与设计；技能适合带有固定流程、工具调用或仓库约束的重复工作。",
       promptColumn: "提示词",
@@ -88,34 +58,9 @@ const copy = lang === "zh-cn"
       skillRow: "安装到支持的智能体环境中，按约定流程处理更完整的工作。",
       promptFit: "需求分析、测试设计、评审和风险梳理",
       skillFit: "需要脚本、工具、文件操作或多步执行的工作",
-      workflowEyebrow: "测试工作流",
     }
   : {
-      eyebrow: "QA PROMPT LIBRARY",
-      title: "Start with the task, then find the right prompt",
-      intro: "Reusable prompts for software testing and quality work. Browse by task, QA area, and inputs or outputs instead of memorizing prompt names.",
-      searchLabel: "Search prompts",
-      searchPlaceholder: "Try requirements, API, performance, agent...",
-      searchButton: "Search",
-      tryLabel: "Try",
-      browseAll: "Browse all prompts",
-      source: "View source on GitHub",
-      prompts: "prompts",
-      areas: "QA areas",
-      workflows: "workflows",
-      taskTitle: "What do you want to do?",
-      taskIntro: "Choose the entry point closest to your work. The explorer will keep the filter for you.",
-      areaTitle: "Put the problem in the right QA context",
-      areaIntro: "Browse stable QA areas that cover the path from requirements to post-release quality signals.",
-      openArea: "View this area",
       quickIntro: "Start from source material and move toward a reviewable testing analysis or design result.",
-      workflowIntro: "Place an individual prompt inside a daily, sprint, or release testing workflow.",
-      featuredEyebrow: "Featured entry points",
-      featuredTitle: "Start with these prompts",
-      featuredIntro: "Start with the prompt that fits your task, then switch versions when needed.",
-      input: "Inputs",
-      output: "Expected output",
-      vsEyebrow: "Prompt or Skill",
       vsTitle: "Choose the right tool for the work",
       vsIntro: "A Prompt fits one analysis or design task. A Skill fits repeatable work with a fixed process, tool calls, or repository constraints.",
       promptColumn: "Prompt",
@@ -124,12 +69,8 @@ const copy = lang === "zh-cn"
       skillRow: "Install it into a supported Agent environment and follow a fuller working process.",
       promptFit: "Requirements analysis, test design, review, and risk mapping",
       skillFit: "Work that needs scripts, tools, file operations, or multiple steps",
-      workflowEyebrow: "Testing workflows",
     };
 
-const workflowTypeLabels = lang === "zh-cn"
-  ? { daily: "日常测试", sprint: "迭代测试", release: "发布测试" }
-  : { daily: "Daily testing", sprint: "Sprint testing", release: "Release testing" };
 ---
 
 <Base
@@ -160,11 +101,9 @@ const workflowTypeLabels = lang === "zh-cn"
       </ol>
     </section>
 
-    <section class="prompt-section comparison-section" aria-labelledby="prompt-vs-heading">
+    <details class="prompt-section comparison-section">
+      <summary>{copy.vsTitle}</summary>
       <div class="prompt-section-heading compact-heading">
-        <div>
-          <h2 id="prompt-vs-heading">{copy.vsTitle}</h2>
-        </div>
         <p>{copy.vsIntro}</p>
       </div>
       <div class="prompt-comparison" role="table" aria-label={copy.vsTitle}>
@@ -178,49 +117,29 @@ const workflowTypeLabels = lang === "zh-cn"
           <span role="cell">{copy.promptFit}</span><span role="cell">{copy.skillFit}</span>
         </div>
       </div>
-    </section>
-
-    <section class="prompt-section workflow-section" aria-labelledby="workflows-heading">
-      <div class="prompt-section-heading">
-        <div>
-          <h2 id="workflows-heading">{t(PROMPTS_WORKFLOWS_SECTION_TITLE)}</h2>
-        </div>
-        <p>{copy.workflowIntro}</p>
-      </div>
-      <div class="prompt-workflow-grid">
-        {localeWorkflows.map((workflow) => (
-          <a class="prompt-workflow-card" href={getRelativeLocaleUrl(lang, `/prompts/workflows/${workflow.data.workflowType}/`)}>
-            <span class="prompt-workflow-type">{workflowTypeLabels[workflow.data.workflowType]}</span>
-            <strong>{workflow.data.title}</strong>
-            <span>{workflow.data.description}</span>
-            <span class="prompt-arrow material-icons-sharp" aria-hidden="true">arrow_forward</span>
-          </a>
-        ))}
-      </div>
-    </section>
-
-    <AIOutputNotice lang={lang} />
+    </details>
+    <details class="prompt-section">
+      <summary>{lang === "zh-cn" ? "使用 AI 输出时的注意事项" : "Reviewing AI output"}</summary>
+      <AIOutputNotice lang={lang} />
+    </details>
   </div>
 </Base>
 
 <style>
   .prompt-home { padding-bottom: 4rem; }
-  .prompt-section { margin-top: 3rem; }
+  .prompt-section { margin-top: 1.5rem; scroll-margin-top: calc(var(--header-height) + 76px); }
+  summary { cursor: pointer; font-weight: 600; min-height: 44px; }
   .prompt-section-heading { margin-bottom: 1rem; }
   .prompt-section-heading h2 { font-size: 1.4rem; }
   .prompt-section-heading p, .prompt-steps p { color: var(--color-text-secondary); }
-  .prompt-steps, .prompt-workflow-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; list-style: none; padding: 0; }
-  .prompt-steps li, .prompt-workflow-card, .prompt-comparison { border: 1px solid var(--color-border); background: var(--color-surface); border-radius: 14px; padding: 16px; }
+  .prompt-steps { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; list-style: none; padding: 0; }
+  .prompt-steps li, .prompt-comparison { border: 1px solid var(--color-border); background: var(--color-surface); border-radius: 14px; padding: 16px; }
   .prompt-steps li { display: flex; gap: 12px; }
-  .prompt-step-number, .prompt-workflow-type { color: var(--color-theme); background: var(--color-theme-soft); border-radius: 8px; padding: 3px 8px; }
+  .prompt-step-number { color: var(--color-theme); background: var(--color-theme-soft); border-radius: 8px; padding: 3px 8px; }
   .prompt-steps h3 { font-size: 1rem; }
   .prompt-comparison-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 8px 0; }
   .prompt-comparison-head { font-weight: 700; color: var(--color-theme); }
-  .prompt-workflow-card { display: flex; flex-direction: column; gap: 8px; color: var(--color-main); text-decoration: none; }
-  .prompt-workflow-card:hover { border-color: var(--color-theme); }
-  .prompt-workflow-type { align-self: flex-start; font-size: 13px; }
-  .prompt-arrow { color: var(--color-theme); }
   @media(max-width: 800px) {
-    .prompt-steps, .prompt-workflow-grid { grid-template-columns: 1fr; }
+    .prompt-steps { grid-template-columns: 1fr; }
   }
 </style>

@@ -427,6 +427,8 @@ export function syncFromRepo(repoRoot, outRoot = ROOT, options = {}) {
       },
     };
 
+    const syncedAt = new Date().toISOString().slice(0, 10);
+    writeUnique(outputs, join(outRoot, "src/data/promptSync.json"), JSON.stringify({ syncedAt }) + "\n");
     return {
       promptCounts: { en: promptKeys.en.length, "zh-cn": promptKeys["zh-cn"].length },
       workflowCounts: { en: workflowKeys.en.length, "zh-cn": workflowKeys["zh-cn"].length },

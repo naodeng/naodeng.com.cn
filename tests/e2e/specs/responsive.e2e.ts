@@ -152,3 +152,21 @@ test("prompts explorer keeps its title and navigation readable on mobile", async
   }));
   expect(widths.scroll).toBeLessThanOrEqual(widths.client + 1);
 });
+
+for (const route of ["prompts", "qaskills"]) {
+  test(`${route} mobile directory touch targets are at least 44px`, async ({app,browser}) => {
+    await browser.setViewport(mobile);
+    await app.open(`/en/${route}/`);
+    const small = await browser.evaluate(() => [...document.querySelectorAll(
+      ".pd-shortcuts button,.pd-tools button,.pd-tools select,.prompt-star,.pd-tabs button,.pd-pagination button,.qaskills-page .rail button,.qaskills-page .toolbar :is(button,select),.qaskills-page .star"
+    )].filter(el => {
+      const rect = el.getBoundingClientRect();
+      return rect.width && (rect.width < 44 || rect.height < 44);
+    }).map(el => el.outerHTML.slice(0,100)));
+    expect(small).toEqual([]);
+    const overlaps = await browser.evaluate(() => [...document.querySelectorAll(
+      ".pd-shortcuts button,.pd-tabs button,.qaskills-page .shortcuts button,.qaskills-page .tabs button"
+    )].filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.textContent));
+    expect(overlaps).toEqual([]);
+  });
+}

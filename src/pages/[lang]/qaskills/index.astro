@@ -326,17 +326,19 @@ const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
             </label>
             <button id="open-filters" aria-haspopup="dialog">{t("筛选","Filters")}</button>
             <select id="sort" aria-label={t("排序","Sort")}>
-              <option value="rank">{t("推荐排序","Recommended")}</option>
+              <option value="rank" data-default={t("推荐排序","Top picks")} data-recent={t("最近浏览","Latest")}>{t("推荐排序","Top picks")}</option>
               <option value="name">{t("名称排序","By name")}</option>
             </select>
             <button id="list-toggle" aria-label={t("紧凑列表","Compact list")} aria-pressed="false"><span class="material-icons-sharp" aria-hidden="true">view_list</span></button>
           </div>
           <div id="qaskills-active-filters" class="rail" aria-label={text.activeFilters} data-remove-label={text.removeFilter}></div>
+          <button id="clear-recent" hidden>{t("清空浏览记录","Clear recent history")}</button>
           <div id="qaskills-empty" hidden role="status">
             <p id="no-results">{t("没有匹配的技能，试试其他关键词或移除筛选条件。","No matching skills. Try a different keyword or remove a filter.")}</p>
             <p id="no-saved">{t("点击技能旁的星标，即可收藏到此浏览器。","Use the star on a skill to save it in this browser.")}</p>
             <p id="no-recent">{t("从这里打开的技能会显示在最近浏览中。","Skills you open here will appear in Recent.")}</p>
             <button id="expand-search" hidden>{t("在全部技能中查看匹配结果","View matches in all skills")} (<span></span>)</button>
+            <button id="browse-all">{t("浏览全部技能","Browse all skills")}</button>
             <button id="browse-tasks">{t("按任务查找","Browse tasks")}</button>
             <a href={getRelativeLocaleUrl(lang,"/qaskills/discover-testing/")}>{t("帮我选择技能","Help me choose")} →</a>
           </div>
@@ -578,6 +580,7 @@ const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
   .search:has(button:not([hidden])) kbd {
     display: none;
   }
+  .rail > * { flex: none; }
   .rail {
     overflow: auto;
     white-space: nowrap;
@@ -991,7 +994,6 @@ const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
       display: block;
     }
     #filter-home,
-    .help,
     kbd {
       display: none;
     }
@@ -1006,6 +1008,10 @@ const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
     .tabs {
       margin: 4px 0 12px;
       gap: 12px;
+    }
+    .directory-layout :is(button,select,summary), .rail button, #qaskills-clear {
+      min-width: 44px;
+      min-height: 44px;
     }
     .rail button {
       font-size: 14px;
@@ -1023,6 +1029,7 @@ const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
       font-size: 13px;
       padding-inline: 7px;
     }
+    .heading a { display: inline-flex; align-items: center; min-height: 44px; }
     .heading a,
     .heading small {
       font-size: 13px;
@@ -1053,7 +1060,9 @@ const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
     }
   }
   @media (max-width: 370px) {
+    .heading h1 { flex-basis: 100%; }
     .catalog-meta {
+      flex-wrap: wrap;
       gap: 6px;
     }
     .sync-date {
