@@ -1,97 +1,61 @@
 import { test } from "@e2e-dev/web";
 import { expect } from "e2e";
 
-for (const item of [
-  { locale: "zh-cn", title: /先说你要完成什么/ },
-  { locale: "en", title: /Start with the task/i },
-] as const) {
-  test(`${item.locale} prompt homepage points from task discovery to the full library`, async ({ app, browser, screen }) => {
-    await app.open(`/${item.locale}/prompts/`);
-
-    await expect(screen.getByRole("heading", { name: item.title, level: 1 })).toBeVisible();
-    await expect(browser.locator("[data-prompt-task]")).toHaveCount(14);
-    await expect(browser.locator("[data-prompt-area]")).toHaveCount(10);
-    await expect(browser.locator("#ai-output-notice")).toBeVisible();
-    await expect(browser.locator(".prompt-outline-link")).toHaveAttribute("href", `/${item.locale}/prompts/all/`);
-    await expect(browser.locator("[data-featured-prompt]").first()).toHaveAttribute(
-      "href",
-      new RegExp(`/${item.locale}/prompts/`),
-    );
-  });
-}
-
-for (const item of [
-  { locale: "en", query: "performance result analysis", title: /Performance Result Analysis/i },
-  { locale: "zh-cn", query: "性能结果分析", title: /性能结果分析/ },
-] as const) {
-  test(`${item.locale} prompt explorer searches the matching prompt, then filters by area`, async ({ app, browser }) => {
-    await app.open(`/${item.locale}/prompts/all/`);
-    const search = browser.locator("#prompt-explorer-search");
-    await expect(search).toBeVisible();
-    expect(await browser.locator("[data-prompt-card]").count()).toBeGreaterThan(0);
-
-    await search.fill(item.query);
-    await expect(browser.locator("[data-prompt-card]:not([hidden])")).toHaveCount(1);
-    await expect(browser.locator("[data-prompt-card]:not([hidden]) h2")).toContainText(item.title);
-    if (item.locale === "en") {
-      await expect(browser).toHaveURL(/q=performance(?:\+|%20)result(?:\+|%20)analysis/);
-    } else {
-      await expect(browser).toHaveURL(new RegExp(`q=${encodeURIComponent(item.query)}`));
-    }
-
-    await browser.locator("#prompt-clear-filters").click();
-    const areaFilter = browser.locator("#prompt-area-filter");
-    const apiArea = await browser.evaluate(() => {
-      const select = document.querySelector<HTMLSelectElement>("#prompt-area-filter");
-      return Array.from(select?.options ?? []).find((option) => /api|接口/i.test(option.textContent ?? ""))?.value ?? null;
-    });
-    expect(apiArea).toBeTruthy();
-    await areaFilter.selectOption({ value: apiArea! });
-    await expect(browser).toHaveURL(/area=api-integration/);
-    expect(await browser.locator("[data-prompt-card]:not([hidden])").count()).toBeGreaterThan(1);
-    await expect(browser.locator("[data-prompt-card]:not([hidden])").first()).toHaveAttribute("data-area", "api-integration");
-  });
-}
-
 for (const locale of ["en", "zh-cn"] as const) {
-  test(`${locale} prompt explorer recovers from a query with no matching prompts`, async ({ app, browser }) => {
-    await app.open(`/${locale}/prompts/all/`);
-    const search = browser.locator("#prompt-explorer-search");
+  test(`${locale} prompt directory searches, filters and recovers`, async ({ app, browser }) => {
+    await app.open(`/${locale}/prompts/`);
+    const search = browser.locator("#prompt-directory-search");
+    await expect(search).toBeVisible();
+    await expect(browser.locator("#pd-cards .prompt-item")).toHaveCount(12);
+    await search.fill(locale === "en" ? "performance result analysis" : "性能结果分析");
+    await expect(browser.locator("#pd-cards .prompt-item")).toHaveCount(1);
+    await expect(browser.locator("#pd-cards h2")).toContainText(locale === "en" ? /Performance Result Analysis/i : /性能结果分析/);
     await search.fill("zzzz-no-prompt-match");
-
-    await expect(browser.locator("#prompt-explorer-empty")).toBeVisible();
-    await expect(browser.locator("[data-prompt-card]:not([hidden])")).toHaveCount(0);
-
-    await browser.locator("#prompt-clear-filters").click();
+    await expect(browser.locator("#pd-empty")).toBeVisible();
+    await browser.locator("#pd-reset").click();
     await expect(search).toHaveValue("");
-    await expect(browser.locator("#prompt-explorer-empty")).toBeHidden();
-    expect(await browser.locator("[data-prompt-card]:not([hidden])").count()).toBeGreaterThan(0);
+    await browser.locator('#pd-sidebar [data-facet="area"][data-value="api-integration"]').click();
+    await expect(browser).toHaveURL(/area=api-integration/);
+    await expect(browser.locator("#pd-cards .prompt-item").first()).toHaveAttribute("data-area", "api-integration");
+    await browser.locator('#pd-selected [data-remove="all"]').click();
+    await browser.locator('#pd-pagination button').last().click();
+    await expect(browser).toHaveURL(/page=2/);
+    await browser.locator("#pd-size").selectOption({ value: "24" });
+    await expect(browser.locator("#pd-cards .prompt-item")).toHaveCount(24);
+    await browser.locator("#pd-list").click();
+    await expect(browser.locator("#pd-cards.pd-list")).toBeVisible();
+  });
+
+  test(`${locale} prompt saves and recent visits persist`, async ({ app, browser }) => {
+    await app.open(`/${locale}/prompts/`);
+    await browser.locator("#pd-cards .prompt-star").first().click();
+    await browser.locator('[data-view="saved"]').click();
+    await expect(browser.locator("#pd-cards .prompt-item")).toHaveCount(1);
+    await browser.locator("#pd-cards a[data-open]").first().click();
+    await expect(browser).toHaveURL(new RegExp(`/${locale}/prompts/requirements-analysis/`));
+    await app.open(`/${locale}/prompts/`);
+    await browser.locator('[data-view="recent"]').click();
+    await expect(browser.locator("#pd-cards .prompt-item")).toHaveCount(1);
+    await browser.locator('[data-view="saved"]').click();
+    await browser.locator("#pd-cards .prompt-star").first().click();
+    await expect(browser.locator("#pd-empty")).toBeVisible();
+  });
+
+  test(`${locale} old prompt links and mobile filters work`, async ({ app, browser }) => {
+    await browser.setViewport({ width: 390, height: 844 });
+    await app.open(`/${locale}/prompts/all/?area=api-integration&variant=standard`);
+    await expect(browser.locator("#pd-cards .prompt-item").first()).toHaveAttribute("data-area", "api-integration");
+    await browser.locator("#pd-filter-open").click();
+    await expect(browser.locator("#pd-dialog")).toBeVisible();
+    await browser.locator('#pd-drawer-filters [data-facet="area"][data-value="requirements-planning"]').click();
+    await browser.locator("#pd-done").click();
+    await expect(browser.locator("#pd-cards .prompt-item").first()).toHaveAttribute("data-area", "requirements-planning");
+    const widths = await browser.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
+    expect(widths.scroll).toBeLessThanOrEqual(widths.client + 1);
   });
 }
 
-test("mobile prompt quick searches are reachable and preserve the selected query", async ({ app, browser }) => {
-  await browser.setViewport({ width: 390, height: 844 });
-
-  for (const locale of ["zh-cn", "en"] as const) {
-    await app.open(`/${locale}/prompts/`);
-    const examples = browser.locator(".prompt-search-examples a");
-    const sizes = await browser.evaluate(() =>
-      Array.from(document.querySelectorAll(".prompt-search-examples a"), (element) => {
-        const rect = element.getBoundingClientRect();
-        return { width: rect.width, height: rect.height };
-      }),
-    );
-    expect(sizes).toHaveLength(4);
-    expect(Math.min(...sizes.map((size) => size.width)), `${locale} minimum width`).toBeGreaterThanOrEqual(44);
-    expect(Math.min(...sizes.map((size) => size.height)), `${locale} minimum height`).toBeGreaterThanOrEqual(44);
-
-    await examples.first().click();
-    await expect(browser).toHaveURL(new RegExp(`/${locale}/prompts/all/\\?q=requirements$`));
-    await expect(browser.locator("#prompt-explorer-search")).toHaveValue("requirements");
-  }
-});
-
-test("localized prompt detail exposes variants, source, and related prompts", async ({ app, browser, screen }) => {
+test("English prompt detail exposes variants, source, and related prompts", async ({ app, browser, screen }) => {
   await app.open("/en/prompts/test-strategy/");
   await browser.evaluate(() => {
     const testWindow = window as Window & {
@@ -137,8 +101,11 @@ test("localized prompt detail exposes variants, source, and related prompts", as
   );
   await expect(browser.locator("#prompt-workflow-heading")).toBeVisible();
   await expect(browser.locator("[data-related-prompt]")).toHaveCount(6);
+});
 
-  await app.open("/zh-cn/prompts/test-strategy-Mobile/");
+test("Chinese prompt detail exposes the mobile variant and related prompts", async ({ browser, screen }) => {
+  // 页面包含外部统计和字体资源，详情断言只需要 DOM 就绪。
+  await browser.goto("/zh-cn/prompts/test-strategy-Mobile/", { waitUntil: "domcontentloaded" });
   await expect(screen.getByRole("heading", { name: "测试策略 Prompt - 移动端版", level: 1 })).toBeVisible();
   await expect(browser.locator(".prompt-variants a.is-current")).toContainText("移动端");
   await expect(browser.locator(".prompt-related-prompts")).toBeVisible();

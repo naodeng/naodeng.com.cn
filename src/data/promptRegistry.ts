@@ -506,6 +506,9 @@ function getAreaKey(category: string, slug = "", title = ""): PromptAreaKey {
 }
 
 function getTaskKey(slug: string, title: string, areaKey: PromptAreaKey): PromptTaskKey {
+  // 同一提示词的任务归类应在语言切换后保持一致。
+  if (slug === "retrospective-analysis") return "quality-governance";
+  if (["test-evidence-integrity-review", "test-report-review", "test-result-provenance-review"].includes(slug)) return "test-review";
   const value = normalise(`${slug} ${title}`);
 
   if (areaKey === "ai-llm") return "ai-quality";

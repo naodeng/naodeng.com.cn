@@ -141,11 +141,11 @@ for (const viewport of [
   }
 }
 
-test("prompts explorer keeps its title and back link readable on mobile", async ({ app, browser }) => {
+test("prompts explorer keeps its title and navigation readable on mobile", async ({ app, browser }) => {
   await browser.setViewport(mobile);
   await app.open("/en/prompts/all/");
-  await expect(browser.locator(".explorer-header h1")).toBeVisible();
-  await expect(browser.locator(".explorer-header .explorer-back")).toBeVisible();
+  await expect(browser.locator(".prompt-directory h1")).toBeVisible();
+  await expect(browser.locator(".pd-heading-links a").first()).toBeVisible();
   const widths = await browser.evaluate(() => ({
     scroll: document.documentElement.scrollWidth,
     client: document.documentElement.clientWidth,
