@@ -6,7 +6,7 @@ Author: naodeng
 - slug: test-effectiveness-analysis
 - category: type
 - hasEvals: true
-- syncedAt: 2026-11-25
+- syncedAt: 2026-12-15
 - sourceSkillUrl: https://github.com/naodeng/awesome-qa-skills/blob/main/skills/en/testing-types/test-effectiveness-analysis/SKILL.md
 - description: Use this skill when you need evidence-bounded the relationship between test signals and defects or risks, missed-detection limits, false signals, and validation plans; triggers include 测试有效性 and test effectiveness.
 
@@ -14,13 +14,14 @@ Author: naodeng
 
 - Use this skill when you need evidence-bounded analysis, design, or validation preparation for the relationship between test signals and defects or risks, missed-detection limits, false signals, and validation plans.
 - Use it to review a plan, result, or metric and turn the review into executable improvements.
+- Use it when an assertion must be checked against a controlled error, not merely against a green test run.
 - Use it when input is incomplete but a bounded first pass with assumptions, gaps, and human-decision boundaries is still useful.
 
 ## Workflow
 
 1. Read and follow `prompts/test-effectiveness-analysis.md`, including its input audit, domain coverage, and output order.
 2. Extract scope, environment, version, time window, constraints, success criteria, and available evidence, with attention to test signal, risk coverage, missed-detection limit, false signal, validation plan.
-3. Separate confirmed facts, evidence-backed inferences, candidate recommendations, and Human decisions before ranking by risk and evidence strength.
+3. Separate confirmed facts, evidence-backed inferences, candidate recommendations, and Human decisions before ranking by risk and evidence strength; give every finding, including one with incomplete evidence, a unique visible `TEA-##` ID.
 4. Turn high-risk items into preconditions, steps, expected behavior or decision criteria, required evidence, and a validation method.
 5. When input is incomplete, deliver a bounded first pass, state unsupported conclusions, and never present static material as execution evidence.
 
@@ -31,6 +32,15 @@ Author: naodeng
 - Static design, plans, file presence, or a dry run retain their evidence state and cannot become proof of real execution.
 - When evidence is insufficient, use pending confirmation, blocked, unassessed, or NOT_SCORED and give the smallest validation method.
 - For production, privacy, or security work, use least privilege, masked data, mocks, dry runs, or isolation.
+
+## Pre-delivery Checklist
+
+- [ ] Covered test signal, risk coverage, missed-detection limit, false signal, validation plan, with source, evidence state, and validation method for each.
+- [ ] Recorded the controlled error, expected failure, independent oracle, and discrimination state for high-risk assertions.
+- [ ] Separated facts, inferences, candidate recommendations, gaps, and Human decisions.
+- [ ] Gave high-risk items P0/P1/P2/P3 or an equivalent priority, owner role, and close condition.
+- [ ] Did not turn plans, static checks, or dry runs into test execution, all-passed, or release-approved claims.
+- [ ] Stated residual risk, stop/escalation conditions, and next actions.
 
 ## Common Pitfalls
 
@@ -47,7 +57,7 @@ name: test-effectiveness-analysis
 description: Use this skill when you need evidence-bounded the relationship between test signals and defects or risks, missed-detection limits, false signals, and validation plans; triggers include 测试有效性 and test effectiveness.
 license: PolyForm-Noncommercial-1.0.0
 metadata:
-  version: "1.0.0"
+  version: "1.1.14"
   compatibility: ""
   author: "Awesome QA Skills contributors"
   language: "en"
@@ -62,11 +72,15 @@ metadata:
 
 - Use this skill when you need evidence-bounded analysis, design, or validation preparation for the relationship between test signals and defects or risks, missed-detection limits, false signals, and validation plans.
 - Use it to review a plan, result, or metric and turn the review into executable improvements.
+- Use it when an assertion must be checked against a controlled error, not merely against a green test run.
 - Use it when input is incomplete but a bounded first pass with assumptions, gaps, and human-decision boundaries is still useful.
 
 ## Output Format Options
 
 - Default to Markdown organized by domain risk, evidence state, priority, and boundary.
+- Every TEA finding must separately label Source, Evidence status, and Discrimination status: evidence status describes support in the input material, while discrimination status describes the controlled-error run. Do not merge them into one generic status or imply them only in prose.
+- Write in English by default; use another language when the user explicitly requests it.
+- The input audit explicitly lists known, missing, conflicting, stale, out_of_scope, and assumptions; state "none" for an empty category instead of omitting it.
 - When the user requests tables, CSV, JSON, or ticket fields, preserve the same finding fields, evidence, and decision boundaries.
 - Before machine consumption, confirm the schema, enums, required fields, and evidence sources.
 
@@ -74,7 +88,7 @@ metadata:
 
 1. Read and follow `prompts/test-effectiveness-analysis.md`, including its input audit, domain coverage, and output order.
 2. Extract scope, environment, version, time window, constraints, success criteria, and available evidence, with attention to test signal, risk coverage, missed-detection limit, false signal, validation plan.
-3. Separate confirmed facts, evidence-backed inferences, candidate recommendations, and Human decisions before ranking by risk and evidence strength.
+3. Separate confirmed facts, evidence-backed inferences, candidate recommendations, and Human decisions before ranking by risk and evidence strength; give every finding, including one with incomplete evidence, a unique visible `TEA-##` ID.
 4. Turn high-risk items into preconditions, steps, expected behavior or decision criteria, required evidence, and a validation method.
 5. When input is incomplete, deliver a bounded first pass, state unsupported conclusions, and never present static material as execution evidence.
 
@@ -92,6 +106,7 @@ metadata:
 2. Historical escapes retain observation window, exposure, detection/misses, and sources. Controlled fault injections use separate denominators, controls, environment, and mutation identity; do not pool them into production-defect rates.
 3. Verify failures came from the intended business assertion; environment errors/timeouts are not automatically valid detections. Give candidate causes/minimal independent checks without claiming causation from correlation.
 4. Report detected/missed/unexecuted faults by class with residual uncertainty, prioritizing critical oracles. Without fault/escape data deliver an evaluation plan, not effectiveness proof.
+5. Assertion discrimination: bind high-risk assertions to controlled errors or mutations, confirm the correct implementation passes and the controlled error must fail, and record mutation identity, independent oracle, environment, and result as DETECTED/MISSED/INCONCLUSIVE/NOT_RUN. Pass rates do not prove assertion effectiveness.
 
 ## Core Constraints
 
@@ -104,6 +119,7 @@ metadata:
 ## Delivery Checklist
 
 - [ ] Covered test signal, risk coverage, missed-detection limit, false signal, validation plan, with source, evidence state, and validation method for each.
+- [ ] Recorded the controlled error, expected failure, independent oracle, and discrimination state for high-risk assertions.
 - [ ] Separated facts, inferences, candidate recommendations, gaps, and Human decisions.
 - [ ] Gave high-risk items P0/P1/P2/P3 or an equivalent priority, owner role, and close condition.
 - [ ] Did not turn plans, static checks, or dry runs into test execution, all-passed, or release-approved claims.
@@ -125,26 +141,11 @@ metadata:
 
 ## Install
 
-### Choose installer by OS and AI tool
+Install this Skill with the Skills CLI.
 
-#### macOS / Linux
-- `codex`：[codex.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/test-effectiveness-analysis/mac/codex.sh)
-- `cursor`：[cursor.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/test-effectiveness-analysis/mac/cursor.sh)
-- `claudecode`：[claudecode.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/test-effectiveness-analysis/mac/claudecode.sh)
-- `kiro`：[kiro.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/test-effectiveness-analysis/mac/kiro.sh)
-- `opencode`：[opencode.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/test-effectiveness-analysis/mac/opencode.sh)
-- `trae`：[trae.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/test-effectiveness-analysis/mac/trae.sh)
-
-#### Windows (PowerShell)
-- `codex`：[codex.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/test-effectiveness-analysis/windows/codex.ps1)
-- `cursor`：[cursor.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/test-effectiveness-analysis/windows/cursor.ps1)
-- `claudecode`：[claudecode.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/test-effectiveness-analysis/windows/claudecode.ps1)
-- `kiro`：[kiro.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/test-effectiveness-analysis/windows/kiro.ps1)
-- `opencode`：[opencode.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/test-effectiveness-analysis/windows/opencode.ps1)
-- `trae`：[trae.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/test-effectiveness-analysis/windows/trae.ps1)
-
-### Notes
-- Pick the script that matches your OS and AI tool.
+```bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill test-effectiveness-analysis
+```
 
 ## Call Example
 

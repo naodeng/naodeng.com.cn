@@ -1,0 +1,152 @@
+---
+title: "Reviewing AI-generated code and changes"
+description: "For an assistant-generated order-retry PR, compare the implementation plan and change scope before reviewing behavior, test evidence and task quality."
+date: 2027-01-21T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI Testing", "Agent Skills", "QA Skills"]
+categories: ["AI Testing", "QA Skills"]
+series: ["Awesome QA Skills Field Guides"]
+---
+
+An AI-generated order-retry PR changes timeout handling and a shared retry helper.
+
+For your first exercise, start with `ai-implementation-plan-review`. The scenario and records below are illustrative.
+
+## Table of Contents
+
+- [Meet the Skills](#meet-the-skills)
+- [Walk through an example](#walk-through-an-example)
+- [Try it yourself](#try-it-yourself)
+- [Checks to look for](#checks-to-look-for)
+- [Related Skills](#related-skills)
+- [Further reading](#further-reading)
+- [FAQ](#faq)
+- [References](#references)
+- [More Resources](#more-resources)
+
+## Meet the Skills
+
+| Skill | When to use it |
+| --- | --- |
+| Agent-Generated PR Validation (agent-generated-pr-validation) | An agent-generated or agent-led pull request must be judged review-ready before human review or merge. |
+| AI Code Change Verification (ai-code-change-verification) | An AI (or human-AI) code change is complete and must be verified against its stated intent before merge, handoff, or release. |
+| AI Coding Task Quality Review (ai-coding-task-quality-review) | An AI (or human-AI) coding task is complete and must be judged before merge, handoff, or delivery. |
+| AI-Generated Code Verification (ai-generated-code-verification) | AI-generated code, or code heavily assisted by AI, must be verified for generation provenance, licensing, security, tests, correctness, scope, and human review before adoption, merge, delivery, or release. |
+| AI Implementation Plan Review (ai-implementation-plan-review) | An implementation plan (written by an AI or a human) must be judged before execution for whether it can reach the task goal safely and verifiably. |
+
+## Walk through an example
+
+**PR** — A pull request proposes a code change for review.
+
+1. **AI Implementation Plan Review** — Compare the implementation plan with the actual changed files.
+2. **AI Code Change Verification / AI-Generated Code Verification** — Inspect retry conditions, counts and side effects after timeouts, noting untested branches.
+3. **Agent-Generated PR Validation / AI Coding Task Quality Review** — Check test versions and run results to separate verified behavior from review suggestions.
+
+**Example result**
+
+A review finding could flag other callers of the shared helper and request a duplicate-request case, with the diff location and evidence.
+
+**Illustrative record** (adapt the fields to your project)
+
+~~~text
+Observation: Change=shared retry helper; gap=duplicate request case
+Next step: Attach the diff location and request regression coverage
+~~~
+
+## Try it yourself
+
+Install the relevant Skills and prepare project rules, sample inputs and available records. Run the commands as needed. Omit -g for project installation.
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill agent-generated-pr-validation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill ai-code-change-verification -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill ai-coding-task-quality-review -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill ai-generated-code-verification -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill ai-implementation-plan-review -g
+~~~
+
+Replace the example with your materials and start with this request.
+
+~~~text
+An AI-generated order-retry PR changes timeout handling and a shared retry helper.
+Materials: [attach rule versions, sample inputs and available records]
+For this exercise use only ai-implementation-plan-review
+Use only the supplied material. Give one supported finding, the missing evidence and who should act next.
+~~~
+
+## Checks to look for
+
+These selected checks come from the upstream instructions and can help you review the result.
+
+### Agent-Generated PR Validation
+
+- **Description consistency:** the PR title, description, and change summary must be supported by the current diff; undeclared behavior changes are explicit.
+- **Linked issue:** the issue goal, acceptance conditions, and scope match the PR; an unrelated reference or a bare issue number is not a link.
+
+Skill page: https://inaodeng.com/en/qaskills/agent-generated-pr-validation/
+
+### AI Code Change Verification
+
+- **Change identity:** the base commit, head commit, diff, and working tree must be re-checkable; a diff that does not match the test log cannot be `VERIFIED`.
+- **Intent mapping:** every verifiable obligation maps to at least one change, one test, and one piece of behavior evidence; a missing mapping cannot be `VERIFIED`.
+
+Skill page: https://inaodeng.com/en/qaskills/ai-code-change-verification/
+
+### AI Coding Task Quality Review
+
+- **Spec compliance:** every verifiable goal, non-goal, and acceptance criterion maps to at least one change and one test; a missing mapping cannot be `ACCEPTED`.
+- **Test adequacy:** new behavior, boundaries, error paths, and regressions are covered; assertions are not deleted, skipped, weakened, or made tautological; commands, exit codes, and logs exist.
+
+Skill page: https://inaodeng.com/en/qaskills/ai-coding-task-quality-review/
+
+### AI-Generated Code Verification
+
+- **Generation provenance:** record the generating tool or model and version, prompt and version, generation date, generation scope, iterations, human edits, and landed commit; missing or unverifiable provenance is `PARTIAL` or `INCONCLUSIVE`.
+- **Licensing:** check generated-code and dependency licenses, source-repository license, generation-tool terms, and copyleft or attribution requirements; unclear or incompatible licensing is not `VERIFIED`, and yields `PARTIAL` or `UNVERIFIED` by impact.
+
+Skill page: https://inaodeng.com/en/qaskills/ai-generated-code-verification/
+
+### AI Implementation Plan Review
+
+- **Requirement coverage:** every goal, non-goal, and acceptance criterion maps to at least one step; a missing mapping cannot be `SOUND`.
+- **Dependencies and order:** prepare → execute → verify → clean up, read → modify → verify, and migrate → validate cannot be reordered freely; parallel steps must state their independence.
+
+Skill page: https://inaodeng.com/en/qaskills/ai-implementation-plan-review/
+
+## Related Skills
+
+- AI Bugfix Verification: https://inaodeng.com/en/qaskills/ai-bugfix-verification/
+- AI Test Failure Triage: https://inaodeng.com/en/qaskills/ai-test-failure-triage/
+
+## Further reading
+
+- AI-Generated Code Review: Review implementation, tests, and provenance together: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-ai-generated-code-review/
+- Technical Design Quality Review Skill: Expose Design Risks Before the First Line of Code: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-technical-design-quality-review/
+
+## FAQ
+
+### Does a code review approve merging?
+
+A review supplies findings and evidence. An authorized owner makes the merge decision under the project process.
+
+### Why inspect other endpoints for a three-line retry fix?
+
+Trace the shared helper’s callers. A repeated read and a repeated order creation have different consequences. Test a successful write whose response times out.
+
+## References
+
+- Agent-Generated PR Validation: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/agent-generated-pr-validation
+- AI Code Change Verification: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/ai-code-change-verification
+- AI Coding Task Quality Review: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/ai-coding-task-quality-review
+- AI-Generated Code Verification: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/ai-generated-code-verification
+- AI Implementation Plan Review: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/ai-implementation-plan-review
+
+## More Resources
+
+- Personal website: https://inaodeng.com/en/
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- More QA Skills: https://inaodeng.com/en/qaskills/
+- Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/

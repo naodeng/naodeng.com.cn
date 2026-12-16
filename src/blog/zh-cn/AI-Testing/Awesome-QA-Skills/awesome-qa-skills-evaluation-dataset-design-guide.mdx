@@ -1,0 +1,157 @@
+---
+title: "评估数据集如何避免污染"
+description: "为知识问答建立黄金样本，记录来源、版本和划分，审查重复及训练测试泄漏。为每次修改保留变更说明。"
+date: 2027-02-12T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI 测试", "Agent Skills", "QA Skills"]
+categories: ["AI 测试", "QA Skills"]
+series: ["Awesome QA Skills 实战"]
+---
+
+假设知识问答黄金集有 50 条样本，其中 5 条与训练材料中的问答完全相同。数字仅作示例。
+
+第一次练习可以只用 `evaluation-dataset-design`。下面的案例和记录均为教学示例。
+
+## 目录
+
+- [先认识这些 Skill](#先认识这些-skill)
+- [看一个完整例子](#看一个完整例子)
+- [自己试一次](#自己试一次)
+- [逐项检查重点](#逐项检查重点)
+- [与其他 Skill 怎么配合](#与其他-skill-怎么配合)
+- [相关阅读](#相关阅读)
+- [FAQ](#faq)
+- [参考资料](#参考资料)
+- [更多参考](#更多参考)
+
+## 先认识这些 Skill
+
+| Skill | 什么时候用 |
+| --- | --- |
+| 评估数据集设计 (evaluation-dataset-design) | 需要把目标总体、任务分层和来源授权转成可执行的采样框、分层配额、开发/留出划分和数据卡。 |
+| 评估数据集质量评审 (evaluation-dataset-quality-review) | 评估数据集在用于评测、门禁或版本对比前，需要先做只读质量评审。 |
+| 评估数据集版本管理 (evaluation-dataset-versioning) | 需要为评估数据集建立不可变版本，并冻结 manifest、哈希、split 与标签版本。 |
+| 评估数据集污染检测 (evaluation-dataset-contamination-detection) | 需要在使用、对比或发布评估数据集分数前，确认训练数据与评测集之间是否存在泄漏、重叠或近重复。 |
+| 黄金数据集构建 (golden-dataset-construction) | 需要把候选样本（问答对、任务、轨迹、判定样本）构建为可长期复用的黄金数据集。 |
+
+## 看一个完整例子
+
+**黄金数据集** — 具有可追溯答案依据并经过确认的评估样本集。
+
+1. **评估数据集设计 / 评估数据集版本管理** — 为每条样本登记来源、规则版本和划分。
+2. **评估数据集污染检测 / 评估数据集质量评审** — 检查完全重复与近似重复，区分相同短答案和相同问题答案对。
+3. **黄金数据集构建** — 对标签冲突安排独立复核和仲裁，再冻结确认版本。
+
+**示例结果**
+
+输出污染命中、待仲裁样本和版本变更记录。示例中的重复项需要核实来源后处理。
+
+**示意记录**（字段按项目调整）
+
+~~~text
+观察：样本数=50；与训练问答相同=5；状态=待核实来源
+下一步：核对来源与划分后决定处理
+~~~
+
+## 自己试一次
+
+安装需要的 Skill，准备项目规则、输入样本和已有记录。以下命令按需执行，去掉 -g 可改为项目内安装。
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill evaluation-dataset-design -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill evaluation-dataset-quality-review -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill evaluation-dataset-versioning -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill evaluation-dataset-contamination-detection -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill golden-dataset-construction -g
+~~~
+
+把示例替换成自己的资料后，可以从这段调用词开始。
+
+~~~text
+假设知识问答黄金集有 50 条样本，其中 5 条与训练材料中的问答完全相同。数字仅作示例。
+材料：[附规则版本、输入样本和可用记录]
+本次只使用 evaluation-dataset-design
+只分析所给材料。指出一项有依据的发现、还缺什么证据，以及下一步该交给谁。
+~~~
+
+## 逐项检查重点
+
+下面列出上游说明中的部分检查项，便于阅读结果时逐项核对。
+
+### 评估数据集设计
+
+- **先定义总体，再定义采样框：** 目标总体要写清对象、时间窗、渠道、纳入/排除标准和不可达部分；采样框必须说明如何覆盖总体。
+- **便利样本不等于总体：** 只能用现有日志、客户名单或公开数据时，明确标注便利样本及其限制，不得声称代表未知总体。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/evaluation-dataset-design/
+
+### 评估数据集质量评审
+
+- **版本与范围：** 固定数据集快照、哈希、数据卡版本和评审范围；版本不明时不能判 `CLEAN`。
+- **缺失：** 检查样本、字段、标签、分层配额和必需元数据的缺失，并区分“未采集”与“未执行”。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/evaluation-dataset-quality-review/
+
+### 评估数据集版本管理
+
+- **不可变快照：** 版本一经冻结只能追加，不能原地改写；记录版本 ID、冻结时间、冻结人和存储位置。黄金标签被原地覆盖时，版本身份即失效，不能继续声称可复现。
+- **Manifest：** 至少记录名称、版本、父版本、哈希算法、整包与按文件/按 split 哈希、行数、schema、标签版本、样本 ID 摘要、split 分配摘要、冻结时间/人和环境引用。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/evaluation-dataset-versioning/
+
+### 评估数据集污染检测
+
+- **输入与范围：** 固定数据集名称、版本、快照哈希、样本量、任务与语言、分层、split 定义及分组键；声明检查字段（提示、答案、元数据）、覆盖比例和排除项。范围不明确时不能给出覆盖全域的结论。
+- **精确重叠：** 对 Unicode、空白、大小写和标点做归一化后分别计算提示哈希、答案哈希和提示-答案对哈希；答案相同可能只是短事实题的正常现象，提示-答案对完全相同才是强泄漏证据。每条命中都要给出 sample ID、字段和哈希。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/evaluation-dataset-contamination-detection/
+
+### 黄金数据集构建
+
+- **权威依据优先：** 每个冻结答案必须引用可追溯来源（政策文档版本、章节、工单、规范）；无可追溯来源的答案不得冻结。
+- **双人独立标注：** 两名标注者在互不可见的前提下独立标注，记录标注者 ID、时间与规则版本；同一人重复标注或互相可见的标注不算独立。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/golden-dataset-construction/
+
+## 与其他 Skill 怎么配合
+
+- 评估量规设计: https://inaodeng.com/zh-cn/qaskills/evaluation-rubric-design/
+- 评估指标设计: https://inaodeng.com/zh-cn/qaskills/evaluation-metric-design/
+
+## 相关阅读
+
+- 测试数据生成：系统覆盖正常、边界、异常与权限场景: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-test-data-generation/
+- 测试数据需求分析 Skill：从业务场景识别数据准备与安全约束: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-test-data-requirement-analysis/
+
+## FAQ
+
+### 黄金集谁来确认答案？
+
+按领域规则找可追溯依据，必要时由独立标注者复核。冲突需记录仲裁依据后再冻结。
+
+### 黄金数据集可以随意补样本吗？
+
+新增前核对标注依据与代表性，更新版本并记录影响；比较历史分数时注明数据集版本。
+
+### 两道题的答案都是“是”，算污染吗？
+
+短答案相同不足以判断。对照问题、答案组合、数据划分和来源，优先核查跨划分完全相同的问答对。
+
+## 参考资料
+
+- 评估数据集设计: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/evaluation-dataset-design
+- 评估数据集质量评审: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/evaluation-dataset-quality-review
+- 评估数据集版本管理: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/evaluation-dataset-versioning
+- 评估数据集污染检测: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/evaluation-dataset-contamination-detection
+- 黄金数据集构建: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/golden-dataset-construction
+
+## 更多参考
+
+- 个人网站: https://inaodeng.com/zh-cn/
+- 微信公众号：软件测试同学
+- AI 生成测试检测项目: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA 工作台项目: https://github.com/naodeng/dsh-qa
+- 更多 QA Skills: https://inaodeng.com/zh-cn/qaskills/
+- 测试百科: https://inaodeng.com/zh-cn/wiki/
+- AI 测试知识库: https://inaodeng.com/zh-cn/AIWiki/

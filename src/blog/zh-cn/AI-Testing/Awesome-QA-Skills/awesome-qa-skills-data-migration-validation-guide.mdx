@@ -1,0 +1,147 @@
+---
+title: "从迁移到对账验证数据链路"
+description: "迁移客户账单时记录源目标映射、管道转换和质量规则，比较分区计数、金额汇总及异常记录。"
+date: 2027-02-08T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI 测试", "Agent Skills", "QA Skills"]
+categories: ["AI 测试", "QA Skills"]
+series: ["Awesome QA Skills 实战"]
+---
+
+假设迁移客户账单，源系统金额以分保存，目标系统以元保存。行数相同也可能出现转换错误。
+
+第一次练习可以只用 `data-migration-validation`。下面的案例和记录均为教学示例。
+
+## 目录
+
+- [先认识这些 Skill](#先认识这些-skill)
+- [看一个完整例子](#看一个完整例子)
+- [自己试一次](#自己试一次)
+- [逐项检查重点](#逐项检查重点)
+- [与其他 Skill 怎么配合](#与其他-skill-怎么配合)
+- [相关阅读](#相关阅读)
+- [FAQ](#faq)
+- [参考资料](#参考资料)
+- [更多参考](#更多参考)
+
+## 先认识这些 Skill
+
+| Skill | 什么时候用 |
+| --- | --- |
+| 数据迁移验证 (data-migration-validation) | 需要判断一次数据迁移（库表迁移、异构库、分库分表、上云、版本升级）是否可验证、可回滚、可切换。 |
+| 数据管道测试 (data-pipeline-testing) | 新增或变更 ETL/ELT、流式作业、CDC 同步、指标聚合任务，需要在发布前验证端到端数据正确性。 |
+| 数据质量规则设计 (data-quality-rule-design) | 需要为表、字段、指标或数据产品设计可执行的数据质量规则，而不是只列“要保证质量”。 |
+| 数据对账测试 (data-reconciliation-testing) | 迁移、双写、CDC、批同步、报表、计费、库存等场景需要验证源与目标数据在固定口径下一致。 |
+
+## 看一个完整例子
+
+**对账** — 比较源与目标记录，定位数量、金额或字段差异。
+
+1. **数据迁移验证** — 固定迁移批次、时区、币种和源目标字段映射。
+2. **数据管道测试 / 数据质量规则设计** — 按批次比较记录数、金额汇总及抽样字段，检查空值和重复键。
+3. **数据对账测试** — 把差异定位到记录 ID 和转换规则。
+
+**示例结果**
+
+示例差异可写“目标金额未除以 100”，附源值、目标值和批次。修复后重新对账。
+
+**示意记录**（字段按项目调整）
+
+~~~text
+观察：源金额=1250 分；目标金额=1250 元；预期=12.50 元
+下一步：核对该批转换规则并重新对账
+~~~
+
+## 自己试一次
+
+安装需要的 Skill，准备项目规则、输入样本和已有记录。以下命令按需执行，去掉 -g 可改为项目内安装。
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill data-migration-validation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill data-pipeline-testing -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill data-quality-rule-design -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill data-reconciliation-testing -g
+~~~
+
+把示例替换成自己的资料后，可以从这段调用词开始。
+
+~~~text
+假设迁移客户账单，源系统金额以分保存，目标系统以元保存。行数相同也可能出现转换错误。
+材料：[附规则版本、输入样本和可用记录]
+本次只使用 data-migration-validation
+只分析所给材料。指出一项有依据的发现、还缺什么证据，以及下一步该交给谁。
+~~~
+
+## 逐项检查重点
+
+下面列出上游说明中的部分检查项，便于阅读结果时逐项核对。
+
+### 数据迁移验证
+
+- **源-目标映射：** 每张表、每个字段、主键/外键、默认值、可空性和长度都要有映射；缺失即 `PARTIAL`。
+- **完整性：** 源/目标行数、主键集合、去重计数、金额/数量汇总、分区/分片覆盖；只比总行数不算完整。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/data-migration-validation/
+
+### 数据管道测试
+
+- **源与到达完整性：** 固定源清单、抽取窗口、水位/水印、行数与校验和、重复抽取和 CDC 位点；源缺失、抽样偏差或窗口错位不能判 `PASS`。
+- **转换正确性：** 检查字段映射、类型转换、空值与默认值、去重与聚合口径、时区与币种、边界和异常路径；用独立 Oracle（对照查询或期望数据集）而不是管道自身输出。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/data-pipeline-testing/
+
+### 数据质量规则设计
+
+- **完整性：** 必填字段非空率、关联外键存在率、分区覆盖；阈值要绑定统计窗口和数据量。
+- **唯一性：** 主键/业务键重复数、重复率、去重口径；跨表唯一性要说明关联范围。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/data-quality-rule-design/
+
+### 数据对账测试
+
+- **对象与口径：** 固定表/分区/主题、过滤条件、去重规则、币种与单位、时区、快照时间和截止时间；口径不一致时差异没有意义。
+- **行数：** 核对源/目标总行数、按分区/状态/日期的分组行数和软删除计数；只看总数会掩盖互相抵消的差异。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/data-reconciliation-testing/
+
+## 与其他 Skill 怎么配合
+
+- 评估数据集设计: https://inaodeng.com/zh-cn/qaskills/evaluation-dataset-design/
+- 评估数据集质量评审: https://inaodeng.com/zh-cn/qaskills/evaluation-dataset-quality-review/
+
+## 相关阅读
+
+- 测试数据需求分析 Skill：从业务场景识别数据准备与安全约束: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-test-data-requirement-analysis/
+- API 结构校验 Skill：验证请求响应与接口契约的一致性: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-api-schema-validation/
+
+## FAQ
+
+### 对账金额一致还要查什么？
+
+检查关键字段、重复和遗漏记录。汇总相同可能掩盖逐条差异。
+
+### 总行数一致就代表迁移正确吗？
+
+还应检查关键字段、转换规则、重复与丢失记录。对账差异需要关联到具体批次和来源。
+
+### 两笔账单的合计正确，怎么发现它们记反了？
+
+按账单 ID 对账。甲应付 12.50 元、乙应付 7.50 元，交换后总额仍为 20 元，逐笔差额却分别为负 5 元和正 5 元。
+
+## 参考资料
+
+- 数据迁移验证: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/data-migration-validation
+- 数据管道测试: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/data-pipeline-testing
+- 数据质量规则设计: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/data-quality-rule-design
+- 数据对账测试: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/data-reconciliation-testing
+
+## 更多参考
+
+- 个人网站: https://inaodeng.com/zh-cn/
+- 微信公众号：软件测试同学
+- AI 生成测试检测项目: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA 工作台项目: https://github.com/naodeng/dsh-qa
+- 更多 QA Skills: https://inaodeng.com/zh-cn/qaskills/
+- 测试百科: https://inaodeng.com/zh-cn/wiki/
+- AI 测试知识库: https://inaodeng.com/zh-cn/AIWiki/

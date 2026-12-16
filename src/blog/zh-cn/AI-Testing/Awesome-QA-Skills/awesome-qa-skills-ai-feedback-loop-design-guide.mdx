@@ -1,0 +1,137 @@
+---
+title: "把生产轨迹转成评估样本"
+description: "从脱敏的客服轨迹中选出重复转人工的案例，保留上下文版本和失败信号，设计可复现的评估样本并回流反馈。"
+date: 2027-02-02T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI 测试", "Agent Skills", "QA Skills"]
+categories: ["AI 测试", "QA Skills"]
+series: ["Awesome QA Skills 实战"]
+---
+
+假设一周客服轨迹中多次出现“找不到退款政策”，但日志包含用户标识。
+
+第一次练习可以只用 `ai-production-trace-analysis`。下面的案例和记录均为教学示例。
+
+## 目录
+
+- [先认识这些 Skill](#先认识这些-skill)
+- [看一个完整例子](#看一个完整例子)
+- [自己试一次](#自己试一次)
+- [逐项检查重点](#逐项检查重点)
+- [与其他 Skill 怎么配合](#与其他-skill-怎么配合)
+- [相关阅读](#相关阅读)
+- [FAQ](#faq)
+- [参考资料](#参考资料)
+- [更多参考](#更多参考)
+
+## 先认识这些 Skill
+
+| Skill | 什么时候用 |
+| --- | --- |
+| AI 反馈闭环设计 (ai-feedback-loop-design) | 需要为 AI 产品或评测体系设计从反馈产生到修复、验证、关闭的完整闭环。 |
+| AI 生产轨迹分析 (ai-production-trace-analysis) | 线上事件、质量投诉或回归需要从生产轨迹中提取可观察证据。 |
+| 生产轨迹转评测 (production-trace-to-eval) | 需要把授权生产轨迹或线上事件转成可复现的评测用例。 |
+
+## 看一个完整例子
+
+**回放** — 用保存的输入和配置再次运行以比较结果。
+
+1. **AI 生产轨迹分析** — 确认日志使用权限，移除标识并保留复现所需的最小上下文。
+2. **生产轨迹转评测** — 把失败问题、政策版本、检索结果和期望行为整理成样本。
+3. **AI 反馈闭环设计** — 在固定配置下回放样本，记录输出并交给反馈负责人。
+
+**示例结果**
+
+输出可复现样本和来源记录；尚未回放的样本标为待验证。
+
+**示意记录**（字段按项目调整）
+
+~~~text
+观察：失败类型=未检索到退款政策；日志标识=已移除
+下一步：固定版本后回放并记录结果
+~~~
+
+## 自己试一次
+
+安装需要的 Skill，准备项目规则、输入样本和已有记录。以下命令按需执行，去掉 -g 可改为项目内安装。
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill ai-feedback-loop-design -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill ai-production-trace-analysis -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill production-trace-to-eval -g
+~~~
+
+把示例替换成自己的资料后，可以从这段调用词开始。
+
+~~~text
+假设一周客服轨迹中多次出现“找不到退款政策”，但日志包含用户标识。
+材料：[附规则版本、输入样本和可用记录]
+本次只使用 ai-production-trace-analysis
+只分析所给材料。指出一项有依据的发现、还缺什么证据，以及下一步该交给谁。
+~~~
+
+## 逐项检查重点
+
+下面列出上游说明中的部分检查项，便于阅读结果时逐项核对。
+
+### AI 反馈闭环设计
+
+- **信号采集：** 来源包括用户反馈、客服工单、评测失败、线上告警和埋点；记录采样偏差、重复、噪声、授权、脱敏和版本。
+- **分诊：** 去重键、合并规则、严重度、影响面、可复现性和责任域必须明确；未复核反馈只能停留在候选区。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/ai-feedback-loop-design/
+
+### AI 生产轨迹分析
+
+- **身份与版本：** run/trace ID、模型、提示词、配置、工具、知识库/索引版本和时间窗口必须可核对；身份不明就不能归因到具体版本。
+- **采样：** 采样策略、样本量、入选/排除规则决定代表性；单条轨迹不能代表总体。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/ai-production-trace-analysis/
+
+### 生产轨迹转评测
+
+- **授权与用途：** 记录轨迹来源、采集与使用依据、范围、保留期限和数据分级；没有授权就拒绝并给 `INCONCLUSIVE`/`NOT_RUN`，不转换。
+- **失败证据：** 需要具体信号（错误、错误输出、失败断言、事件或工单）及其上下文（输入、版本、环境、时间）；没有失败证据的轨迹还不算评测用例。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/production-trace-to-eval/
+
+## 与其他 Skill 怎么配合
+
+- AI Guardrail 评估: https://inaodeng.com/zh-cn/qaskills/ai-guardrail-evaluation/
+- AI 人工监督验证: https://inaodeng.com/zh-cn/qaskills/ai-human-oversight-validation/
+
+## 相关阅读
+
+- AI 功能测试 Skill：验证异常降级与隐私保护边界: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-ai-feature-testing/
+- 测试报告评审：核对结论、证据与发布影响是否一致: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-test-report-review/
+
+## FAQ
+
+### 一个失败轨迹就能代表所有用户吗？
+
+不能。记录抽样方式和覆盖范围，再寻找其他场景与正常对照。
+
+### 可以直接把生产日志放进数据集吗？
+
+先检查授权、敏感信息和样本偏差，脱敏并记录来源。保留复现所需的最小上下文。
+
+### 脱敏时删掉了地区，还能重现政策查询失败吗？
+
+若政策按地区生效，删除地区会改变问题。用获准的虚构地区和对应测试政策重建条件，注明这是模拟回放。
+
+## 参考资料
+
+- AI 反馈闭环设计: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/ai-feedback-loop-design
+- AI 生产轨迹分析: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/ai-production-trace-analysis
+- 生产轨迹转评测: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/production-trace-to-eval
+
+## 更多参考
+
+- 个人网站: https://inaodeng.com/zh-cn/
+- 微信公众号：软件测试同学
+- AI 生成测试检测项目: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA 工作台项目: https://github.com/naodeng/dsh-qa
+- 更多 QA Skills: https://inaodeng.com/zh-cn/qaskills/
+- 测试百科: https://inaodeng.com/zh-cn/wiki/
+- AI 测试知识库: https://inaodeng.com/zh-cn/AIWiki/

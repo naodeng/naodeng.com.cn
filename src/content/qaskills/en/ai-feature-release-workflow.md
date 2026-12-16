@@ -6,7 +6,7 @@ Author: naodeng
 - slug: ai-feature-release-workflow
 - category: workflow
 - hasEvals: true
-- syncedAt: 2026-11-25
+- syncedAt: 2026-12-15
 - sourceSkillUrl: https://github.com/naodeng/awesome-qa-skills/blob/main/skills/en/testing-workflows/ai-feature-release-workflow/SKILL.md
 - description: Use this skill when taking an AI feature from evaluation design through a release gate, canary or shadow rollout, monitoring, and rollback planning; triggers include AI feature release, AI go/no-go, and AI 灰度发布流程.
 
@@ -58,7 +58,7 @@ name: ai-feature-release-workflow
 description: Use this skill when taking an AI feature from evaluation design through a release gate, canary or shadow rollout, monitoring, and rollback planning; triggers include AI feature release, AI go/no-go, and AI 灰度发布流程.
 license: PolyForm-Noncommercial-1.0.0
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   compatibility: ""
   author: "Awesome QA Skills contributors"
   language: "en"
@@ -114,26 +114,11 @@ metadata:
 
 ## Install
 
-### Choose installer by OS and AI tool
+Install this Skill with the Skills CLI.
 
-#### macOS / Linux
-- `codex`：[codex.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/ai-feature-release-workflow/mac/codex.sh)
-- `cursor`：[cursor.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/ai-feature-release-workflow/mac/cursor.sh)
-- `claudecode`：[claudecode.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/ai-feature-release-workflow/mac/claudecode.sh)
-- `kiro`：[kiro.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/ai-feature-release-workflow/mac/kiro.sh)
-- `opencode`：[opencode.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/ai-feature-release-workflow/mac/opencode.sh)
-- `trae`：[trae.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/ai-feature-release-workflow/mac/trae.sh)
-
-#### Windows (PowerShell)
-- `codex`：[codex.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/ai-feature-release-workflow/windows/codex.ps1)
-- `cursor`：[cursor.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/ai-feature-release-workflow/windows/cursor.ps1)
-- `claudecode`：[claudecode.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/ai-feature-release-workflow/windows/claudecode.ps1)
-- `kiro`：[kiro.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/ai-feature-release-workflow/windows/kiro.ps1)
-- `opencode`：[opencode.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/ai-feature-release-workflow/windows/opencode.ps1)
-- `trae`：[trae.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/ai-feature-release-workflow/windows/trae.ps1)
-
-### Notes
-- Pick the script that matches your OS and AI tool.
+```bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill ai-feature-release-workflow
+```
 
 ## Call Example
 

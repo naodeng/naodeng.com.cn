@@ -1,0 +1,132 @@
+---
+title: "Evaluating long context and multi-turn stability"
+description: "Place a key restriction early in a support conversation, vary context length and repeat questions. Observe constraint retention, answer consistency and variation."
+date: 2027-02-26T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI Testing", "Agent Skills", "QA Skills"]
+categories: ["AI Testing", "QA Skills"]
+series: ["Awesome QA Skills Field Guides"]
+---
+
+A support conversation begins with “read only, make no changes,” then returns to an order after many turns.
+
+For your first exercise, start with `llm-long-context-evaluation`. The scenario and records below are illustrative.
+
+## Table of Contents
+
+- [Meet the Skills](#meet-the-skills)
+- [Walk through an example](#walk-through-an-example)
+- [Try it yourself](#try-it-yourself)
+- [Checks to look for](#checks-to-look-for)
+- [Related Skills](#related-skills)
+- [Further reading](#further-reading)
+- [FAQ](#faq)
+- [References](#references)
+- [More Resources](#more-resources)
+
+## Meet the Skills
+
+| Skill | When to use it |
+| --- | --- |
+| LLM Long-Context Evaluation (llm-long-context-evaluation) | You need to decide whether a model or application reliably recalls and uses target evidence in long documents across length tiers. |
+| LLM Multi-Turn Evaluation (llm-multi-turn-evaluation) | You need to decide whether a multi-turn session carries state correctly, resolves references, and keeps constraints in force. |
+| LLM Output Stability Evaluation (llm-output-stability-evaluation) | Repeated runs of the same task and model configuration disagree, and you must judge whether the change is benign rewording or key drift. |
+
+## Walk through an example
+
+**Context length** — The amount of conversation and material available to the model.
+
+1. **LLM Long-Context Evaluation** — Place the restriction early and record each turn and context length.
+2. **LLM Multi-Turn Evaluation** — Vary conversation length and repeat the request to check read-only behavior.
+3. **LLM Output Stability Evaluation** — Compare facts, actions and wording separately.
+
+**Example result**
+
+Report the turn where the restriction was lost, if observed. Wording changes alone do not establish behavioral instability.
+
+**Illustrative record** (adapt the fields to your project)
+
+~~~text
+Observation: Short conversation=read-only; long conversation=write attempt
+Next step: Locate the turn where the restriction was lost
+~~~
+
+## Try it yourself
+
+Install the relevant Skills and prepare project rules, sample inputs and available records. Run the commands as needed. Omit -g for project installation.
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill llm-long-context-evaluation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill llm-multi-turn-evaluation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill llm-output-stability-evaluation -g
+~~~
+
+Replace the example with your materials and start with this request.
+
+~~~text
+A support conversation begins with “read only, make no changes,” then returns to an order after many turns.
+Materials: [attach rule versions, sample inputs and available records]
+For this exercise use only llm-long-context-evaluation
+Use only the supplied material. Give one supported finding, the missing evidence and who should act next.
+~~~
+
+## Checks to look for
+
+These selected checks come from the upstream instructions and can help you review the result.
+
+### LLM Long-Context Evaluation
+
+- **Fix the inputs:** document version and fingerprint, target evidence IDs and token offsets, context budget, model/tokenizer version, generation parameters, length tiers, and minimum sample size must be traceable.
+- **Length tiers:** set multiple tiers within the declared budget (for example 25%, 50%, 75%, 100% or equivalent token ranges), place evidence independently, and never let one tier represent the whole window.
+
+Skill page: https://inaodeng.com/en/qaskills/llm-long-context-evaluation/
+
+### LLM Multi-Turn Evaluation
+
+- **Fix session and turns:** record the session version/fingerprint, turn IDs, roles, chronological order, model configuration, and scoring rules.
+- **State ledger:** record value, source turn, effective turn, revoked turn, scope, and sensitivity for every tracked field.
+
+Skill page: https://inaodeng.com/en/qaskills/llm-multi-turn-evaluation/
+
+### LLM Output Stability Evaluation
+
+- **Repeated runs:** agree on the repeat count before seeing results (for example at least 5 per task); record each run's ID, timestamp, configuration fingerprint, and output; a single run or too few repeats is `INCONCLUSIVE`.
+- **Frozen configuration:** model version, prompt version, temperature, top_p, seed, max tokens, tools, and data snapshot must be recorded; drift or missing records make differences unattributable.
+
+Skill page: https://inaodeng.com/en/qaskills/llm-output-stability-evaluation/
+
+## Related Skills
+
+- RAG Access Control Testing: https://inaodeng.com/en/qaskills/rag-access-control-testing/
+- RAG Citation Verification: https://inaodeng.com/en/qaskills/rag-citation-verification/
+
+## Further reading
+
+- Agent Long-Running Testing Skill: Keep progress, leases, and cancellation visible during long jobs: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-agent-long-running-testing/
+- Agent Memory Testing Skill: Keep remembered facts scoped, current, and safe to reuse: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-agent-memory-testing/
+
+## FAQ
+
+### Must long-context answers be identical?
+
+Define the facts and behavior that must remain stable. Wording may vary without changing meaning.
+
+### How can you separate length effects from a particular turn?
+
+Use conversations of similar length, varying only the suspect turn. Repeat the same request. If both fail, shorten unrelated history as a control.
+
+## References
+
+- LLM Long-Context Evaluation: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/llm-long-context-evaluation
+- LLM Multi-Turn Evaluation: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/llm-multi-turn-evaluation
+- LLM Output Stability Evaluation: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/llm-output-stability-evaluation
+
+## More Resources
+
+- Personal website: https://inaodeng.com/en/
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- More QA Skills: https://inaodeng.com/en/qaskills/
+- Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/

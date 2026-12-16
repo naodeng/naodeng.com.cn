@@ -6,7 +6,7 @@
 - slug: acceptance-criteria-review
 - category: type
 - hasEvals: true
-- syncedAt: 2026-11-25
+- syncedAt: 2026-12-15
 - sourceSkillUrl: https://github.com/naodeng/awesome-qa-skills/blob/main/skills/zh/testing-types/acceptance-criteria-review/SKILL.md
 - description: Use this skill when you need to review acceptance criteria for ambiguity, missing rules, and verifiability; triggers include 验收标准评审 and acceptance criteria review.
 
@@ -56,7 +56,7 @@ name: acceptance-criteria-review
 description: Use this skill when you need to review acceptance criteria for ambiguity, missing rules, and verifiability; triggers include 验收标准评审 and acceptance criteria review.
 license: PolyForm-Noncommercial-1.0.0
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   compatibility: ""
   author: "Awesome QA Skills contributors"
   language: "zh-CN"
@@ -130,30 +130,21 @@ metadata:
 - 从最可能造成业务损失、安全问题或发布阻塞的路径开始。
 - 用最小可验证实验缩小不确定性，并记录复现条件。
 - 让输出能够被另一位工程师直接执行和复核。
+
+## 按需加载与环境适配
+
+- 每次执行时阅读主流程 [prompts/acceptance-criteria-review.md](prompts/acceptance-criteria-review.md)，遵循其中的范围和输出约定。
+- 任务涉及“领域判定示例”时，再读取 [references/domain-decision-example.md](references/domain-decision-example.md)；其他任务无需加载。
+- 根据项目提供的工具、Host 和版本适配命令；先核实可用性与权限，不假定插件、凭证或运行环境已就绪。
 ```
 
 ## 安装
 
-### 按系统与 AI 工具选择安装脚本
+使用 Skills CLI 安装此技能。
 
-#### macOS / Linux
-- `codex`：[codex.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/acceptance-criteria-review/mac/codex.sh)
-- `cursor`：[cursor.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/acceptance-criteria-review/mac/cursor.sh)
-- `claudecode`：[claudecode.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/acceptance-criteria-review/mac/claudecode.sh)
-- `kiro`：[kiro.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/acceptance-criteria-review/mac/kiro.sh)
-- `opencode`：[opencode.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/acceptance-criteria-review/mac/opencode.sh)
-- `trae`：[trae.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/acceptance-criteria-review/mac/trae.sh)
-
-#### Windows (PowerShell)
-- `codex`：[codex.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/acceptance-criteria-review/windows/codex.ps1)
-- `cursor`：[cursor.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/acceptance-criteria-review/windows/cursor.ps1)
-- `claudecode`：[claudecode.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/acceptance-criteria-review/windows/claudecode.ps1)
-- `kiro`：[kiro.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/acceptance-criteria-review/windows/kiro.ps1)
-- `opencode`：[opencode.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/acceptance-criteria-review/windows/opencode.ps1)
-- `trae`：[trae.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/acceptance-criteria-review/windows/trae.ps1)
-
-### 说明
-- 根据你使用的系统和 AI 工具，选择对应脚本。
+```bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill acceptance-criteria-review
+```
 
 ## 调用示例
 

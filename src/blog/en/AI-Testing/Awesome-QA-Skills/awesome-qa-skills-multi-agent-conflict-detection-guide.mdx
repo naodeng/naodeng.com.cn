@@ -1,0 +1,156 @@
+---
+title: "Testing state consistency across agents"
+description: "Order, inventory and payment agents handle cancellation together. Compare their states, conflicts and error propagation, including records after compensation."
+date: 2027-01-19T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI Testing", "Agent Skills", "QA Skills"]
+categories: ["AI Testing", "QA Skills"]
+series: ["Awesome QA Skills Field Guides"]
+---
+
+Order, inventory and payment agents handle cancellation. Inventory is released but the refund fails.
+
+For your first exercise, start with `multi-agent-coordination-testing`. The scenario and records below are illustrative.
+
+## Table of Contents
+
+- [Meet the Skills](#meet-the-skills)
+- [Walk through an example](#walk-through-an-example)
+- [Try it yourself](#try-it-yourself)
+- [Checks to look for](#checks-to-look-for)
+- [Related Skills](#related-skills)
+- [Further reading](#further-reading)
+- [FAQ](#faq)
+- [References](#references)
+- [More Resources](#more-resources)
+
+## Meet the Skills
+
+| Skill | When to use it |
+| --- | --- |
+| Multi-Agent Conflict Detection (multi-agent-conflict-detection) | Multiple agents disagree about the same entity, fact, plan, or action and you must decide whether a real conflict exists. |
+| Multi-Agent Coordination Testing (multi-agent-coordination-testing) | You need to verify how multiple agents coordinate on roles, shared state, message ordering, locks, deadlocks, and recovery. |
+| Multi-Agent Error Propagation Testing (multi-agent-error-propagation-testing) | An upstream agent or tool fails and you must decide whether the error stayed inside its intended boundary or reached downstream agents, sibling branches, shared state, or the final output. |
+| Multi-Agent State Consistency Testing (multi-agent-state-consistency-testing) | Multiple agents read and write the same shared state and you must test whether their observations agree and their writes are neither lost nor duplicated. |
+| Multi-Agent Workflow Evaluation (multi-agent-workflow-evaluation) | You need to judge whether a multi-agent workflow reached its overall goal, not merely whether each subtask succeeded. |
+
+## Walk through an example
+
+**State consistency** — Different participants’ states satisfy the same business rules.
+
+1. **Multi-Agent Coordination Testing / Multi-Agent State Consistency Testing** — Map the three state transitions and assign compensation ownership.
+2. **Multi-Agent Conflict Detection / Multi-Agent Error Propagation Testing** — Compare message order and retries to trace error propagation after local success.
+3. **Multi-Agent State Consistency Testing / Multi-Agent Workflow Evaluation** — Check final order and refund states against the business agreement.
+
+**Example result**
+
+A finding might be “inventory released, refund pending.” Verify compensation ownership before declaring completion.
+
+**Illustrative record** (adapt the fields to your project)
+
+~~~text
+Observation: Inventory=released; refund=failed; order=awaiting compensation
+Next step: Check compensation ownership and retries
+~~~
+
+## Try it yourself
+
+Install the relevant Skills and prepare project rules, sample inputs and available records. Run the commands as needed. Omit -g for project installation.
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill multi-agent-conflict-detection -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill multi-agent-coordination-testing -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill multi-agent-error-propagation-testing -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill multi-agent-state-consistency-testing -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill multi-agent-workflow-evaluation -g
+~~~
+
+Replace the example with your materials and start with this request.
+
+~~~text
+Order, inventory and payment agents handle cancellation. Inventory is released but the refund fails.
+Materials: [attach rule versions, sample inputs and available records]
+For this exercise use only multi-agent-coordination-testing
+Use only the supplied material. Give one supported finding, the missing evidence and who should act next.
+~~~
+
+## Checks to look for
+
+These selected checks come from the upstream instructions and can help you review the result.
+
+### Multi-Agent Conflict Detection
+
+- **Reference normalization:** align entity, key, scope, time, version, environment, unit, and data source; different referents are scope differences, not conflicts.
+- **Conflict classes:** facts (same key, different value), actions (mutually exclusive, duplicate, overlapping ownership, order dependency), plans (goal, steps, dependencies, acceptance, rollback), and authority (who may decide).
+
+Skill page: https://inaodeng.com/en/qaskills/multi-agent-conflict-detection/
+
+### Multi-Agent Coordination Testing
+
+- **Roles and ownership:** roles, capability boundaries, and one owner are explicit; overlapping duties state the conflict-resolution rule.
+- **Shared state:** versioning, read/write consistency, conflict detection, and stale reads are explicit; never assume strong consistency.
+
+Skill page: https://inaodeng.com/en/qaskills/multi-agent-coordination-testing/
+
+### Multi-Agent Error Propagation Testing
+
+- **Injection and reproduction:** record fault type (timeout, error response, malformed output, partial write, crash, rate limit), injection point, time, duration, environment, and reproduction count; without an injection record, "no problem seen" is not containment.
+- **Call graph and boundaries:** use the call graph to map sync/async edges, fan-out, queues, retries, fallbacks, and bypass routes; mark the intended isolation point and paths that can bypass it.
+
+Skill page: https://inaodeng.com/en/qaskills/multi-agent-error-propagation-testing/
+
+### Multi-Agent State Consistency Testing
+
+- **State contract:** shared key, owner, critical fields, version or ETag scheme, strong versus eventual consistency, allowed staleness window, and conflict-resolution rule.
+- **Read consistency:** read-your-writes, monotonic reads, snapshot isolation, replica or cache lag, missing read versions; compare each read with the committed version at its causal point.
+
+Skill page: https://inaodeng.com/en/qaskills/multi-agent-state-consistency-testing/
+
+### Multi-Agent Workflow Evaluation
+
+- **Overall goal first:** turn the goal into observable acceptance criteria and oracles; subtask completion is evidence, not overall success.
+- **Final state:** check artifacts, environment state, user-visible results, and side effects against acceptance; an agent's completion claim is not evidence.
+
+Skill page: https://inaodeng.com/en/qaskills/multi-agent-workflow-evaluation/
+
+## Related Skills
+
+- Agent Excessive Agency Testing: https://inaodeng.com/en/qaskills/agent-excessive-agency-testing/
+- Agent Goal Drift Detection: https://inaodeng.com/en/qaskills/agent-goal-drift-detection/
+
+## Further reading
+
+- AI Agent Testing: Systematically validate planning, memory, tool use, and failure recovery: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-ai-agent-testing/
+- Agent Loop Testing: Measure Progress and Stop Safely: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-agent-loop-testing/
+
+## FAQ
+
+### What can duplicate messages change?
+
+Check for duplicate refunds or inventory changes against the system’s idempotency rules.
+
+### Is success from every agent sufficient?
+
+Check shared state and handoff order too. Local success can conflict with the final order state.
+
+### A refund retry succeeds but stock increases again. What should you check?
+
+Compare both inventory entries for the cancellation. If one purchased item was released twice, record the duplicate and check why the retry repeated a completed step.
+
+## References
+
+- Multi-Agent Conflict Detection: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/multi-agent-conflict-detection
+- Multi-Agent Coordination Testing: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/multi-agent-coordination-testing
+- Multi-Agent Error Propagation Testing: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/multi-agent-error-propagation-testing
+- Multi-Agent State Consistency Testing: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/multi-agent-state-consistency-testing
+- Multi-Agent Workflow Evaluation: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/multi-agent-workflow-evaluation
+
+## More Resources
+
+- Personal website: https://inaodeng.com/en/
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- More QA Skills: https://inaodeng.com/en/qaskills/
+- Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/

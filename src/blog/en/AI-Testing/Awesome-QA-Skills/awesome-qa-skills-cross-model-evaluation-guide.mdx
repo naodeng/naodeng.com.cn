@@ -1,0 +1,146 @@
+---
+title: "Comparing models during upgrades"
+description: "Fix a task set for text and image questions, then compare models, providers and upgrade versions. Record quality, latency and failure types by modality."
+date: 2027-02-22T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI Testing", "Agent Skills", "QA Skills"]
+categories: ["AI Testing", "QA Skills"]
+series: ["Awesome QA Skills Field Guides"]
+---
+
+A team compares two models on image and text tickets. The new version reads images better but summarizes text more slowly.
+
+For your first exercise, start with `cross-model-evaluation`. The scenario and records below are illustrative.
+
+## Table of Contents
+
+- [Meet the Skills](#meet-the-skills)
+- [Walk through an example](#walk-through-an-example)
+- [Try it yourself](#try-it-yourself)
+- [Checks to look for](#checks-to-look-for)
+- [Related Skills](#related-skills)
+- [Further reading](#further-reading)
+- [FAQ](#faq)
+- [References](#references)
+- [More Resources](#more-resources)
+
+## Meet the Skills
+
+| Skill | When to use it |
+| --- | --- |
+| Cross-Model Evaluation (cross-model-evaluation) | You need to compare two or more models on the same task set for quality, cost, latency, stability, or capability coverage. |
+| Cross-Provider Evaluation (cross-provider-evaluation) | You need to compare the same model across providers or serving endpoints, or compare model sets served by different providers, on the same task set. |
+| LLM Model Upgrade Validation (llm-model-upgrade-validation) | You plan to move a production LLM or agent from an old model to a new one (minor version, provider, or snapshot change) and need a reproducible upgrade conclusion. |
+| Multimodal AI Evaluation (multimodal-ai-evaluation) | You need to evaluate recognition, understanding, generation, and cross-modal consistency for image, audio, video, and text tasks. |
+
+## Walk through an example
+
+**Modality** — A form of input or output, such as text or images.
+
+1. **Cross-Model Evaluation / Cross-Provider Evaluation** — Fix the task set, prompts and scoring rules, recording model and provider versions.
+2. **Multimodal AI Evaluation** — Compare quality, latency and failure types separately for text and images.
+3. **LLM Model Upgrade Validation** — Review upgrade differences on samples and record configuration changes and cost.
+
+**Example result**
+
+Report gains and regressions by modality. If prompts also changed, note that the effect cannot be attributed to the model alone.
+
+**Illustrative record** (adapt the fields to your project)
+
+~~~text
+Observation: Image quality=improved; text latency=increased
+Next step: Record results by modality and check configuration
+~~~
+
+## Try it yourself
+
+Install the relevant Skills and prepare project rules, sample inputs and available records. Run the commands as needed. Omit -g for project installation.
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill cross-model-evaluation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill cross-provider-evaluation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill llm-model-upgrade-validation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill multimodal-ai-evaluation -g
+~~~
+
+Replace the example with your materials and start with this request.
+
+~~~text
+A team compares two models on image and text tickets. The new version reads images better but summarizes text more slowly.
+Materials: [attach rule versions, sample inputs and available records]
+For this exercise use only cross-model-evaluation
+Use only the supplied material. Give one supported finding, the missing evidence and who should act next.
+~~~
+
+## Checks to look for
+
+These selected checks come from the upstream instructions and can help you review the result.
+
+### Cross-Model Evaluation
+
+- **Pinned conditions:** model id and version, prompt version, tool set and permissions, temperature/max tokens/stop conditions, budget, evaluator and rubric version, retry and timeout policy must match and be recorded.
+- **Paired comparison:** same task, input, and judging rule, paired per task; report paired differences, intervals, and task-level results, not only overall means.
+
+Skill page: https://inaodeng.com/en/qaskills/cross-model-evaluation/
+
+### Cross-Provider Evaluation
+
+- **Pinned comparability:** model identity and version, provider/region/API version, prompt version, tools and permissions, temperature/max tokens/stop conditions, budget, evaluator and rubric, and retry/rate-limit policy must match and be recorded.
+- **Provider differences:** separate model capability from serving behavior, including routing, quantization, context truncation, tool schema, content filtering, output format, rate limits, regional latency, and billing units.
+
+Skill page: https://inaodeng.com/en/qaskills/cross-provider-evaluation/
+
+### LLM Model Upgrade Validation
+
+- **Pinned versions:** old and new models must use immutable versions (model ID plus snapshot or date); `latest` is forbidden, and judge, prompt, decoding parameters, tools, and retrieval snapshot are pinned too.
+- **Frozen data:** dataset version and hash, sample IDs, strata, labels or rubric, de-duplication, and contamination checks must be recorded; both models run the same data.
+
+Skill page: https://inaodeng.com/en/qaskills/llm-model-upgrade-validation/
+
+### Multimodal AI Evaluation
+
+- **Modality coverage matrix:** define task and modality scope from the request, then cover single, combined, missing, conflicting, and degraded inputs within that scope; list modalities outside scope without inferring their performance. Clean image-text pairs alone are not full coverage for an image-text task.
+- **Recognition and localization:** OCR, ASR, detection boxes, timestamps, and regions must be checkable; an unlocatable transcript or description counts as unsupported.
+
+Skill page: https://inaodeng.com/en/qaskills/multimodal-ai-evaluation/
+
+## Related Skills
+
+- LLM Faithfulness Evaluation: https://inaodeng.com/en/qaskills/llm-faithfulness-evaluation/
+- LLM Groundedness Evaluation: https://inaodeng.com/en/qaskills/llm-groundedness-evaluation/
+
+## Further reading
+
+- AI Feature Testing: Validate AI product functionality, degradation, privacy, and feedback mechanisms: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-ai-feature-testing/
+- AI Safety Testing: Policy, Abuse, and Escalation Review: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-ai-safety-testing/
+
+## FAQ
+
+### Can provider scores be compared directly?
+
+Check that inputs, scoring and run conditions are comparable. Record provider-specific settings and differences that cannot be aligned.
+
+### Can prompts change at the same time as the model?
+
+A combined change can be recorded, but attribution becomes difficult. Hold prompts and other settings fixed to isolate model effects.
+
+### The new model missed an image. How do you isolate the cause?
+
+Check that both requests sent the same image in a supported format. Record a text-only request as an input mismatch and repeat the comparison.
+
+## References
+
+- Cross-Model Evaluation: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/cross-model-evaluation
+- Cross-Provider Evaluation: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/cross-provider-evaluation
+- LLM Model Upgrade Validation: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/llm-model-upgrade-validation
+- Multimodal AI Evaluation: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/multimodal-ai-evaluation
+
+## More Resources
+
+- Personal website: https://inaodeng.com/en/
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- More QA Skills: https://inaodeng.com/en/qaskills/
+- Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/

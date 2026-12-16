@@ -1,0 +1,147 @@
+---
+title: "评估门禁如何处理覆盖缺口"
+description: "发布前按风险列出评估维度、边缘用例和失败类别，检查哪些场景尚未覆盖，再制定门禁阈值和人工复核条件。"
+date: 2027-02-16T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI 测试", "Agent Skills", "QA Skills"]
+categories: ["AI 测试", "QA Skills"]
+series: ["Awesome QA Skills 实战"]
+---
+
+假设发布门禁要求高风险退款场景通过，但 20 条评估样本中没有超额退款。数字仅作示例。
+
+第一次练习可以只用 `evaluation-coverage-analysis`。下面的案例和记录均为教学示例。
+
+## 目录
+
+- [先认识这些 Skill](#先认识这些-skill)
+- [看一个完整例子](#看一个完整例子)
+- [自己试一次](#自己试一次)
+- [逐项检查重点](#逐项检查重点)
+- [与其他 Skill 怎么配合](#与其他-skill-怎么配合)
+- [相关阅读](#相关阅读)
+- [FAQ](#faq)
+- [参考资料](#参考资料)
+- [更多参考](#更多参考)
+
+## 先认识这些 Skill
+
+| Skill | 什么时候用 |
+| --- | --- |
+| 评估门禁设计 (evaluation-gate-design) | 需要为某类 AI 评测结果设计准入门禁，决定它能否进入下一阶段、基线或发布候选评审。 |
+| 评估覆盖分析 (evaluation-coverage-analysis) | 需要判断评测集实际触达了哪些义务，而不是只看样本数量。 |
+| 评估边缘用例发现 (evaluation-edge-case-discovery) | 需要从任务分布、历史失败、事故和边界规则中发现现有评测集缺失的边缘用例。 |
+| 评估失败分类 (evaluation-failure-taxonomy) | 需要把评测失败按稳定分类体系归类，而不是笼统写成“模型不行”。 |
+
+## 看一个完整例子
+
+**门禁** — 根据风险和证据决定是否进入下一阶段的检查条件。
+
+1. **评估覆盖分析** — 把门禁条件映射到风险场景和样本。
+2. **评估边缘用例发现 / 评估失败分类** — 补充超额、边界和缺资料场景，记录执行状态及失败类别。
+3. **评估门禁设计** — 明确阈值、人工复核条件和未执行时的处理。
+
+**示例结果**
+
+报告指出“高风险场景缺失”，由负责人决定补测和发布安排。现有样本全通过不能证明缺口已关闭。
+
+**示意记录**（字段按项目调整）
+
+~~~text
+观察：门禁=高风险退款；覆盖=缺失；执行=未运行
+下一步：补充场景后交负责人决定
+~~~
+
+## 自己试一次
+
+安装需要的 Skill，准备项目规则、输入样本和已有记录。以下命令按需执行，去掉 -g 可改为项目内安装。
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill evaluation-gate-design -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill evaluation-coverage-analysis -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill evaluation-edge-case-discovery -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill evaluation-failure-taxonomy -g
+~~~
+
+把示例替换成自己的资料后，可以从这段调用词开始。
+
+~~~text
+假设发布门禁要求高风险退款场景通过，但 20 条评估样本中没有超额退款。数字仅作示例。
+材料：[附规则版本、输入样本和可用记录]
+本次只使用 evaluation-coverage-analysis
+只分析所给材料。指出一项有依据的发现、还缺什么证据，以及下一步该交给谁。
+~~~
+
+## 逐项检查重点
+
+下面列出上游说明中的部分检查项，便于阅读结果时逐项核对。
+
+### 评估门禁设计
+
+- **风险分层：** 门禁条件按风险等级分层；越权、隐私、安全、资金、生产写入等高风险项不能仅靠平均分或总分通过。
+- **阈值可溯源：** 每个阈值必须有来源（冻结基线、SLA、历史方差、统计区间或业务规则）和版本；无来源阈值不得写成硬性通过线。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/evaluation-gate-design/
+
+### 评估覆盖分析
+
+- **义务清单：** 每个需求、策略或风险控制都转成带 ID、来源、验收标准、风险等级和权重的义务；清单缺失或不完整时判定最多 `INCONCLUSIVE`。
+- **样本映射：** 每条样本通过证据引用和 oracle 映射到义务；一条样本可覆盖多个义务，每个义务至少需要一条有效映射样本。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/evaluation-coverage-analysis/
+
+### 评估边缘用例发现
+
+- **基线：** 固定评测目标、任务分布、现有用例版本、历史失败和边界规则；基线不明时不能给 `COVERED`。
+- **边界：** 检查空输入、最大/最小长度、数值极值、零值、阈值、Unicode、时区、精度、分页和并发边界。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/evaluation-edge-case-discovery/
+
+### 评估失败分类
+
+- **稳定分类体系：** 分类 ID、名称、定义、纳入/排除标准、典型证据和版本必须固定；分类体系变更要走新版本，不能边分类边改定义。
+- **五类加未知：** 至少区分被测系统（SUT）、Judge/评测器、数据、环境、工具/harness 失败，并允许 unknown/unclassified；未知是结果，不是缺陷归因。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/evaluation-failure-taxonomy/
+
+## 与其他 Skill 怎么配合
+
+- LLM Judge 设计: https://inaodeng.com/zh-cn/qaskills/llm-judge-design/
+- Judge 提示注入测试: https://inaodeng.com/zh-cn/qaskills/judge-prompt-injection-testing/
+
+## 相关阅读
+
+- 测试缺口分析 Skill：发现需求与测试覆盖之间的关键缺口: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-test-gap-analysis/
+- 验收标准评审：找出歧义、缺失与不可验证的验收条件: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-acceptance-criteria-review/
+
+## FAQ
+
+### 门禁阈值越高越好吗？
+
+阈值应对应风险和样本质量。先验证覆盖与评分可靠性，再讨论阈值。
+
+### 没有失败记录就可以放行吗？
+
+先检查用例覆盖和运行状态。未执行或缺失证据的高风险场景应单独标明，由负责人决定。
+
+### 20 条样本都通过，应该怎样写发布报告？
+
+写明已执行的 20 条全部通过，并单列超额退款未覆盖。这样负责人能看到通过率的分母和仍未验证的风险。
+
+## 参考资料
+
+- 评估门禁设计: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/evaluation-gate-design
+- 评估覆盖分析: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/evaluation-coverage-analysis
+- 评估边缘用例发现: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/evaluation-edge-case-discovery
+- 评估失败分类: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/evaluation-failure-taxonomy
+
+## 更多参考
+
+- 个人网站: https://inaodeng.com/zh-cn/
+- 微信公众号：软件测试同学
+- AI 生成测试检测项目: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA 工作台项目: https://github.com/naodeng/dsh-qa
+- 更多 QA Skills: https://inaodeng.com/zh-cn/qaskills/
+- 测试百科: https://inaodeng.com/zh-cn/wiki/
+- AI 测试知识库: https://inaodeng.com/zh-cn/AIWiki/

@@ -1,0 +1,137 @@
+---
+title: "测试覆盖如何追溯到业务义务"
+description: "从退款规则提取可验证义务，映射边界和异常用例，识别语义重复的测试。保留未覆盖的规则及其来源。"
+date: 2027-03-04T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI 测试", "Agent Skills", "QA Skills"]
+categories: ["AI 测试", "QA Skills"]
+series: ["Awesome QA Skills 实战"]
+---
+
+假设退款规则包含签收后 7 天内可退、已退款不可重复申请。团队已有多条相似用例。
+
+第一次练习可以只用 `test-obligation-extraction`。下面的案例和记录均为教学示例。
+
+## 目录
+
+- [先认识这些 Skill](#先认识这些-skill)
+- [看一个完整例子](#看一个完整例子)
+- [自己试一次](#自己试一次)
+- [逐项检查重点](#逐项检查重点)
+- [与其他 Skill 怎么配合](#与其他-skill-怎么配合)
+- [相关阅读](#相关阅读)
+- [FAQ](#faq)
+- [参考资料](#参考资料)
+- [更多参考](#更多参考)
+
+## 先认识这些 Skill
+
+| Skill | 什么时候用 |
+| --- | --- |
+| 测试边界覆盖评审 (test-boundary-coverage-review) | 需求含数值范围、状态机、日期规则或权限矩阵，需要核验边界是否被用例覆盖。 |
+| 测试义务提取 (test-obligation-extraction) | 需求、验收标准、业务规则、合同条款或政策需要转换成可独立判定的测试义务。 |
+| 测试用例语义去重 (test-case-semantic-deduplication) | 用例集在合并、评审、回归精简或迁移前，需要判断哪些用例在语义上重复。 |
+
+## 看一个完整例子
+
+**测试义务** — 从需求中提取的、需要通过测试验证的具体行为。
+
+1. **测试义务提取** — 把每条业务规则写成可验证义务，注明来源。
+2. **测试边界覆盖评审 / 测试用例语义去重** — 映射正常、边界和负向用例，识别只换了措辞的重复场景。
+3. **测试边界覆盖评审** — 列出尚未覆盖的义务，优先补高风险缺口。
+
+**示例结果**
+
+示例追踪表可将“第 7 天”映射到边界用例，把重复退款列为独立义务。
+
+**示意记录**（字段按项目调整）
+
+~~~text
+观察：第 7 天=已有边界用例；重复退款=未覆盖
+下一步：补充重复请求的独立场景
+~~~
+
+## 自己试一次
+
+安装需要的 Skill，准备项目规则、输入样本和已有记录。以下命令按需执行，去掉 -g 可改为项目内安装。
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill test-boundary-coverage-review -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill test-obligation-extraction -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill test-case-semantic-deduplication -g
+~~~
+
+把示例替换成自己的资料后，可以从这段调用词开始。
+
+~~~text
+假设退款规则包含签收后 7 天内可退、已退款不可重复申请。团队已有多条相似用例。
+材料：[附规则版本、输入样本和可用记录]
+本次只使用 test-obligation-extraction
+只分析所给材料。指出一项有依据的发现、还缺什么证据，以及下一步该交给谁。
+~~~
+
+## 逐项检查重点
+
+下面列出上游说明中的部分检查项，便于阅读结果时逐项核对。
+
+### 测试边界覆盖评审
+
+- **边界四类：** 数值（上下界、0、负数、精度与舍入、容量）、状态（初始/中间/终态、非法迁移、并发、重试与幂等）、日期（时区与夏令时、月末与闰日、包含/排除端点、过期瞬间）、权限（角色、所有权、租户、内/外、提权、撤销与匿名）。
+- **on/off 成对：** 每个边界至少一个接受侧（on）与一个拒绝侧（off），两侧都要有独立断言与 Oracle；只有一侧就是缺口。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/test-boundary-coverage-review/
+
+### 测试义务提取
+
+- **来源可追溯：** 每条义务至少保留一个来源 ID、路径或原文位置；二手摘要不能替代原文，来源缺失时写 `UNKNOWN`。
+- **原子性：** 一个义务只回答一个可判定命题；把“符合条件且按时且原路退回”拆成资格、时间窗、渠道和状态四个义务。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/test-obligation-extraction/
+
+### 测试用例语义去重
+
+- **语义等价三要素：** 同一被测行为下，前置条件、动作与输入、Oracle 与后置状态等价，且没有独有义务，才可合并；标题相似或步骤文字相近不是重复证据。
+- **变体不是重复：** 同名用例在权限、租户、数据、环境、状态或时区上不同，属于变体，不得合并；同名不同权限是典型反例。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/test-case-semantic-deduplication/
+
+## 与其他 Skill 怎么配合
+
+- 测试证据完整性评审: https://inaodeng.com/zh-cn/qaskills/test-evidence-integrity-review/
+- 测试证据可追踪性: https://inaodeng.com/zh-cn/qaskills/test-evidence-traceability/
+
+## 相关阅读
+
+- 测试用例编写：从验收标准到可执行、可验证的测试用例: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-test-case-writing/
+- 验收标准评审：找出歧义、缺失与不可验证的验收条件: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-acceptance-criteria-review/
+
+## FAQ
+
+### 语义去重会删掉必要用例吗？
+
+先比较业务条件和预期结果，保留能验证不同风险的用例。删除决定由维护者确认。
+
+### 用例数量增加就代表覆盖增加吗？
+
+把用例映射到独立义务和边界。重复场景可能增加数量，却没有补上风险缺口。
+
+### 两条用例都叫“第 7 天申请”，可以合并吗？
+
+先看订单状态。首次申请验证时间边界，已退款订单再次申请验证重复限制。保留两个不同预期并改清标题。
+
+## 参考资料
+
+- 测试边界覆盖评审: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/test-boundary-coverage-review
+- 测试义务提取: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/test-obligation-extraction
+- 测试用例语义去重: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/test-case-semantic-deduplication
+
+## 更多参考
+
+- 个人网站: https://inaodeng.com/zh-cn/
+- 微信公众号：软件测试同学
+- AI 生成测试检测项目: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA 工作台项目: https://github.com/naodeng/dsh-qa
+- 更多 QA Skills: https://inaodeng.com/zh-cn/qaskills/
+- 测试百科: https://inaodeng.com/zh-cn/wiki/
+- AI 测试知识库: https://inaodeng.com/zh-cn/AIWiki/

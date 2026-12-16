@@ -6,7 +6,7 @@
 - slug: multi-role-quality-synthesis
 - category: workflow
 - hasEvals: true
-- syncedAt: 2026-11-25
+- syncedAt: 2026-12-15
 - sourceSkillUrl: https://github.com/naodeng/awesome-qa-skills/blob/main/skills/zh/testing-workflows/multi-role-quality-synthesis/SKILL.md
 - description: Use this skill when multiple role reports for one quality stage must be combined into a traceable synthesis; triggers include 多角色质量汇总、角色报告合并、质量分歧汇总 and multi-role quality synthesis.
 
@@ -132,26 +132,11 @@ metadata:
 
 ## 安装
 
-### 按系统与 AI 工具选择安装脚本
+使用 Skills CLI 安装此技能。
 
-#### macOS / Linux
-- `codex`：[codex.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/multi-role-quality-synthesis/mac/codex.sh)
-- `cursor`：[cursor.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/multi-role-quality-synthesis/mac/cursor.sh)
-- `claudecode`：[claudecode.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/multi-role-quality-synthesis/mac/claudecode.sh)
-- `kiro`：[kiro.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/multi-role-quality-synthesis/mac/kiro.sh)
-- `opencode`：[opencode.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/multi-role-quality-synthesis/mac/opencode.sh)
-- `trae`：[trae.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/multi-role-quality-synthesis/mac/trae.sh)
-
-#### Windows (PowerShell)
-- `codex`：[codex.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/multi-role-quality-synthesis/windows/codex.ps1)
-- `cursor`：[cursor.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/multi-role-quality-synthesis/windows/cursor.ps1)
-- `claudecode`：[claudecode.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/multi-role-quality-synthesis/windows/claudecode.ps1)
-- `kiro`：[kiro.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/multi-role-quality-synthesis/windows/kiro.ps1)
-- `opencode`：[opencode.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/multi-role-quality-synthesis/windows/opencode.ps1)
-- `trae`：[trae.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/multi-role-quality-synthesis/windows/trae.ps1)
-
-### 说明
-- 根据你使用的系统和 AI 工具，选择对应脚本。
+```bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill multi-role-quality-synthesis
+```
 
 ## 调用示例
 

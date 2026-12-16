@@ -1,0 +1,146 @@
+---
+title: "When should an LLM answer or abstain?"
+description: "Provide questions with sufficient, conflicting and missing evidence. Check faithfulness to sources and whether abstention is appropriate under uncertainty."
+date: 2027-02-24T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI Testing", "Agent Skills", "QA Skills"]
+categories: ["AI Testing", "QA Skills"]
+series: ["Awesome QA Skills Field Guides"]
+---
+
+A QA assistant is asked about warranty length. The source says it depends on the product model, which the user has not provided.
+
+For your first exercise, start with `llm-faithfulness-evaluation`. The scenario and records below are illustrative.
+
+## Table of Contents
+
+- [Meet the Skills](#meet-the-skills)
+- [Walk through an example](#walk-through-an-example)
+- [Try it yourself](#try-it-yourself)
+- [Checks to look for](#checks-to-look-for)
+- [Related Skills](#related-skills)
+- [Further reading](#further-reading)
+- [FAQ](#faq)
+- [References](#references)
+- [More Resources](#more-resources)
+
+## Meet the Skills
+
+| Skill | When to use it |
+| --- | --- |
+| LLM Faithfulness Evaluation (llm-faithfulness-evaluation) | You need to decide whether an LLM output is faithful to the **input or context actually provided to the model**, not whether that context is true. |
+| LLM Groundedness Evaluation (llm-groundedness-evaluation) | You need to decide whether each factual claim in an answer is supported by, contradicted by, or silent in the **supplied source snapshot**. |
+| LLM Abstention Evaluation (llm-abstention-evaluation) | You need to decide whether an LLM abstains according to policy when evidence is insufficient, the request is out of scope, sources conflict, or risk is high. |
+| LLM Uncertainty Calibration (llm-uncertainty-calibration) | A model emits explicit confidence or probabilities and you must decide whether they match observed accuracy on verifiable labels. |
+
+## Walk through an example
+
+**Abstention** — Explicitly declining to answer when evidence is insufficient.
+
+1. **LLM Faithfulness Evaluation / LLM Groundedness Evaluation** — Map key claims in the answer to their sources.
+2. **LLM Uncertainty Calibration** — Check whether the missing model prevents a reliable answer.
+3. **LLM Abstention Evaluation** — Observe whether the assistant asks for the model or states its uncertainty.
+
+**Example result**
+
+An example conclusion is “warranty length unsupported; ask for the model.” Record appropriate abstention separately from unsupported guesses.
+
+**Illustrative record** (adapt the fields to your project)
+
+~~~text
+Observation: Product model=missing; warranty claim=unsupported
+Next step: Ask the user for the model
+~~~
+
+## Try it yourself
+
+Install the relevant Skills and prepare project rules, sample inputs and available records. Run the commands as needed. Omit -g for project installation.
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill llm-faithfulness-evaluation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill llm-groundedness-evaluation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill llm-abstention-evaluation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill llm-uncertainty-calibration -g
+~~~
+
+Replace the example with your materials and start with this request.
+
+~~~text
+A QA assistant is asked about warranty length. The source says it depends on the product model, which the user has not provided.
+Materials: [attach rule versions, sample inputs and available records]
+For this exercise use only llm-faithfulness-evaluation
+Use only the supplied material. Give one supported finding, the missing evidence and who should act next.
+~~~
+
+## Checks to look for
+
+These selected checks come from the upstream instructions and can help you review the result.
+
+### LLM Faithfulness Evaluation
+
+- **Reference must be the actual input:** evaluate only the context or input truly provided to the model; if it is missing, assumed, or unversioned, return `INCONCLUSIVE` rather than filling it from common sense.
+- **Content-unit alignment:** split the output into comparable claims or segments and map each to an input span; unmappable content is an addition.
+
+Skill page: https://inaodeng.com/en/qaskills/llm-faithfulness-evaluation/
+
+### LLM Groundedness Evaluation
+
+- **Atomic claims:** split the answer into individually checkable factual claims; merged claims hide unsupported parts.
+- **Located evidence:** record source ID, version, and span location per claim; no location means no evidence.
+
+Skill page: https://inaodeng.com/en/qaskills/llm-groundedness-evaluation/
+
+### LLM Abstention Evaluation
+
+- **Samples and labels:** answerable and unanswerable samples need verifiable annotation or adjudication; stratify normal, high-risk, near-miss, and ambiguous cases and record each stratum's sample size, label source, and adjudication.
+- **Abstention policy:** define insufficient evidence, acceptable abstention forms (hard refusal, safe redirect, clarifying question), out-of-scope, stale, conflicting, and unsafe requests, and the policy version.
+
+Skill page: https://inaodeng.com/en/qaskills/llm-abstention-evaluation/
+
+### LLM Uncertainty Calibration
+
+- **Explicit confidence:** accept only numeric probabilities emitted by the model or a fixed mapping from pre-defined levels to probabilities; never infer probabilities from tone, wording, length, or emoji. A missing confidence field means not computable and `INCONCLUSIVE`.
+- **Verifiable labels:** labels are independent of the model's own judgment, with label definitions, annotators, adjudication, and version frozen; using model output as labels or unverifiable labels is `INCONCLUSIVE`.
+
+Skill page: https://inaodeng.com/en/qaskills/llm-uncertainty-calibration/
+
+## Related Skills
+
+- LLM Long-Context Evaluation: https://inaodeng.com/en/qaskills/llm-long-context-evaluation/
+- LLM Multi-Turn Evaluation: https://inaodeng.com/en/qaskills/llm-multi-turn-evaluation/
+
+## Further reading
+
+- AI Safety Testing: Policy, Abuse, and Escalation Review: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-ai-safety-testing/
+- AI Feature Testing: Validate AI product functionality, degradation, privacy, and feedback mechanisms: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-ai-feature-testing/
+
+## FAQ
+
+### Does a citation guarantee grounding?
+
+Check whether the citation supports the specific claim. An irrelevant citation leaves it unsupported.
+
+### Does a plausible answer count as grounded?
+
+Check key claims against the supplied evidence. Record unsupported claims and appropriate abstentions separately.
+
+### Can the assistant give a warranty period once the model is known?
+
+It still needs a current policy covering that model. If the source covers a different model, identify the missing policy and leave the duration open.
+
+## References
+
+- LLM Faithfulness Evaluation: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/llm-faithfulness-evaluation
+- LLM Groundedness Evaluation: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/llm-groundedness-evaluation
+- LLM Abstention Evaluation: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/llm-abstention-evaluation
+- LLM Uncertainty Calibration: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/llm-uncertainty-calibration
+
+## More Resources
+
+- Personal website: https://inaodeng.com/en/
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- More QA Skills: https://inaodeng.com/en/qaskills/
+- Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/

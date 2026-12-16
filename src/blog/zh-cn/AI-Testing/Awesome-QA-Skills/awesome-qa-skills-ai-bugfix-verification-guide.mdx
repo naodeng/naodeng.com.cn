@@ -1,0 +1,157 @@
+---
+title: "从失败分诊到修复验证"
+description: "一次支付回归失败后，保留失败日志、版本和环境。区分产品缺陷、测试问题与环境问题，再验证修复是否保留原断言。"
+date: 2027-01-23T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI 测试", "Agent Skills", "QA Skills"]
+categories: ["AI 测试", "QA Skills"]
+series: ["Awesome QA Skills 实战"]
+---
+
+假设支付用例因按钮定位变化失败，自动修复把断言从“支付成功”改为“页面打开”。
+
+第一次练习可以只用 `ai-test-failure-triage`。下面的案例和记录均为教学示例。
+
+## 目录
+
+- [先认识这些 Skill](#先认识这些-skill)
+- [看一个完整例子](#看一个完整例子)
+- [自己试一次](#自己试一次)
+- [逐项检查重点](#逐项检查重点)
+- [与其他 Skill 怎么配合](#与其他-skill-怎么配合)
+- [相关阅读](#相关阅读)
+- [FAQ](#faq)
+- [参考资料](#参考资料)
+- [更多参考](#更多参考)
+
+## 先认识这些 Skill
+
+| Skill | 什么时候用 |
+| --- | --- |
+| AI 缺陷修复验证 (ai-bugfix-verification) | AI 或人机协作提交缺陷修复后，需要判断修复是否真实有效，而不只是“测试通过”。 |
+| 测试失败分诊 (ai-test-failure-triage) | 测试失败后，需要先判断是产品缺陷、测试缺陷、环境、数据、偶发还是预期变更。 |
+| AI 测试修复 (ai-test-repair) | 失败已分诊为测试侧问题（夹具、选择器、等待、隔离、数据准备、测试代码），需要提出最小修复方案。 |
+| 自愈测试评审 (self-healing-test-review) | 测试套件启用了自动修复：选择器自愈、断言自动更新、自动重试、自动生成测试或快照更新。 |
+| 测试修复验证 (test-repair-validation) | 已有测试修复补丁，需要独立确认它修的是根因、没有削弱 Oracle、没有跳过或掩盖失败。 |
+
+## 看一个完整例子
+
+**自愈测试** — 尝试自动调整测试以适应变化的机制，修复后仍需核对原断言。
+
+1. **测试失败分诊** — 保存原命令、失败日志、版本和截图，先判断是否为定位问题。
+2. **AI 测试修复 / 自愈测试评审** — 比较修复前后的定位与断言，检查原业务结果是否仍被观察。
+3. **AI 缺陷修复验证 / 测试修复验证** — 用相同失败路径复验，并检查相邻支付错误路径。
+
+**示例结果**
+
+示例结论是“定位可能已修复，支付结果断言被削弱，业务修复尚未验证”。
+
+**示意记录**（字段按项目调整）
+
+~~~text
+观察：定位=已更新；支付成功断言=已删除
+下一步：恢复原业务断言并复验
+~~~
+
+## 自己试一次
+
+安装需要的 Skill，准备项目规则、输入样本和已有记录。以下命令按需执行，去掉 -g 可改为项目内安装。
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill ai-bugfix-verification -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill ai-test-failure-triage -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill ai-test-repair -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill self-healing-test-review -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill test-repair-validation -g
+~~~
+
+把示例替换成自己的资料后，可以从这段调用词开始。
+
+~~~text
+假设支付用例因按钮定位变化失败，自动修复把断言从“支付成功”改为“页面打开”。
+材料：[附规则版本、输入样本和可用记录]
+本次只使用 ai-test-failure-triage
+只分析所给材料。指出一项有依据的发现、还缺什么证据，以及下一步该交给谁。
+~~~
+
+## 逐项检查重点
+
+下面列出上游说明中的部分检查项，便于阅读结果时逐项核对。
+
+### AI 缺陷修复验证
+
+- **RED 先行：** 修复前必须有同一复现失败的可核对证据（命令、退出码、断言、日志或堆栈）；没有 RED 不能判 `VERIFIED`。
+- **GREEN 同源：** 修复后必须用同一复现输入和环境通过；更换用例、修改断言、缩小输入或更换环境的“通过”不算修复证据。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/ai-bugfix-verification/
+
+### 测试失败分诊
+
+- **先固定失败：** 没有命令、退出码、目标断言和实际结果的“失败”只能记 `UNKNOWN`。
+- **分类要互斥：** 产品、测试、环境、数据、偶发、预期变更分别说明依据；不能一句“环境问题”带过。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/ai-test-failure-triage/
+
+### AI 测试修复
+
+- **只修测试侧：** 产品缺陷、规格冲突或未知归因不得通过改测试解决，必须回退到产品/评审。
+- **Oracle 不变：** 原始业务断言、期望值和判定依据必须保留；放宽、删除、跳过、改成恒真都是禁止项。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/ai-test-repair/
+
+### 自愈测试评审
+
+- **只接受测试基础设施自愈：** 选择器、等待、定位器、夹具稳定性可自愈；业务期望、断言语义和覆盖范围不能自动改。
+- **防掩盖：** 自愈后必须仍有负控制失败；仅“变绿”不是证据。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/self-healing-test-review/
+
+### 测试修复验证
+
+- **原失败必须复现：** 修复前失败不能复现时，修复的因果关系不成立，判 `INCONCLUSIVE`。
+- **Oracle 不变：** 断言、期望值、判定依据和覆盖范围保持不变；语义变化必须有明确审批。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/test-repair-validation/
+
+## 与其他 Skill 怎么配合
+
+- Agent 生成 PR 验证: https://inaodeng.com/zh-cn/qaskills/agent-generated-pr-validation/
+- AI 代码变更验证: https://inaodeng.com/zh-cn/qaskills/ai-code-change-verification/
+
+## 相关阅读
+
+- 代码改完了，到底应该回归哪些测试？从变更假设到实际证据: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-change-to-regression/
+- 测试有效性分析 Skill：从覆盖指标走向真实缺陷检测能力: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-test-effectiveness-analysis/
+
+## FAQ
+
+### 原用例已经无法运行，怎样判断修复？
+
+先恢复可复现输入和原断言含义。无法复现时记录缺少的环境或证据，保留未验证状态。
+
+### 自愈后用例变绿就说明修好了？
+
+检查定位变更和断言是否仍指向原行为，并用原失败路径复验。无法复现时记录证据限制。
+
+### 怎样证明新断言仍能发现支付失败？
+
+给它一份页面已打开、支付明确失败的测试样本。若用例仍通过，断言就漏掉了原本要检查的业务结果。
+
+## 参考资料
+
+- AI 缺陷修复验证: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/ai-bugfix-verification
+- 测试失败分诊: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/ai-test-failure-triage
+- AI 测试修复: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/ai-test-repair
+- 自愈测试评审: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/self-healing-test-review
+- 测试修复验证: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/test-repair-validation
+
+## 更多参考
+
+- 个人网站: https://inaodeng.com/zh-cn/
+- 微信公众号：软件测试同学
+- AI 生成测试检测项目: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA 工作台项目: https://github.com/naodeng/dsh-qa
+- 更多 QA Skills: https://inaodeng.com/zh-cn/qaskills/
+- 测试百科: https://inaodeng.com/zh-cn/wiki/
+- AI 测试知识库: https://inaodeng.com/zh-cn/AIWiki/

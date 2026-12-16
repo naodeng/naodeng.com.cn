@@ -1,0 +1,146 @@
+---
+title: "Recognizing the illusion of test coverage"
+description: "Review a heavily mocked test suite. Trace whether assertions observe real behavior, how tightly they couple to implementation and whether tests detect defects."
+date: 2027-03-08T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI Testing", "Agent Skills", "QA Skills"]
+categories: ["AI Testing", "QA Skills"]
+series: ["Awesome QA Skills Field Guides"]
+---
+
+All price-calculation tests pass, but the expected value comes from the function under test and every dependency is mocked.
+
+For your first exercise, start with `test-implementation-coupling-review`. The scenario and records below are illustrative.
+
+## Table of Contents
+
+- [Meet the Skills](#meet-the-skills)
+- [Walk through an example](#walk-through-an-example)
+- [Try it yourself](#try-it-yourself)
+- [Checks to look for](#checks-to-look-for)
+- [Related Skills](#related-skills)
+- [Further reading](#further-reading)
+- [FAQ](#faq)
+- [References](#references)
+- [More Resources](#more-resources)
+
+## Meet the Skills
+
+| Skill | When to use it |
+| --- | --- |
+| Test Implementation Coupling Review (test-implementation-coupling-review) | You need to decide whether tests are bound to private internals, internal call order, mock interactions, or data structures rather than observable behavior and contracts. |
+| Test Mock Effectiveness Analysis (test-mock-effectiveness-analysis) | You need to decide whether a mock, stub, spy, or fake faithfully stands in for the real dependency or hides real failures. |
+| Test Coverage Illusion Analysis (test-coverage-illusion-analysis) | Line, branch, function, or statement coverage is used as a quality conclusion or release evidence, but you must decide whether those numbers actually verify behavior. |
+| Fake Test Detection (fake-test-detection) | Test counts, coverage, or pass rates look healthy but empty tests, skipped tests, always-true assertions, or assertion-free tests are suspected. |
+
+## Walk through an example
+
+**Mock** — A test double that replaces a dependency with configured behavior.
+
+1. **Test Implementation Coupling Review** — Inspect which business results assertions observe and which values come from the implementation.
+2. **Test Mock Effectiveness Analysis / Test Coverage Illusion Analysis** — Compare mock responses with real dependencies and identify untested error paths.
+3. **Fake Test Detection** — Use independent rules and representative faults to check whether tests detect errors.
+
+**Example result**
+
+A finding might say “the assertion can reproduce calculation defects.” Propose independent amount examples and verify incorrect outcomes are detected.
+
+**Illustrative record** (adapt the fields to your project)
+
+~~~text
+Observation: Expected value source=function under test; independent basis=missing
+Next step: Build independent examples from confirmed rules
+~~~
+
+## Try it yourself
+
+Install the relevant Skills and prepare project rules, sample inputs and available records. Run the commands as needed. Omit -g for project installation.
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill test-implementation-coupling-review -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill test-mock-effectiveness-analysis -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill test-coverage-illusion-analysis -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill fake-test-detection -g
+~~~
+
+Replace the example with your materials and start with this request.
+
+~~~text
+All price-calculation tests pass, but the expected value comes from the function under test and every dependency is mocked.
+Materials: [attach rule versions, sample inputs and available records]
+For this exercise use only test-implementation-coupling-review
+Use only the supplied material. Give one supported finding, the missing evidence and who should act next.
+~~~
+
+## Checks to look for
+
+These selected checks come from the upstream instructions and can help you review the result.
+
+### Test Implementation Coupling Review
+
+- **Contract surface:** public API or protocol, business rules, observable output, state and side effects, error contract; depending on these is not coupling.
+- **Internal surface:** private methods or fields, internal classes and module layout, call order and counts, SQL or query shape, log text, cache keys, DOM structure and style classes, framework internals; depending on these is a coupling candidate.
+
+Skill page: https://inaodeng.com/en/qaskills/test-implementation-coupling-review/
+
+### Test Mock Effectiveness Analysis
+
+- **Fidelity:** whether the mock covers the real dependency contract surface: return shapes, error codes and exceptions, timeouts and retries, nulls and boundaries, state changes and side effects; a happy-path-only double has limited fidelity.
+- **Contract drift:** whether the mock follows real API, schema, field, enum, error-semantics, or version changes; mark uncertainty when the real contract or version is missing.
+
+Skill page: https://inaodeng.com/en/qaskills/test-mock-effectiveness-analysis/
+
+### Test Coverage Illusion Analysis
+
+- **Coverage scope:** how line, branch, function, statement, or condition coverage is defined, plus report version, commit, environment, exclusions, and merge method; an old report, partial suite, or different environment does not prove the current version.
+- **Behavior mapping:** covered code must map to requirements, risks, or test obligations; coverage of getters, configuration, logging, exception fallbacks, and generated code is not business-behavior verification.
+
+Skill page: https://inaodeng.com/en/qaskills/test-coverage-illusion-analysis/
+
+### Fake Test Detection
+
+- **Static first, evidence levels:** `assert True`, an empty body, or a `skip` marker is static evidence. Retry masking, pass counts, and skip reasons need run or CI evidence. The three evidence types cannot substitute for each other.
+- **Classify, don't hand-wave:** separate empty tests, no assertions, always-true/tautological assertions, swallowed errors, conditional execution, skips/disabled tests, mock-only assertions, retry masking, and self-referential expectations.
+
+Skill page: https://inaodeng.com/en/qaskills/fake-test-detection/
+
+## Related Skills
+
+- Test Negative Path Effectiveness: https://inaodeng.com/en/qaskills/test-negative-path-effectiveness/
+- Test Oracle Design: https://inaodeng.com/en/qaskills/test-oracle-design/
+
+## Further reading
+
+- Test Effectiveness Analysis Skill: Connect Test Signals to Risk and Defects: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-test-effectiveness-analysis/
+- Test Case Review: Find coverage gaps, ambiguous assertions, and high-risk scenarios: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-test-case-reviewer/
+
+## FAQ
+
+### Are fewer mocks always better?
+
+It depends on the test goal. Isolation helps diagnosis, while real interactions outside that boundary still need validation.
+
+### Does high coverage prove test effectiveness?
+
+Coverage describes execution scope. Inspect assertions, mocks and detectable faults, then validate detection with representative error paths.
+
+### How can you spot a test that always passes?
+
+In an isolated fixture, change the returned total from 90 to 91 while keeping the expectation at 90. If it passes, check for call-count or non-null assertions alone.
+
+## References
+
+- Test Implementation Coupling Review: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/test-implementation-coupling-review
+- Test Mock Effectiveness Analysis: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/test-mock-effectiveness-analysis
+- Test Coverage Illusion Analysis: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/test-coverage-illusion-analysis
+- Fake Test Detection: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/fake-test-detection
+
+## More Resources
+
+- Personal website: https://inaodeng.com/en/
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- More QA Skills: https://inaodeng.com/en/qaskills/
+- Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/

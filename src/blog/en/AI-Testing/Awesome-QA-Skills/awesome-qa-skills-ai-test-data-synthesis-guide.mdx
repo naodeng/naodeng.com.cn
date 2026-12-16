@@ -1,0 +1,136 @@
+---
+title: "Keeping synthetic test data representative"
+description: "Build normal, refunded and unusual-amount samples for transaction evaluation. Record distributions and provenance, then compare their representativeness with the target scenarios."
+date: 2027-01-29T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI Testing", "Agent Skills", "QA Skills"]
+categories: ["AI Testing", "QA Skills"]
+series: ["Awesome QA Skills Field Guides"]
+---
+
+A payment validation dataset contains few large payments or refunds.
+
+For your first exercise, start with `test-data-representativeness-review`. The scenario and records below are illustrative.
+
+## Table of Contents
+
+- [Meet the Skills](#meet-the-skills)
+- [Walk through an example](#walk-through-an-example)
+- [Try it yourself](#try-it-yourself)
+- [Checks to look for](#checks-to-look-for)
+- [Related Skills](#related-skills)
+- [Further reading](#further-reading)
+- [FAQ](#faq)
+- [References](#references)
+- [More Resources](#more-resources)
+
+## Meet the Skills
+
+| Skill | When to use it |
+| --- | --- |
+| AI Test Data Synthesis (ai-test-data-synthesis) | You need test data for functional, integration, performance, AI evaluation, or demo work that must not use real user records directly. |
+| Synthetic Evaluation Data Generation (synthetic-evaluation-data-generation) | You need to generate synthetic samples for a model or agent evaluation while fixing scenario constraints, the target population, generation seeds, and privacy rules. |
+| Test Data Representativeness Review (test-data-representativeness-review) | You need to decide whether test data represents the real business population and strata, not merely "the cases can run". |
+
+## Walk through an example
+
+**Synthetic data** — Artificial samples generated under rules to fill gaps in available data.
+
+1. **Test Data Representativeness Review** — List amount bands, currencies and refund states, noting sparse strata.
+2. **AI Test Data Synthesis / Synthetic Evaluation Data Generation** — Generate synthetic boundary records and label their sources and generation rules.
+3. **Test Data Representativeness Review** — Compare the distribution with target scenarios, including rare high-risk cases.
+
+**Example result**
+
+Deliver a labeled dataset and coverage gaps. Synthetic samples can add boundaries while representativeness still needs review.
+
+**Illustrative record** (adapt the fields to your project)
+
+~~~text
+Observation: Large refund samples=sparse; source=synthetic
+Next step: Add boundaries and compare target distribution
+~~~
+
+## Try it yourself
+
+Install the relevant Skills and prepare project rules, sample inputs and available records. Run the commands as needed. Omit -g for project installation.
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill ai-test-data-synthesis -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill synthetic-evaluation-data-generation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill test-data-representativeness-review -g
+~~~
+
+Replace the example with your materials and start with this request.
+
+~~~text
+A payment validation dataset contains few large payments or refunds.
+Materials: [attach rule versions, sample inputs and available records]
+For this exercise use only test-data-representativeness-review
+Use only the supplied material. Give one supported finding, the missing evidence and who should act next.
+~~~
+
+## Checks to look for
+
+These selected checks come from the upstream instructions and can help you review the result.
+
+### AI Test Data Synthesis
+
+- **Purpose first:** data must bind to a stated purpose (unit, integration, performance, AI evaluation, demo); an unclear purpose is `INCONCLUSIVE`.
+- **Representativeness:** declare the target distribution and key dimensions (region, age band, amount range, category) and check bias; uniform randomness is not representativeness.
+
+Skill page: https://inaodeng.com/en/qaskills/ai-test-data-synthesis/
+
+### Synthetic Evaluation Data Generation
+
+- **Scenario constraints:** every sample binds to a task, input distribution, output contract, language, length, and difficulty constraint; unclear constraints do not support a representativeness claim.
+- **Representativeness:** declare the sampling frame, target population, stratification quotas, and key dimensions (intent, language, length, tools, permission states); uniform randomness is not representativeness, and unknown populations are not claimed as covered.
+
+Skill page: https://inaodeng.com/en/qaskills/synthetic-evaluation-data-generation/
+
+### Test Data Representativeness Review
+
+- **Population and sample match:** define the population (users, orders, devices, tenants, regions, time window) and the sampling method; a sample source, time window, or definition that differs from the population is a gap.
+- **Strata:** stratify by key business dimensions: new versus returning users, paid tier, region, channel, device, tenant size, anomalous accounts; state per-stratum sample size and whether key strata are covered.
+
+Skill page: https://inaodeng.com/en/qaskills/test-data-representativeness-review/
+
+## Related Skills
+
+- Data Migration Validation: https://inaodeng.com/en/qaskills/data-migration-validation/
+- Data Pipeline Testing: https://inaodeng.com/en/qaskills/data-pipeline-testing/
+
+## Further reading
+
+- Test Data Generation: Systematically cover normal, boundary, exceptional, and permission scenarios: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-test-data-generation/
+- Test Data Requirement Analysis Skill: Specify the Data a Test Can Safely Consume: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-test-data-requirement-analysis/
+
+## FAQ
+
+### Can production transactions be copied directly?
+
+Check authorization and data-handling requirements first. Fictional markers and synthetic records can reduce exposure.
+
+### Does a large sample guarantee representativeness?
+
+Size alone cannot establish coverage. Check important strata, boundaries and missing populations, and document differences from the real distribution.
+
+### Can half the samples be large refunds?
+
+Yes for a focused boundary test. Report that stratum separately when estimating the overall failure rate so the artificial mix is visible.
+
+## References
+
+- AI Test Data Synthesis: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/ai-test-data-synthesis
+- Synthetic Evaluation Data Generation: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/synthetic-evaluation-data-generation
+- Test Data Representativeness Review: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/test-data-representativeness-review
+
+## More Resources
+
+- Personal website: https://inaodeng.com/en/
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- More QA Skills: https://inaodeng.com/en/qaskills/
+- Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/

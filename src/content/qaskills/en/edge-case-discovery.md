@@ -6,7 +6,7 @@ Author: naodeng
 - slug: edge-case-discovery
 - category: type
 - hasEvals: true
-- syncedAt: 2026-11-25
+- syncedAt: 2026-12-15
 - sourceSkillUrl: https://github.com/naodeng/awesome-qa-skills/blob/main/skills/en/testing-types/edge-case-discovery/SKILL.md
 - description: Use this skill when you need to discover boundary, rare, limit, ordering, or combination scenarios from product and test evidence; triggers include edge case discovery.
 
@@ -33,6 +33,14 @@ Do not use it only to analyze requirement gaps, write a complete test case suite
 - `EC-##` is a candidate discovery, not executed, passed, complete-coverage, or zero-risk evidence.
 - Do not expand candidates into full test cases, execute tests, or modify the target system.
 
+## Pre-delivery Checklist
+
+- [ ] Recorded known facts, missing information, conflicts, stale information, out-of-scope items, and assumptions.
+- [ ] Each `EC-##` has a dimension, boundary/combination, trigger, source, evidence state, impact, and validation suggestion.
+- [ ] Known thresholds, inferred candidates, and unknown open items remain separate.
+- [ ] Reasons and residual risks are stated for unassessed dimensions.
+- [ ] The discovery list is not presented as full cases, execution results, pass evidence, or release conclusions.
+
 ## Common Pitfalls
 
 - Saying “test the boundary” without naming the dimension, trigger, and observable concern.
@@ -48,7 +56,7 @@ name: edge-case-discovery
 description: Use this skill when you need to discover boundary, rare, limit, ordering, or combination scenarios from product and test evidence; triggers include edge case discovery.
 license: PolyForm-Noncommercial-1.0.0
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   compatibility: ""
   author: "Awesome QA Skills contributors"
   language: "en"
@@ -124,26 +132,11 @@ Do not use it only to analyze requirement gaps, write a complete test case suite
 
 ## Install
 
-### Choose installer by OS and AI tool
+Install this Skill with the Skills CLI.
 
-#### macOS / Linux
-- `codex`：[codex.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/edge-case-discovery/mac/codex.sh)
-- `cursor`：[cursor.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/edge-case-discovery/mac/cursor.sh)
-- `claudecode`：[claudecode.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/edge-case-discovery/mac/claudecode.sh)
-- `kiro`：[kiro.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/edge-case-discovery/mac/kiro.sh)
-- `opencode`：[opencode.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/edge-case-discovery/mac/opencode.sh)
-- `trae`：[trae.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/edge-case-discovery/mac/trae.sh)
-
-#### Windows (PowerShell)
-- `codex`：[codex.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/edge-case-discovery/windows/codex.ps1)
-- `cursor`：[cursor.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/edge-case-discovery/windows/cursor.ps1)
-- `claudecode`：[claudecode.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/edge-case-discovery/windows/claudecode.ps1)
-- `kiro`：[kiro.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/edge-case-discovery/windows/kiro.ps1)
-- `opencode`：[opencode.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/edge-case-discovery/windows/opencode.ps1)
-- `trae`：[trae.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/edge-case-discovery/windows/trae.ps1)
-
-### Notes
-- Pick the script that matches your OS and AI tool.
+```bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill edge-case-discovery
+```
 
 ## Call Example
 

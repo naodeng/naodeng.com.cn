@@ -1,0 +1,147 @@
+---
+title: "测试为什么会产生覆盖幻觉"
+description: "检查一组依赖大量 Mock 的测试，追踪断言是否观察真实行为、是否与实现耦合，以及重复测试能否发现缺陷。"
+date: 2027-03-08T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI 测试", "Agent Skills", "QA Skills"]
+categories: ["AI 测试", "QA Skills"]
+series: ["Awesome QA Skills 实战"]
+---
+
+假设价格计算测试全部通过，但测试把计算函数本身当作期望值来源，并 Mock 了所有依赖。
+
+第一次练习可以只用 `test-implementation-coupling-review`。下面的案例和记录均为教学示例。
+
+## 目录
+
+- [先认识这些 Skill](#先认识这些-skill)
+- [看一个完整例子](#看一个完整例子)
+- [自己试一次](#自己试一次)
+- [逐项检查重点](#逐项检查重点)
+- [与其他 Skill 怎么配合](#与其他-skill-怎么配合)
+- [相关阅读](#相关阅读)
+- [FAQ](#faq)
+- [参考资料](#参考资料)
+- [更多参考](#更多参考)
+
+## 先认识这些 Skill
+
+| Skill | 什么时候用 |
+| --- | --- |
+| 测试实现耦合评审 (test-implementation-coupling-review) | 需要判断测试是否绑定私有实现、内部调用顺序、Mock 交互或数据结构，而不是可观察行为与契约。 |
+| 测试 Mock 有效性分析 (test-mock-effectiveness-analysis) | 需要判断 Mock、Stub、Spy 或 Fake 是否忠实替代真实依赖，还是掩盖了真实错误。 |
+| 测试覆盖幻觉分析 (test-coverage-illusion-analysis) | 行、分支、函数或语句覆盖率被当作质量结论或发布证据，但需要判断这些数字是否真的验证了行为。 |
+| 无效测试检测 (fake-test-detection) | 测试数量、覆盖率或通过率看起来正常，但怀疑存在空测试、跳过测试、恒真断言或无断言测试。 |
+
+## 看一个完整例子
+
+**Mock** — 用预设行为代替依赖的测试替身。
+
+1. **测试实现耦合评审** — 检查断言观察了哪些业务结果，哪些值直接来自被测实现。
+2. **测试 Mock 有效性分析 / 测试覆盖幻觉分析** — 列出 Mock 返回值与真实依赖的差异，找出未验证的错误路径。
+3. **无效测试检测** — 用独立业务规则和代表性故障样本检查测试能否发现错误。
+
+**示例结果**
+
+示例发现是“断言可能复制计算错误”，建议引入独立金额样例并验证错误结果。
+
+**示意记录**（字段按项目调整）
+
+~~~text
+观察：期望值来源=被测函数；独立依据=缺失
+下一步：用已确认规则构造独立样例
+~~~
+
+## 自己试一次
+
+安装需要的 Skill，准备项目规则、输入样本和已有记录。以下命令按需执行，去掉 -g 可改为项目内安装。
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill test-implementation-coupling-review -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill test-mock-effectiveness-analysis -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill test-coverage-illusion-analysis -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill fake-test-detection -g
+~~~
+
+把示例替换成自己的资料后，可以从这段调用词开始。
+
+~~~text
+假设价格计算测试全部通过，但测试把计算函数本身当作期望值来源，并 Mock 了所有依赖。
+材料：[附规则版本、输入样本和可用记录]
+本次只使用 test-implementation-coupling-review
+只分析所给材料。指出一项有依据的发现、还缺什么证据，以及下一步该交给谁。
+~~~
+
+## 逐项检查重点
+
+下面列出上游说明中的部分检查项，便于阅读结果时逐项核对。
+
+### 测试实现耦合评审
+
+- **契约面：** 公共 API 或协议、业务规则、可观察输出、状态与副作用、错误契约；依赖这些不算耦合。
+- **内部面：** 私有方法或字段、内部类与模块布局、调用顺序与次数、SQL 或查询形状、日志文本、缓存键、DOM 结构与样式类、框架内部对象；依赖这些是耦合候选。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/test-implementation-coupling-review/
+
+### 测试 Mock 有效性分析
+
+- **保真度：** Mock 是否覆盖真实依赖的契约面：返回结构、错误码与异常、超时与重试、空值与边界、状态变化与副作用；只有成功路径的替身保真度有限。
+- **契约漂移：** 真实 API、schema、字段、枚举、错误语义或版本变更后 Mock 是否同步；缺少真实契约或版本信息时标不确定。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/test-mock-effectiveness-analysis/
+
+### 测试覆盖幻觉分析
+
+- **覆盖口径：** 行、分支、函数、语句或条件覆盖的定义、报告版本、commit、环境、排除项与合并方式；旧报告、部分套件或不同环境不能证明当前版本。
+- **行为映射：** 被覆盖代码要映射到需求、风险或测试义务；getter、配置、日志、异常兜底和生成代码的覆盖不等于业务行为验证。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/test-coverage-illusion-analysis/
+
+### 无效测试检测
+
+- **静态优先、证据分级：** 源码中的 `assert True`、空函数体、`skip` 标记是静态证据；重试掩盖、实际通过次数、跳过原因需要运行报告或 CI 证据，二者不能互相替代。
+- **分类而非泛泛而谈：** 至少区分空测试、无断言、恒真/同义反复、异常吞噬、条件执行、跳过/禁用、只断言 mock、重试掩盖和自证期望。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/fake-test-detection/
+
+## 与其他 Skill 怎么配合
+
+- 测试负向路径有效性: https://inaodeng.com/zh-cn/qaskills/test-negative-path-effectiveness/
+- 测试 Oracle 设计: https://inaodeng.com/zh-cn/qaskills/test-oracle-design/
+
+## 相关阅读
+
+- 测试有效性分析 Skill：从覆盖指标走向真实缺陷检测能力: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-test-effectiveness-analysis/
+- 测试用例评审：找出覆盖缺口、模糊断言与高风险场景: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-test-case-reviewer/
+
+## FAQ
+
+### Mock 越少越好吗？
+
+看测试目标。隔离依赖有助于定位，但需要明确哪些真实交互仍待验证。
+
+### 高覆盖率能证明测试有效吗？
+
+覆盖率说明执行范围，仍需检查断言、Mock 和可发现的故障。用有代表性的错误路径验证检测能力。
+
+### 怎样快速发现一个永远通过的测试？
+
+在隔离样例里把应付金额从 90 改成 91，保留预期 90。若测试依然通过，检查它是否只验证了调用次数或非空返回值。
+
+## 参考资料
+
+- 测试实现耦合评审: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/test-implementation-coupling-review
+- 测试 Mock 有效性分析: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/test-mock-effectiveness-analysis
+- 测试覆盖幻觉分析: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/test-coverage-illusion-analysis
+- 无效测试检测: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/fake-test-detection
+
+## 更多参考
+
+- 个人网站: https://inaodeng.com/zh-cn/
+- 微信公众号：软件测试同学
+- AI 生成测试检测项目: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA 工作台项目: https://github.com/naodeng/dsh-qa
+- 更多 QA Skills: https://inaodeng.com/zh-cn/qaskills/
+- 测试百科: https://inaodeng.com/zh-cn/wiki/
+- AI 测试知识库: https://inaodeng.com/zh-cn/AIWiki/

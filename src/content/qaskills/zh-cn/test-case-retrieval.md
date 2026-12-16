@@ -6,7 +6,7 @@
 - slug: test-case-retrieval
 - category: type
 - hasEvals: true
-- syncedAt: 2026-11-25
+- syncedAt: 2026-12-15
 - sourceSkillUrl: https://github.com/naodeng/awesome-qa-skills/blob/main/skills/zh/testing-types/test-case-retrieval/SKILL.md
 - description: Use this skill when you need to find existing test cases in a supplied or connected test repository by feature, behavior, error, platform, or requirement; triggers include 测试用例检索、测试资产检索、find relevant test cases, and test case search.
 
@@ -62,7 +62,7 @@ name: test-case-retrieval
 description: Use this skill when you need to find existing test cases in a supplied or connected test repository by feature, behavior, error, platform, or requirement; triggers include 测试用例检索、测试资产检索、find relevant test cases, and test case search.
 license: PolyForm-Noncommercial-1.0.0
 metadata:
-  version: "1.0.0"
+  version: "1.0.2"
   compatibility: ""
   author: "Awesome QA Skills contributors"
   language: "zh-CN"
@@ -120,30 +120,19 @@ metadata:
 - 没有接入测试仓库时，根据主题猜出看似合理的用例 ID。
 - 用标题关键词完全相同作为唯一检索方式，漏掉语义相近或错误码精确匹配的场景。
 - 把高分视为“更可能发现缺陷”，或把排名第一直接标为“必须执行”。
+
+## 按需加载记录映射
+
+来源格式变化或需要交接时，读取 [跨来源记录与交接](references/portable-records.md)。
 ```
 
 ## 安装
 
-### 按系统与 AI 工具选择安装脚本
+使用 Skills CLI 安装此技能。
 
-#### macOS / Linux
-- `codex`：[codex.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/test-case-retrieval/mac/codex.sh)
-- `cursor`：[cursor.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/test-case-retrieval/mac/cursor.sh)
-- `claudecode`：[claudecode.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/test-case-retrieval/mac/claudecode.sh)
-- `kiro`：[kiro.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/test-case-retrieval/mac/kiro.sh)
-- `opencode`：[opencode.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/test-case-retrieval/mac/opencode.sh)
-- `trae`：[trae.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/test-case-retrieval/mac/trae.sh)
-
-#### Windows (PowerShell)
-- `codex`：[codex.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/test-case-retrieval/windows/codex.ps1)
-- `cursor`：[cursor.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/test-case-retrieval/windows/cursor.ps1)
-- `claudecode`：[claudecode.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/test-case-retrieval/windows/claudecode.ps1)
-- `kiro`：[kiro.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/test-case-retrieval/windows/kiro.ps1)
-- `opencode`：[opencode.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/test-case-retrieval/windows/opencode.ps1)
-- `trae`：[trae.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/zh/test-case-retrieval/windows/trae.ps1)
-
-### 说明
-- 根据你使用的系统和 AI 工具，选择对应脚本。
+```bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill test-case-retrieval
+```
 
 ## 调用示例
 

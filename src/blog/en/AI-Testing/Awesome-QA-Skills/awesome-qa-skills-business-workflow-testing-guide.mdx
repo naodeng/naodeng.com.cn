@@ -1,0 +1,136 @@
+---
+title: "Preparing cross-system workflow tests"
+description: "Map identity, account and notification dependencies for onboarding. Confirm environment, data and permissions before checking retries and final workflow states."
+date: 2027-02-06T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI Testing", "Agent Skills", "QA Skills"]
+categories: ["AI Testing", "QA Skills"]
+series: ["Awesome QA Skills Field Guides"]
+---
+
+Onboarding depends on identity verification, account creation and notifications. The notification service is unavailable in the test environment.
+
+For your first exercise, start with `test-environment-readiness-review`. The scenario and records below are illustrative.
+
+## Table of Contents
+
+- [Meet the Skills](#meet-the-skills)
+- [Walk through an example](#walk-through-an-example)
+- [Try it yourself](#try-it-yourself)
+- [Checks to look for](#checks-to-look-for)
+- [Related Skills](#related-skills)
+- [Further reading](#further-reading)
+- [FAQ](#faq)
+- [References](#references)
+- [More Resources](#more-resources)
+
+## Meet the Skills
+
+| Skill | When to use it |
+| --- | --- |
+| Business Workflow Testing (business-workflow-testing) | You need to verify one end-to-end business path from trigger to terminal state: who acts in which state, which approvals apply, and how exceptions are handled. |
+| Cross-System E2E Testing (cross-system-e2e-testing) | You need to verify one end-to-end flow across several systems: callers, callees, messages or events, and data persistence all belong to the chain. |
+| Test Environment Readiness Review (test-environment-readiness-review) | You must decide whether a target environment can support a test run, regression, load test, or release verification. |
+
+## Walk through an example
+
+**End-to-end testing** — Testing a workflow from its starting point to its final outcome.
+
+1. **Test Environment Readiness Review** — List dependencies, test accounts, permissions and environment versions.
+2. **Business Workflow Testing** — Determine whether an isolated environment can exercise notification retries and account state.
+3. **Cross-System E2E Testing** — Record blocked paths and rerun them when the environment is ready.
+
+**Example result**
+
+An example status is “account creation verified, notification retry not run.” The full workflow cannot be reported as passed.
+
+**Illustrative record** (adapt the fields to your project)
+
+~~~text
+Observation: Account creation=verified; notification retry=not run
+Next step: Rerun after the notification environment is ready
+~~~
+
+## Try it yourself
+
+Install the relevant Skills and prepare project rules, sample inputs and available records. Run the commands as needed. Omit -g for project installation.
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill business-workflow-testing -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill cross-system-e2e-testing -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill test-environment-readiness-review -g
+~~~
+
+Replace the example with your materials and start with this request.
+
+~~~text
+Onboarding depends on identity verification, account creation and notifications. The notification service is unavailable in the test environment.
+Materials: [attach rule versions, sample inputs and available records]
+For this exercise use only test-environment-readiness-review
+Use only the supplied material. Give one supported finding, the missing evidence and who should act next.
+~~~
+
+## Checks to look for
+
+These selected checks come from the upstream instructions and can help you review the result.
+
+### Business Workflow Testing
+
+- **Path coverage:** the happy path and at least one rejection, exception, or fallback branch must reach a terminal state; a forward-only demo is not a pass.
+- **Roles and permissions:** each step names the acting role, resource ownership, and separation of duties; a step a role can overreach is blocking.
+
+Skill page: https://inaodeng.com/en/qaskills/business-workflow-testing/
+
+### Cross-System E2E Testing
+
+- **System boundary:** list participating systems, versions, environments, every cross-system hop, and the owner of each hop; a missing hop is not end to end.
+- **Contracts:** request, response, and event schemas, required fields, enums, version compatibility, semantics, and units; contract drift is recorded separately.
+
+Skill page: https://inaodeng.com/en/qaskills/cross-system-e2e-testing/
+
+### Test Environment Readiness Review
+
+- **Verifiable configuration:** environment variables, feature flags, service endpoints, timeouts, retries, and quotas need expected and observed values; "configured" alone is not evidence.
+- **Traceable versions:** application build, database schema, dependency versions, configuration hash, and data snapshot must be locatable; a test/target version mismatch is explicit.
+
+Skill page: https://inaodeng.com/en/qaskills/test-environment-readiness-review/
+
+## Related Skills
+
+- Business State Consistency Testing: https://inaodeng.com/en/qaskills/business-state-consistency-testing/
+- CDC Consistency Testing: https://inaodeng.com/en/qaskills/cdc-consistency-testing/
+
+## Further reading
+
+- Sprint Testing Workflow, putting testing into the delivery rhythm: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-sprint-testing-workflow/
+- Change-to-Regression: Separate Pre-Code Assumptions from Post-Code Evidence: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-change-to-regression/
+
+## FAQ
+
+### Can a mock service be used?
+
+It can verify interactions within its defined scope. Record the mock boundary. Real service connectivity and behavior need separate evidence.
+
+### Can the workflow pass when the environment is not ready?
+
+Record blocked dependencies and unrun paths. Execute the relevant workflow after readiness is established and retain actual evidence.
+
+### Should the account be created again after notifications recover?
+
+Look up the original request ID. If the account exists, check notification recovery and confirm that no second account appears.
+
+## References
+
+- Business Workflow Testing: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/business-workflow-testing
+- Cross-System E2E Testing: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/cross-system-e2e-testing
+- Test Environment Readiness Review: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/test-environment-readiness-review
+
+## More Resources
+
+- Personal website: https://inaodeng.com/en/
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- More QA Skills: https://inaodeng.com/en/qaskills/
+- Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/

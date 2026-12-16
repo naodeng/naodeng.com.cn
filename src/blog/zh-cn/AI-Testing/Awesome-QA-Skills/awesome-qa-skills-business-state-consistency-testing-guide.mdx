@@ -1,0 +1,143 @@
+---
+title: "跨系统业务状态怎样保持一致"
+description: "在订单取消场景核对订单、库存和账务状态，观察 CDC 延迟、契约变化及分布式事务补偿。记录各阶段允许的不一致窗口。"
+date: 2027-02-04T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI 测试", "Agent Skills", "QA Skills"]
+categories: ["AI 测试", "QA Skills"]
+series: ["Awesome QA Skills 实战"]
+---
+
+假设取消订单后，订单服务先更新，库存和账务通过事件稍后更新。CDC 是捕获数据变更并传递给下游的机制。
+
+第一次练习可以只用 `business-state-consistency-testing`。下面的案例和记录均为教学示例。
+
+## 目录
+
+- [先认识这些 Skill](#先认识这些-skill)
+- [看一个完整例子](#看一个完整例子)
+- [自己试一次](#自己试一次)
+- [逐项检查重点](#逐项检查重点)
+- [与其他 Skill 怎么配合](#与其他-skill-怎么配合)
+- [相关阅读](#相关阅读)
+- [FAQ](#faq)
+- [参考资料](#参考资料)
+- [更多参考](#更多参考)
+
+## 先认识这些 Skill
+
+| Skill | 什么时候用 |
+| --- | --- |
+| 业务状态一致性测试 (business-state-consistency-testing) | 需要判断业务状态机与不变量在正常流转、并发迁移、失败重试和对账后是否保持一致。 |
+| CDC 一致性测试 (cdc-consistency-testing) | 需要验证数据库或日志 CDC 管道（binlog、WAL、change stream）在捕获、传输、应用后，目标端与源端在同一水位上一致。 |
+| 契约漂移分析 (contract-drift-analysis) | 需要判断生产者与消费者之间的契约是否漂移：字段、类型、必填、枚举、语义、默认值或版本。 |
+| 分布式事务测试 (distributed-transaction-testing) | 需要判断跨服务事务在部分提交、超时、重试、重复投递或补偿失败时是否保持一致。 |
+
+## 看一个完整例子
+
+**CDC** — 捕获数据变更并传递给下游的机制。
+
+1. **业务状态一致性测试** — 写出订单、库存和账务最终应满足的业务约束。
+2. **CDC 一致性测试 / 契约漂移分析** — 记录事件时间、版本和允许的延迟窗口。
+3. **分布式事务测试** — 模拟重复或延迟事件，核对事务补偿与契约字段。
+
+**示例结果**
+
+把窗口内等待与超时不收敛分开记录。若账务重复冲正，附上事件和状态证据。
+
+**示意记录**（字段按项目调整）
+
+~~~text
+观察：订单=已取消；库存=已释放；账务=待冲正
+下一步：核对允许延迟和最终状态
+~~~
+
+## 自己试一次
+
+安装需要的 Skill，准备项目规则、输入样本和已有记录。以下命令按需执行，去掉 -g 可改为项目内安装。
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill business-state-consistency-testing -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill cdc-consistency-testing -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill contract-drift-analysis -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill distributed-transaction-testing -g
+~~~
+
+把示例替换成自己的资料后，可以从这段调用词开始。
+
+~~~text
+假设取消订单后，订单服务先更新，库存和账务通过事件稍后更新。CDC 是捕获数据变更并传递给下游的机制。
+材料：[附规则版本、输入样本和可用记录]
+本次只使用 business-state-consistency-testing
+只分析所给材料。指出一项有依据的发现、还缺什么证据，以及下一步该交给谁。
+~~~
+
+## 逐项检查重点
+
+下面列出上游说明中的部分检查项，便于阅读结果时逐项核对。
+
+### 业务状态一致性测试
+
+- **不变量：** 每个状态的不变量必须显式、可判定（如已支付金额等于流水合计、可用余额不为负、库存占用不超过总量）。
+- **状态机：** 状态、合法迁移、守卫条件、终止状态和回退路径；非法迁移和跳过状态要能被发现。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/business-state-consistency-testing/
+
+### CDC 一致性测试
+
+- **捕获完整性：** 窗口内每个已提交变更至少出现一次；快照到流的交接无缺口、无重叠；DDL 被捕获或显式排除。
+- **顺序：** 同一主键的变更按提交顺序应用；旧事件不得覆盖新状态；跨键顺序只在业务要求时检查。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/cdc-consistency-testing/
+
+### 契约漂移分析
+
+- **双端对齐：** 生产者输出与消费者读取逐字段比对；HTTP/JSON、gRPC、事件消息、数据库、文件和共享库的隐式契约都要覆盖。
+- **变更分类：** 删除字段、类型变化、必填化、枚举收紧、语义/单位/默认值变化属于破坏性；新增可选字段属于兼容扩展，但仍需双端确认。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/contract-drift-analysis/
+
+### 分布式事务测试
+
+- **事务边界：** 明确每个参与方的本地事务范围、提交点、超时和失败可见性；边界不清时不能判 `PASS`。
+- **模式差异：** saga 看正向步骤与补偿配对；2PC 看 prepare/commit/rollback 的阻塞与协调者失败；outbox 看事件写入与发布之间的原子性和重复投递。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/distributed-transaction-testing/
+
+## 与其他 Skill 怎么配合
+
+- 业务工作流测试: https://inaodeng.com/zh-cn/qaskills/business-workflow-testing/
+- 跨系统端到端测试: https://inaodeng.com/zh-cn/qaskills/cross-system-e2e-testing/
+
+## 相关阅读
+
+- 状态迁移测试 Skill：从状态规则推导有效与异常路径: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-state-transition-testing/
+- API 契约测试：提前发现接口变更带来的兼容性风险: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-api-contract-testing/
+
+## FAQ
+
+### CDC 延迟就是事务失败吗？
+
+需对照约定窗口和最终状态。超过窗口或违反业务约束时，再沿事件链定位。
+
+### 两个系统最后金额相同，还可能有问题吗？
+
+看事件明细。一次重复冲正再加一次人工修正，最终金额也能相同。核对事件标识、次数和修正来源。
+
+## 参考资料
+
+- 业务状态一致性测试: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/business-state-consistency-testing
+- CDC 一致性测试: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/cdc-consistency-testing
+- 契约漂移分析: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/contract-drift-analysis
+- 分布式事务测试: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/distributed-transaction-testing
+
+## 更多参考
+
+- 个人网站: https://inaodeng.com/zh-cn/
+- 微信公众号：软件测试同学
+- AI 生成测试检测项目: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA 工作台项目: https://github.com/naodeng/dsh-qa
+- 更多 QA Skills: https://inaodeng.com/zh-cn/qaskills/
+- 测试百科: https://inaodeng.com/zh-cn/wiki/
+- AI 测试知识库: https://inaodeng.com/zh-cn/AIWiki/

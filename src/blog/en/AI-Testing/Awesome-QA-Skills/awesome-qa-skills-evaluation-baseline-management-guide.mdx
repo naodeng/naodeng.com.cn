@@ -1,0 +1,146 @@
+---
+title: "Making evaluation regressions reproducible"
+description: "Pin the model, dataset, configuration and baseline for a question-answering system. Retain replay inputs and outputs, and note environment and version differences in regression comparisons."
+date: 2027-02-10T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI Testing", "Agent Skills", "QA Skills"]
+categories: ["AI Testing", "QA Skills"]
+series: ["Awesome QA Skills Field Guides"]
+---
+
+A QA system’s new version scores lower. The prior run used dataset A, while the new run used expanded dataset B.
+
+For your first exercise, start with `evaluation-baseline-management`. The scenario and records below are illustrative.
+
+## Table of Contents
+
+- [Meet the Skills](#meet-the-skills)
+- [Walk through an example](#walk-through-an-example)
+- [Try it yourself](#try-it-yourself)
+- [Checks to look for](#checks-to-look-for)
+- [Related Skills](#related-skills)
+- [Further reading](#further-reading)
+- [FAQ](#faq)
+- [References](#references)
+- [More Resources](#more-resources)
+
+## Meet the Skills
+
+| Skill | When to use it |
+| --- | --- |
+| Evaluation Baseline Management (evaluation-baseline-management) | You need to establish, freeze, or review an evaluation baseline from approved runs. |
+| Evaluation Regression Analysis (evaluation-regression-analysis) | You need to decide whether a candidate evaluation run regressed against an approved baseline, not just whether its overall score moved. |
+| Evaluation Replay Validation (evaluation-replay-validation) | You need to replay a recorded agent or evaluation run from its trajectory, tool-response snapshots, and version information and decide whether the outcome reproduces. |
+| Evaluation Reproducibility Review (evaluation-reproducibility-review) | You need to decide whether an evaluation run and its conclusion can be rerun or re-checked by a third party under identical conditions. |
+
+## Walk through an example
+
+**Baseline** — A recorded version and result used for comparison.
+
+1. **Evaluation Baseline Management** — Record model, prompt, dataset and judging configuration versions.
+2. **Evaluation Replay Validation / Evaluation Reproducibility Review** — Replay old and new versions with the same samples and settings, retaining raw outputs.
+3. **Evaluation Regression Analysis** — Inspect differences by question type and flag environment changes.
+
+**Example result**
+
+Report that the score change cannot yet be attributed to the model because dataset versions differ, and propose a comparable replay.
+
+**Illustrative record** (adapt the fields to your project)
+
+~~~text
+Observation: Old dataset=A; new dataset=B; model effect=not isolated
+Next step: Replay both versions on the same dataset
+~~~
+
+## Try it yourself
+
+Install the relevant Skills and prepare project rules, sample inputs and available records. Run the commands as needed. Omit -g for project installation.
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill evaluation-baseline-management -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill evaluation-regression-analysis -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill evaluation-replay-validation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill evaluation-reproducibility-review -g
+~~~
+
+Replace the example with your materials and start with this request.
+
+~~~text
+A QA system’s new version scores lower. The prior run used dataset A, while the new run used expanded dataset B.
+Materials: [attach rule versions, sample inputs and available records]
+For this exercise use only evaluation-baseline-management
+Use only the supplied material. Give one supported finding, the missing evidence and who should act next.
+~~~
+
+## Checks to look for
+
+These selected checks come from the upstream instructions and can help you review the result.
+
+### Evaluation Baseline Management
+
+- **Approved runs:** a baseline may only come from an approved run; an unapproved run cannot become a baseline.
+- **Version identity:** data, model, configuration, code, evaluator, and harness versions must be recorded and re-checkable; candidates with mismatched versions are not comparable.
+
+Skill page: https://inaodeng.com/en/qaskills/evaluation-baseline-management/
+
+### Evaluation Regression Analysis
+
+- **Approved baseline:** the baseline must come from an approved, frozen run with a baseline ID and approval record; a latest run without approval is not a baseline.
+- **Comparability before comparison:** dataset and version, split, model, prompt, tools, harness, evaluator, metric definitions, and sample IDs must match or be alignable; a direct comparison across data versions is incomparable and can only be `INCONCLUSIVE`.
+
+Skill page: https://inaodeng.com/en/qaskills/evaluation-regression-analysis/
+
+### Evaluation Replay Validation
+
+- **Replay mode:** state `RECORDED_REPLAY` (fixed recorded responses) or `LIVE_REEXECUTION` (real rerun); verdicts from the two modes are not interchangeable and every verdict carries the mode.
+- **Recorded inputs/outputs:** the original trajectory, prompt, tool request/response snapshots, fixtures or data snapshots, final output, and timestamps should be complete; pin them by hash or version, record gaps, and never reconstruct them from memory.
+
+Skill page: https://inaodeng.com/en/qaskills/evaluation-replay-validation/
+
+### Evaluation Reproducibility Review
+
+- **Run identity:** run_id, code commit, model ID and immutable version, prompt/template version, tool/harness/evaluator versions, data version and content hash, and configuration hash are all required; if the model version is unidentifiable, the conclusion is capped.
+- **Manifest:** the manifest records versions, commands, parameters, environment summary, artifact hashes, and run time, and must agree with the actual run record.
+
+Skill page: https://inaodeng.com/en/qaskills/evaluation-reproducibility-review/
+
+## Related Skills
+
+- Evaluation Baseline Management: https://inaodeng.com/en/qaskills/evaluation-baseline-management/
+- Evaluation Regression Analysis: https://inaodeng.com/en/qaskills/evaluation-regression-analysis/
+
+## Further reading
+
+- Skill Change Verification: Check the Contract After an Edit: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-skill-change-verification/
+- Test Report Review: Check whether conclusions, evidence, and release impact align: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-test-report-review/
+
+## FAQ
+
+### Why retain raw answers?
+
+They allow rescoring and investigation. Aggregate scores alone make individual failures hard to review.
+
+### Can a score change be attributed directly to the model?
+
+Check data, judging configuration and environment first. Record confounders when conditions differ.
+
+### Only the new version ran the extra questions. How do you compare?
+
+Compare both versions on the shared questions in A. Report new questions separately to distinguish regression from a harder sample mix.
+
+## References
+
+- Evaluation Baseline Management: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/evaluation-baseline-management
+- Evaluation Regression Analysis: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/evaluation-regression-analysis
+- Evaluation Replay Validation: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/evaluation-replay-validation
+- Evaluation Reproducibility Review: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/evaluation-reproducibility-review
+
+## More Resources
+
+- Personal website: https://inaodeng.com/en/
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- More QA Skills: https://inaodeng.com/en/qaskills/
+- Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/

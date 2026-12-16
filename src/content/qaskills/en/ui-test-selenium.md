@@ -6,7 +6,7 @@ Author: naodeng
 - slug: ui-test-selenium
 - category: type
 - hasEvals: true
-- syncedAt: 2026-11-25
+- syncedAt: 2026-12-15
 - sourceSkillUrl: https://github.com/naodeng/awesome-qa-skills/blob/main/skills/en/testing-types/ui-test-selenium/SKILL.md
 - description: Use this skill when you need to design Selenium WebDriver UI automation plans with stable locators, waits, Page Objects, Grid, and CI execution; triggers include Selenium UI testing, UI automation testing, and ui-test-selenium.
 
@@ -20,6 +20,16 @@ Author: naodeng
 1. Open `prompts/ui-test-selenium.md` and use it as the main prompt.
 2. Add the real project context: scope, environment, constraints, risks, dependencies, and expected deliverable.
 3. If the input is incomplete, return a usable first version and mark missing information and assumptions.
+
+## Progressive Disclosure
+
+- Read the primary workflow [prompts/ui-test-selenium.md](prompts/ui-test-selenium.md) for each task and follow its scope and output contract.
+- For tasks involving “Domain Decision Example”, load [references/domain-decision-example.md](references/domain-decision-example.md); skip it for unrelated tasks.
+- For tasks involving “Selenium UI Testing Framework Notes”, load [references/framework-spec.md](references/framework-spec.md); skip it for unrelated tasks.
+- For tasks involving “Selenium UI Testing Setup and CI Notes”, load [references/setup-and-ci.md](references/setup-and-ci.md); skip it for unrelated tasks.
+- Read `examples/sample-context.md` when checking an example format or domain scenario.
+- Use packaged scripts only when the task needs them and execution is authorized; inspect the script and arguments first, then run them in the actual project environment and report the result.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
 
 ## Common Pitfalls
 
@@ -35,7 +45,7 @@ name: ui-test-selenium
 description: Use this skill when you need to design Selenium WebDriver UI automation plans with stable locators, waits, Page Objects, Grid, and CI execution; triggers include Selenium UI testing, UI automation testing, and ui-test-selenium.
 license: PolyForm-Noncommercial-1.0.0
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   compatibility: ""
   author: "Awesome QA Skills contributors"
   language: "en"
@@ -93,6 +103,16 @@ Markdown by default unless the request explicitly asks for another format.
 - If the request is incomplete, return a usable first version and mark gaps.
 
 - To verify generated business assertions, failure propagation or isolation, read [evals/fixtures/checkout-app/README.md](evals/fixtures/checkout-app/README.md) and its local good/bug/timeout controls; execute only when a run is requested.
+
+## Progressive Disclosure and Host Adaptation
+
+- Read the primary workflow [prompts/ui-test-selenium.md](prompts/ui-test-selenium.md) for each task and follow its scope and output contract.
+- For tasks involving “Domain Decision Example”, load [references/domain-decision-example.md](references/domain-decision-example.md); skip it for unrelated tasks.
+- For tasks involving “Selenium UI Testing Framework Notes”, load [references/framework-spec.md](references/framework-spec.md); skip it for unrelated tasks.
+- For tasks involving “Selenium UI Testing Setup and CI Notes”, load [references/setup-and-ci.md](references/setup-and-ci.md); skip it for unrelated tasks.
+- Read `examples/sample-context.md` when checking an example format or domain scenario.
+- Use packaged scripts only when the task needs them and execution is authorized; inspect the script and arguments first, then run them in the actual project environment and report the result.
+- Adapt commands to the supplied host, tools, and versions. Verify availability and permissions; do not assume plugins, credentials, or a runtime are ready.
 ```
 
 ## Install

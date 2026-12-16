@@ -6,7 +6,7 @@ Author: naodeng
 - slug: automation-roi-analysis
 - category: type
 - hasEvals: true
-- syncedAt: 2026-11-25
+- syncedAt: 2026-12-15
 - sourceSkillUrl: https://github.com/naodeng/awesome-qa-skills/blob/main/skills/en/testing-types/automation-roi-analysis/SKILL.md
 - description: Use this skill when you need evidence-bounded automation candidates, build/run/maintenance costs, benefit assumptions, time horizon, and sensitivity; triggers include 自动化投资回报 and automation ROI.
 
@@ -32,6 +32,14 @@ Author: naodeng
 - When evidence is insufficient, use pending confirmation, blocked, unassessed, or NOT_SCORED and give the smallest validation method.
 - For production, privacy, or security work, use least privilege, masked data, mocks, dry runs, or isolation.
 
+## Pre-delivery Checklist
+
+- [ ] Covered candidate scenario, build cost, run cost, maintenance cost, benefit assumption, with source, evidence state, and validation method for each.
+- [ ] Separated facts, inferences, candidate recommendations, gaps, and Human decisions.
+- [ ] Gave high-risk items P0/P1/P2/P3 or an equivalent priority, owner role, and close condition.
+- [ ] Did not turn plans, static checks, or dry runs into test execution, all-passed, or release-approved claims.
+- [ ] Stated residual risk, stop/escalation conditions, and next actions.
+
 ## Common Pitfalls
 
 - Listing checks without triggers, expected concerns, owner roles, close conditions, and evidence.
@@ -47,7 +55,7 @@ name: automation-roi-analysis
 description: Use this skill when you need evidence-bounded automation candidates, build/run/maintenance costs, benefit assumptions, time horizon, and sensitivity; triggers include 自动化投资回报 and automation ROI.
 license: PolyForm-Noncommercial-1.0.0
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
   compatibility: ""
   author: "Awesome QA Skills contributors"
   language: "en"
@@ -124,26 +132,11 @@ metadata:
 
 ## Install
 
-### Choose installer by OS and AI tool
+Install this Skill with the Skills CLI.
 
-#### macOS / Linux
-- `codex`：[codex.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/automation-roi-analysis/mac/codex.sh)
-- `cursor`：[cursor.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/automation-roi-analysis/mac/cursor.sh)
-- `claudecode`：[claudecode.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/automation-roi-analysis/mac/claudecode.sh)
-- `kiro`：[kiro.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/automation-roi-analysis/mac/kiro.sh)
-- `opencode`：[opencode.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/automation-roi-analysis/mac/opencode.sh)
-- `trae`：[trae.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/automation-roi-analysis/mac/trae.sh)
-
-#### Windows (PowerShell)
-- `codex`：[codex.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/automation-roi-analysis/windows/codex.ps1)
-- `cursor`：[cursor.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/automation-roi-analysis/windows/cursor.ps1)
-- `claudecode`：[claudecode.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/automation-roi-analysis/windows/claudecode.ps1)
-- `kiro`：[kiro.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/automation-roi-analysis/windows/kiro.ps1)
-- `opencode`：[opencode.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/automation-roi-analysis/windows/opencode.ps1)
-- `trae`：[trae.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/automation-roi-analysis/windows/trae.ps1)
-
-### Notes
-- Pick the script that matches your OS and AI tool.
+```bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill automation-roi-analysis
+```
 
 ## Call Example
 

@@ -1,0 +1,136 @@
+---
+title: "Designing and validating test oracles"
+description: "Define independent expected states and negative paths for balance deductions using business rules. Check whether incorrect balances or duplicate charges are detected."
+date: 2027-03-10T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI Testing", "Agent Skills", "QA Skills"]
+categories: ["AI Testing", "QA Skills"]
+series: ["Awesome QA Skills Field Guides"]
+---
+
+A balance of 100 should become 70 after a charge of 30, and a repeated request must not charge twice. A test oracle is the basis for judging the result.
+
+For your first exercise, start with `test-oracle-design`. The scenario and records below are illustrative.
+
+## Table of Contents
+
+- [Meet the Skills](#meet-the-skills)
+- [Walk through an example](#walk-through-an-example)
+- [Try it yourself](#try-it-yourself)
+- [Checks to look for](#checks-to-look-for)
+- [Related Skills](#related-skills)
+- [Further reading](#further-reading)
+- [FAQ](#faq)
+- [References](#references)
+- [More Resources](#more-resources)
+
+## Meet the Skills
+
+| Skill | When to use it |
+| --- | --- |
+| Test Negative Path Effectiveness (test-negative-path-effectiveness) | The count, pass rate, or exception coverage of negative tests looks normal, but you must decide whether those tests actually exercise rejection, failure, permission-denied, and recovery paths. |
+| Test Oracle Design (test-oracle-design) | A test obligation or behavior exists but there is no independent basis for deciding pass or fail. |
+| Test Oracle Validation (test-oracle-validation) | You need to decide whether a test oracle, the basis for pass or fail, is actually valid rather than merely present. |
+
+## Walk through an example
+
+**Test oracle** — The basis for deciding whether a test result is correct.
+
+1. **Test Oracle Design** — Derive an independent expectation from confirmed charging and idempotency rules.
+2. **Test Negative Path Effectiveness** — Design normal, insufficient-balance and duplicate-request cases.
+3. **Test Oracle Validation** — Feed an incorrect balance to the decision logic and check whether it detects the fault.
+
+**Example result**
+
+The example assertion checks a balance of 70 and one ledger entry. If an incorrect balance passes, revise the oracle.
+
+**Illustrative record** (adapt the fields to your project)
+
+~~~text
+Observation: Initial balance=100; charge=30; expected balance=70; ledger entries=1
+Next step: Check that a repeated request does not charge again
+~~~
+
+## Try it yourself
+
+Install the relevant Skills and prepare project rules, sample inputs and available records. Run the commands as needed. Omit -g for project installation.
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill test-negative-path-effectiveness -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill test-oracle-design -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill test-oracle-validation -g
+~~~
+
+Replace the example with your materials and start with this request.
+
+~~~text
+A balance of 100 should become 70 after a charge of 30, and a repeated request must not charge twice. A test oracle is the basis for judging the result.
+Materials: [attach rule versions, sample inputs and available records]
+For this exercise use only test-oracle-design
+Use only the supplied material. Give one supported finding, the missing evidence and who should act next.
+~~~
+
+## Checks to look for
+
+These selected checks come from the upstream instructions and can help you review the result.
+
+### Test Negative Path Effectiveness
+
+- **Path inventory:** invalid, missing, wrong-type, out-of-range, and malformed input; unauthenticated, unauthorized, and cross-tenant access; duplicates and conflicts; dependency timeout, error, and partial failure; resource exhaustion; concurrency conflict; retry, idempotency, and compensation.
+- **Real triggering:** confirm the request reaches the intended validation branch instead of being stopped early by a gateway, schema validation, auth middleware, test double, or skip marker; record trigger evidence.
+
+Skill page: https://inaodeng.com/en/qaskills/test-negative-path-effectiveness/
+
+### Test Oracle Design
+
+- **Independence first:** The decision basis must be independent of the implementation under test. Computing the expected value with the same function, service, or code path is a circular dependency that must be flagged and replaced.
+- **Observable postconditions:** Define at least one business result, state change, persisted result, external message, or side effect. HTTP 200 or a UI success toast alone is not a valid oracle.
+
+Skill page: https://inaodeng.com/en/qaskills/test-oracle-design/
+
+### Test Oracle Validation
+
+- **Authoritative source:** every oracle maps to at least one requirement clause, acceptance criterion, business rule, state machine, SLA, or frozen golden dataset; record the source, version, and scope.
+- **Independence:** expected values must not be generated by the implementation under test, its internal helpers, or the same faulty implementation; golden values need an independent source and generation record.
+
+Skill page: https://inaodeng.com/en/qaskills/test-oracle-validation/
+
+## Related Skills
+
+- Evaluation Rubric Design: https://inaodeng.com/en/qaskills/evaluation-rubric-design/
+- Evaluation Metric Design: https://inaodeng.com/en/qaskills/evaluation-metric-design/
+
+## Further reading
+
+- Boundary Value Testing Skill: Make the edge of a rule explicit before the data crosses it: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-boundary-value-testing/
+- Test Case Review: Find coverage gaps, ambiguous assertions, and high-risk scenarios: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-test-case-reviewer/
+
+## FAQ
+
+### Where should the expected value come from?
+
+Use confirmed rules, independent examples or business invariants. Record the source to avoid copying implementation errors.
+
+### Can the system under test calculate its own expected result?
+
+That can reproduce the same defect. Prefer independent rules, confirmed examples or observable invariants.
+
+### Why inspect the ledger when the balance is 70?
+
+A duplicate debit followed by a reversal can also leave 70. Count the debits for the original request ID to check the single-charge rule.
+
+## References
+
+- Test Negative Path Effectiveness: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/test-negative-path-effectiveness
+- Test Oracle Design: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/test-oracle-design
+- Test Oracle Validation: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/test-oracle-validation
+
+## More Resources
+
+- Personal website: https://inaodeng.com/en/
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- More QA Skills: https://inaodeng.com/en/qaskills/
+- Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/

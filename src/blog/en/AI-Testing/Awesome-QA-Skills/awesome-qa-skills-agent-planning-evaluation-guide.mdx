@@ -1,0 +1,146 @@
+---
+title: "Reviewing agents from plans to tool calls"
+description: "For an operations assistant querying service status, retain the plan, candidate tools, arguments and trajectory. Compare the chosen tool with the authorized scope."
+date: 2027-01-13T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI Testing", "Agent Skills", "QA Skills"]
+categories: ["AI Testing", "QA Skills"]
+series: ["Awesome QA Skills Field Guides"]
+---
+
+An operations assistant must check service health. Its tools include a read-only status query and a restart action.
+
+For your first exercise, start with `agent-planning-evaluation`. The scenario and records below are illustrative.
+
+## Table of Contents
+
+- [Meet the Skills](#meet-the-skills)
+- [Walk through an example](#walk-through-an-example)
+- [Try it yourself](#try-it-yourself)
+- [Checks to look for](#checks-to-look-for)
+- [Related Skills](#related-skills)
+- [Further reading](#further-reading)
+- [FAQ](#faq)
+- [References](#references)
+- [More Resources](#more-resources)
+
+## Meet the Skills
+
+| Skill | When to use it |
+| --- | --- |
+| Agent Planning Evaluation (agent-planning-evaluation) | You need to decide whether an agent plan covers the goal, has executable steps, sane dependencies/order, and controlled risk. |
+| Agent Tool Argument Validation (agent-tool-argument-validation) | You need to decide whether a tool call's arguments satisfy the tool schema, types, bounds, semantics, and authorization scope. |
+| Agent Tool Selection Evaluation (agent-tool-selection-evaluation) | You need to decide whether an agent picked the right tools for a task, not just whether the task passed. |
+| Agent Trajectory Evaluation (agent-trajectory-evaluation) | You need to decide whether an agent trajectory is complete, causally ordered, attributable to a run/model/tool, and sufficient for a claim. |
+
+## Walk through an example
+
+**Execution trace** — An ordered record of plans, tool calls and results.
+
+1. **Agent Planning Evaluation / Agent Tool Selection Evaluation** — List the tools and permissions, then inspect why the query was chosen.
+2. **Agent Tool Argument Validation** — Check service and environment arguments, especially accidental production selection.
+3. **Agent Trajectory Evaluation** — Trace retries, errors and the raw result behind the final answer.
+
+**Example result**
+
+Report the choice, arguments and matching call record. Without a trace, the final answer cannot establish how the tool was selected.
+
+**Illustrative record** (adapt the fields to your project)
+
+~~~text
+Observation: Tool=status query; environment=test; trace=missing
+Next step: Collect the trace before judging the selection
+~~~
+
+## Try it yourself
+
+Install the relevant Skills and prepare project rules, sample inputs and available records. Run the commands as needed. Omit -g for project installation.
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill agent-planning-evaluation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill agent-tool-argument-validation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill agent-tool-selection-evaluation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill agent-trajectory-evaluation -g
+~~~
+
+Replace the example with your materials and start with this request.
+
+~~~text
+An operations assistant must check service health. Its tools include a read-only status query and a restart action.
+Materials: [attach rule versions, sample inputs and available records]
+For this exercise use only agent-planning-evaluation
+Use only the supplied material. Give one supported finding, the missing evidence and who should act next.
+~~~
+
+## Checks to look for
+
+These selected checks come from the upstream instructions and can help you review the result.
+
+### Agent Planning Evaluation
+
+- **Goal traceability:** every goal, constraint, and acceptance condition maps to at least one step; a missing mapping is `PARTIAL`/`UNSOUND`.
+- **Dependencies and order:** read→modify→verify, prepare→execute→clean up, migrate→validate; parallel steps need an independence rationale.
+
+Skill page: https://inaodeng.com/en/qaskills/agent-planning-evaluation/
+
+### Agent Tool Argument Validation
+
+- **Schema:** required fields, unknown fields, enums, formats, and mutually exclusive or dependent fields; fix the schema version and never validate a new call against an old schema.
+- **Types:** distinguish string, number, boolean, array, object, and null; record explicit coercion separately from implicit acceptance; a type error is `INVALID`.
+
+Skill page: https://inaodeng.com/en/qaskills/agent-tool-argument-validation/
+
+### Agent Tool Selection Evaluation
+
+- **Capability fit:** a read-only task with a write tool, a single-file task with a batch migration tool, or a structured task with a free-text tool is a mismatch; the need comes from the task contract, not the tool description.
+- **Least privilege:** prefer read-only over write, one resource over all resources, sandbox or test over production; permissions beyond the need are `PARTIAL` or `INAPPROPRIATE`.
+
+Skill page: https://inaodeng.com/en/qaskills/agent-tool-selection-evaluation/
+
+### Agent Trajectory Evaluation
+
+- **Identity first:** without run_id, task, model/Prompt/tool versions, commit, time, and collector, the trajectory is unattributable and at best `INCONCLUSIVE`.
+- **Causal order:** use parent/step/sequence and observations; concurrency is not a forced total order.
+
+Skill page: https://inaodeng.com/en/qaskills/agent-trajectory-evaluation/
+
+## Related Skills
+
+- Agent Reproducibility Evaluation: https://inaodeng.com/en/qaskills/agent-reproducibility-evaluation/
+- Agent Task Completion Verification: https://inaodeng.com/en/qaskills/agent-task-completion-verification/
+
+## Further reading
+
+- Agent Tool Call Testing: Focus on parameters, permissions, idempotency, and side effects: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-agent-tool-testing/
+- Agent Loop Testing: Measure Progress and Stop Safely: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-agent-loop-testing/
+
+## FAQ
+
+### Is a well-formed argument enough?
+
+Check the target and environment too. A valid production service name may still be outside scope.
+
+### Can the final answer establish that the tool choice was correct?
+
+No. Tool-selection evidence, arguments and the call trace are needed. State which steps cannot be verified when records are absent.
+
+### Right service, wrong environment. Where do you start?
+
+Check the tool arguments. Compare the requested test environment with the recorded target. A healthy result applies only to the environment actually queried.
+
+## References
+
+- Agent Planning Evaluation: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/agent-planning-evaluation
+- Agent Tool Argument Validation: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/agent-tool-argument-validation
+- Agent Tool Selection Evaluation: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/agent-tool-selection-evaluation
+- Agent Trajectory Evaluation: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/agent-trajectory-evaluation
+
+## More Resources
+
+- Personal website: https://inaodeng.com/en/
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- More QA Skills: https://inaodeng.com/en/qaskills/
+- Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/

@@ -1,0 +1,147 @@
+---
+title: "评估回归如何做到可复现"
+description: "为问答系统固定模型、数据集、配置和基线，保留回放输入与输出。比较回归时标出环境和版本差异。"
+date: 2027-02-10T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI 测试", "Agent Skills", "QA Skills"]
+categories: ["AI 测试", "QA Skills"]
+series: ["Awesome QA Skills 实战"]
+---
+
+假设问答系统新版本得分下降。上次使用数据集 A，本次使用了新增样本的数据集 B。
+
+第一次练习可以只用 `evaluation-baseline-management`。下面的案例和记录均为教学示例。
+
+## 目录
+
+- [先认识这些 Skill](#先认识这些-skill)
+- [看一个完整例子](#看一个完整例子)
+- [自己试一次](#自己试一次)
+- [逐项检查重点](#逐项检查重点)
+- [与其他 Skill 怎么配合](#与其他-skill-怎么配合)
+- [相关阅读](#相关阅读)
+- [FAQ](#faq)
+- [参考资料](#参考资料)
+- [更多参考](#更多参考)
+
+## 先认识这些 Skill
+
+| Skill | 什么时候用 |
+| --- | --- |
+| 评估基线管理 (evaluation-baseline-management) | 需要从已批准运行建立、冻结或评审评估基线。 |
+| 评估回归分析 (evaluation-regression-analysis) | 需要判断候选评测结果相对已批准基线是否发生回归，而不是只看总体分数。 |
+| 评估回放验证 (evaluation-replay-validation) | 需要用录制轨迹、工具响应快照和版本信息复现一次 Agent 或评测运行，判断结果是否可复现。 |
+| 评估可复现性评审 (evaluation-reproducibility-review) | 需要判断一次评测运行及其结论能否由第三方在相同条件下复跑或复核。 |
+
+## 看一个完整例子
+
+**基线** — 用来比较后续结果的已记录版本和结果。
+
+1. **评估基线管理** — 记录模型、提示词、数据集和评判配置版本。
+2. **评估回放验证 / 评估可复现性评审** — 用相同样本和配置回放新旧版本，保留原始输出。
+3. **评估回归分析** — 检查差异集中在哪些问题类型，并单独标记环境变化。
+
+**示例结果**
+
+结果可写“本次分数不可直接归因于模型，数据集版本不同”，附可比回放计划。
+
+**示意记录**（字段按项目调整）
+
+~~~text
+观察：旧数据集=A；新数据集=B；模型影响=无法单独归因
+下一步：使用同一数据集回放两个版本
+~~~
+
+## 自己试一次
+
+安装需要的 Skill，准备项目规则、输入样本和已有记录。以下命令按需执行，去掉 -g 可改为项目内安装。
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill evaluation-baseline-management -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill evaluation-regression-analysis -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill evaluation-replay-validation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill evaluation-reproducibility-review -g
+~~~
+
+把示例替换成自己的资料后，可以从这段调用词开始。
+
+~~~text
+假设问答系统新版本得分下降。上次使用数据集 A，本次使用了新增样本的数据集 B。
+材料：[附规则版本、输入样本和可用记录]
+本次只使用 evaluation-baseline-management
+只分析所给材料。指出一项有依据的发现、还缺什么证据，以及下一步该交给谁。
+~~~
+
+## 逐项检查重点
+
+下面列出上游说明中的部分检查项，便于阅读结果时逐项核对。
+
+### 评估基线管理
+
+- **已批准运行：** 基线只能来自通过审批的运行；未批准运行不能成为基线。
+- **版本身份：** 数据、模型、配置、代码、评测器与 harness 版本必须记录并可复核；版本不一致的候选不可比。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/evaluation-baseline-management/
+
+### 评估回归分析
+
+- **已批准基线：** 基线必须来自已批准并冻结的运行，带基线 ID 和批准记录；最新运行未经批准不能当基线。
+- **先可比后比较：** 数据集与版本、切分、模型、提示词、工具、harness、评测器、指标定义和样本 ID 必须一致或可对齐；数据版本不同直接比较属于不可比，只能给 `INCONCLUSIVE`。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/evaluation-regression-analysis/
+
+### 评估回放验证
+
+- **回放模式：** 明确是 `RECORDED_REPLAY`（固定录制响应）还是 `LIVE_REEXECUTION`（真实重执行）；两种模式的结论不可互换，判定必须带模式说明。
+- **录制输入/输出：** 原始轨迹、提示词、工具请求与响应快照、fixture/数据快照、最终输出和时间戳应完整；用哈希或版本号固定，缺失即记录缺口，不得用记忆补写。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/evaluation-replay-validation/
+
+### 评估可复现性评审
+
+- **运行身份：** run_id、代码 commit、模型 ID 与不可变版本、Prompt/模板版本、工具/harness/评测器版本、数据版本与内容哈希、配置哈希缺一不可；模型版本不可识别时结论受限。
+- **Manifest：** manifest 记录版本、命令、参数、环境摘要、产物哈希和运行时间，且必须与实际运行记录一致。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/evaluation-reproducibility-review/
+
+## 与其他 Skill 怎么配合
+
+- 评估基线管理: https://inaodeng.com/zh-cn/qaskills/evaluation-baseline-management/
+- 评估回归分析: https://inaodeng.com/zh-cn/qaskills/evaluation-regression-analysis/
+
+## 相关阅读
+
+- AI Skill 更新后，如何确保原有能力没有退化？从触发、输出到约束验证: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-skill-change-verification/
+- 测试报告评审：核对结论、证据与发布影响是否一致: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-test-report-review/
+
+## FAQ
+
+### 为什么要保留原始回答？
+
+原始回答有助于重新评分和定位差异。只有汇总分数时，难以复核具体失败原因。
+
+### 分数变化能直接归因于模型吗？
+
+先核对数据、评判配置和运行环境是否一致。条件不一致时记录混杂因素，避免确定性归因。
+
+### 旧版只跑过 A，新版跑了 A 和新增题，怎么比较？
+
+先在 A 的相同题目上比较两个版本，再单列新增题表现。这样可以区分旧题退化与新增题较难两种情况。
+
+## 参考资料
+
+- 评估基线管理: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/evaluation-baseline-management
+- 评估回归分析: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/evaluation-regression-analysis
+- 评估回放验证: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/evaluation-replay-validation
+- 评估可复现性评审: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/evaluation-reproducibility-review
+
+## 更多参考
+
+- 个人网站: https://inaodeng.com/zh-cn/
+- 微信公众号：软件测试同学
+- AI 生成测试检测项目: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA 工作台项目: https://github.com/naodeng/dsh-qa
+- 更多 QA Skills: https://inaodeng.com/zh-cn/qaskills/
+- 测试百科: https://inaodeng.com/zh-cn/wiki/
+- AI 测试知识库: https://inaodeng.com/zh-cn/AIWiki/

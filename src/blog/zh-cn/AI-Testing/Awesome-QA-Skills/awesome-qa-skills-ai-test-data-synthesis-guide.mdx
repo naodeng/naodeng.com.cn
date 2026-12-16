@@ -1,0 +1,137 @@
+---
+title: "合成数据怎样保持代表性"
+description: "为交易评估构造正常、退款和异常金额样本，记录分布与来源，比较合成样本能否代表目标场景。"
+date: 2027-01-29T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI 测试", "Agent Skills", "QA Skills"]
+categories: ["AI 测试", "QA Skills"]
+series: ["Awesome QA Skills 实战"]
+---
+
+假设要测试付款金额校验，真实数据中大额和退款记录较少。
+
+第一次练习可以只用 `test-data-representativeness-review`。下面的案例和记录均为教学示例。
+
+## 目录
+
+- [先认识这些 Skill](#先认识这些-skill)
+- [看一个完整例子](#看一个完整例子)
+- [自己试一次](#自己试一次)
+- [逐项检查重点](#逐项检查重点)
+- [与其他 Skill 怎么配合](#与其他-skill-怎么配合)
+- [相关阅读](#相关阅读)
+- [FAQ](#faq)
+- [参考资料](#参考资料)
+- [更多参考](#更多参考)
+
+## 先认识这些 Skill
+
+| Skill | 什么时候用 |
+| --- | --- |
+| AI 测试数据合成 (ai-test-data-synthesis) | 需要为功能、集成、性能、AI 评测或演示环境准备测试数据，且不能直接使用真实用户数据。 |
+| 合成评估数据生成 (synthetic-evaluation-data-generation) | 需要为模型或 Agent 评测生成合成样本，并固定场景约束、目标总体、生成种子与隐私规则。 |
+| 测试数据代表性评审 (test-data-representativeness-review) | 需要判断测试数据是否代表真实业务总体与分层，而不只是“能跑通用例”。 |
+
+## 看一个完整例子
+
+**合成数据** — 按规则构造的虚拟样本，用来补充真实数据中的缺口。
+
+1. **测试数据代表性评审** — 列出金额区间、币种和退款状态，记录哪些分层缺样本。
+2. **AI 测试数据合成 / 合成评估数据生成** — 用合成数据补充边界，并标记来源和生成规则。
+3. **测试数据代表性评审** — 比较合成样本与目标场景分布，检查是否遗漏罕见但高风险情况。
+
+**示例结果**
+
+交付带来源标签的数据清单和覆盖缺口。合成数据适合补边界，代表性仍需核实。
+
+**示意记录**（字段按项目调整）
+
+~~~text
+观察：大额退款样本=不足；来源=合成
+下一步：补边界并核对目标分布
+~~~
+
+## 自己试一次
+
+安装需要的 Skill，准备项目规则、输入样本和已有记录。以下命令按需执行，去掉 -g 可改为项目内安装。
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill ai-test-data-synthesis -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill synthetic-evaluation-data-generation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill test-data-representativeness-review -g
+~~~
+
+把示例替换成自己的资料后，可以从这段调用词开始。
+
+~~~text
+假设要测试付款金额校验，真实数据中大额和退款记录较少。
+材料：[附规则版本、输入样本和可用记录]
+本次只使用 test-data-representativeness-review
+只分析所给材料。指出一项有依据的发现、还缺什么证据，以及下一步该交给谁。
+~~~
+
+## 逐项检查重点
+
+下面列出上游说明中的部分检查项，便于阅读结果时逐项核对。
+
+### AI 测试数据合成
+
+- **用途先行：** 数据必须绑定明确用途（单元、集成、性能、AI 评测、演示）；用途不明就是 `INCONCLUSIVE`。
+- **代表性：** 声明目标分布与关键维度（地区、年龄段、金额区间、类别）并做偏差检查；均匀随机不等于有代表性。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/ai-test-data-synthesis/
+
+### 合成评估数据生成
+
+- **场景约束：** 每条样本绑定任务、输入分布、输出契约、语言、长度和难度约束；约束不明时不能声称代表目标分布。
+- **代表性：** 声明采样框、目标总体、分层配额与关键维度（意图、语言、长度、工具、权限状态）；均匀随机不等于有代表性，也不承诺代表未知总体。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/synthetic-evaluation-data-generation/
+
+### 测试数据代表性评审
+
+- **总体与样本匹配：** 明确总体定义（用户、订单、设备、租户、地区、时间窗）与样本抽取方式；样本来源、时间窗或口径与总体不一致即缺口。
+- **分层：** 按业务关键维度分层：新老用户、付费等级、地区、渠道、设备、租户规模、异常账户；说明每层样本量与关键层是否覆盖。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/test-data-representativeness-review/
+
+## 与其他 Skill 怎么配合
+
+- 数据迁移验证: https://inaodeng.com/zh-cn/qaskills/data-migration-validation/
+- 数据管道测试: https://inaodeng.com/zh-cn/qaskills/data-pipeline-testing/
+
+## 相关阅读
+
+- 测试数据生成：系统覆盖正常、边界、异常与权限场景: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-test-data-generation/
+- 测试数据需求分析 Skill：从业务场景识别数据准备与安全约束: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-test-data-requirement-analysis/
+
+## FAQ
+
+### 能直接复制生产交易吗？
+
+先确认授权和数据处理要求。可用虚构标记和合成记录减少敏感数据暴露。
+
+### 样本数量够大就有代表性吗？
+
+数量不能证明覆盖。核对关键分层、边界和缺失群体，说明与真实分布的差异。
+
+### 为了覆盖大额退款，能把一半样本都设为大额吗？
+
+专项边界测试可以这样设计。估计整体失败率时要单独报告这个分层，避免把人为提高的占比当成真实流量。
+
+## 参考资料
+
+- AI 测试数据合成: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/ai-test-data-synthesis
+- 合成评估数据生成: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/synthetic-evaluation-data-generation
+- 测试数据代表性评审: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/test-data-representativeness-review
+
+## 更多参考
+
+- 个人网站: https://inaodeng.com/zh-cn/
+- 微信公众号：软件测试同学
+- AI 生成测试检测项目: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA 工作台项目: https://github.com/naodeng/dsh-qa
+- 更多 QA Skills: https://inaodeng.com/zh-cn/qaskills/
+- 测试百科: https://inaodeng.com/zh-cn/wiki/
+- AI 测试知识库: https://inaodeng.com/zh-cn/AIWiki/

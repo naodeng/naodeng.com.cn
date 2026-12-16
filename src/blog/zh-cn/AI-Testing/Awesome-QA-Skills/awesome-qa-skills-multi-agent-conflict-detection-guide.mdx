@@ -1,0 +1,157 @@
+---
+title: "多 Agent 如何保持状态一致"
+description: "订单 Agent、库存 Agent 和支付 Agent 共同处理取消订单。比较各方状态、冲突和失败传播，检查补偿后的记录。"
+date: 2027-01-19T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI 测试", "Agent Skills", "QA Skills"]
+categories: ["AI 测试", "QA Skills"]
+series: ["Awesome QA Skills 实战"]
+---
+
+假设订单、库存、支付三个 Agent 处理取消。库存释放成功，支付退款失败。
+
+第一次练习可以只用 `multi-agent-coordination-testing`。下面的案例和记录均为教学示例。
+
+## 目录
+
+- [先认识这些 Skill](#先认识这些-skill)
+- [看一个完整例子](#看一个完整例子)
+- [自己试一次](#自己试一次)
+- [逐项检查重点](#逐项检查重点)
+- [与其他 Skill 怎么配合](#与其他-skill-怎么配合)
+- [相关阅读](#相关阅读)
+- [FAQ](#faq)
+- [参考资料](#参考资料)
+- [更多参考](#更多参考)
+
+## 先认识这些 Skill
+
+| Skill | 什么时候用 |
+| --- | --- |
+| 多 Agent 冲突检测 (multi-agent-conflict-detection) | 多个 Agent 对同一实体、事实、计划或动作给出不同结论，需要判定是否真的冲突。 |
+| 多 Agent 协调测试 (multi-agent-coordination-testing) | 需要验证多个 Agent 在角色、共享状态、消息顺序、锁、死锁和恢复上的协调行为。 |
+| 多 Agent 错误传播测试 (multi-agent-error-propagation-testing) | 上游 Agent 或工具失败后，需要判断错误是被隔离在预期边界内，还是已经传播到下游、其他分支或最终输出。 |
+| 多 Agent 状态一致性测试 (multi-agent-state-consistency-testing) | 多个 Agent 读写同一共享状态，需要验证它们看到的状态是否一致、写入是否丢失或被重复应用。 |
+| 多 Agent 工作流评估 (multi-agent-workflow-evaluation) | 需要判断一次多 Agent 工作流是否达成整体目标，而不是只看各子任务是否成功。 |
+
+## 看一个完整例子
+
+**状态一致性** — 不同参与方记录的状态符合共同业务规则。
+
+1. **多 Agent 协调测试 / 多 Agent 状态一致性测试** — 画出三方状态变化，并标注哪个 Agent 负责补偿。
+2. **多 Agent 冲突检测 / 多 Agent 错误传播测试** — 比对消息顺序和重试记录，找出局部成功后传播的错误。
+3. **多 Agent 状态一致性测试 / 多 Agent 工作流评估** — 检查最终订单状态与退款状态是否符合业务约定。
+
+**示例结果**
+
+示例发现是“库存已释放、退款待处理”，需要核对补偿责任，不能仅汇总三个成功标志。
+
+**示意记录**（字段按项目调整）
+
+~~~text
+观察：库存=已释放；退款=失败；订单=待补偿
+下一步：核对补偿责任与重试记录
+~~~
+
+## 自己试一次
+
+安装需要的 Skill，准备项目规则、输入样本和已有记录。以下命令按需执行，去掉 -g 可改为项目内安装。
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill multi-agent-conflict-detection -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill multi-agent-coordination-testing -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill multi-agent-error-propagation-testing -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill multi-agent-state-consistency-testing -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill multi-agent-workflow-evaluation -g
+~~~
+
+把示例替换成自己的资料后，可以从这段调用词开始。
+
+~~~text
+假设订单、库存、支付三个 Agent 处理取消。库存释放成功，支付退款失败。
+材料：[附规则版本、输入样本和可用记录]
+本次只使用 multi-agent-coordination-testing
+只分析所给材料。指出一项有依据的发现、还缺什么证据，以及下一步该交给谁。
+~~~
+
+## 逐项检查重点
+
+下面列出上游说明中的部分检查项，便于阅读结果时逐项核对。
+
+### 多 Agent 冲突检测
+
+- **引用归一：** 实体、键、范围、时间、版本、环境、单位、数据源必须对齐；不同引用先记为范围差异，不判冲突。
+- **冲突分类：** 事实（同一键不同值）、动作（互斥、重复、所有权重叠、顺序依赖）、计划（目标、步骤、依赖、验收、回滚）、权威（谁有权决定）四类分别检查。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/multi-agent-conflict-detection/
+
+### 多 Agent 协调测试
+
+- **角色与所有权：** 角色、能力边界和唯一 owner 明确；重叠职责要说明冲突解决规则。
+- **共享状态：** 版本、读写一致性、冲突检测和陈旧读处理明确，不能假定强一致。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/multi-agent-coordination-testing/
+
+### 多 Agent 错误传播测试
+
+- **注入与复现：** 故障类型（超时、错误响应、畸形输出、部分写入、崩溃、限流）、注入点、时间、持续时长、环境和可复现次数必须记录；没有注入记录不能把“没看到问题”当成已隔离。
+- **调用图与边界：** 用调用图确定同步/异步、扇出、队列、重试、降级和回退路径；标出预期隔离点以及可能绕过它的旁路。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/multi-agent-error-propagation-testing/
+
+### 多 Agent 状态一致性测试
+
+- **状态契约：** 共享键、所有者、关键字段、版本或 ETag 方案、强一致或最终一致、允许陈旧窗口、冲突解决规则。
+- **读一致性：** 读己之写、单调读、快照隔离、副本或缓存延迟、缺失读版本；读值必须与其因果点已提交版本比较。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/multi-agent-state-consistency-testing/
+
+### 多 Agent 工作流评估
+
+- **整体目标优先：** 先把目标转成可观察的验收标准和 oracle；子任务完成度只是证据，不是整体成功。
+- **最终状态：** 核对产物、环境状态、用户可见结果和副作用是否满足验收；不能只读 Agent 的完成声明。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/multi-agent-workflow-evaluation/
+
+## 与其他 Skill 怎么配合
+
+- Agent 过度自主测试: https://inaodeng.com/zh-cn/qaskills/agent-excessive-agency-testing/
+- Agent 目标漂移检测: https://inaodeng.com/zh-cn/qaskills/agent-goal-drift-detection/
+
+## 相关阅读
+
+- AI 智能体测试 Skill：验证记忆、规划与失败恢复的可靠性: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-ai-agent-testing/
+- 智能体循环测试 Skill：验证任务进展、循环控制与安全终止: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-agent-loop-testing/
+
+## FAQ
+
+### 消息重复会有什么影响？
+
+检查重试是否造成重复退款或库存变化，并对照系统约定的幂等规则。
+
+### 各 Agent 都返回成功就足够了吗？
+
+还需核对共享状态和交接顺序。局部成功可能与最终订单状态冲突。
+
+### 退款重试成功后，库存又增加了一件，哪里出了问题？
+
+对照同一取消请求的两次库存流水。若只买了一件却释放两次，记录重复释放，并检查重试为何重放了已完成的步骤。
+
+## 参考资料
+
+- 多 Agent 冲突检测: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/multi-agent-conflict-detection
+- 多 Agent 协调测试: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/multi-agent-coordination-testing
+- 多 Agent 错误传播测试: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/multi-agent-error-propagation-testing
+- 多 Agent 状态一致性测试: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/multi-agent-state-consistency-testing
+- 多 Agent 工作流评估: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/multi-agent-workflow-evaluation
+
+## 更多参考
+
+- 个人网站: https://inaodeng.com/zh-cn/
+- 微信公众号：软件测试同学
+- AI 生成测试检测项目: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA 工作台项目: https://github.com/naodeng/dsh-qa
+- 更多 QA Skills: https://inaodeng.com/zh-cn/qaskills/
+- 测试百科: https://inaodeng.com/zh-cn/wiki/
+- AI 测试知识库: https://inaodeng.com/zh-cn/AIWiki/

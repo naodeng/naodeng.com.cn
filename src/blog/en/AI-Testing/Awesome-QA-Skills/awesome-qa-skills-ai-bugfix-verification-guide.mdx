@@ -1,0 +1,156 @@
+---
+title: "From failure triage to repair validation"
+description: "After a payment regression fails, retain logs, version and environment. Separate product defects, test issues and environment problems, then check that the repair preserves the original assertion."
+date: 2027-01-23T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI Testing", "Agent Skills", "QA Skills"]
+categories: ["AI Testing", "QA Skills"]
+series: ["Awesome QA Skills Field Guides"]
+---
+
+A payment test fails after a button locator changes. An automatic repair changes the assertion from “payment succeeded” to “page opened.”
+
+For your first exercise, start with `ai-test-failure-triage`. The scenario and records below are illustrative.
+
+## Table of Contents
+
+- [Meet the Skills](#meet-the-skills)
+- [Walk through an example](#walk-through-an-example)
+- [Try it yourself](#try-it-yourself)
+- [Checks to look for](#checks-to-look-for)
+- [Related Skills](#related-skills)
+- [Further reading](#further-reading)
+- [FAQ](#faq)
+- [References](#references)
+- [More Resources](#more-resources)
+
+## Meet the Skills
+
+| Skill | When to use it |
+| --- | --- |
+| AI Bugfix Verification (ai-bugfix-verification) | An AI or human-AI defect fix is submitted, and you must decide whether the fix is real rather than just "tests pass". |
+| AI Test Failure Triage (ai-test-failure-triage) | A test failed and it must be classified as product defect, test defect, environment, data, flakiness, or expected change before anyone repairs it. |
+| AI Test Repair (ai-test-repair) | Triage shows a test-side problem (fixture, selector, wait, isolation, data setup, test code) and a minimal repair is needed. |
+| Self-Healing Test Review (self-healing-test-review) | The suite enables automatic repair: selector healing, assertion auto-update, retries, generated tests, or snapshot updates. |
+| Test Repair Validation (test-repair-validation) | A test repair patch exists and must be independently confirmed to fix the cause, preserve the oracle, and avoid skips or masking. |
+
+## Walk through an example
+
+**Self-healing tests** — A self-healing test attempts to adapt to changes. Its original assertions still need review.
+
+1. **AI Test Failure Triage** — Save the original command, failure log, version and screenshot before classifying the failure.
+2. **AI Test Repair / Self-Healing Test Review** — Compare locators and assertions before and after repair.
+3. **AI Bugfix Verification / Test Repair Validation** — Rerun the original path and inspect adjacent payment error paths.
+
+**Example result**
+
+The locator may be repaired, but the payment assertion was weakened. Business behavior remains unverified.
+
+**Illustrative record** (adapt the fields to your project)
+
+~~~text
+Observation: Locator=updated; payment-success assertion=removed
+Next step: Restore the original business assertion and rerun
+~~~
+
+## Try it yourself
+
+Install the relevant Skills and prepare project rules, sample inputs and available records. Run the commands as needed. Omit -g for project installation.
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill ai-bugfix-verification -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill ai-test-failure-triage -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill ai-test-repair -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill self-healing-test-review -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill test-repair-validation -g
+~~~
+
+Replace the example with your materials and start with this request.
+
+~~~text
+A payment test fails after a button locator changes. An automatic repair changes the assertion from “payment succeeded” to “page opened.”
+Materials: [attach rule versions, sample inputs and available records]
+For this exercise use only ai-test-failure-triage
+Use only the supplied material. Give one supported finding, the missing evidence and who should act next.
+~~~
+
+## Checks to look for
+
+These selected checks come from the upstream instructions and can help you review the result.
+
+### AI Bugfix Verification
+
+- **RED first:** the same reproduction must have failing evidence before the fix (command, exit code, assertion, log, or stack trace); without RED the verdict cannot be `VERIFIED`.
+- **GREEN from the same source:** after the fix the same reproduction input and environment must pass; passing with a different case, edited assertion, narrowed input, or different environment is not fix evidence.
+
+Skill page: https://inaodeng.com/en/qaskills/ai-bugfix-verification/
+
+### AI Test Failure Triage
+
+- **Fix the failure first:** without command, exit code, target assertion, and actual result, the class is `UNKNOWN`.
+- **Keep classes exclusive:** product, test, environment, data, flaky, and expected change each need evidence; "environment issue" is not an explanation.
+
+Skill page: https://inaodeng.com/en/qaskills/ai-test-failure-triage/
+
+### AI Test Repair
+
+- **Test side only:** product defects, specification conflicts, or unknown causes must go back to product/review, not be "fixed" in the test.
+- **Oracle preservation:** the original business assertion, expected value, and decision basis stay; weakening, deleting, skipping, or making it always true is forbidden.
+
+Skill page: https://inaodeng.com/en/qaskills/ai-test-repair/
+
+### Self-Healing Test Review
+
+- **Infrastructure-only healing:** selectors, waits, locators, and fixture stability may heal; business expectations, assertion semantics, and coverage may not change automatically.
+- **Anti-masking:** a negative control must still fail after healing; "turned green" alone is not evidence.
+
+Skill page: https://inaodeng.com/en/qaskills/self-healing-test-review/
+
+### Test Repair Validation
+
+- **Original failure must reproduce:** if the pre-repair failure cannot be reproduced, causality is unproven and the verdict is `INCONCLUSIVE`.
+- **Oracle unchanged:** assertions, expected values, decision basis, and coverage stay; semantic changes need explicit approval.
+
+Skill page: https://inaodeng.com/en/qaskills/test-repair-validation/
+
+## Related Skills
+
+- Agent-Generated PR Validation: https://inaodeng.com/en/qaskills/agent-generated-pr-validation/
+- AI Code Change Verification: https://inaodeng.com/en/qaskills/ai-code-change-verification/
+
+## Further reading
+
+- Change-to-Regression: Separate Pre-Code Assumptions from Post-Code Evidence: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-change-to-regression/
+- Test Effectiveness Analysis Skill: Connect Test Signals to Risk and Defects: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-test-effectiveness-analysis/
+
+## FAQ
+
+### What if the original test no longer runs?
+
+Recover reproducible inputs and the original assertion meaning. Record missing environment or evidence and keep the fix unverified if reproduction is blocked.
+
+### Does a green self-healed test prove a fix?
+
+Inspect locator and assertion changes, then rerun the original failing path. Record evidence limits if it cannot be reproduced.
+
+### How can you tell whether the new assertion catches failed payments?
+
+Use a test fixture where the page opens but payment fails. If the case still passes, the assertion misses the business outcome.
+
+## References
+
+- AI Bugfix Verification: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/ai-bugfix-verification
+- AI Test Failure Triage: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/ai-test-failure-triage
+- AI Test Repair: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/ai-test-repair
+- Self-Healing Test Review: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/self-healing-test-review
+- Test Repair Validation: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/test-repair-validation
+
+## More Resources
+
+- Personal website: https://inaodeng.com/en/
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- More QA Skills: https://inaodeng.com/en/qaskills/
+- Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/

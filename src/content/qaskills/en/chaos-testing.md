@@ -6,7 +6,7 @@ Author: naodeng
 - slug: chaos-testing
 - category: type
 - hasEvals: true
-- syncedAt: 2026-11-25
+- syncedAt: 2026-12-15
 - sourceSkillUrl: https://github.com/naodeng/awesome-qa-skills/blob/main/skills/en/testing-types/chaos-testing/SKILL.md
 - description: Use this skill when you need evidence-bounded chaos-testing analysis and validation preparation; triggers include 混沌测试 and chaos-testing.
 
@@ -30,6 +30,13 @@ Author: naodeng
 - Do not invent thresholds, availability, recovery times, vulnerability states, or completed test runs.
 - Mark unsupported claims as pending, blocked, or unassessed and provide a validation method.
 - Leave risk acceptance, release approval, and Human takeover to a Human.
+
+## Pre-delivery Checklist
+
+- [ ] Complete the six-part input audit and mark evidence freshness.
+- [ ] Cover the fault-injection hypothesis, failure modes, expected concerns, and validation method.
+- [ ] Separate facts, inferences, recommendations, gaps, and Human decisions.
+- [ ] Do not turn static design or a dry-run into a claim of execution, passing, or release.
 
 ## Common Pitfalls
 
@@ -117,26 +124,11 @@ metadata:
 
 ## Install
 
-### Choose installer by OS and AI tool
+Install this Skill with the Skills CLI.
 
-#### macOS / Linux
-- `codex`：[codex.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/chaos-testing/mac/codex.sh)
-- `cursor`：[cursor.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/chaos-testing/mac/cursor.sh)
-- `claudecode`：[claudecode.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/chaos-testing/mac/claudecode.sh)
-- `kiro`：[kiro.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/chaos-testing/mac/kiro.sh)
-- `opencode`：[opencode.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/chaos-testing/mac/opencode.sh)
-- `trae`：[trae.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/chaos-testing/mac/trae.sh)
-
-#### Windows (PowerShell)
-- `codex`：[codex.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/chaos-testing/windows/codex.ps1)
-- `cursor`：[cursor.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/chaos-testing/windows/cursor.ps1)
-- `claudecode`：[claudecode.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/chaos-testing/windows/claudecode.ps1)
-- `kiro`：[kiro.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/chaos-testing/windows/kiro.ps1)
-- `opencode`：[opencode.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/chaos-testing/windows/opencode.ps1)
-- `trae`：[trae.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/chaos-testing/windows/trae.ps1)
-
-### Notes
-- Pick the script that matches your OS and AI tool.
+```bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill chaos-testing
+```
 
 ## Call Example
 

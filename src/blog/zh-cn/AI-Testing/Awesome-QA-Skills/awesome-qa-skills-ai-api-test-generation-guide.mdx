@@ -1,0 +1,143 @@
+---
+title: "AI 测试生成如何选择层级"
+description: "以订单优惠计算为例，分别考虑单元规则、服务集成、API 契约和端到端结算。为每层提供对应输入和可观察结果。"
+date: 2027-01-25T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI 测试", "Agent Skills", "QA Skills"]
+categories: ["AI 测试", "QA Skills"]
+series: ["Awesome QA Skills 实战"]
+---
+
+假设优惠券满 100 元减 10 元，结算涉及价格计算、优惠券服务和订单页面。
+
+第一次练习可以只用 `ai-unit-test-generation`。下面的案例和记录均为教学示例。
+
+## 目录
+
+- [先认识这些 Skill](#先认识这些-skill)
+- [看一个完整例子](#看一个完整例子)
+- [自己试一次](#自己试一次)
+- [逐项检查重点](#逐项检查重点)
+- [与其他 Skill 怎么配合](#与其他-skill-怎么配合)
+- [相关阅读](#相关阅读)
+- [FAQ](#faq)
+- [参考资料](#参考资料)
+- [更多参考](#更多参考)
+
+## 先认识这些 Skill
+
+| Skill | 什么时候用 |
+| --- | --- |
+| AI API 测试生成 (ai-api-test-generation) | 需要 AI 依据 API schema 与业务规则生成接口测试，而不是只发请求看一眼 HTTP 200。 |
+| AI 端到端测试生成 (ai-e2e-test-generation) | 需要从用户旅程或需求生成可执行的端到端（浏览器 / UI 全链路）测试用例，而不是零散断言。 |
+| AI 集成测试生成 (ai-integration-test-generation) | 需要用 AI 为多个组件、服务或模块的真实边界交互生成集成测试，而不是再写一个单元测试或端到端脚本。 |
+| AI 单元测试生成 (ai-unit-test-generation) | 已有被测单元的签名与行为契约（输入、输出、错误语义、副作用），需要生成或补全隔离的单元测试。 |
+
+## 看一个完整例子
+
+**测试层级** — 从单个函数到跨系统用户流程的不同观察范围。
+
+1. **AI 单元测试生成** — 在单元层用 99、100、101 元检查边界。
+2. **AI API 测试生成 / AI 集成测试生成** — 在集成和 API 层检查优惠券服务返回与订单金额的契约。
+3. **AI 端到端测试生成** — 用一个端到端场景观察页面展示和最终订单金额。
+
+**示例结果**
+
+得到分层用例清单，每层写清输入与可观察结果。跨层重复的用例可按风险取舍。
+
+**示意记录**（字段按项目调整）
+
+~~~text
+观察：单元输入=99/100/101；预期优惠=0/10/10
+下一步：再核对 API 返回与订单金额
+~~~
+
+## 自己试一次
+
+安装需要的 Skill，准备项目规则、输入样本和已有记录。以下命令按需执行，去掉 -g 可改为项目内安装。
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill ai-api-test-generation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill ai-e2e-test-generation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill ai-integration-test-generation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill ai-unit-test-generation -g
+~~~
+
+把示例替换成自己的资料后，可以从这段调用词开始。
+
+~~~text
+假设优惠券满 100 元减 10 元，结算涉及价格计算、优惠券服务和订单页面。
+材料：[附规则版本、输入样本和可用记录]
+本次只使用 ai-unit-test-generation
+只分析所给材料。指出一项有依据的发现、还缺什么证据，以及下一步该交给谁。
+~~~
+
+## 逐项检查重点
+
+下面列出上游说明中的部分检查项，便于阅读结果时逐项核对。
+
+### AI API 测试生成
+
+- **契约覆盖：** 把每个操作、版本和消费方期望映射到用例：路径、方法、请求/响应、必填/可选、枚举、内容类型、分页/过滤和版本兼容；未映射的契约条款是缺口。
+- **认证与授权：** 覆盖有效、缺失、过期和无效凭据，scope/角色，租户隔离，401 与 403 的区分，越权资源路径，以及凭据不在 URL、日志或响应中泄漏；认证通过不等于授权通过。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/ai-api-test-generation/
+
+### AI 端到端测试生成
+
+- **旅程而非页面零件：** 一条用例对应一个可判定的用户目标（登录→下单→支付），步骤从用户视角出发，不按页面控件切碎。
+- **前置状态：** 账号权限、种子数据、开关、时区、语言环境与登录态必须显式声明；缺失前置是 `PARTIAL`。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/ai-e2e-test-generation/
+
+### AI 集成测试生成
+
+- **边界契约：** 每个边界写明两侧组件、交互方向、输入/输出、类型与编码、错误体、超时、重试、顺序和版本语义及契约来源；只测组件内部实现不算集成测试。
+- **数据交接：** 覆盖请求→处理→持久化/消息→消费的每一跳，包括 ID 传播、字段映射、金额精度、时区、null/缺省、状态迁移和编码；在两侧可观察处断言。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/ai-integration-test-generation/
+
+### AI 单元测试生成
+
+- **行为与实现分离：** 只通过公开契约观察返回值、异常、持久化状态、事件与副作用；不测试私有方法、内部字段、调用顺序或日志文本。测试应能在等价重构后继续通过，否则标为实现耦合。
+- **断言：** 每个测试至少一条决定性断言，写明期望值与“什么错误会让它失败”；覆盖返回值、状态变化、异常类型与消息、副作用。禁止 `assert true`、断言非空、只断言 mock 被调用、快照替代语义断言、捕获异常后不失败。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/ai-unit-test-generation/
+
+## 与其他 Skill 怎么配合
+
+- AI 测试生成策略: https://inaodeng.com/zh-cn/qaskills/ai-test-generation-strategy/
+- AI 测试场景生成: https://inaodeng.com/zh-cn/qaskills/ai-test-scenario-generation/
+
+## 相关阅读
+
+- 测试用例编写：从验收标准到可执行、可验证的测试用例: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-test-case-writing/
+- API 测试：从接口清单走向授权、契约、异常与幂等性验证: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-api-testing/
+
+## FAQ
+
+### 为什么不只生成端到端用例？
+
+边界计算在单元层更容易定位问题。端到端用例适合观察跨服务和用户路径。
+
+### 计算单测通过，结算页仍显示原价，下一步看哪里？
+
+用同一订单核对优惠服务返回的减免额与订单接口的应付额。若接口已返回 90 元而页面显示 100 元，再查页面绑定和刷新时机。
+
+## 参考资料
+
+- AI API 测试生成: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/ai-api-test-generation
+- AI 端到端测试生成: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/ai-e2e-test-generation
+- AI 集成测试生成: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/ai-integration-test-generation
+- AI 单元测试生成: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/ai-unit-test-generation
+
+## 更多参考
+
+- 个人网站: https://inaodeng.com/zh-cn/
+- 微信公众号：软件测试同学
+- AI 生成测试检测项目: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA 工作台项目: https://github.com/naodeng/dsh-qa
+- 更多 QA Skills: https://inaodeng.com/zh-cn/qaskills/
+- 测试百科: https://inaodeng.com/zh-cn/wiki/
+- AI 测试知识库: https://inaodeng.com/zh-cn/AIWiki/

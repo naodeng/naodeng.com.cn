@@ -77,6 +77,23 @@ const UPSTREAM_EN_SAMPLE = `## When to use
 `;
 
 describe("extractCanonicalSections", () => {
+  it.each([
+    ["Delivery Checklist", "checklist"],
+    ["Delivery checklist", "checklist"],
+    ["Delivery Self-Check", "checklist"],
+    ["Final checklist", "checklist"],
+    ["Before delivery", "checklist"],
+    ["Pre-delivery Check", "checklist"],
+    ["Pre-delivery check", "checklist"],
+    ["Progressive Disclosure and Host Adaptation", "progressiveDisclosure"],
+    ["Core constraints", "coreConstraints"],
+    ["Common mistakes", "pitfalls"],
+    ["How to Use", "workflow"],
+    ["工作方式", "workflow"],
+  ] as const)("maps upstream heading %s", (heading, key) => {
+    expect(extractCanonicalSections(`## ${heading}\n- Evidence\n`)[key]).toBe("- Evidence");
+  });
+
   it("maps Chinese headings to canonical keys", () => {
     const sections = extractCanonicalSections(ZH_SAMPLE);
     expect(sections.whenToUse).toContain("API 测试方案");

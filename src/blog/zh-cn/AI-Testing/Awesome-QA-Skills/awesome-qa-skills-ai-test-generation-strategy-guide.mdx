@@ -1,0 +1,137 @@
+---
+title: "生成测试前先整理上下文"
+description: "为退款功能准备验收标准、状态图和现有用例，标出缺失规则。先确定生成策略，再列出场景和输入约束。"
+date: 2027-01-27T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI 测试", "Agent Skills", "QA Skills"]
+categories: ["AI 测试", "QA Skills"]
+series: ["Awesome QA Skills 实战"]
+---
+
+假设退款需求只写“允许部分退款”，已有文档没有说明多次退款的累计上限。
+
+第一次练习可以只用 `test-generation-context-engineering`。下面的案例和记录均为教学示例。
+
+## 目录
+
+- [先认识这些 Skill](#先认识这些-skill)
+- [看一个完整例子](#看一个完整例子)
+- [自己试一次](#自己试一次)
+- [逐项检查重点](#逐项检查重点)
+- [与其他 Skill 怎么配合](#与其他-skill-怎么配合)
+- [相关阅读](#相关阅读)
+- [FAQ](#faq)
+- [参考资料](#参考资料)
+- [更多参考](#更多参考)
+
+## 先认识这些 Skill
+
+| Skill | 什么时候用 |
+| --- | --- |
+| AI 测试生成策略 (ai-test-generation-strategy) | 需要在让 AI 批量生成用例之前，先确定按风险生成什么、在哪一层生成、生成多少、何时停止。 |
+| AI 测试场景生成 (ai-test-scenario-generation) | 业务旅程、需求条款与风险已给出，需要产出可复核的测试场景，而不是可执行用例或测试代码。 |
+| 测试生成上下文工程 (test-generation-context-engineering) | 在让 AI 生成测试之前，需要判断提供给它的上下文是否足够、可信、最新且无冲突。 |
+
+## 看一个完整例子
+
+**上下文** — 生成测试时提供的需求、规则、现有用例等材料。
+
+1. **测试生成上下文工程** — 把已确认规则、缺失规则和现有用例放在一起。
+2. **AI 测试生成策略 / AI 测试场景生成** — 先设计正常部分退款、累计边界和重复请求场景，对未知上限标待确认。
+3. **AI 测试场景生成** — 请业务负责人确认上限后，再生成带预期结果的用例。
+
+**示例结果**
+
+输出场景清单和待确认问题。未知规则对应的预期结果保持待确认，避免编造金额。
+
+**示意记录**（字段按项目调整）
+
+~~~text
+观察：已确认=允许部分退款；累计上限=待确认
+下一步：请业务负责人确认上限
+~~~
+
+## 自己试一次
+
+安装需要的 Skill，准备项目规则、输入样本和已有记录。以下命令按需执行，去掉 -g 可改为项目内安装。
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill ai-test-generation-strategy -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill ai-test-scenario-generation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill test-generation-context-engineering -g
+~~~
+
+把示例替换成自己的资料后，可以从这段调用词开始。
+
+~~~text
+假设退款需求只写“允许部分退款”，已有文档没有说明多次退款的累计上限。
+材料：[附规则版本、输入样本和可用记录]
+本次只使用 test-generation-context-engineering
+只分析所给材料。指出一项有依据的发现、还缺什么证据，以及下一步该交给谁。
+~~~
+
+## 逐项检查重点
+
+下面列出上游说明中的部分检查项，便于阅读结果时逐项核对。
+
+### AI 测试生成策略
+
+- **风险驱动范围：** 每个风险项按影响、可能性、可探测性、合规与安全后果分级，并映射到生成层级（单元、接口、契约、集成、UI、端到端、非功能）与优先级；高风险项只落在低层或仅 UI 层时必须标为缺口。
+- **Oracle 策略：** 每个生成批次必须声明判定依据来源（独立规格、不变量、蜕变关系、参考实现、人工判定）与容差；无 Oracle 的批次不能记为可判定。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/ai-test-generation-strategy/
+
+### AI 测试场景生成
+
+- **风险驱动覆盖：** 按影响、可能性、可探测性、合规与安全后果给风险分级，把每个高风险项和每条验收条件映射到至少一个场景；高风险只出现在单一路径或只读场景时必须标为缺口。
+- **actor、触发条件与结果：** 每条场景必须写明谁触发、前置状态与触发条件、主流程、可观察结果、数据与状态变化；缺少其中任一项的场景不能记为可判定。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/ai-test-scenario-generation/
+
+### 测试生成上下文工程
+
+- **五类必需上下文：** 需求（含验收条件与版本）、代码（相关实现、接口契约、调用链）、风险（已知缺陷、风险等级、历史事故）、数据（数据形态、来源、脱敏方式）、约束（技术、合规、预算、环境）。任一缺失都要显式记为缺口。
+- **来源可追溯：** 每个上下文单元必须有来源标识、版本或提交、位置和获取时间；二手摘要、会议记忆或模型推测不能替代原文。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/test-generation-context-engineering/
+
+## 与其他 Skill 怎么配合
+
+- AI API 测试生成: https://inaodeng.com/zh-cn/qaskills/ai-api-test-generation/
+- AI 端到端测试生成: https://inaodeng.com/zh-cn/qaskills/ai-e2e-test-generation/
+
+## 相关阅读
+
+- AI 生成的测试用例为何不贴业务？关键在项目上下文: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-context-first-test-case-workflow/
+- 测试用例编写加强版：让需求、规则与测试用例全程可追溯: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-testcase-writer-plus/
+
+## FAQ
+
+### 能先生成草稿吗？
+
+可以，把假设和待确认项写在草稿中。涉及未知规则的结果不能作为已确认验收标准。
+
+### 资料互相矛盾时让模型选一个吗？
+
+标出冲突与来源，交由规则负责人确认。可先生成带假设的草稿，避免把假设写成已确认预期。
+
+### 支付 100 元，已退 60 元，再申请 50 元，预期怎么写？
+
+先问累计退款能否超过实付额，以及超额时应拒绝还是只退剩余部分。规则确认前，列出两种候选行为和待确认人。
+
+## 参考资料
+
+- AI 测试生成策略: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/ai-test-generation-strategy
+- AI 测试场景生成: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/ai-test-scenario-generation
+- 测试生成上下文工程: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/test-generation-context-engineering
+
+## 更多参考
+
+- 个人网站: https://inaodeng.com/zh-cn/
+- 微信公众号：软件测试同学
+- AI 生成测试检测项目: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA 工作台项目: https://github.com/naodeng/dsh-qa
+- 更多 QA Skills: https://inaodeng.com/zh-cn/qaskills/
+- 测试百科: https://inaodeng.com/zh-cn/wiki/
+- AI 测试知识库: https://inaodeng.com/zh-cn/AIWiki/

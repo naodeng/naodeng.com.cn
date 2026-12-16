@@ -6,7 +6,7 @@ Author: naodeng
 - slug: technical-design-quality-review
 - category: type
 - hasEvals: true
-- syncedAt: 2026-11-25
+- syncedAt: 2026-12-15
 - sourceSkillUrl: https://github.com/naodeng/awesome-qa-skills/blob/main/skills/en/testing-types/technical-design-quality-review/SKILL.md
 - description: Use this skill when an architecture note, ADR, component design, or technical proposal needs an evidence-bounded quality review before implementation; triggers include technical design review, design readiness review, and non-functional design audit.
 
@@ -33,6 +33,14 @@ Do not use it to run builds, tests, production probes, or choose a final archite
 - Each `TD-##` includes topic, source/evidence, impact, priority, gap action, owner role, decision question, and validation method.
 - Design presence proves only that a document exists; execution evidence requires identity, time, environment, inputs, and raw results.
 
+## Pre-delivery Checklist
+
+- [ ] Complete the six input-audit categories and state design scope.
+- [ ] Cover boundaries, dependencies/failures, data, security, performance, observability, compatibility, maintainability, and verification readiness.
+- [ ] Give every `TD-##` evidence, impact, owner, action, and validation method.
+- [ ] Separate design claims, evidence-backed inference, recommendations, and Human decisions.
+- [ ] Do not present document presence or static checks as implementation/runtime results.
+
 ## Common Pitfalls
 
 - Checking that a diagram exists without checking boundaries, failures, or recovery.
@@ -47,7 +55,7 @@ name: technical-design-quality-review
 description: Use this skill when an architecture note, ADR, component design, or technical proposal needs an evidence-bounded quality review before implementation; triggers include technical design review, design readiness review, and non-functional design audit.
 license: PolyForm-Noncommercial-1.0.0
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   compatibility: ""
   author: "Awesome QA Skills contributors"
   language: "en"
@@ -122,26 +130,11 @@ Do not use it to run builds, tests, production probes, or choose a final archite
 
 ## Install
 
-### Choose installer by OS and AI tool
+Install this Skill with the Skills CLI.
 
-#### macOS / Linux
-- `codex`：[codex.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/technical-design-quality-review/mac/codex.sh)
-- `cursor`：[cursor.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/technical-design-quality-review/mac/cursor.sh)
-- `claudecode`：[claudecode.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/technical-design-quality-review/mac/claudecode.sh)
-- `kiro`：[kiro.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/technical-design-quality-review/mac/kiro.sh)
-- `opencode`：[opencode.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/technical-design-quality-review/mac/opencode.sh)
-- `trae`：[trae.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/technical-design-quality-review/mac/trae.sh)
-
-#### Windows (PowerShell)
-- `codex`：[codex.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/technical-design-quality-review/windows/codex.ps1)
-- `cursor`：[cursor.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/technical-design-quality-review/windows/cursor.ps1)
-- `claudecode`：[claudecode.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/technical-design-quality-review/windows/claudecode.ps1)
-- `kiro`：[kiro.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/technical-design-quality-review/windows/kiro.ps1)
-- `opencode`：[opencode.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/technical-design-quality-review/windows/opencode.ps1)
-- `trae`：[trae.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/technical-design-quality-review/windows/trae.ps1)
-
-### Notes
-- Pick the script that matches your OS and AI tool.
+```bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill technical-design-quality-review
+```
 
 ## Call Example
 

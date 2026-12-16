@@ -1,0 +1,137 @@
+---
+title: "测试 Oracle 如何判断对错"
+description: "为余额扣减定义独立的预期状态和负向路径，核对依据来自业务规则。用错误余额或重复扣款样本验证判定能力。"
+date: 2027-03-10T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI 测试", "Agent Skills", "QA Skills"]
+categories: ["AI 测试", "QA Skills"]
+series: ["Awesome QA Skills 实战"]
+---
+
+假设余额为 100 元，扣款 30 元后应为 70 元；同一请求重复提交不应重复扣款。Oracle 是判断结果对错的依据。
+
+第一次练习可以只用 `test-oracle-design`。下面的案例和记录均为教学示例。
+
+## 目录
+
+- [先认识这些 Skill](#先认识这些-skill)
+- [看一个完整例子](#看一个完整例子)
+- [自己试一次](#自己试一次)
+- [逐项检查重点](#逐项检查重点)
+- [与其他 Skill 怎么配合](#与其他-skill-怎么配合)
+- [相关阅读](#相关阅读)
+- [FAQ](#faq)
+- [参考资料](#参考资料)
+- [更多参考](#更多参考)
+
+## 先认识这些 Skill
+
+| Skill | 什么时候用 |
+| --- | --- |
+| 测试负向路径有效性 (test-negative-path-effectiveness) | 负向用例数量、通过率或异常覆盖率看起来正常，但需要判断它们是否真的触发了拒绝、失败、权限拒绝与恢复路径。 |
+| 测试 Oracle 设计 (test-oracle-design) | 已有测试义务或被测行为，但缺少“怎么判定对错”的独立依据。 |
+| 测试 Oracle 验证 (test-oracle-validation) | 需要判断一个测试的 Oracle（判定通过或失败的依据）是否真的有效，而不只是存在。 |
+
+## 看一个完整例子
+
+**Oracle** — 判断测试结果是否符合预期的依据。
+
+1. **测试 Oracle 设计** — 从已确认的扣款和幂等规则写出独立预期。
+2. **测试负向路径有效性** — 设计余额不足、重复请求和正常扣款场景。
+3. **测试 Oracle 验证** — 给判定逻辑输入错误余额，检查它是否能识别问题。
+
+**示例结果**
+
+示例断言检查余额为 70 元且账务只记录一次。若错误余额也通过，需修正判定依据。
+
+**示意记录**（字段按项目调整）
+
+~~~text
+观察：初始余额=100；扣款=30；预期余额=70；账务记录=1
+下一步：验证重复请求不会再次扣款
+~~~
+
+## 自己试一次
+
+安装需要的 Skill，准备项目规则、输入样本和已有记录。以下命令按需执行，去掉 -g 可改为项目内安装。
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill test-negative-path-effectiveness -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill test-oracle-design -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill test-oracle-validation -g
+~~~
+
+把示例替换成自己的资料后，可以从这段调用词开始。
+
+~~~text
+假设余额为 100 元，扣款 30 元后应为 70 元；同一请求重复提交不应重复扣款。Oracle 是判断结果对错的依据。
+材料：[附规则版本、输入样本和可用记录]
+本次只使用 test-oracle-design
+只分析所给材料。指出一项有依据的发现、还缺什么证据，以及下一步该交给谁。
+~~~
+
+## 逐项检查重点
+
+下面列出上游说明中的部分检查项，便于阅读结果时逐项核对。
+
+### 测试负向路径有效性
+
+- **路径清单：** 无效、缺失、类型、范围、格式输入，未认证、越权、跨租户，重复与冲突，依赖超时、错误、部分失败，资源耗尽，并发冲突，重试、幂等与补偿。
+- **真实触发：** 确认请求到达目标校验分支，而不是被网关、schema 校验、鉴权中间件、测试桩或跳过标记提前拦截；记录触发证据。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/test-negative-path-effectiveness/
+
+### 测试 Oracle 设计
+
+- **独立性优先：** Oracle 的判定依据必须独立于被测实现；用同一函数、同一服务或同一份代码计算期望值属于循环依赖，必须标注并替换。
+- **可观察后置条件：** 至少定义一个业务结果、状态变化、持久化结果、对外消息或副作用观察点；只观察 HTTP 200 或 UI 成功提示不构成有效 Oracle。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/test-oracle-design/
+
+### 测试 Oracle 验证
+
+- **权威来源：** 每个 Oracle 至少映射到一个需求条款、验收标准、业务规则、状态机、SLA 或冻结黄金数据；记录来源、版本和适用范围。
+- **独立性：** 期望值不得由被测函数、其内部辅助函数或同一错误实现生成；黄金值要有独立来源和生成记录。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/test-oracle-validation/
+
+## 与其他 Skill 怎么配合
+
+- 评估量规设计: https://inaodeng.com/zh-cn/qaskills/evaluation-rubric-design/
+- 评估指标设计: https://inaodeng.com/zh-cn/qaskills/evaluation-metric-design/
+
+## 相关阅读
+
+- 边界值测试设计 Skill：围绕规则临界点设计有效测试: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-boundary-value-testing/
+- 测试用例评审：找出覆盖缺口、模糊断言与高风险场景: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-test-case-reviewer/
+
+## FAQ
+
+### 预期值从哪里来？
+
+优先从已确认规则、独立样例或业务不变量推导。记录来源，避免复制被测代码的错误。
+
+### 直接用被测函数计算期望值可以吗？
+
+这可能复制同一个错误。优先使用独立规则、已确认样例或可观察的不变量作为判定依据。
+
+### 余额是 70 元，为什么仍要看流水？
+
+重复扣款后再冲正也会得到 70 元。核对原请求标识下的扣款次数，才能发现“只扣一次”的规则是否被违反。
+
+## 参考资料
+
+- 测试负向路径有效性: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/test-negative-path-effectiveness
+- 测试 Oracle 设计: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/test-oracle-design
+- 测试 Oracle 验证: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/test-oracle-validation
+
+## 更多参考
+
+- 个人网站: https://inaodeng.com/zh-cn/
+- 微信公众号：软件测试同学
+- AI 生成测试检测项目: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA 工作台项目: https://github.com/naodeng/dsh-qa
+- 更多 QA Skills: https://inaodeng.com/zh-cn/qaskills/
+- 测试百科: https://inaodeng.com/zh-cn/wiki/
+- AI 测试知识库: https://inaodeng.com/zh-cn/AIWiki/

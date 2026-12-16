@@ -6,7 +6,7 @@ Author: naodeng
 - slug: multi-role-quality-synthesis
 - category: workflow
 - hasEvals: true
-- syncedAt: 2026-11-25
+- syncedAt: 2026-12-15
 - sourceSkillUrl: https://github.com/naodeng/awesome-qa-skills/blob/main/skills/en/testing-workflows/multi-role-quality-synthesis/SKILL.md
 - description: Use this skill when multiple role reports for one quality stage must be combined into a traceable synthesis; triggers include multi-role quality synthesis, role report consolidation, disagreement summary..
 
@@ -24,6 +24,16 @@ Author: naodeng
 4. Merge only semantically equivalent findings and union all sources. Keep conflicting findings separate and include them under Disagreements.
 5. Produce the traceable synthesis, then run source, disagreement, severity, project-boundary, and no-new-facts checks.
 
+## Core Constraints
+
+- Every synthesized finding cites at least one input `source_id`; an equivalent finding retains every contributing source and role.
+- Do not use voting or unexplained averaging. Preserve source severities when they conflict; explain any synthesized severity using the deterministic Prompt rule.
+- Never hide, downgrade, or delete a minority P0/P1 view.
+- Always include a Disagreements section, explicitly stating none when there are no disagreements.
+- Keep schedules, capacity, dependencies, milestones, and stakeholder requests separate from quality facts. Project input cannot change defect, execution, evidence, or quality status.
+- Create no fact, evidence, root cause, impact, status, or conclusion absent from all input reports.
+- This Skill has no dependency on a specific role Skill. It processes only reports supplied by the caller and does not load or invoke another role Skill.
+
 ## Pre-delivery Checklist
 
 - [ ] All inputs share one `stage`, or cross-stage synthesis is explicitly blocked
@@ -33,6 +43,13 @@ Author: naodeng
 - [ ] Disagreements is always present and says none when no conflict exists
 - [ ] Project constraints remain separate from quality facts; PM/delivery input did not override a quality fact
 - [ ] No unsupported fact, evidence, root cause, impact, or conclusion was added
+
+## Common Pitfalls
+
+- Do not force together similarly worded findings with different targets, conditions, or impacts.
+- Do not use majority agreement to remove a minority high-risk view.
+- Do not treat deadlines, resource pressure, or status-change requests as quality evidence.
+- Do not invent an optional role's perspective when it is absent; record a coverage gap and confidence limitation.
 
 ## Raw SKILL.md
 
@@ -110,26 +127,11 @@ Output in this order: **Stage and Input Coverage, Quality Facts, Project Constra
 
 ## Install
 
-### Choose installer by OS and AI tool
+Install this Skill with the Skills CLI.
 
-#### macOS / Linux
-- `codex`：[codex.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/multi-role-quality-synthesis/mac/codex.sh)
-- `cursor`：[cursor.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/multi-role-quality-synthesis/mac/cursor.sh)
-- `claudecode`：[claudecode.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/multi-role-quality-synthesis/mac/claudecode.sh)
-- `kiro`：[kiro.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/multi-role-quality-synthesis/mac/kiro.sh)
-- `opencode`：[opencode.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/multi-role-quality-synthesis/mac/opencode.sh)
-- `trae`：[trae.sh](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/multi-role-quality-synthesis/mac/trae.sh)
-
-#### Windows (PowerShell)
-- `codex`：[codex.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/multi-role-quality-synthesis/windows/codex.ps1)
-- `cursor`：[cursor.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/multi-role-quality-synthesis/windows/cursor.ps1)
-- `claudecode`：[claudecode.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/multi-role-quality-synthesis/windows/claudecode.ps1)
-- `kiro`：[kiro.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/multi-role-quality-synthesis/windows/kiro.ps1)
-- `opencode`：[opencode.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/multi-role-quality-synthesis/windows/opencode.ps1)
-- `trae`：[trae.ps1](https://github.com/naodeng/awesome-qa-skills/blob/main/installers/en/multi-role-quality-synthesis/windows/trae.ps1)
-
-### Notes
-- Pick the script that matches your OS and AI tool.
+```bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill multi-role-quality-synthesis
+```
 
 ## Call Example
 

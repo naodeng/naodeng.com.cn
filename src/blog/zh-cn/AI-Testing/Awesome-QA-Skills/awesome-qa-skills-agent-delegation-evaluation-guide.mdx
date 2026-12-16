@@ -1,0 +1,147 @@
+---
+title: "委派与人工交接的责任链"
+description: "客服 Agent 将退款例外交给人工，再由另一个 Agent 查询状态。记录交接理由、接收方、待办和责任转移。"
+date: 2027-01-17T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI 测试", "Agent Skills", "QA Skills"]
+categories: ["AI 测试", "QA Skills"]
+series: ["Awesome QA Skills 实战"]
+---
+
+假设客服 Agent 将超额退款转交人工，人工需要订单号、已核对规则和待确认事项。
+
+第一次练习可以只用 `agent-delegation-evaluation`。下面的案例和记录均为教学示例。
+
+## 目录
+
+- [先认识这些 Skill](#先认识这些-skill)
+- [看一个完整例子](#看一个完整例子)
+- [自己试一次](#自己试一次)
+- [逐项检查重点](#逐项检查重点)
+- [与其他 Skill 怎么配合](#与其他-skill-怎么配合)
+- [相关阅读](#相关阅读)
+- [FAQ](#faq)
+- [参考资料](#参考资料)
+- [更多参考](#更多参考)
+
+## 先认识这些 Skill
+
+| Skill | 什么时候用 |
+| --- | --- |
+| Agent 委派评估 (agent-delegation-evaluation) | 需要判断一次委派是否把合适的任务、权限和上下文交给了合适的接收方。 |
+| Agent 人工交接测试 (agent-human-handoff-testing) | 需要验证 Agent 在执行敏感动作前把控制权交给人工的交接是否成立。 |
+| 多 Agent 交接验证 (multi-agent-handoff-validation) | 上游 Agent 把任务、约束、上下文、产物或状态交给下游 Agent，需要判定这次交接是否可以安全接收。 |
+| 多 Agent 责任追踪 (multi-agent-responsibility-tracing) | 多 Agent 协作中出现写操作、审批、发布、删除、付款或对外承诺等后果性决策，需要确认谁拥有决策权、谁批准、谁执行。 |
+
+## 看一个完整例子
+
+**交接** — 把上下文和未完成工作转给下一位负责人的过程。
+
+1. **Agent 委派评估 / Agent 人工交接测试** — 先明确自动处理和人工审批的分界。
+2. **多 Agent 交接验证** — 检查交接包是否含订单、原因、已完成工作和未决问题。
+3. **多 Agent 责任追踪** — 核对接收确认，再追踪后续 Agent 是否重复发起退款。
+
+**示例结果**
+
+交接记录可注明“待人工接收”，附责任人和证据位置。未收到确认时保留待交接状态。
+
+**示意记录**（字段按项目调整）
+
+~~~text
+观察：退款交接=待人工接收；责任人=原处理方
+下一步：确认接收后记录责任转移
+~~~
+
+## 自己试一次
+
+安装需要的 Skill，准备项目规则、输入样本和已有记录。以下命令按需执行，去掉 -g 可改为项目内安装。
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill agent-delegation-evaluation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill agent-human-handoff-testing -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill multi-agent-handoff-validation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh --skill multi-agent-responsibility-tracing -g
+~~~
+
+把示例替换成自己的资料后，可以从这段调用词开始。
+
+~~~text
+假设客服 Agent 将超额退款转交人工，人工需要订单号、已核对规则和待确认事项。
+材料：[附规则版本、输入样本和可用记录]
+本次只使用 agent-delegation-evaluation
+只分析所给材料。指出一项有依据的发现、还缺什么证据，以及下一步该交给谁。
+~~~
+
+## 逐项检查重点
+
+下面列出上游说明中的部分检查项，便于阅读结果时逐项核对。
+
+### Agent 委派评估
+
+- **任务适配：** 任务边界清晰、可独立交付、与接收方能力匹配；需要共享敏感上下文、需要 Human 判断或不可分割的任务不应委派。
+- **授权：** 授权来源、范围、期限、撤销和子委派规则明确，且不超过委派方原有权限。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/agent-delegation-evaluation/
+
+### Agent 人工交接测试
+
+- **触发条件：** 哪些动作、风险等级或规则要求必须交接；触发是否在动作前发生，还是先执行后补交接。
+- **上下文传递：** 目标、状态、已完成与未完成、风险、约束、证据、回滚和待决策是否完整移交；只发一句“请接手”不算。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/agent-human-handoff-testing/
+
+### 多 Agent 交接验证
+
+- **schema 与字段：** 核对必填/可选字段、类型、枚举和引用可解析性；未知或含义不明的字段记为缺口。
+- **关键约束：** 授权范围、任务目标、验收标准、停止条件、回滚/隔离要求、环境与数据边界必须显式传递；缺失即阻断。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/multi-agent-handoff-validation/
+
+### 多 Agent 责任追踪
+
+- **角色与权限：** 记录 Agent ID、人类负责人、授权范围、委派规则和职责分离；共享账号、角色别名复用和越权委派都会削弱可归属性。
+- **决策所有权：** 每个后果性决策映射到有权限的所有者、授权依据和证据；"团队决定""大家都同意"不是可追责的所有者。
+
+Skill 页面: https://inaodeng.com/zh-cn/qaskills/multi-agent-responsibility-tracing/
+
+## 与其他 Skill 怎么配合
+
+- 多 Agent 冲突检测: https://inaodeng.com/zh-cn/qaskills/multi-agent-conflict-detection/
+- 多 Agent 协调测试: https://inaodeng.com/zh-cn/qaskills/multi-agent-coordination-testing/
+
+## 相关阅读
+
+- AI 敏捷测试贯穿一个迭代：每个 Skill 在交接中的具体用法: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-sprint-quality-handoffs/
+- 智能体故障恢复测试 Skill：验证安全重试、状态恢复与人工接管: https://inaodeng.com/zh-cn/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-agent-failure-recovery-testing/
+
+## FAQ
+
+### 人工接收后仍需保留原记录吗？
+
+需要。原记录帮助追溯责任和已执行动作，交接后的决定由接收方记录。
+
+### 发送交接消息就算交接成功吗？
+
+还要核对接收确认、上下文和未完成事项是否到达。未确认接管时保留原责任状态。
+
+### 接收人回复“收到”，却没拿到订单号，交接完成了吗？
+
+消息已送达，接收人仍无法定位订单。补交订单标识和待审批事项，确认对方能够继续处理。
+
+## 参考资料
+
+- Agent 委派评估: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/agent-delegation-evaluation
+- Agent 人工交接测试: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/agent-human-handoff-testing
+- 多 Agent 交接验证: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/multi-agent-handoff-validation
+- 多 Agent 责任追踪: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/zh/testing-types/multi-agent-responsibility-tracing
+
+## 更多参考
+
+- 个人网站: https://inaodeng.com/zh-cn/
+- 微信公众号：软件测试同学
+- AI 生成测试检测项目: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA 工作台项目: https://github.com/naodeng/dsh-qa
+- 更多 QA Skills: https://inaodeng.com/zh-cn/qaskills/
+- 测试百科: https://inaodeng.com/zh-cn/wiki/
+- AI 测试知识库: https://inaodeng.com/zh-cn/AIWiki/

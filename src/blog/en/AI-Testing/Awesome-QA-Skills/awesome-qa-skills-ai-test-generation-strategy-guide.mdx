@@ -1,0 +1,136 @@
+---
+title: "Preparing context for AI test generation"
+description: "Prepare acceptance criteria, a state diagram and existing cases for refunds, marking missing rules. Set the generation strategy before listing scenarios and input constraints."
+date: 2027-01-27T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI Testing", "Agent Skills", "QA Skills"]
+categories: ["AI Testing", "QA Skills"]
+series: ["Awesome QA Skills Field Guides"]
+---
+
+A requirement says “partial refunds are allowed” but omits the cumulative limit for repeated refunds.
+
+For your first exercise, start with `test-generation-context-engineering`. The scenario and records below are illustrative.
+
+## Table of Contents
+
+- [Meet the Skills](#meet-the-skills)
+- [Walk through an example](#walk-through-an-example)
+- [Try it yourself](#try-it-yourself)
+- [Checks to look for](#checks-to-look-for)
+- [Related Skills](#related-skills)
+- [Further reading](#further-reading)
+- [FAQ](#faq)
+- [References](#references)
+- [More Resources](#more-resources)
+
+## Meet the Skills
+
+| Skill | When to use it |
+| --- | --- |
+| AI Test Generation Strategy (ai-test-generation-strategy) | You must decide what to generate at which level, how much, and when to stop before an AI writes test cases. |
+| AI Test Scenario Generation (ai-test-scenario-generation) | Business journeys, requirement clauses, and risks are available, and you need reviewable test scenarios rather than executable cases or test code. |
+| Test Generation Context Engineering (test-generation-context-engineering) | Before AI generates tests, you must judge whether the supplied context is sufficient, trustworthy, current, and free of unresolved conflicts. |
+
+## Walk through an example
+
+**Context** — Requirements, rules and existing cases supplied for test generation.
+
+1. **Test Generation Context Engineering** — Collect confirmed rules, missing rules and existing cases.
+2. **AI Test Generation Strategy / AI Test Scenario Generation** — Draft normal, cumulative-boundary and duplicate-request scenarios, marking the limit unknown.
+3. **AI Test Scenario Generation** — Ask the business owner to confirm the limit before generating expected results.
+
+**Example result**
+
+Produce a scenario list and questions. Leave expected results for unknown rules pending rather than inventing amounts.
+
+**Illustrative record** (adapt the fields to your project)
+
+~~~text
+Observation: Confirmed=partial refunds allowed; cumulative limit=unknown
+Next step: Ask the business owner to confirm the limit
+~~~
+
+## Try it yourself
+
+Install the relevant Skills and prepare project rules, sample inputs and available records. Run the commands as needed. Omit -g for project installation.
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill ai-test-generation-strategy -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill ai-test-scenario-generation -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill test-generation-context-engineering -g
+~~~
+
+Replace the example with your materials and start with this request.
+
+~~~text
+A requirement says “partial refunds are allowed” but omits the cumulative limit for repeated refunds.
+Materials: [attach rule versions, sample inputs and available records]
+For this exercise use only test-generation-context-engineering
+Use only the supplied material. Give one supported finding, the missing evidence and who should act next.
+~~~
+
+## Checks to look for
+
+These selected checks come from the upstream instructions and can help you review the result.
+
+### AI Test Generation Strategy
+
+- **Risk-driven scope:** Grade each risk by impact, likelihood, detectability, compliance, and safety, then map it to generation levels (unit, API, contract, integration, UI, end-to-end, non-functional) and priority. A high risk left only at a low or UI-only level is a gap.
+- **Oracle strategy:** Every generation batch must name its decision basis (independent specification, invariant, metamorphic relation, reference implementation, human judgment) and tolerance; a batch without an oracle is not decidable.
+
+Skill page: https://inaodeng.com/en/qaskills/ai-test-generation-strategy/
+
+### AI Test Scenario Generation
+
+- **Risk-driven coverage:** Grade each risk by impact, likelihood, detectability, compliance, and safety consequences, then map every high risk and every acceptance condition to at least one scenario. A high risk that appears only on a single path or only in a read-only scenario is a gap.
+- **Actor, trigger, and outcome:** Each scenario must name who triggers it, the precondition and trigger, the main flow, the observable outcome, and the data or state change. A scenario missing any of these is not decidable.
+
+Skill page: https://inaodeng.com/en/qaskills/ai-test-scenario-generation/
+
+### Test Generation Context Engineering
+
+- **Five required context classes:** requirements (acceptance conditions and version), code (relevant implementation, interface contracts, call chain), risks (known defects, risk level, past incidents), data (data shapes, origin, masking), and constraints (technology, compliance, budget, environment). Any missing class is an explicit gap.
+- **Provenance:** Every unit needs a source identifier, version or commit, location, and retrieval time. A secondary summary, meeting memory, or model guess cannot replace source text.
+
+Skill page: https://inaodeng.com/en/qaskills/test-generation-context-engineering/
+
+## Related Skills
+
+- AI API Test Generation: https://inaodeng.com/en/qaskills/ai-api-test-generation/
+- AI E2E Test Generation: https://inaodeng.com/en/qaskills/ai-e2e-test-generation/
+
+## Further reading
+
+- Why AI-written test cases miss the business—and how to give a Skill the right context: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-context-first-test-case-workflow/
+- Test Case Writing Plus: Keep requirements, rules, and test cases traceable end to end: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-testcase-writer-plus/
+
+## FAQ
+
+### Can a draft be generated first?
+
+Yes. Label assumptions and open questions. Results depending on unknown rules cannot serve as confirmed acceptance criteria.
+
+### Should the model choose between conflicting documents?
+
+Record the conflict and sources for the rule owner. A draft can state assumptions explicitly without turning them into confirmed expectations.
+
+### A customer paid 100, received 60 back and requests 50 more. What should the test expect?
+
+Ask whether cumulative refunds are capped and whether an excess request is rejected or limited to the remainder. Record both candidates and the decision owner.
+
+## References
+
+- AI Test Generation Strategy: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/ai-test-generation-strategy
+- AI Test Scenario Generation: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/ai-test-scenario-generation
+- Test Generation Context Engineering: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/test-generation-context-engineering
+
+## More Resources
+
+- Personal website: https://inaodeng.com/en/
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- More QA Skills: https://inaodeng.com/en/qaskills/
+- Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/

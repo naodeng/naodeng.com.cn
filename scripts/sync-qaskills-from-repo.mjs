@@ -56,21 +56,31 @@ const HEADING_TO_KEY = {
   "核心约束": "coreConstraints",
   Constraints: "coreConstraints",
   "Core Constraints": "coreConstraints",
+  "Core constraints": "coreConstraints",
   "Scope and constraints": "coreConstraints",
   "范围与约束": "coreConstraints",
   "按需加载": "progressiveDisclosure",
   "Progressive disclosure": "progressiveDisclosure",
   "Progressive Disclosure": "progressiveDisclosure",
+  "Progressive Disclosure and Host Adaptation": "progressiveDisclosure",
   "Load references when needed": "progressiveDisclosure",
   "按需加载参考资料": "progressiveDisclosure",
   "交付前自检": "checklist",
   "Pre-delivery checklist": "checklist",
   "Pre-delivery Checklist": "checklist",
   "Pre-delivery checks": "checklist",
+  "Delivery Checklist": "checklist",
+  "Delivery checklist": "checklist",
+  "Delivery Self-Check": "checklist",
+  "Final checklist": "checklist",
+  "Before delivery": "checklist",
+  "Pre-delivery Check": "checklist",
+  "Pre-delivery check": "checklist",
   "交付前检查": "checklist",
   "常见误区": "pitfalls",
   "Common pitfalls": "pitfalls",
   "Common Pitfalls": "pitfalls",
+  "Common mistakes": "pitfalls",
 };
 
 const SECTION_LABELS = {
@@ -161,7 +171,22 @@ function callExample(slug, siteLang) {
   return `@skill ${slug}\nUsing the current project context, produce an actionable result following this skill.`;
 }
 
-function buildInstallSection(installerLang, slug, siteLang) {
+function buildInstallSection(installerLang, slug, siteLang, repoRoot) {
+  const hasInstallers = TOOLS.every((tool) =>
+    existsSync(join(repoRoot, "installers", installerLang, slug, "mac", `${tool}.sh`)) &&
+    existsSync(join(repoRoot, "installers", installerLang, slug, "windows", `${tool}.ps1`))
+  );
+  if (!hasInstallers) {
+    return [
+      siteLang === "zh" ? "## 安装" : "## Install",
+      "",
+      siteLang === "zh" ? "使用 Skills CLI 安装此技能。" : "Install this Skill with the Skills CLI.",
+      "",
+      "```bash",
+      `npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/${installerLang} --skill ${slug}`,
+      "```",
+    ].join("\n");
+  }
   const lines = [
     siteLang === "zh" ? "## 安装" : "## Install",
     "",
@@ -203,6 +228,7 @@ function buildSiteMarkdown({
   rawSkillMarkdown,
   siteLang,
   installerLang,
+  repoRoot,
 }) {
   const labelLang = siteLang === "zh" ? "zh" : "en";
   const parts = [
@@ -231,7 +257,7 @@ function buildSiteMarkdown({
     "",
     fenceRawMarkdown(rawSkillMarkdown),
     "",
-    buildInstallSection(installerLang, slug, siteLang),
+    buildInstallSection(installerLang, slug, siteLang, repoRoot),
     "",
     siteLang === "zh" ? "## 调用示例" : "## Call Example",
     "",
@@ -434,6 +460,7 @@ function syncLang(repoRoot, repoLang, siteKey, syncedAt) {
       rawSkillMarkdown: raw,
       siteLang,
       installerLang,
+      repoRoot,
     });
     writeFileSync(join(tmpOut, `${skill.slug}.md`), md, "utf8");
   }

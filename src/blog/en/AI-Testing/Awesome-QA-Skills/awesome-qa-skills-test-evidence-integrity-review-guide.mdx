@@ -1,0 +1,152 @@
+---
+title: "Making test evidence traceable"
+description: "For a release regression, record version, environment, case, execution time and result provenance. Review completeness and trace conclusions back to original runs."
+date: 2027-03-06T09:00:00.000Z
+draft: true
+author: "nao.deng"
+tags: ["AI Testing", "Agent Skills", "QA Skills"]
+categories: ["AI Testing", "QA Skills"]
+series: ["Awesome QA Skills Field Guides"]
+---
+
+A release report says “regression passed,” but its screenshot comes from an older build and the current build has partial logs.
+
+For your first exercise, start with `test-evidence-integrity-review`. The scenario and records below are illustrative.
+
+## Table of Contents
+
+- [Meet the Skills](#meet-the-skills)
+- [Walk through an example](#walk-through-an-example)
+- [Try it yourself](#try-it-yourself)
+- [Checks to look for](#checks-to-look-for)
+- [Related Skills](#related-skills)
+- [Further reading](#further-reading)
+- [FAQ](#faq)
+- [References](#references)
+- [More Resources](#more-resources)
+
+## Meet the Skills
+
+| Skill | When to use it |
+| --- | --- |
+| Test Evidence Integrity Review (test-evidence-integrity-review) | A claim says "tests passed", "fixed", or "covered" and the evidence chain must be checked for completeness, consistency, and gaps. |
+| Test Evidence Traceability (test-evidence-traceability) | A claim such as "tests passed", "requirement covered", or "defect fixed" must be traced through claim → test → run → artifact → source. |
+| Test Execution Evidence Collection (test-execution-evidence-collection) | A test run has executed or is about to execute and the minimum reviewable evidence must be defined. |
+| Test Result Provenance Review (test-result-provenance-review) | A test report, log, or artifact is used to prove a commit, version, or environment and must be checked for belonging to that run. |
+| Quality Evidence Integrity Review (quality-evidence-integrity-review) | You need to decide before an audit, release, acceptance, closeout, or dispute whether quality evidence itself is trustworthy: traceable provenance, no tampering, complete coverage, consistent content, valid authorization, and compliant retention. |
+
+## Walk through an example
+
+**Evidence provenance** — Information linking a result to a run, version and environment.
+
+1. **Test Evidence Integrity Review** — Break the claim into version, environment, case and result.
+2. **Test Execution Evidence Collection / Test Evidence Traceability / Test Result Provenance Review** — Check run ID, command, exit code, report source and available hashes.
+3. **Quality Evidence Integrity Review** — Flag the conflict between the old screenshot and current build, then collect missing evidence.
+
+**Example result**
+
+State that the old screenshot cannot prove the current version and list missing regression records. Retain original artifact locations.
+
+**Illustrative record** (adapt the fields to your project)
+
+~~~text
+Observation: Screenshot build=old; current build=partial logs
+Next step: Collect the current run’s original report
+~~~
+
+## Try it yourself
+
+Install the relevant Skills and prepare project rules, sample inputs and available records. Run the commands as needed. Omit -g for project installation.
+
+~~~bash
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill test-evidence-integrity-review -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill test-evidence-traceability -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill test-execution-evidence-collection -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill test-result-provenance-review -g
+npx skills add https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en --skill quality-evidence-integrity-review -g
+~~~
+
+Replace the example with your materials and start with this request.
+
+~~~text
+A release report says “regression passed,” but its screenshot comes from an older build and the current build has partial logs.
+Materials: [attach rule versions, sample inputs and available records]
+For this exercise use only test-evidence-integrity-review
+Use only the supplied material. Give one supported finding, the missing evidence and who should act next.
+~~~
+
+## Checks to look for
+
+These selected checks come from the upstream instructions and can help you review the result.
+
+### Test Evidence Integrity Review
+
+- **Split claims:** "fixed" becomes code change, target test pass, regression pass, no unauthorized side effect, and version consistency.
+- **Chain completeness:** every claim needs evidence, artifact, hash, run/source, and approval when required; a missing link is `PARTIAL` or `UNSUPPORTED`.
+
+Skill page: https://inaodeng.com/en/qaskills/test-evidence-integrity-review/
+
+### Test Evidence Traceability
+
+- **Atomize claims:** split "passed/covered" into obligation, test, result, and scope; one claim maps to verifiable units.
+- **Chain completeness:** claim→test→run→artifact→source has a stable ID per link; a missing link is `PARTIAL` or `UNTRACEABLE`.
+
+Skill page: https://inaodeng.com/en/qaskills/test-evidence-traceability/
+
+### Test Execution Evidence Collection
+
+- **Identity before logs:** Without commit/tree, run_id, runner version, environment, and time window, logs cannot be bound to this run.
+- **Commands and exit codes:** Record the actual command, working directory, exit code, and signal; logs without an exit code are `INCOMPLETE`.
+
+Skill page: https://inaodeng.com/en/qaskills/test-execution-evidence-collection/
+
+### Test Result Provenance Review
+
+- **Fix the claim first:** without "which result proves which commit/environment", matching cannot be judged.
+- **Hash first:** recompute when possible and record the algorithm; otherwise `UNBOUND` or `INCONCLUSIVE`.
+
+Skill page: https://inaodeng.com/en/qaskills/test-result-provenance-review/
+
+### Quality Evidence Integrity Review
+
+- **Provenance:** every artifact traces to its source system, pipeline or task ID, commit, generator, generation time, and hand-off chain; missing or freely editable provenance is not `INTACT`.
+- **Tampering:** check hashes and signatures, version history, edit traces, and timelines; hash mismatch, replaced content, backdating, or after-the-fact insertion is `COMPROMISED`.
+
+Skill page: https://inaodeng.com/en/qaskills/quality-evidence-integrity-review/
+
+## Related Skills
+
+- Test Implementation Coupling Review: https://inaodeng.com/en/qaskills/test-implementation-coupling-review/
+- Test Mock Effectiveness Analysis: https://inaodeng.com/en/qaskills/test-mock-effectiveness-analysis/
+
+## Further reading
+
+- Test Report Review: Check whether conclusions, evidence, and release impact align: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-test-report-review/
+- Test Effectiveness Analysis Skill: Connect Test Signals to Risk and Defects: https://inaodeng.com/en/blog/ai-testing/awesome-qa-skills/awesome-qa-skills-test-effectiveness-analysis/
+
+## FAQ
+
+### Why is a plausible screenshot insufficient?
+
+It must match the run identity and original records. Mark evidence insufficient when provenance cannot be established.
+
+### The report and log show different build IDs. Which should you trust?
+
+Preserve the conflict. Use the run ID and artifact manifest to map each record to a commit. Collect fresh results if the mapping cannot be established.
+
+## References
+
+- Test Evidence Integrity Review: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/test-evidence-integrity-review
+- Test Evidence Traceability: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/test-evidence-traceability
+- Test Execution Evidence Collection: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/test-execution-evidence-collection
+- Test Result Provenance Review: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/test-result-provenance-review
+- Quality Evidence Integrity Review: https://github.com/naodeng/awesome-qa-skills/tree/main/skills/en/testing-types/quality-evidence-integrity-review
+
+## More Resources
+
+- Personal website: https://inaodeng.com/en/
+- AI Test Auditor: https://github.com/AI-Native-QA-Lab/ai-test-auditor
+- DeepSeek QA Workbench: https://github.com/naodeng/dsh-qa
+- More QA Skills: https://inaodeng.com/en/qaskills/
+- Testing Wiki: https://inaodeng.com/en/wiki/
+- AI Wiki: https://inaodeng.com/en/AIWiki/
