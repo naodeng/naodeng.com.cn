@@ -767,3 +767,28 @@ for (const locale of ["zh-cn", "en"] as const) {
     }
   });
 }
+
+for (const [directory,next,results,clear] of [
+  ["qaskills","#next-page","#qaskills-results","#clear-recent"],
+  ["prompts","#pd-pagination button:last-child","#pd-count","#pd-clear-recent"],
+]) {
+  test(`${directory} directory preserves language links, history and recent sorting`, async ({ app, browser }) => {
+    await app.open(`/en/${directory}/?utm=a&utm=b`);
+    await browser.locator(next).click();
+    await expect(browser.locator(results)).toContainText("13–24");
+    await expect(browser.locator('[data-locale-option][data-lang="zh-cn"]').first()).toHaveAttribute("href",/utm=a&utm=b&page=2/);
+    await browser.evaluate(() => history.back());
+    await expect(browser.locator(results)).toContainText("1–12");
+    await browser.evaluate(() => history.forward());
+    await expect(browser.locator(results)).toContainText("13–24");
+    await browser.evaluate(key => localStorage.setItem(key,JSON.stringify(["api-testing","requirements-analysis"])), directory === "prompts" ? "prompts.recent" : "qa.recent");
+    await app.open(`/en/${directory}/?view=recent`);
+    const links = browser.locator(directory === "prompts" ? "#pd-cards a" : ".cards li:not([hidden]) a");
+    await expect(links.first()).toHaveAttribute("href",/requirements-analysis\/$/);
+    await browser.locator(directory === "prompts" ? "#pd-sort" : "#sort").selectOption({value:"name"});
+    await expect(links.first()).toHaveAttribute("href",/api-testing\/$/);
+    await browser.locator(clear).click();
+    await expect(links).toHaveCount(0);
+    await expect(browser.locator(directory === "prompts" ? "#pd-empty" : "#no-recent")).toContainText(/appear/);
+  });
+}

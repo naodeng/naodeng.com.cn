@@ -297,6 +297,8 @@ describe("repository synchronization", () => {
 
     const result = syncFromRepo(repoRoot, siteRoot, { failOnLangMismatch: true });
 
+    expect(JSON.parse(readFileSync(join(siteRoot, "src/data/promptSync.json"), "utf8")).syncedAt)
+      .toBe(new Date().toISOString().slice(0, 10));
     expect(result.promptCounts).toEqual({ en: 1, "zh-cn": 1 });
     expect(existsSync(join(siteRoot, "src/content/prompts/en/empty-category.md"))).toBe(false);
   });
