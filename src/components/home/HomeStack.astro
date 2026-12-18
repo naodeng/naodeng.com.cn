@@ -1,0 +1,80 @@
+---
+const face = "M117 207 Q100 197 117 187 L252 111 Q270 101 288 111 L423 187 Q440 197 423 207 L288 283 Q270 293 252 283Z";
+---
+<svg viewBox="0 0 540 425" aria-hidden="true" class="stack">
+  <defs>
+    <linearGradient id="stack-sea" x2="1" y2="1">
+      <stop stop-color="#65f3cc"/><stop offset=".55" stop-color="#0bc1a3"/><stop offset="1" stop-color="#008a82"/>
+    </linearGradient>
+    <linearGradient id="stack-side">
+      <stop stop-color="#04bca3"/><stop offset=".49" stop-color="#188d82"/><stop offset=".55" stop-color="#00655f"/><stop offset="1" stop-color="#00a396"/>
+    </linearGradient>
+    <linearGradient id="stack-glass">
+      <stop stop-color="#e6fffa"/><stop offset=".52" stop-color="#fff"/><stop offset="1" stop-color="#a1e6d9"/>
+    </linearGradient>
+    <linearGradient id="stack-rim">
+      <stop stop-color="#b5ebe5"/><stop offset=".49" stop-color="#e4faf4"/><stop offset=".55" stop-color="#81bdb9"/><stop offset="1" stop-color="#ceefea"/>
+    </linearGradient>
+    <filter id="stack-blur" x="-50%" width="200%" y="-60%" height="220%"><feGaussianBlur stdDeviation="13"/></filter>
+  </defs>
+  <g fill="none" stroke="#65a9a2" stroke-width="1.3">
+    <path d="M54 229H9m35-73h56l176 101 170-98h58M10 300h94l75-42m151 4 77 45h83M274 87l89-50h65" stroke-dasharray="4 5"/>
+    <path d="M40 200h41l176 101 165-96h73M145 104l-42-24H63m335 182 54 31h67M216 347l-62 35H90"/>
+    {[[40,200],[495,205],[63,80],[519,293],[90,382],[428,37]].map(([x,y]) => (
+      <circle cx={x} cy={y} r="4" fill="var(--color-surface)"/>
+    ))}
+  </g>
+  <path d={face} transform="translate(0 111)" style="fill:#004d46" opacity=".24" filter="url(#stack-blur)"/>
+  {[2,1,0].map(i => (
+    <g transform={`translate(0 ${i*78-70})`}>
+      <g class="layer" data-layer={i}>
+        <path d={face} transform="translate(0 26)" style="fill:#02403c" opacity=".32" filter="url(#stack-blur)"/>
+        <path d="M108.5 197v16q0 5 8.5 10l135 76q18 10 36 0l135-76q8.5-5 8.5-10v-16" style={{ fill: i ? "url(#stack-rim)" : "url(#stack-side)" }} stroke="#207e7844"/>
+        <path d={face} style={{ fill: i ? "url(#stack-glass)" : "url(#stack-sea)" }} stroke="#fff" stroke-width="2"/>
+        <path d={face} transform="translate(27 19.7) scale(.9)" fill="none" stroke={i ? "#7dbcb5" : "#baffea"} opacity=".66" stroke-dasharray={i ? "5 4" : "none"}/>
+        {[0,1,2].map(j => <circle cx={141+j*10} cy={229+j*5.6} r="2.5" fill={j===0 ? "#ffad40" : i ? "#009784" : "white"}/>)}
+        {i === 0 && (
+          <g transform="matrix(1 0 0 .85 270 197)" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="17">
+            <path d="M-53 -2l34 34 72-70" transform="translate(4 4)" stroke="#008374"/>
+            <path d="M-53 -2l34 34 72-70" stroke="white"/>
+          </g>
+        )}
+      </g>
+    </g>
+  ))}
+  {["</>", "{ }"].map((label,i) => (
+    <g transform={i ? "translate(460 250)" : "translate(66 111)"}>
+      <rect x="-32" y="-20" width="64" height="48" rx="13" fill="#064b45" opacity=".22" filter="url(#stack-blur)"/>
+      <rect x="-32" y="-24" width="64" height="48" rx="13" fill={i ? "#11383d" : "white"} stroke="#8fbab744"/>
+      <text text-anchor="middle" y="7" font-size="21" font-family="monospace" font-weight="700" fill={i ? "#6ffdd0" : "#00796e"}>{label}</text>
+    </g>
+  ))}
+  <g fill="#ff9e36"><circle cx="455" cy="97" r="8"/><circle cx="74" cy="299" r="6"/></g>
+  <path d="M166 43h16m-8-8v16M381 361h16m-8-8v16" stroke="#1ab398" stroke-width="3" stroke-linecap="round"/>
+</svg>
+<style>
+  /* 站点图标默认正方形且以文字色填充，插图使用自己的画布和渐变。 */
+  .stack path { fill: inherit; }
+  .stack {
+    fill: none;
+    aspect-ratio: 540 / 425;
+    position: relative;
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .layer {
+      transition: transform 0.4s ease-out;
+    }
+    .layer:hover,
+    :global(.home-hero:has([data-index="0"]:is(:hover, :focus-visible)))
+      [data-layer="0"],
+    :global(.home-hero:has([data-index="1"]:is(:hover, :focus-visible)))
+      [data-layer="1"],
+    :global(.home-hero:has([data-index="2"]:is(:hover, :focus-visible)))
+      [data-layer="2"] {
+      transform: translateY(-15px);
+    }
+  }
+</style>

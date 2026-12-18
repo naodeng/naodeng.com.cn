@@ -18,6 +18,12 @@ Welcome to my blog! This blog is dedicated to sharing my thoughts and ideas on v
 
 欢迎来到我的博客！这个博客致力于分享我在软件测试、自动化、开发实践等各个主题上的想法和见解。
 
+### 首页 | Home
+
+`src/components/home/HomeStack.astro` 的三层 SVG 随资源入口的悬停或键盘焦点联动。任务区按规划、执行和报告筛选，按 `/` 打开全站搜索。
+
+The three SVG layers in `src/components/home/HomeStack.astro` respond to hover and keyboard focus on the resource links. Filter tasks by stage or press `/` to search the site.
+
 ### QA Skills
 
 [技能目录](https://inaodeng.com/zh-cn/qaskills/)在浏览器中按中英文名称、任务别名和简介匹配技能。快捷任务、专项技能摘要和关联关键词维护在 `src/data/qaSkillTaskPaths.ts`。每页默认展示 12 个技能，可切换到 24 或 48 个。筛选、视图、页码和每页数量保存在网址中，收藏和最近浏览只保存在本机浏览器。

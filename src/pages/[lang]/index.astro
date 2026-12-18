@@ -242,7 +242,24 @@ const homePageSchema = {
   }
 
   .home-page {
+    --home-size: clamp(.9412rem, 1vw, 1.412rem);
+    --home-width: min(89%, clamp(1160px, 75vw, 2048px));
+    --color-base: #f7f9f8;
+    --color-main: #112c30;
+    --color-text-secondary: #536b6d;
+    --color-theme: #00796e;
+    --color-border: #dce6e4;
+    --radius-md: 1.125rem;
     background: var(--color-base);
+  }
+
+  :global([data-theme="dark"]) .home-page {
+    --color-base: #0c1d20;
+    --color-surface: #142b2e;
+    --color-main: #f3fcfa;
+    --color-text-secondary: #abc3c2;
+    --color-theme: #60e5c6;
+    --color-border: #30494c;
   }
 
   :global(.home-band) {
@@ -259,13 +276,13 @@ const homePageSchema = {
   }
 
   :global(.home-inner) {
-    width: min(var(--layout-max), calc(100% - (2 * var(--layout-gutter))));
+    width: var(--home-width);
     margin-inline: auto;
   }
 
   :global(.home-page .home-band__title) {
     font-family: var(--font-heading);
-    font-size: clamp(1.55rem, 2.4vw, 2.1rem);
+    font-size: clamp(1.35rem, 2.4vw, calc(1.95 * var(--home-size)));
     font-weight: 800;
     letter-spacing: -.015em;
     line-height: 1.2;

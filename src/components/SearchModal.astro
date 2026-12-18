@@ -426,6 +426,15 @@ const t = useTranslations(locale);
   });
 
   document.addEventListener("keydown", (e) => {
+    // 首页筛选单选框保留快捷键，文本输入和弹窗内的斜杠交给原控件。
+    if (e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      if (!document.querySelector("[data-home-hero]") || document.querySelector("dialog[open]")) return;
+      if (e.target instanceof HTMLElement && (
+        e.target.isContentEditable || e.target.matches("input:not([type=radio]), textarea, select")
+      )) return;
+      e.preventDefault();
+      openSearch();
+    }
     if ((e.metaKey || e.ctrlKey) && e.key === "k") {
       e.preventDefault();
       if (dialog.open) closeSearch();

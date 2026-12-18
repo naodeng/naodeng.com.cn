@@ -32,16 +32,32 @@ function kindLabel(kind: HomeTaskTarget["kind"]) {
   return kind === "skill" ? "Skill" : "Prompt";
 }
 
+const filters = [
+  ["all", "全部", "All"],
+  ["plan", "规划", "Plan"],
+  ["run", "执行", "Run"],
+  ["report", "报告", "Report"],
+];
 const entries = HOME_TASK_ENTRIES[locale];
 ---
 <section class="home-band home-band--surface home-task-navigator" id="home-task-navigator" aria-labelledby="home-task-title">
   <div class="home-inner home-task-inner">
-    <HomeSectionHeading
-      id="home-task-title"
-      eyebrow={t(HOME_TASK_EYEBROW)}
-      title={locale === "zh-cn" ? "你现在要完成什么测试任务？" : "What QA task do you need to complete?"}
-      subtitle={locale === "zh-cn" ? "先选择要完成的测试任务，再进入对应的技能或提示词，获取输入模板和执行方式。" : "Choose the QA task first, then open the matching Skill or Prompt for its input template and execution guide."}
-    />
+    <div class="task-toolbar">
+      <HomeSectionHeading
+        id="home-task-title"
+        eyebrow={t(HOME_TASK_EYEBROW)}
+        title={locale === "zh-cn" ? "你现在要完成什么测试任务？" : "What QA task do you need to complete?"}
+        subtitle={locale === "zh-cn" ? "先选择要完成的测试任务，再进入对应的技能或提示词，获取输入模板和执行方式。" : "Choose the QA task first, then open the matching Skill or Prompt for its input template and execution guide."}
+      />
+      <div class="filters" role="radiogroup" aria-label={locale === "zh-cn" ? "按阶段筛选" : "Filter by stage"}>
+        {filters.map(([value, zh, en]) => (
+          <label>
+            <input type="radio" name="task-stage" value={value} checked={value === "all"} />
+            <span>{locale === "zh-cn" ? zh : en}</span>
+          </label>
+        ))}
+      </div>
+    </div>
     <ul class="task-grid" role="list">
       {entries.map((entry) => {
         const icon = TASK_ICONS[entry.key] ?? "bolt";
@@ -94,14 +110,78 @@ const entries = HOME_TASK_ENTRIES[locale];
 </section>
 
 <style>
-  /* 桌面任务区内容宽度上限 80rem，手机单栏；2K 起跟随共享版心一同伸展。 */
-  .home-task-inner {
-    max-inline-size: 80rem;
+  .home-task-navigator {
+    background: var(--color-base);
+    scroll-margin-top: 5rem;
+    font-size: var(--home-size);
   }
-
-  @media (min-width: 1920px) {
-    .home-task-inner {
-      max-inline-size: none;
+  .task-toolbar :global(.home-band__subtitle),
+  .task-toolbar :global(.home-section-heading__eyebrow) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .task-toolbar,
+  .filters {
+    display: flex;
+    align-items: center;
+    gap: 1em;
+  }
+  .filters {
+    gap: 0.3em;
+    flex: none;
+  }
+  label {
+    position: relative;
+    cursor: pointer;
+  }
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  label span {
+    display: grid;
+    place-items: center;
+    min-height: max(44px, 3em);
+    padding: 0 0.95em;
+    font-size: 0.9em;
+    color: var(--color-main);
+    border-radius: 3em;
+  }
+  label:hover span {
+    background: var(--color-theme-soft);
+  }
+  input:checked + span {
+    color: var(--color-surface);
+    background: var(--color-main);
+  }
+  input:focus-visible + span {
+    outline: 2px solid var(--color-theme);
+    outline-offset: 2px;
+  }
+  .home-task-inner:has([value="plan"]:checked)
+    .task-card:not([data-home-task="requirements"], [data-home-task="strategy"]),
+  .home-task-inner:has([value="run"]:checked)
+    .task-card:not([data-home-task="test-cases"], [data-home-task="automation"]),
+  .home-task-inner:has([value="report"]:checked)
+    .task-card:not([data-home-task="bugs"], [data-home-task="reporting"]) {
+    display: none;
+  }
+  @media (max-width: 930px) {
+    .task-toolbar {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+    label span {
+      padding: 0 0.8em;
     }
   }
 
@@ -109,7 +189,7 @@ const entries = HOME_TASK_ENTRIES[locale];
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
-    margin: 2rem 0 0;
+    margin: 1.35em 0 0;
     padding: 0;
     list-style: none;
     text-align: start;
@@ -120,10 +200,11 @@ const entries = HOME_TASK_ENTRIES[locale];
     flex-direction: column;
     justify-content: space-between;
     gap: 1rem;
-    padding: 1.25rem 1.5rem;
+    padding: 1.25em 1.5em;
+    position: relative;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
-    background: var(--color-base);
+    background: var(--color-surface);
     transition:
       border-color var(--transition-fast),
       transform var(--transition-fast);
@@ -173,7 +254,7 @@ const entries = HOME_TASK_ENTRIES[locale];
     margin: 0;
     color: var(--color-main);
     font-family: var(--font-heading);
-    font-size: 1.125rem;
+    font-size: 1.125em;
     font-weight: 700;
     line-height: 1.4;
     text-wrap: balance;
@@ -186,7 +267,7 @@ const entries = HOME_TASK_ENTRIES[locale];
     border-radius: var(--radius-xl);
     background: var(--color-theme-soft);
     color: var(--color-theme);
-    font-size: 0.75rem;
+    font-size: 0.75em;
     font-weight: 700;
     letter-spacing: 0.02em;
     white-space: nowrap;
@@ -195,7 +276,7 @@ const entries = HOME_TASK_ENTRIES[locale];
   .task-card__desc {
     margin: 0;
     color: var(--color-text-secondary);
-    font-size: 0.9375rem;
+    font-size: 0.9375em;
     line-height: 1.6;
     text-wrap: pretty;
   }
@@ -212,9 +293,15 @@ const entries = HOME_TASK_ENTRIES[locale];
     min-height: 44px;
     padding: 0.25rem 0;
     color: var(--color-theme);
-    font-size: 0.875rem;
+    font-size: 0.875em;
     font-weight: 700;
     text-decoration: none;
+  }
+
+  .task-card__cta::after {
+    content: "";
+    position: absolute;
+    inset: 0;
   }
 
   .task-card__cta .material-icons-sharp {
@@ -277,7 +364,7 @@ const entries = HOME_TASK_ENTRIES[locale];
     justify-content: space-between;
     gap: 0.25rem;
     color: var(--color-main);
-    font-size: 0.875rem;
+    font-size: 0.875em;
     font-weight: 700;
     line-height: 1.5;
   }
@@ -301,7 +388,7 @@ const entries = HOME_TASK_ENTRIES[locale];
 
   .task-card__links small {
     color: var(--color-text-secondary);
-    font-size: 0.75rem;
+    font-size: 0.75em;
     font-weight: 400;
     line-height: 1.55;
   }
@@ -316,7 +403,7 @@ const entries = HOME_TASK_ENTRIES[locale];
     }
   }
 
-  @media (min-width: 1920px) {
+  @media (min-width: 1101px) {
     .task-grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
