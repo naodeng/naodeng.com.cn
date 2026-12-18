@@ -29,7 +29,7 @@ AI can generate code and tests quickly, but generation does not complete the tas
 
 ## Research and evidence limits
 
-Atlassian's 2026 State of Developer Experience report surveyed more than 1,500 software practitioners. 87% said AI helps them ship work faster, 80% said it helps them deliver more without longer hours, and only 28% said they experienced noticeably less friction in their day-to-day workflow. The remaining 72% represents respondents who reported the same or more friction; it is the complement of 28%, not a separate measured result. These are self-reported experiences, not QA-specific statistics or direct measures of delivery speed.
+Atlassian's 2026 State of Developer Experience report surveyed more than 1,500 software practitioners. 87% said AI helps them ship work faster, 80% said it helps them deliver more without longer hours, and only 28% said they experienced noticeably less friction in their day-to-day workflow. Subtracting 28% from 100% tells us that 72% did not report a noticeable reduction. That calculation alone cannot distinguish a slight improvement from no change or a worse experience. These are self-reported experiences, not QA-specific statistics or direct measures of delivery speed.
 
 The report also says 49% of developers spend four or more hours per week on AI-related work, including reviewing AI output and correcting prompts. The figure covers multiple activities. It is not a measure of testing or verification alone, and it does not mean all of that time is wasted.
 
@@ -124,6 +124,8 @@ An e-commerce order flow may involve inventory, discounts, payment, orders, refu
 Suppose one serial regression run takes 30 minutes to prepare the environment, 180 minutes to execute scripts, 90 minutes to investigate failures, 40 minutes to retry, and 20 minutes to clean up. The total is 360 minutes, with script execution accounting for half. Optimizing only script runtime leaves substantial cost in environment setup and failure investigation.
 
 Start by checking test layers, contract tests, data isolation, observability, asynchronous state verification, and flaky tests. AI can help cluster failures, but evidence is still needed to establish a root cause.
+
+In this serial run, cutting script time by 20% saves 36 minutes. The run takes 324 minutes, a 10% reduction overall. If investigating new failures takes another 36 minutes, the team gets its results at the same time as before. Compare the time breakdown and the defects found in both runs when reviewing the pilot.
 
 ## A practical starting point
 
