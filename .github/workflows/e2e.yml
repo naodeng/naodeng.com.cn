@@ -62,8 +62,19 @@ jobs:
         working-directory: tests
 
       - name: Run E2E tests
-        run: npm run test:e2e:run
+        id: e2e
+        run: npm run test:e2e:run -- --trace retain-on-failure
         working-directory: tests
         env:
           CI: true
           E2E_TELEMETRY_DISABLED: "1"
+
+      - name: Upload E2E failure evidence
+        if: ${{ !cancelled() && steps.e2e.outcome == 'failure' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-failure-evidence
+          path: tests/.e2e/results/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 7

@@ -150,17 +150,21 @@ for (const { locale, heading } of homepages) {
     const initial = await readIndicator();
     await browser.locator("[data-bento-item]").nth(1).focus();
     await expect.poll(readIndicator).not.toBe(initial);
+    await expect(browser.locator(".stack")).toHaveAttribute("aria-hidden", "true");
+    await expect.poll(() => browser.evaluate(() =>
+      getComputedStyle(document.querySelector('[data-layer="1"]')!).transform,
+    )).not.toBe("none");
     await expect(browser.locator(".hero-bento__track")).toHaveAttribute("aria-hidden", "true");
 
     await browser.emulateMedia({ reducedMotion: "reduce" });
     await app.open(`/${locale}/`);
     const motion = await browser.evaluate(() => ({
-      guide: getComputedStyle(document.querySelector(".home-hero__guide")!).animationName,
-      trace: getComputedStyle(document.querySelector(".home-hero__trace-run")!).animationName,
+      layer: getComputedStyle(document.querySelector(".layer")!).transitionDuration,
+      spotlight: getComputedStyle(document.querySelector(".home-hero__spotlight")!).display,
       indicator: getComputedStyle(document.querySelector("[data-bento-indicator]")!).transitionDuration,
     }));
-    expect(motion.guide).toBe("none");
-    expect(motion.trace).toBe("none");
+    expect(motion.layer).toBe("0s");
+    expect(motion.spotlight).toBe("none");
     expect(motion.indicator).toBe("0s");
 
     // 减弱动效时卡片悬停不再上浮。
@@ -220,12 +224,67 @@ for (const { locale, heading } of homepages) {
     }
   });
 
+  test(`${locale} homepage filters tasks by stage and opens site search`, async ({ app, browser }) => {
+    await app.open(`/${locale}/`);
+    const visible = () => browser.evaluate(() =>
+      Array.from(document.querySelectorAll<HTMLElement>("[data-home-task]"))
+        .filter(card => card.offsetWidth > 0).map(card => card.dataset.homeTask),
+    );
+    await browser.locator('.filters input[value="plan"]').click();
+    expect(await visible()).toEqual(["requirements", "strategy"]);
+    await browser.keyboard.press("ArrowRight");
+    expect(await visible()).toEqual(["test-cases", "automation"]);
+    await browser.keyboard.press("ArrowRight");
+    expect(await visible()).toEqual(["bugs", "reporting"]);
+    await browser.locator('.filters input[value="all"]').click();
+    expect(await visible()).toHaveLength(6);
+    await browser.keyboard.press("/");
+    const input = browser.locator("#search-input");
+    await expect(input).toBeFocused();
+    await input.press("/");
+    await expect(input).toHaveValue("/");
+    await input.press("Escape");
+    await expect(browser.locator("#search-dialog")).toBeHidden();
+  });
+
+  test(`${locale} homepage aligns artwork, links and tasks from mobile to 4K`, async ({ app, browser }) => {
+    await app.open(`/${locale}/`);
+    for (const [width, height] of [[320, 740], [390, 844], [1440, 900], [2560, 1440], [3840, 2160]]) {
+      await browser.setViewport({ width, height });
+      const layout = await browser.evaluate(async () => {
+        await document.fonts.ready;
+        const rect = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+        const art = rect(".stack");
+        const shortcuts = rect(".hero-bento");
+        const tasks = rect(".task-grid");
+        const intro = rect(".home-hero__statement");
+        return {
+          gap: innerWidth < 761 ? art.top - intro.bottom : art.left - intro.right,
+          alignment: Math.abs(shortcuts.left - tasks.left) + Math.abs(shortcuts.right - tasks.right),
+          overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          width: shortcuts.width,
+          bottom: shortcuts.bottom,
+          title: parseFloat(getComputedStyle(document.querySelector("h1")!).fontSize),
+        };
+      });
+      expect(layout.gap).toBeGreaterThanOrEqual(-1);
+      expect(layout.alignment).toBeLessThan(2);
+      expect(layout.overflow).toBeLessThanOrEqual(1);
+      if (width >= 1440) expect(layout.bottom).toBeLessThan(height);
+      if (width >= 2560) {
+        expect(layout.width).toBeGreaterThanOrEqual(1900);
+        expect(layout.width).toBeLessThanOrEqual(2048);
+        expect(layout.title).toBeGreaterThanOrEqual(96);
+      }
+    }
+  });
+
   test(`${locale} homepage grids keep their responsive column counts without overflow`, async ({ app, browser }) => {
     await app.open(`/${locale}/`);
     for (const [width, expected] of [
       [390, { task: 1, capability: 1, explore: 1, product: 1, learning: 1 }],
       [854, { task: 2, capability: 1, explore: 2, product: 2, learning: 2 }],
-      [1440, { task: 2, capability: 3, explore: 2, product: 2, learning: 4 }],
+      [1440, { task: 3, capability: 3, explore: 2, product: 2, learning: 4 }],
       [2048, { task: 3, capability: 3, explore: 3, product: 3, learning: 4 }],
       [3840, { task: 3, capability: 3, explore: 3, product: 3, learning: 4 }],
     ] as const) {
@@ -415,12 +474,12 @@ for (const { locale, heading } of homepages) {
     const light = await readSurfaces();
     expect(light).toMatchObject({
       theme: "light",
-      hero: "rgb(250, 249, 246)",
+      hero: "rgb(247, 249, 248)",
       latest: "rgb(255, 255, 255)",
-      explore: "rgb(250, 249, 246)",
+      explore: "rgb(247, 249, 248)",
       product: "rgb(255, 255, 255)",
-      inkTile: "rgb(32, 42, 48)",
-      cardBorder: "rgb(223, 228, 225)",
+      inkTile: "rgb(17, 44, 48)",
+      cardBorder: "rgb(220, 230, 228)",
     });
 
     await browser.addInitScript(() => localStorage.setItem("themePreference", "dark"));
@@ -429,12 +488,12 @@ for (const { locale, heading } of homepages) {
     const dark = await readSurfaces();
     expect(dark).toMatchObject({
       theme: "dark",
-      hero: "rgb(19, 25, 28)",
-      latest: "rgb(26, 34, 38)",
-      explore: "rgb(19, 25, 28)",
-      product: "rgb(26, 34, 38)",
-      inkTile: "rgb(231, 236, 235)",
-      cardBorder: "rgb(52, 66, 71)",
+      hero: "rgb(12, 29, 32)",
+      latest: "rgb(20, 43, 46)",
+      explore: "rgb(12, 29, 32)",
+      product: "rgb(20, 43, 46)",
+      inkTile: "rgb(243, 252, 250)",
+      cardBorder: "rgb(48, 73, 76)",
     });
   });
 }

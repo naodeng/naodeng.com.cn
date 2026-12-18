@@ -1,4 +1,5 @@
 ---
+import HomeStack from "./HomeStack.astro";
 import { useTranslations, type Lang } from "@/i18n";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import {
@@ -20,24 +21,23 @@ const { locale, aiWikiCount, taskCount } = Astro.props;
 const t = useTranslations(locale);
 const isZh = locale === "zh-cn";
 
+const accent = isZh ? "可执行" : "actionable";
+const [before, after] = t(HOME_HERO_TITLE).split(accent);
+
 // 首屏底部入口：与原型一致，对应技能、提示词、AI 百科三条主线。
 const topics = [
   {
     label: isZh ? "QA 技能" : "QA Skills",
     meta: isZh ? "完整测试任务的可复用能力包" : "Reusable packages for complete QA tasks",
-    icon: "assignment",
+    icon: "layers",
     badge: isZh ? `${taskCount} 类任务` : `${taskCount} tasks`,
-    tone: "signal",
-    trail: "SKILL // WORKFLOW",
     href: getRelativeLocaleUrl(locale, "/qaskills"),
   },
   {
     label: isZh ? "提示词" : "Prompts",
     meta: isZh ? "可复制、可调整的测试输入模板" : "Copy-ready inputs for testing work",
-    icon: "chat_bubble",
+    icon: "chat_bubble_outline",
     badge: isZh ? "即复制即用" : "Copy-ready",
-    tone: "neutral",
-    trail: "PROMPT // TEMPLATE",
     href: getRelativeLocaleUrl(locale, "/prompts"),
   },
   {
@@ -45,8 +45,6 @@ const topics = [
     meta: isZh ? "AI 测试与智能体知识库" : "AI testing and agent knowledge",
     icon: "menu_book",
     badge: isZh ? `${aiWikiCount} 篇` : `${aiWikiCount} entries`,
-    tone: "neutral",
-    trail: "WIKI // KNOWLEDGE",
     href: getRelativeLocaleUrl(locale, "/AIWiki"),
   },
 ];
@@ -54,63 +52,32 @@ const topics = [
 
 <section class="home-hero" id="home-hero" data-home-hero aria-labelledby="home-hero-title">
   <div class="home-hero__spotlight" aria-hidden="true"></div>
-  <svg
-    class="home-hero__trace"
-    viewBox="0 0 1280 560"
-    preserveAspectRatio="xMidYMid slice"
-    fill="none"
-    aria-hidden="true"
-  >
-    <g stroke="currentColor" stroke-opacity="0.14" stroke-width="1">
-      <path d="M0 96 H320 L368 144 H912 L960 96 H1280"></path>
-      <path d="M0 448 H240 L288 400 H992 L1040 448 H1280"></path>
-      <path d="M160 0 V560" stroke-dasharray="3 6"></path>
-      <path d="M1120 0 V560" stroke-dasharray="3 6"></path>
-    </g>
-    <g stroke="currentColor" stroke-opacity="0.24" stroke-width="1.25">
-      <path d="M154 96 H166 M160 90 V102"></path>
-      <path d="M1114 96 H1126 M1120 90 V102"></path>
-      <path d="M154 448 H166 M160 442 V454"></path>
-      <path d="M1114 448 H1126 M1120 442 V454"></path>
-    </g>
-    <path
-      class="home-hero__trace-run"
-      d="M0 96 H320 L368 144 H912 L960 96 H1280"
-      stroke="currentColor"
-      stroke-opacity="0.45"
-      stroke-width="1.5"></path>
-    <path
-      class="home-hero__trace-run home-hero__trace-run--delayed"
-      d="M1280 448 H1040 L992 400 H288 L240 448 H0"
-      stroke="currentColor"
-      stroke-opacity="0.35"
-      stroke-width="1.5"></path>
-  </svg>
+  <div class="home-inner">
+    <div class="intro">
+      <div class="home-hero__statement">
+        <p class="home-hero__badge">
+          <span class="home-hero__badge-dot" aria-hidden="true"></span>
+          <span class="home-hero__badge-long">{t(HOME_HERO_BADGE)}</span>
+          <span class="home-hero__badge-short">{t(HOME_HERO_BADGE_SHORT)}</span>
+        </p>
 
-  <div class="home-hero__inner">
-    <div class="home-hero__statement">
-      <p class="home-hero__badge">
-        <span class="home-hero__badge-dot" aria-hidden="true"></span>
-        <span class="home-hero__badge-long">{t(HOME_HERO_BADGE)}</span>
-        <span class="home-hero__badge-short">{t(HOME_HERO_BADGE_SHORT)}</span>
-      </p>
+        <h1 id="home-hero-title">{before}<span>{accent}</span>{after}</h1>
 
-      <span class="home-hero__guide" aria-hidden="true"></span>
+        <p class="home-hero__subtitle">{t(HOME_HERO_SUBTITLE)}</p>
 
-      <h1 id="home-hero-title">{t(HOME_HERO_TITLE)}</h1>
-
-      <p class="home-hero__subtitle">{t(HOME_HERO_SUBTITLE)}</p>
-
-      <div class="home-hero__ctas">
-        <a class="pill-cta pill-cta--primary" href="#home-task-navigator">
-          {t(HOME_CTA_TASK)}
-          <span class="material-icons-sharp" aria-hidden="true">arrow_forward</span>
-        </a>
-        <a class="pill-cta pill-cta--ghost" href={getRelativeLocaleUrl(locale, "/qaskills")}>
-          {t(HOME_CTA_SKILLS)}
-          <span class="material-icons-sharp" aria-hidden="true">north_east</span>
-        </a>
+        <div class="home-hero__ctas">
+          <a class="pill-cta pill-cta--primary" href="#home-task-navigator">
+            {t(HOME_CTA_TASK)}
+            <span class="material-icons-sharp" aria-hidden="true">arrow_forward</span>
+          </a>
+          <a class="pill-cta pill-cta--ghost" href={getRelativeLocaleUrl(locale, "/qaskills")}>
+            {t(HOME_CTA_SKILLS)}
+            <span class="material-icons-sharp" aria-hidden="true">north_east</span>
+          </a>
+        </div>
       </div>
+
+      <div class="art"><HomeStack /></div>
     </div>
 
     <div class="hero-bento">
@@ -119,20 +86,12 @@ const topics = [
           {topics.map((topic, index) => (
             <li>
               <a class="hero-bento__item" href={topic.href} data-bento-item data-index={index}>
-                <span class="hero-bento__top">
-                  <span class="hero-bento__icon material-icons-sharp" aria-hidden="true">{topic.icon}</span>
-                  <span class:list={["hero-bento__badge", topic.tone === "signal" && "hero-bento__badge--signal"]}>
-                    {topic.badge}
-                  </span>
-                </span>
+                <span class="hero-bento__icon material-icons-sharp" aria-hidden="true">{topic.icon}</span>
                 <span class="hero-bento__copy">
-                  <strong>{topic.label}</strong>
-                  <small>{topic.meta}</small>
+                  <strong>{topic.label} <small class="hero-bento__badge">{topic.badge}</small></strong>
+                  <span class="hero-bento__trail">{topic.meta}</span>
                 </span>
-                <span class="hero-bento__footer">
-                  <span class="hero-bento__trail">{topic.trail}</span>
-                  <span class="hero-bento__arrow material-icons-sharp" aria-hidden="true">arrow_forward</span>
-                </span>
+                <span class="hero-bento__arrow material-icons-sharp" aria-hidden="true">north_east</span>
               </a>
             </li>
           ))}
@@ -187,453 +146,327 @@ const topics = [
 <style>
   .home-hero {
     position: relative;
-    overflow: hidden;
-    border-bottom: 1px solid var(--color-border);
     background: var(--color-base);
+    text-align: start;
+    font-size: var(--home-size);
   }
-
-  .home-hero::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-image: radial-gradient(
-      circle,
-      color-mix(in srgb, var(--color-theme) 14%, transparent) 1px,
-      transparent 1px
-    );
-    background-size: 24px 24px;
-    pointer-events: none;
-  }
-
   .home-hero__spotlight {
     position: absolute;
     inset: 0;
+    pointer-events: none;
     background: radial-gradient(
-      420px circle at var(--mx, 50%) var(--my, 35%),
-      color-mix(in srgb, var(--color-theme) 9%, transparent),
-      transparent 70%
+      circle 15em at var(--mx, 75%) var(--my, 50%),
+      #56e6c313,
+      transparent
     );
-    pointer-events: none;
   }
-
-  .home-hero__trace,
-  .home-hero__trace path {
-    fill: none;
-  }
-
-  .home-hero__trace {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    color: var(--color-theme);
-    pointer-events: none;
-  }
-
-  .home-hero__trace-run {
-    stroke-dasharray: 96 224;
-    animation: home-hero-trace 6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-  }
-
-  .home-hero__trace-run--delayed {
-    stroke-dasharray: 72 248;
-    animation: home-hero-trace 7.5s cubic-bezier(0.4, 0, 0.2, 1) 2.2s infinite;
-  }
-
-  @keyframes home-hero-trace {
-    0% {
-      stroke-dashoffset: 320;
-      opacity: 0;
-    }
-    15% {
-      opacity: 0.7;
-    }
-    85% {
-      opacity: 0.7;
-    }
-    100% {
-      stroke-dashoffset: -320;
-      opacity: 0;
-    }
-  }
-
-  .home-hero__inner {
+  .intro {
+    display: grid;
+    grid-template-columns: 1.08fr 1fr;
+    align-items: center;
+    min-height: 30em;
+    padding: 2em 0 1.625em;
     position: relative;
-    z-index: 1;
-    display: flex;
-    flex-direction: column;
-    gap: clamp(1.5rem, 3vw, 2.25rem);
-    width: min(var(--layout-max), calc(100% - (2 * var(--layout-gutter))));
-    margin-inline: auto;
-    padding-block: clamp(2.75rem, 5vw, 4.25rem);
   }
-
-  .home-hero__statement {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1rem;
-    max-width: 48rem;
-    margin-inline: auto;
-    text-align: center;
-  }
-
   .home-hero__badge {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.8em;
     margin: 0;
-    padding: 0.3rem 0.7rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-xl);
-    background: var(--color-surface);
-    color: var(--color-text-secondary);
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.75rem;
-    font-weight: 500;
-    line-height: 1.5;
-    text-wrap: pretty;
+    color: var(--color-theme);
+    font-weight: 600;
+    font-size: 0.875em;
+    letter-spacing: 0.04em;
   }
-
   .home-hero__badge-dot {
+    width: 8px;
+    height: 8px;
     flex: none;
-    width: 0.5rem;
-    height: 0.5rem;
     border-radius: 50%;
-    background: var(--color-theme);
+    background: #0db899;
+    box-shadow: 0 0 0 5px var(--color-theme-soft);
+    margin-left: 5px;
   }
-
   .home-hero__badge-short {
     display: none;
   }
-
-  .home-hero__guide {
-    width: 4rem;
-    height: 0.25rem;
-    border-radius: var(--radius-xl);
-    background: var(--color-theme);
-    transform: scaleX(1);
-    transform-origin: left center;
-    animation: home-hero-guide 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-
-  @keyframes home-hero-guide {
-    from {
-      transform: scaleX(0);
-    }
-    to {
-      transform: scaleX(1);
-    }
-  }
-
-  .home-hero h1 {
-    margin: 0;
-    color: var(--color-main);
+  h1 {
     font-family: var(--font-heading);
-    font-size: clamp(1.875rem, 1.6vw + 1.4rem, 2.5rem);
+    font-size: clamp(2.75rem, 4.55vw, 6.75rem);
+    line-height: 1.18;
+    letter-spacing: -0.05em;
     font-weight: 800;
-    line-height: 1.2;
-    letter-spacing: -0.012em;
+    color: var(--color-main);
+    margin: 0.3em 0;
     text-wrap: balance;
   }
-
-  .home-hero__subtitle {
-    max-width: 42rem;
-    margin: 0;
-    color: var(--color-text-secondary);
-    font-size: 1.0625rem;
-    line-height: 1.65;
-    text-wrap: pretty;
+  h1 span {
+    color: var(--color-theme);
   }
-
+  h1:lang(en) {
+    line-height: 1.09;
+    letter-spacing: -0.04em;
+  }
+  .home-hero__subtitle {
+    margin: 0;
+    max-width: 30em;
+    font-size: 1.0625em;
+    line-height: 1.85;
+    color: var(--color-text-secondary);
+  }
   .home-hero__ctas {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 1rem;
-    padding-top: 0.5rem;
+    gap: 0.75em;
+    margin-top: 1.8em;
   }
-
-  .home-hero__ctas .pill-cta {
+  .pill-cta {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
-    min-height: 44px;
-    padding: 0.65rem 1.15rem;
-    border-radius: var(--radius-sm);
-    font-size: 0.875rem;
-    font-weight: 700;
-    text-decoration: none;
-    transition:
-      background-color var(--transition-fast),
-      border-color var(--transition-fast),
-      color var(--transition-fast);
-  }
-
-  .home-hero__ctas .pill-cta .material-icons-sharp {
-    font-size: 18px;
-  }
-
-  .home-hero__ctas .pill-cta--primary {
-    border: 1px solid var(--color-theme);
-    background: var(--color-theme);
-    color: var(--color-theme-on-dark);
-  }
-
-  .home-hero__ctas .pill-cta--ghost {
+    gap: 0.6em;
+    font-weight: 600;
+    font-size: 0.9375em;
+    min-height: 3.46em;
+    padding: 0 1.35em;
+    border-radius: 0.85em;
     border: 1px solid var(--color-border);
     background: var(--color-surface);
     color: var(--color-main);
+    text-decoration: none;
+    transition:
+      transform 0.2s,
+      box-shadow 0.2s;
   }
-
-  .home-hero__ctas .pill-cta--ghost .material-icons-sharp {
-    color: var(--color-text-secondary);
+  .pill-cta span {
+    font-size: 1.2em;
   }
-
-  .home-hero__ctas .pill-cta--primary:hover,
-  .home-hero__ctas .pill-cta--primary:focus-visible {
-    background: var(--color-theme-focus);
-    border-color: var(--color-theme-focus);
+  .pill-cta--primary {
+    background: #00796e;
+    color: white;
+    border-color: transparent;
+    box-shadow: 0 5px 14px #00796e20;
   }
-
-  .home-hero__ctas .pill-cta--ghost:hover,
-  .home-hero__ctas .pill-cta--ghost:focus-visible {
-    border-color: var(--color-border-strong);
-    background: var(--color-theme-soft);
+  .pill-cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px #00645821;
+    color: var(--color-theme);
   }
-
-  /* 三列入口：面板 + 每张卡片独立底框 + 底部信号轨道 */
-  .hero-bento__panel {
-    padding: 0.5rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
+  .pill-cta--primary:hover {
+    background: #005d55;
+    color: white;
+  }
+  .art {
+    position: relative;
+    background: radial-gradient(ellipse, #56e6c329, transparent 69%);
+  }
+  .art:before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+        var(--color-text-secondary) 0.9px,
+        transparent 1px
+      )
+      center/1.125em 1.125em;
+    opacity: 0.3;
+    mask-image: radial-gradient(ellipse, #000 30%, transparent 74%);
+  }
+  .hero-bento {
+    position: relative;
+    border-radius: 1.375em;
     background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    box-shadow: 0 8px 24px #18383506;
+    padding: 0.625em;
   }
-
   .hero-bento__list {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.5rem;
-    margin: 0;
     padding: 0;
+    margin: 0;
     list-style: none;
   }
-
   .hero-bento__item {
     display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 0.85rem;
+    align-items: center;
+    gap: 1em;
+    border-radius: 1em;
+    padding: 1.25em;
     height: 100%;
-    padding: 1rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    background: var(--color-base);
-    color: inherit;
+    position: relative;
     text-decoration: none;
-    transition:
-      border-color var(--transition-fast),
-      transform var(--transition-fast);
-  }
-
-  .hero-bento__item:hover,
-  .hero-bento__item:focus-visible {
-    border-color: var(--color-border-strong);
-    transform: translateY(-2px);
-  }
-
-  .hero-bento__item:focus-visible {
-    outline: 2px solid var(--color-theme);
-    outline-offset: 2px;
-  }
-
-  .hero-bento__top {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 0.5rem;
-  }
-
-  .hero-bento__icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: none;
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: var(--radius-sm);
-    background: var(--color-theme-soft);
-    color: var(--color-theme);
-    font-size: 20px;
-  }
-
-  .hero-bento__badge {
-    padding: 0.2rem 0.5rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-xl);
-    background: var(--color-surface);
-    color: var(--color-text-secondary);
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.75rem;
-    font-weight: 500;
-    line-height: 1.4;
-    white-space: nowrap;
-  }
-
-  .hero-bento__badge--signal {
-    border-color: transparent;
-    background: var(--color-theme-soft);
-    color: var(--color-theme);
-  }
-
-  .hero-bento__copy {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-  }
-
-  .hero-bento__copy strong {
     color: var(--color-main);
-    font-family: var(--font-heading);
-    font-size: 1.0625rem;
-    font-weight: 700;
-    line-height: 1.4;
-    transition: color var(--transition-fast);
+    transition:
+      background 0.2s,
+      color 0.2s;
   }
-
-  .hero-bento__copy small {
-    color: var(--color-text-secondary);
-    font-size: 0.9375rem;
-    line-height: 1.6;
+  li + li .hero-bento__item:before {
+    content: "";
+    position: absolute;
+    left: 0;
+    height: 54%;
+    border-left: 1px solid var(--color-border);
   }
-
-  .hero-bento__item:hover .hero-bento__copy strong,
-  .hero-bento__item:focus-visible .hero-bento__copy strong {
+  .hero-bento__item:is(:hover, :focus-visible) {
+    background: var(--color-base);
     color: var(--color-theme);
   }
-
-  .hero-bento__footer {
+  .hero-bento__icon {
+    display: grid;
+    place-items: center;
+    width: 2em;
+    height: 2em;
+    font-size: 1.625em;
+    flex: none;
+    background: var(--color-theme-soft);
+    color: var(--color-theme);
+    border-radius: 0.6em;
+  }
+  li:nth-child(2) .hero-bento__icon {
+    background: #e5f0ff;
+    color: #2062bb;
+  }
+  li:last-child .hero-bento__icon {
+    background: #fff0d9;
+    color: #ae560c;
+  }
+  .hero-bento__copy strong {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    padding-top: 0.5rem;
-    border-top: 1px solid var(--color-border);
+    gap: 0.65em;
+    font-size: 1.15em;
   }
-
+  .hero-bento__badge {
+    font-size: 0.65em;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+  }
   .hero-bento__trail {
-    color: var(--color-text-tertiary);
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.75rem;
-    line-height: 1.5;
-    letter-spacing: 0.02em;
+    display: block;
+    font-size: 0.875em;
+    color: var(--color-text-secondary);
   }
-
   .hero-bento__arrow {
-    font-size: 18px;
-    color: var(--color-text-tertiary);
-    transition:
-      color var(--transition-fast),
-      transform var(--transition-fast);
+    margin-left: auto;
+    color: var(--color-text-secondary);
+    font-size: 1.25em;
   }
-
-  .hero-bento__item:hover .hero-bento__arrow,
-  .hero-bento__item:focus-visible .hero-bento__arrow {
-    color: var(--color-theme);
-    transform: translateX(2px);
-  }
-
   .hero-bento__track {
-    display: none;
-    height: 0.25rem;
-    margin-top: 0.5rem;
-    border-radius: var(--radius-xl);
-    background: var(--color-code-surface);
-    overflow: hidden;
+    position: absolute;
+    bottom: 0;
+    inset-inline: 1em;
+    opacity: 0;
+    transition: opacity 0.2s;
   }
-
+  .hero-bento:is(:hover, :focus-within) .hero-bento__track {
+    opacity: 1;
+  }
   .hero-bento__indicator {
     display: block;
-    width: 33.3333%;
-    height: 100%;
-    border-radius: var(--radius-xl);
+    width: 33.333%;
+    height: 3px;
     background: var(--color-theme);
-    transform: translateX(0%);
-    transition: transform var(--transition-fast);
+    border-radius: 4px;
+    transition: transform 0.3s;
   }
-
-  @media (min-width: 768px) {
-    .hero-bento__track {
-      display: block;
-    }
-  }
-
-  @media (max-width: 767px) {
-    .hero-bento__list {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .hero-bento__item {
-      gap: 0.75rem;
-    }
-
-    .hero-bento__copy {
-      gap: 0.2rem;
-    }
-  }
-
-  @media (max-width: 640px) {
-    .home-hero__badge-long {
+  @media (max-width: 1100px) {
+    .hero-bento__badge,
+    .hero-bento__trail {
       display: none;
     }
-
+    .hero-bento__item {
+      padding: 0.9em;
+      gap: 0.6em;
+    }
+    .intro {
+      min-height: 26em;
+      grid-template-columns: 1.3fr 1fr;
+    }
+    .pill-cta {
+      font-size: 0.875em;
+      padding: 0 0.8em;
+    }
+  }
+  @media (max-width: 760px) {
+    .intro {
+      display: block;
+      padding: 2.25em 0 0.625em;
+    }
+    .home-hero__badge {
+      font-size: 0.8em;
+    }
+    .home-hero__badge-long,
+    .hero-bento__arrow,
+    .hero-bento__track {
+      display: none;
+    }
     .home-hero__badge-short {
       display: inline;
     }
-
-    .home-hero__ctas {
-      gap: 0.65rem;
+    h1 {
+      font-size: clamp(2.125rem, 10vw, 3.375rem);
+      margin: 1rem 0 0.75rem;
     }
-
-    .home-hero__ctas .pill-cta {
-      padding-inline: 0.9rem;
+    .home-hero__subtitle {
+      font-size: 0.9375em;
+      line-height: 1.7;
+    }
+    .home-hero__ctas {
+      gap: 0.5em;
+      margin-top: 1.25em;
+    }
+    .pill-cta {
+      flex: auto;
+      min-height: 46px;
+      font-size: 0.8125em;
+      gap: 0.35em;
+      padding: 0 0.65em;
+    }
+    .pill-cta:lang(en) {
+      flex-basis: 100%;
+    }
+    .art {
+      width: min(85%, 320px);
+      margin: 0.375em auto 0;
+    }
+    .art:lang(en) {
+      width: min(72%, 245px);
+    }
+    .hero-bento {
+      padding: 0.3em;
+      border-radius: 1em;
+    }
+    .hero-bento__item {
+      flex-direction: column;
+      justify-content: center;
+      padding: 0.65em 0;
+      gap: 0.3em;
+    }
+    .hero-bento__copy strong {
+      font-size: 0.875em;
+    }
+    .hero-bento__icon {
+      font-size: 1.25em;
     }
   }
-
+  @media (max-width: 365px) {
+    .pill-cta span {
+      display: none;
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
-    .home-hero__trace-run,
-    .home-hero__trace-run--delayed,
-    .home-hero__guide {
-      animation: none;
-    }
-
-    .home-hero__trace-run,
-    .home-hero__trace-run--delayed {
-      opacity: 0.25;
-    }
-
-    .home-hero__guide {
-      transform: scaleX(1);
-    }
-
+    .pill-cta,
     .hero-bento__item,
-    .hero-bento__badge,
-    .hero-bento__arrow,
-    .hero-bento__indicator,
-    .home-hero__ctas .pill-cta {
+    .hero-bento__track,
+    .hero-bento__indicator {
       transition: none;
     }
-
-    .hero-bento__item:hover,
-    .hero-bento__item:focus-visible {
+    .pill-cta:hover {
       transform: none;
     }
-
-    .hero-bento__item:hover .hero-bento__arrow,
-    .hero-bento__item:focus-visible .hero-bento__arrow {
-      transform: none;
+    .home-hero__spotlight {
+      display: none;
     }
   }
 </style>
