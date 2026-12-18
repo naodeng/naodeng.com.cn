@@ -113,7 +113,7 @@ const entries = HOME_TASK_ENTRIES[locale];
   .home-task-navigator {
     background: var(--color-base);
     scroll-margin-top: 5rem;
-    font-size: var(--home-size);
+    font-size: 1rem;
   }
   .task-toolbar :global(.home-band__subtitle),
   .task-toolbar :global(.home-section-heading__eyebrow) {
@@ -406,6 +406,12 @@ const entries = HOME_TASK_ENTRIES[locale];
   @media (min-width: 1101px) {
     .task-grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 3100px) {
+    .task-grid {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
     }
   }
 

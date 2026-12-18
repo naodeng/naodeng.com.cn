@@ -247,34 +247,87 @@ for (const { locale, heading } of homepages) {
     await expect(browser.locator("#search-dialog")).toBeHidden();
   });
 
+  test(`${locale} homepage examples link to localized content and lift their own layer`, async ({ app, browser }) => {
+    await browser.setViewport({ width: 1440, height: 900 });
+    await app.open(`/${locale}/`);
+    const paths = ["qaskills/requirements-analysis", "prompts/test-case-writing", "AIWiki/agent-evals"];
+    const samples = browser.locator("[data-sample]");
+    await expect(samples).toHaveCount(paths.length);
+    for (const [index, path] of paths.entries()) {
+      const sample = samples.nth(index);
+      await expect(sample).toHaveAttribute("href", `/${locale}/${path}/`);
+      await sample.focus();
+      await expect(sample).toBeFocused();
+      await expect(browser.locator("[data-sample] .hint").nth(index)).toBeVisible();
+      await expect.poll(() => browser.evaluate((i) =>
+        getComputedStyle(document.querySelector(`[data-layer="${i}"]`)!).transform, index,
+      )).not.toBe("none");
+    }
+    await browser.emulateMedia({ reducedMotion: "reduce" });
+    await samples.first().hover();
+    expect(await browser.evaluate(() =>
+      getComputedStyle(document.querySelector('[data-layer="0"]')!).transform,
+    )).toBe("none");
+    await samples.first().click();
+    await expect(browser).toHaveURL(new RegExp(`/${locale}/qaskills/requirements-analysis/?$`));
+  });
+
   test(`${locale} homepage aligns artwork, links and tasks from mobile to 4K`, async ({ app, browser }) => {
     await app.open(`/${locale}/`);
-    for (const [width, height] of [[320, 740], [390, 844], [1440, 900], [2560, 1440], [3840, 2160]]) {
+    for (const [width, height] of [[320, 740], [390, 844], [768, 1024], [1440, 900], [1600, 900], [1920, 1080], [2313, 1230], [2560, 1440], [3840, 2160]]) {
       await browser.setViewport({ width, height });
       const layout = await browser.evaluate(async () => {
         await document.fonts.ready;
         const rect = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+        const fontSize = (selector: string) => parseFloat(getComputedStyle(document.querySelector(selector)!).fontSize);
         const art = rect(".stack");
         const shortcuts = rect(".hero-bento");
         const tasks = rect(".task-grid");
         const intro = rect(".home-hero__statement");
+        const panel = rect(".home-hero .home-inner");
+        const left = innerWidth >= 1600 ? intro.left : panel.left;
+        const right = innerWidth >= 1600 ? shortcuts.right : panel.right;
         return {
           gap: innerWidth < 761 ? art.top - intro.bottom : art.left - intro.right,
-          alignment: Math.abs(shortcuts.left - tasks.left) + Math.abs(shortcuts.right - tasks.right),
+          alignment: Math.abs(left - tasks.left) + Math.abs(right - tasks.right),
+          centerOffset: Math.abs(panel.left + panel.right - document.documentElement.clientWidth),
+          panelWidth: panel.width,
+          headerOffset: Math.abs(rect(".header-shell").left - tasks.left),
+          hitTargets: [...document.querySelectorAll("[data-sample]")].every(link => {
+            const box = link.getBoundingClientRect();
+            return box.height >= 44 && box.left >= panel.left && box.right <= panel.right;
+          }),
           overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-          width: shortcuts.width,
+          width: tasks.width,
           bottom: shortcuts.bottom,
-          title: parseFloat(getComputedStyle(document.querySelector("h1")!).fontSize),
+          title: fontSize("h1"),
+          sectionTitle: fontSize("#home-task-title"),
+          taskText: fontSize(".task-card__desc"),
+          referenceText: fontSize(".capability-card__desc"),
+          shortcutTitle: fontSize(".hero-bento__copy strong"),
+          referenceTitle: fontSize(".capability-item__title"),
+          heroHeight: rect(".home-hero").height,
         };
       });
       expect(layout.gap).toBeGreaterThanOrEqual(-1);
-      expect(layout.alignment).toBeLessThan(2);
+      expect(layout.centerOffset).toBeLessThan(1);
+      expect(layout.hitTargets).toBe(true);
+      if (width < 761) expect(layout.panelWidth).toBeGreaterThan(layout.width);
+      else expect(layout.alignment).toBeLessThan(2);
       expect(layout.overflow).toBeLessThanOrEqual(1);
-      if (width >= 1440) expect(layout.bottom).toBeLessThan(height);
-      if (width >= 2560) {
-        expect(layout.width).toBeGreaterThanOrEqual(1900);
-        expect(layout.width).toBeLessThanOrEqual(2048);
-        expect(layout.title).toBeGreaterThanOrEqual(96);
+      if (width >= 1440) {
+        expect(layout.bottom).toBeLessThan(height);
+        expect(layout.heroHeight).toBeLessThan(640);
+        expect(layout.title / layout.sectionTitle).toBeGreaterThan(1.5);
+        expect(layout.title / layout.sectionTitle).toBeLessThan(2);
+        expect(layout.taskText).toBe(layout.referenceText);
+        expect(layout.shortcutTitle).toBeLessThanOrEqual(layout.referenceTitle);
+      }
+      if (width >= 1600) {
+        expect(layout.headerOffset).toBeLessThan(1);
+        expect(layout.panelWidth).toBeGreaterThanOrEqual(width - 18);
+        expect(layout.width).toBeGreaterThan(width * 0.91);
+        expect(layout.width).toBeLessThan(width * 0.96);
       }
     }
   });
@@ -286,7 +339,7 @@ for (const { locale, heading } of homepages) {
       [854, { task: 2, capability: 1, explore: 2, product: 2, learning: 2 }],
       [1440, { task: 3, capability: 3, explore: 2, product: 2, learning: 4 }],
       [2048, { task: 3, capability: 3, explore: 3, product: 3, learning: 4 }],
-      [3840, { task: 3, capability: 3, explore: 3, product: 3, learning: 4 }],
+      [3840, { task: 6, capability: 3, explore: 3, product: 3, learning: 4 }],
     ] as const) {
       await browser.setViewport({ width, height: 900 });
       const layout = await browser.evaluate(() => {
