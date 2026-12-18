@@ -92,6 +92,8 @@ This changes how the controls are implemented; it does not show that all manual 
 
 DORA: Streamlining change approval: https://dora.dev/capabilities/streamlining-change-approval/
 
+Try giving the approval process a stale report in a dry run. Build B is ready for review, but the passing report belongs to build A. The gate should identify the mismatch, hold the release, and request evidence for B. Record the exercise separately so the injected problem never enters the count of release incidents.
+
 ## FAQ
 
 **Should a control be retired if it has never found a defect?** Not automatically. Check its preventive effect, coverage, and required obligations.

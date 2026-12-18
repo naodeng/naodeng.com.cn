@@ -242,7 +242,6 @@ const homePageSchema = {
   }
 
   .home-page {
-    --home-size: clamp(.9412rem, 1vw, 1.412rem);
     --home-width: min(89%, clamp(1160px, 75vw, 2048px));
     --color-base: #f7f9f8;
     --color-main: #112c30;
@@ -260,6 +259,19 @@ const homePageSchema = {
     --color-text-secondary: #abc3c2;
     --color-theme: #60e5c6;
     --color-border: #30494c;
+  }
+
+  @media (min-width: 1600px) {
+    :global(body:has(.home-page)) {
+      --home-gutter: clamp(42px, 3.5vw, 112px);
+    }
+    .home-page {
+      --home-width: calc(100% - 2 * var(--home-gutter));
+    }
+    :global(body:has(.home-page) .l-header .header-shell) {
+      inline-size: calc(100% - 2 * var(--home-gutter));
+      max-inline-size: none;
+    }
   }
 
   :global(.home-band) {
@@ -282,7 +294,7 @@ const homePageSchema = {
 
   :global(.home-page .home-band__title) {
     font-family: var(--font-heading);
-    font-size: clamp(1.35rem, 2.4vw, calc(1.95 * var(--home-size)));
+    font-size: clamp(1.35rem, 2.4vw, 1.95rem);
     font-weight: 800;
     letter-spacing: -.015em;
     line-height: 1.2;

@@ -20,9 +20,9 @@ Welcome to my blog! This blog is dedicated to sharing my thoughts and ideas on v
 
 ### 首页 | Home
 
-`src/components/home/HomeStack.astro` 的三层 SVG 随资源入口的悬停或键盘焦点联动。任务区按规划、执行和报告筛选，按 `/` 打开全站搜索。
+`src/components/home/HomeStack.astro` 的三层 SVG 随资源入口的悬停或键盘焦点联动。三层示例分别链接到需求分析技能、测试用例编写提示词和智能体评测词条。任务区按规划、执行和报告筛选，按 `/` 打开全站搜索。
 
-The three SVG layers in `src/components/home/HomeStack.astro` respond to hover and keyboard focus on the resource links. Filter tasks by stage or press `/` to search the site.
+The three SVG layers in `src/components/home/HomeStack.astro` respond to hover and keyboard focus on the resource links. The examples link to the requirements analysis skill, test case writing prompt and agent evals entry. Filter tasks by stage or press `/` to search the site.
 
 ### QA Skills
 

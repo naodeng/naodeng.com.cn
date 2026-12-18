@@ -13,11 +13,9 @@ series: ["AI Software Testing in 2026"]
 
 > AI Software Testing in 2026 · Test automation
 
-## Article Positioning
+Your payment test passes. Would it still pass if the test service charged one cent too much?
 
-This article is for QA and development teams using AI to generate unit, API, or end-to-end tests. The goal is to determine whether a generated test verifies business behavior and whether future changes will preserve that intent.
-
-## Overview
+When reviewing an AI-generated unit, API, or end-to-end test, agree on the fault it should catch. After a refactor, use that same fault to check whether the test still protects the intended behavior.
 
 Test generation depends on context and verification. If the model sees only the code under test, it may not know the API contract, fixtures, or business boundaries. Providing those materials is a useful pilot variable, but any benefit needs to be measured on your own tasks.
 
@@ -25,19 +23,20 @@ Test generation depends on context and verification. If the model sees only the 
 
 Before generating tests, inspect the repository conventions, existing fixtures, API contracts, dependencies, and isolation strategy. For a legacy project, also confirm the run command, data setup, and a stable regression baseline. Do not send production data, secret configuration, or unauthorized code to an external service.
 
-The following pseudocode shows the assertions to consider. The helper functions must be implemented in the target project:
+Assume a retry with the same order and key returns the original payment ID and the service posts charges synchronously. Start with a fresh order and derive the expected amount from its agreed line items. Supply project-specific helpers for this pseudocode.
 
 ~~~python
 first = pay(order_id, idempotency_key)
 second = pay(order_id, idempotency_key)
 
 assert first.payment_id == second.payment_id
-assert len(successful_charges(order_id)) == 1
-assert successful_charges(order_id)[0].amount == expected_amount
+charges = successful_charges(order_id)
+assert len(charges) == 1
+assert charges[0].amount == expected_amount
 assert get_order(order_id).status == "PAID"
 ~~~
 
-The expectations should come from a confirmed idempotency contract. Also check behavior with different request keys, failed payment retries, and asynchronous state. Contract tests fit service boundaries; unit tests fit business rules. Keep end-to-end tests for user journeys that need them.
+For asynchronous posting, wait for the agreed completion signal before checking the ledger. If the deadline expires, report the timeout with the order ID and last observed state. Also check behavior with different request keys, failed payment retries, and asynchronous state. Contract tests fit service boundaries; unit tests fit business rules. Keep end-to-end tests for user journeys that need them.
 
 ## Turn Candidate Scripts into Maintained Assets
 
@@ -55,6 +54,8 @@ Review generated code with a consistent set of checks:
 An HTTP 200 response alone does not verify a payment. Check an independent amount expectation, a ledger record, and order state. Excessive mocking can bypass the behavior under test. Unconditional retries and fixed waits can also hide timing defects.
 
 Keep accepted tests in version control with their requirement links and execution evidence. Reassess affected tests when requirements, dependencies, Skills, or models change. Before removing a test as redundant, confirm that it does not cover a separate business obligation.
+
+In an isolated test, have a test double return the correct payment ID and order status but record a charge one cent too high. Only the amount assertion should fail. Restore the correct amount and rerun. If both runs pass, check whether the test also reads its expected amount from the faulty ledger entry.
 
 ## Build a Feedback Loop
 
@@ -77,7 +78,7 @@ A maintainable automated test records its intent, independent expectations, exec
 
 ## References
 
-The research register sets a November 27, 2026 cutoff. The assertions and context comparison are editorial recommendations; the pseudocode is not directly executable. Playwright documentation is cited for the relevant tool practices.
+The sources reviewed here cover material through November 27, 2026. The assertions and context comparison are editorial recommendations; the pseudocode is not directly executable. Playwright documentation is cited for the relevant tool practices.
 
 - E07. Playwright, “Playwright Test Agents”: https://playwright.dev/docs/test-agents
 - P02. Playwright, “Best Practices”: https://playwright.dev/docs/best-practices

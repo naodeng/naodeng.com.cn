@@ -42,13 +42,6 @@ const face = "M117 207 Q100 197 117 187 L252 111 Q270 101 288 111 L423 187 Q440 
       </g>
     </g>
   ))}
-  {["</>", "{ }"].map((label,i) => (
-    <g transform={i ? "translate(460 250)" : "translate(66 111)"}>
-      <rect x="-32" y="-20" width="64" height="48" rx="13" fill="#064b45" opacity=".22" filter="url(#stack-blur)"/>
-      <rect x="-32" y="-24" width="64" height="48" rx="13" fill={i ? "#11383d" : "white"} stroke="#8fbab744"/>
-      <text text-anchor="middle" y="7" font-size="21" font-family="monospace" font-weight="700" fill={i ? "#6ffdd0" : "#00796e"}>{label}</text>
-    </g>
-  ))}
   <g fill="#ff9e36"><circle cx="455" cy="97" r="8"/><circle cx="74" cy="299" r="6"/></g>
   <path d="M166 43h16m-8-8v16M381 361h16m-8-8v16" stroke="#1ab398" stroke-width="3" stroke-linecap="round"/>
 </svg>
@@ -68,11 +61,11 @@ const face = "M117 207 Q100 197 117 187 L252 111 Q270 101 288 111 L423 187 Q440 
       transition: transform 0.4s ease-out;
     }
     .layer:hover,
-    :global(.home-hero:has([data-index="0"]:is(:hover, :focus-visible)))
+    :global(.home-hero:has(:is([data-index="0"], [data-sample="0"]):is(:hover, :focus-visible)))
       [data-layer="0"],
-    :global(.home-hero:has([data-index="1"]:is(:hover, :focus-visible)))
+    :global(.home-hero:has(:is([data-index="1"], [data-sample="1"]):is(:hover, :focus-visible)))
       [data-layer="1"],
-    :global(.home-hero:has([data-index="2"]:is(:hover, :focus-visible)))
+    :global(.home-hero:has(:is([data-index="2"], [data-sample="2"]):is(:hover, :focus-visible)))
       [data-layer="2"] {
       transform: translateY(-15px);
     }

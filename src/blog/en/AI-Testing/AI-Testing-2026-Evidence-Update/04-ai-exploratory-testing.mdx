@@ -13,11 +13,9 @@ series: ["AI Software Testing in 2026"]
 
 > AI Software Testing in 2026 · Exploratory testing
 
-## Article Positioning
+You cancel an order twice and see two success messages. What would you check before reporting a duplicate refund?
 
-This article is for QA practitioners who want AI to support exploration without turning it into unbounded clicking. Exploratory testing still needs a time-boxed goal, testable hypotheses, and clear permission limits.
-
-## Overview
+QA practitioners and test leads can ask AI to suggest follow-up questions once they have set a time limit, testable hypotheses, and permission boundaries.
 
 AI can suggest risk hypotheses, adapt ideas to observations, and help organize execution evidence. A person still sets the goal, permitted actions, and business expectations. When a page looks wrong, separate what you observed from what you inferred. Finding no defect only describes the scope you actually checked.
 
@@ -32,7 +30,9 @@ Example charter: spend 30 minutes in an isolated environment checking whether re
 | 10–25 minutes | Check repeated clicks, cancellation on two devices, and timeout retries | Request IDs, screenshots, order and ledger state |
 | 25–30 minutes | Review anomalies, classify findings, and stop | Reproduced issues, questions, and unexplored risks |
 
-Suppose two clicks on Cancel each display “Success.” That is an observation about the page, not proof of two refunds. Check the refund ledger and idempotency request ID in the authorized test environment. If you cannot access the ledger, record the question for follow-up instead of calling it a confirmed defect.
+Suppose two clicks on Cancel each display “Success.” That is an observation about the page, not proof of two refunds. Check the refund ledger, request IDs, and idempotency keys in the authorized test environment. If you cannot access the ledger, record the question for follow-up instead of calling it a confirmed defect.
+
+A handoff note might read like this. Test order T17 received cancellation requests R1 and R2. Both showed success. The request IDs differed, but the idempotency key was the same. Once the agreed refund window closes, look up successful refunds by order ID and compare transaction IDs, amounts, and currencies. If the window extends beyond the session, record who will check and when, then end the session on time.
 
 ## Choose a Human-AI Collaboration Pattern
 
@@ -72,7 +72,7 @@ AI can help with exploration when the charter, permissions, stop conditions, and
 
 ## References
 
-The research register sets a November 27, 2026 cutoff. The community discussion reports participant experience, and the Playwright page describes product capabilities. The 30-minute charter is a teaching example, not a completed AI experiment.
+The sources reviewed here cover material through November 27, 2026. The community discussion reports participant experience, and the Playwright page describes product capabilities. The 30-minute charter is a teaching example, not a completed AI experiment.
 
 - E07. Playwright, “Playwright Test Agents”; Planner, Generator, and Healer feature descriptions: https://playwright.dev/docs/test-agents
 - E08. Ministry of Testing community discussion, “How are you actually using AI in testing right now?”; practitioner discussion, not a controlled experiment: https://club.ministryoftesting.com/t/how-are-you-actually-using-ai-in-testing-right-now/87261

@@ -13,11 +13,9 @@ series: ["AI Software Testing in 2026"]
 
 > AI Software Testing in 2026 · Choosing use cases
 
-## Article Positioning
+For the same code change, how much more risk do you take when you let AI skip tests instead of just choosing which ones run first?
 
-This article is for QA and engineering leaders choosing an AI testing pilot, evaluating a tool, or revisiting an automation strategy. The task groupings below are editorial recommendations, not an industry maturity survey.
-
-## Overview
+QA and engineering leads can use the risk groups below to decide what a tool may do during a pilot and how it fits into an automation strategy.
 
 Choose a task by asking whether it is frequent, whether a mistake can be reversed, and whether an independent source can verify the result. Low-risk tasks with clear checks are usually easier to pilot. Payments, permissions, and production operations need tighter controls.
 
@@ -43,6 +41,8 @@ Regression strategy includes several different tasks:
 - **Impact analysis:** trace a change to affected code, services, and business obligations.
 
 Let AI recommend a list while the current full or mandatory core regression still runs. Record tests that were not recommended but later found a defect, incorrect recommendations, and human changes. Only consider reducing execution after several iterations show no missed critical obligations. Do not cut core regression first and ask the model to explain the gaps afterward.
+
+Suppose AI selects 12 of 40 regression tests. The full run finds three tests that expose confirmed product failures. The shortlist contains two of those three, so its recall for failure-revealing tests is 2/3. Several tests might expose the same defect. Count distinct defects separately. If the missed test checks refund permissions, keep it mandatory and investigate why the impact analysis missed it.
 
 ## Evaluate a Tool or Procurement POC
 
@@ -74,7 +74,7 @@ Start with frequent, low-risk work whose result can be checked independently. Ke
 
 ## References
 
-The research register sets a November 27, 2026 cutoff. The task groupings, POC checklist, and exercise are editorial recommendations. The model-based testing findings apply to the models and tasks described in the paper.
+The sources reviewed here cover material through November 27, 2026. The task groupings, POC checklist, and exercise are editorial recommendations. The model-based testing findings apply to the models and tasks described in the paper.
 
 - E04. Hafize Sanli, Onur Kilincceker, and Cihat Cetinkaya, “An Empirical Evaluation of Using Large Language Models for Automated Model-Based Test Generation,” arXiv preprint, submitted August 27, 2026; abstract describes test-path research on four web and hardware models: https://arxiv.org/abs/2608.27094
 - W3C, “Web Content Accessibility Guidelines (WCAG) 2.2”: https://www.w3.org/TR/WCAG22/
