@@ -1,8 +1,7 @@
 ---
 title: "How Are Testers Using AI in 2026? A Practical Look Beyond Test Generation"
-description: "A look at testers’ daily tasks, self-reported surveys, and a four-week pilot for AI for Testing, including the limits on what the evidence can show."
+description: "How testers use AI to review requirements, find gaps in regression suites, debug failures and run browser agents, with examples from practitioners and Slack."
 date: 2026-12-20T09:00:00.000Z
-draft: true
 author: "nao.deng"
 categories: ["AI Testing"]
 tags: ["AI Testing", "Quality Engineering"]
@@ -13,26 +12,81 @@ series: ["AI Software Testing in 2026"]
 
 > AI Software Testing in 2026 · Industry landscape
 
-A requirement says customers can request a refund. The AI draft promises a refund to the original payment method within 24 hours. Who can confirm either detail?
+A coupon used to require a ¥100 order. Now shipping no longer counts toward the minimum. Ask AI for new tests and you might get orders worth ¥99, ¥100 and ¥101. But you already have hundreds of regression tests. **Which ones should give a different result now? Which would still pass if the team forgot to change the calculation?**
 
-This is a practical starting point for anyone using AI to test software (AI for Testing), from first-time users to QA leads deciding whether to expand a pilot.
+In April 2026, Matt Calder described a similar shift on the Ministry of Testing forum. His team started by drafting cases, summarizing long bug reports and looking for edge cases. They went on to ask AI which existing tests a requirement change might affect. [E08] The coupon example illustrates that approach.
 
-AI can help testers do more than draft scripts. It can also organize requirements, suggest risks, prepare data, analyze logs, and summarize release evidence. Whether a use case is appropriate depends on its risk, the quality of its inputs, and whether its output can be checked independently.
+This article looks at using AI to test software (AI for Testing). What a tester delegates depends on whether they paste a requirement into chat, give a coding assistant access to a repository and a terminal, or let an agent operate a browser. Let’s look at how practitioners use each of these tools before turning to the survey numbers.
 
-## Where AI Fits in Testing Work
+## What Testers Ask AI to Do
 
-A sample workday might include the following tasks:
+The accounts below come from public discussions and practitioner articles. The amounts, cases, log scenarios and prompts are worked examples you can adapt.
 
-| Stage | Task | Candidate output | How to verify it |
+### Find a case where two readings of a requirement disagree
+
+A TesterHome author writing as 匠测AI说 gives the example of a limit of one coupon per order. Does that mean one of each type or one in total? [T01] Asking “Is the limit one?” in a meeting could easily get a yes from everyone.
+
+Try a customer who has both a store coupon and a platform coupon. Each qualifies on its own. Once the customer selects the store coupon, can they still select the platform coupon? If so, does checkout apply both discounts? The answers affect both the interface and the amount due.
+
+Paste the requirement into chat with this prompt.
+
+```text
+Quote each sentence that two testers could interpret differently.
+For each one, give a concrete example where the two readings produce
+different observable results. Write a question the product owner can
+answer directly. Leave the answer blank if the text doesn't give one.
+```
+
+The same applies when a requirement says “support refunds” and a draft promises a refund to the original payment method within 24 hours. The payment method and the deadline are separate questions. Ask the product owner to check the provider’s terms before writing either assertion.
+
+### Find the existing test that distinguishes the two rules
+
+Give AI both versions of the coupon rule, case IDs, item subtotals, shipping fees and previous expectations. Ask it to work out both outcomes for each case. Assume the old rule included shipping, the new one uses only the item subtotal and all other conditions are met.
+
+| Case | Items + shipping | Old → new eligibility | What to do |
 | --- | --- | --- | --- |
-| Requirement review | Find ambiguities and open rules | Questions to resolve | Check each against the source requirement with the product owner |
-| Risk analysis | Organize changes, dependencies, and past defects | Risk hypotheses | Compare with architecture, dependency maps, and defect records |
-| Test design | Draft scenarios from a business contract | Test obligations and data | Check every expected result against its source |
-| Automation | Draft unit or API tests | Candidate code | Run static checks, execute the tests, and verify negative cases |
-| Failure diagnosis | Group logs and reproduction steps | Investigation leads | Reproduce the issue in the target environment |
-| Release feedback | Summarize results and unverified risks | Quality summary | Have the accountable owner confirm the scope and conclusion |
+| A | ¥95 + ¥5 | Yes → no | Update the expectation to catch shipping being counted |
+| B | ¥100 + ¥0 | Yes → yes | Keep it to catch a strict greater-than comparison |
+| C | ¥99 + ¥0 | No → no | Keep it to check an order below the minimum |
 
-This is an example workflow, not a survey finding. When a requirement is ambiguous, a model may turn a guess into an acceptance rule. Send unresolved details back to the business owner first.
+With only B and C, the old implementation still passes. Ask AI for an order that qualifies under the old rule alone. Ten more orders with free shipping would miss the same bug. If the case lists only a total, check the fixture before drawing conclusions about shipping.
+
+### Follow a code change all the way to the assertion
+
+In the same discussion, Ujjwal Kumar Singh described using Claude Code to review pull requests (PRs), compare automation scripts with changes for requirements coverage and check run results against test cases. [E08]
+
+Try this with a coding assistant that has read access to the repository.
+
+```text
+Read the diff, coupon rules and related tests. Trace checkout to the
+amount calculation. For each rule, identify the test file, inputs and
+assertion. List tests that call the API without checking the discount
+separately. Mark missing evidence as “not found.” Leave the code alone.
+```
+
+A script clicks “Apply coupon” and checks for HTTP 200. It could still pass if the service undercharges the customer by ¥10. Open the file the assistant found and check whether it verifies the discount breakdown and amount due. Use table-driven unit tests for the arithmetic, API tests for the breakdown and a UI test for the final price the customer sees.
+
+### Set up the environment, make data and test the tests
+
+Andrew, another contributor, rarely writes traditional test cases. He uses AI to troubleshoot dependencies and configuration across operating systems, build data generators and create faulty versions of code to see what his tests catch. He also used a Playwright agent to add basic UI checks to continuous integration (CI) where the cost had previously been hard to justify. [E08]
+
+For the coupon example, ask the assistant to use the project’s data factory to create three independent orders with separate accounts and coupons. Clean up by run ID afterward. Inspect the orders first. A free shipping promotion could quietly wipe out the fee that makes A useful.
+
+In a local copy, deliberately add shipping back into the calculation. A should fail while B and C still pass. Restore the correct implementation and rerun. If both runs are green, check which order A actually used and whether its assertion reads the actual discount. This small mutation test tells you which mistake the test can catch.
+
+### Sort out a screenful of failures
+
+Suppose ten tests report a missing Submit button. Give AI the failed steps, redacted requests, screenshots and the last successful trace. Ask it to group failures by **the first point where the runs diverge** and keep a link to one record per group.
+
+Eight tests bounced back to sign-in. Two reached checkout but the button stayed disabled. Check the session for the first group and compare addresses and delivery options for the second. Rerun a representative case from each before merging bug reports. The final error alone could send you looking for a broken locator in all ten tests.
+
+Once you reproduce a failure, ask AI to draft a report with the build, shortest steps, expected and actual results, and evidence links. “Returned to sign-in after logging in” belongs under observations. An expired session is still a hypothesis.
+
+### Turn support tickets into the next exploratory session
+
+The same TesterHome author describes grouping support tickets, logs and alerts with AI. [T02] Remove personal details, order numbers and credentials first. Use temporary IDs to link records from one interaction. Ask for references to the underlying records in each group and keep outliers visible.
+
+“I paid and it wants me to pay again” and “My order still says pending when I go back” could describe the same issue. Suppose the original reports show both customers switched apps after paying. Try bringing the app back to the foreground just before and just after the payment callback. Compare the screen with the order API to find where they diverge. Even a single report of a double charge deserves its own investigation.
 
 ## What the Surveys Can Tell Us
 
@@ -60,7 +114,35 @@ These figures describe reported use. They are not tool success rates, defect det
   <figcaption>Redrawn from TestMu AI’s 2026 survey. These are respondents’ reports, and the chart shows only some response categories; it does not establish causation. [E01]</figcaption>
 </figure>
 
-In a Ministry of Testing discussion, practitioners described using AI to draft cases, summarize bug reports, suggest edge cases, analyze requirement changes, and investigate root causes. These are individual experiences, not a controlled experiment or representative sample. [E08] TesterHome articles on testing left and right also offer an author’s practical observations. Treat them as ideas for a pilot, not as independent company samples. [T01] [T02]
+TestMu AI asked a separate single-choice question about the test pipeline. In 27.9% of responses, AI assisted within CI. Another 18% had agents write and run tests with human sign-off, while 9.9% let the agent decide the result too. Applause’s 36.6% covers execution and adaptation. The surveys used different samples and questions, so these figures cannot be combined into a single progression. [E01] [E02]
+
+## How a browser agent differs from a generated script
+
+Playwright’s Planner explores an application and drafts a plan, Generator turns the plan into code and Healer attempts repairs after a failure. [E07] Once you have a script, CI can repeat the same steps. Alternatively, give an agent a goal on every run and let it choose the next action from the live page.
+
+Slack engineers compared these approaches in more than 200 runs using test workspaces and non-production data. The shorter workflow took about 15–20 steps to create a channel, post a message, reply in a thread and verify the result. The longer one took about 25–30 steps to search and navigate between results, channels and threads. [P03]
+
+| Execution method | Thread reply failure rate | Search navigation failure rate | Typical duration |
+| --- | ---: | ---: | ---: |
+| Agent using Playwright MCP | 0% | About 12% | About 5–8 minutes |
+| Agent using Playwright CLI | About 12% | About 20% | About 9–11 minutes |
+| AI-generated Playwright scripts | About 8% | About 48% | About 3 minutes |
+
+Some generated scripts got 70%–80% of the way through before failing on a final interaction or assertion. An agent can try another route when the UI changes. That flexibility can also bypass the feature under test. If the goal is to open the original message from search results, scrolling to it in a channel leaves the search link untested.
+
+Slack estimated about $15–30 per run for some configurations. The failure rates describe workflow execution. They tell us little about defect detection, and other projects will have different costs and runtimes. [P03]
+
+I’d put the paths and assertions required on every commit in fixed scripts. For an intermittent failure, let an agent try several entry points with an isolated account and save the trace. Once you have reliable reproduction steps, add a regression test. Review repair diffs for deleted assertions, changed expectations and detours around required steps. [E02]
+
+### Who checks the money and stock when the page says payment succeeded?
+
+Suppose a customer buys one item and the payment callback arrives twice. An agent can sign in, select the item, place the order, pay in a sandbox and request a refund. Testers first need to derive the pass criteria, or test oracle, from the business contract.
+
+- Compare the order API and payment ledger for status, amount and transaction ID. Investigate a missing entry even when the UI shows success.
+- Trace inventory, events and audit records by order ID. In this example, two callbacks are allowed but only one stock deduction and one payment entry are valid.
+- After the refund, poll within the agreed time window. Check the refund amount, ledger and any stock due to be restored. Keep buyer and reviewer sessions separate.
+
+A second stock deduction means failure. If the environment denies access to inventory records, that check is inconclusive. The release summary should identify the evidence and the gaps so the accountable owner can decide whether to accept the risk. A sandbox run covers only the third-party behavior it simulates.
 
 ## Test One Task for Four Weeks
 
@@ -79,21 +161,23 @@ For the refund example, log the deadline and payment method as two open question
 
 ## Summary
 
-AI can support several parts of testing, but usage frequency is not quality evidence. Start with a low-risk task whose outcome can be checked, preserve the inputs and failures, and then decide whether to expand it. The next article looks at which use cases deserve an early pilot.
+The next time a requirement changes, give AI an existing test and ask which inputs would produce different outcomes under the two rules. Run its example against both versions. A case like the ¥95 order with ¥5 shipping earns its place in the regression suite by exposing the old calculation.
 
 ## Series Navigation
 
-- Next: “Which AI Testing Use Cases Work Today, and Which Still Need Exploration?”: https://inaodeng.com/en/blog/ai-testing/ai-testing-2026-evidence-update/02-ai-testing-applicability/
+- Coming next “Which AI Testing Use Cases Work Today, and Which Still Need Exploration?”
 
 ## References
 
-The sources reviewed here cover material through November 27, 2026. Survey responses are self-reported, and community posts describe individual experience. The workday and four-week plan are editorial examples.
+The sources reviewed here cover material through November 27, 2026. Survey responses are self-reported, and community posts describe individual experience. The coupon, troubleshooting, payment and refund scenarios and the four-week pilot are illustrative.
 
 - E01. TestMu AI, *State of AI in Quality Engineering 2026*, published November 12, 2026; fielded September 14–15; n=228: https://www.testmuai.com/research/state-of-ai-in-quality-engineering/
 - E02. Applause, *The State of Digital Quality in Functional Testing 2026*; AI-use question n=186, human-involvement question n=202: https://www.applause.com/state-of-digital-quality-2026/functional-testing-report/
+- E07. Playwright Test Agents: https://playwright.dev/docs/test-agents
+- P03. Slack Engineering, Agentic Testing: Where Agents Fit in the E2E Testing Stack, 2026-06-11: https://slack.engineering/agentic-testing-where-agents-fit-in-the-e2e-testing-stack/
 - E08. Ministry of Testing community discussion, “How are you actually using AI in testing right now?”; practitioner discussion, not a controlled experiment: https://club.ministryoftesting.com/t/how-are-you-actually-using-ai-in-testing-right-now/87261
 - T01. TesterHome, testing left in practice: https://testerhome.com/topics/45064
-- T02. TesterHome, testing right in practice: https://www.testerhome.com/topics/45166
+- T02. TesterHome, testing right in practice: https://testerhome.com/topics/45166
 
 ## More Resources
 
