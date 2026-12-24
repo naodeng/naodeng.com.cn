@@ -23,20 +23,85 @@ Test generation depends on context and verification. If the model sees only the 
 
 Before generating tests, inspect the repository conventions, existing fixtures, API contracts, dependencies, and isolation strategy. For a legacy project, also confirm the run command, data setup, and a stable regression baseline. Do not send production data, secret configuration, or unauthorized code to an external service.
 
-Assume a retry with the same order and key returns the original payment ID and the service posts charges synchronously. Start with a fresh order and derive the expected amount from its agreed line items. Supply project-specific helpers for this pseudocode.
+Assume the contract requires retries with the same order and payment parameters, within the key’s validity period, to return the original payment ID. Posting is synchronous. Use a fresh order and identical valid parameters. Express amounts in minor currency units and derive the expected amount and currency from the agreed line items. Adapt the helpers and fields to the project and connect this pseudocode to its failure cleanup.
 
 ~~~python
 first = pay(order_id, idempotency_key)
 second = pay(order_id, idempotency_key)
 
-assert first.payment_id == second.payment_id
+assert first.payment_id
+assert second.payment_id == first.payment_id
 charges = successful_charges(order_id)
 assert len(charges) == 1
+assert charges[0].payment_id == first.payment_id
+assert charges[0].order_id == order_id
 assert charges[0].amount == expected_amount
+assert charges[0].currency == expected_currency
 assert get_order(order_id).status == "PAID"
 ~~~
 
-For asynchronous posting, wait for the agreed completion signal before checking the ledger. If the deadline expires, report the timeout with the order ID and last observed state. Also check behavior with different request keys, failed payment retries, and asynchronous state. Contract tests fit service boundaries; unit tests fit business rules. Keep end-to-end tests for user journeys that need them.
+This pseudocode assumes synchronous posting. For an asynchronous service, wait for the completion state defined by the contract before reading the ledger, as discussed below. Confirm expectations separately for different keys and retries after payment failure. Use unit tests for calculations, contract tests at service boundaries and end-to-end tests for journeys that need them.
+
+## Give AI a Usable Task Brief
+
+Start with one existing test, the relevant interface and the rules to verify. For a payment idempotency test, the brief could contain these materials.
+
+| Material | What it establishes |
+| --- | --- |
+| Versioned business rule | Same order and key return the original payment ID and create one successful charge |
+| Order breakdown | Items, discounts, currency and independently agreed amount, with consistent units |
+| Existing test | How the project creates orders, pays, reads the ledger and cleans up |
+| API contract | Success, failure, pending states and retry behavior |
+| Run instructions | Targeted command, environment and permitted sandbox |
+| Change scope | Edit designated tests and ask about conflicting expectations |
+
+Check that the materials match the current version. An old API example can lead to a plausible request with obsolete fields. Ask the assistant to identify files and helpers it plans to reuse, plus unresolved questions, before writing code.
+
+```text
+Read the payment contract and sample test. Identify fixtures and helpers to reuse.
+Create an isolated order and a key unique to this run. Reuse that key within
+the retry scenario. Derive the expected amount from the confirmed order
+breakdown, never from the payment response or successful charge.
+List missing rules before generating. Edit only the specified test file
+and provide the targeted command. Report actual results and unverified
+items. Never infer a pass from the code.
+```
+
+## Keep the Intent in the Assertions
+
+Under this contract, a retry must return the same valid payment ID without another charge. Two empty IDs being equal establish little. Matching IDs with two charges still indicate a defect. Match the returned ID to an actual ledger entry for this test order.
+
+Check amount and currency together. The same integer in different currencies has different business meaning. Use the agreed line items to fix the expectation without reading it back from the response or ledger. A helper that calls the production calculator under test could copy the same fault into the expectation.
+
+### Make Every Test Independently Repeatable
+
+The two calls above test serial retries. Add a separate concurrent same-key scenario if needed, verify that requests actually overlap and check responses and final charges against the contract. Also separate requests that reuse a key with a different amount or order. Confirm how the contract handles conflicting parameters before assigning an expectation.
+
+Both calls within the retry scenario share an order and key. Separate runs need independent data. A hard-coded `order-1` could match an old transaction and hide the behavior of the new run.
+
+Use the project’s data factory and record the resource IDs created by this run. Clean up only those resources, attempt cleanup after failure and preserve cleanup errors. Follow the environment’s existing recovery process for interrupted runs. Avoid deleting every order in a shared database.
+
+### Wait for Business State and Preserve Failures
+
+For asynchronous posting, define which event means payment is complete and query within the agreed window. A fixed five-second sleep wastes time in a fast environment and may be too short in a slow one. Assert as soon as the terminal state appears. On timeout, report the last state, order ID and event times.
+
+Check whether the ledger is guaranteed consistent at that terminal state. A successful payment response does not establish synchronous completion across services. One query also cannot rule out duplicate event processing later. Test controlled event replay or duplicate delivery separately.
+
+## Help AI Investigate a Failure
+
+Supply the failed assertion, actual value, shortest trace, environment version and relevant code changes.
+
+| Observation | Investigation | Repair to question |
+| --- | --- | --- |
+| Button name changed | Compare with interaction requirements and update role/name targeting | Switch to an administrator to find a missing button |
+| Charge is temporarily absent | Check asynchronous guarantees, events and query criteria | Delete the nonempty assertion |
+| Two successful charges appear | Trace repeated processing by order and event | Accept “at least one charge” |
+| Many checks time out near the end | Look for independent scenarios chained in one test | Raise the entire timeout without evidence |
+| Failure occurs only in parallel | Inspect shared accounts, orders, keys and global mocks | Make everything serial without investigating shared state |
+
+Suppose one test visits nine pages at two viewport widths, checking headings and width in each of the 18 combinations. Register a separate test for each combination, retain the assertions and include the route and dimensions in its name. Initialize browser conditions in each test. The final page gets its own time budget and the report identifies the failing combination. Measure overall runtime too, since independent setup has a cost.
+
+Read a repair diff before rerunning the original failing path. If money or permission assertions change, check them against a known faulty version as well. Preserve the first failure when a retry passes until its cause is understood.
 
 ## Turn Candidate Scripts into Maintained Assets
 
@@ -53,19 +118,19 @@ Review generated code with a consistent set of checks:
 
 An HTTP 200 response alone does not verify a payment. Check an independent amount expectation, a ledger record, and order state. Excessive mocking can bypass the behavior under test. Unconditional retries and fixed waits can also hide timing defects.
 
-Keep accepted tests in version control with their requirement links and execution evidence. Reassess affected tests when requirements, dependencies, Skills, or models change. Before removing a test as redundant, confirm that it does not cover a separate business obligation.
+Keep accepted tests in version control with rule links, environment versions and execution evidence. Recheck affected tests when requirements or dependencies change. When a Skill or model changes, compare the tests it generates or repairs. A committed deterministic script that makes no runtime model calls does not change behavior merely because the model was upgraded. Before removing a duplicate, check whether it verifies another obligation.
 
-In an isolated test, have a test double return the correct payment ID and order status but record a charge one cent too high. Only the amount assertion should fail. Restore the correct amount and rerun. If both runs pass, check whether the test also reads its expected amount from the faulty ledger entry.
+In an isolated check, first confirm that the test passes with the correct amount. Keep the payment ID, order association, currency and order status correct in the test double, but increase the charge by one minor currency unit. Expect failure at the amount assertion. Restore the amount and rerun. If the wrong amount still passes, check whether the test reads the ledger entry and whether its expectation comes from that same faulty entry.
 
 ## Build a Feedback Loop
 
-When execution fails, first classify the cause as environment, test code, or product behavior. Only then give reliable evidence back to AI. Do not let the model make the checks green by deleting assertions, weakening expectations, or editing production code. When upgrading a model, compare it against a fixed set of tasks and record output quality, human review, rework, and fault detection.
+Check the environment, data, test code and product behavior after a failure. Mark unresolved cases for investigation without forcing AI to choose a root cause. Supply the original evidence and explanations already ruled out, then ask for a testable next step. Review repair proposals. Removing an assertion, relaxing an expectation or changing business code each needs its own justification. Compare generation quality, review effort, rework and fault detection on fixed tasks when upgrading a model.
 
 Playwright’s best practices cover reliable locators, assertions around user-visible behavior, and diagnosable results. Playwright Test Agents also provide planning, test generation, and repair tools. Those capabilities still need to be accepted against the team’s own business contracts. [E07] [P02]
 
 ## Try It
 
-Choose an API with a stable regression baseline. Compare two input sets: one containing only the API code, and another that also includes the contract, fixtures, and dependencies. Use the same review criteria for both. Record valid test obligations, weak assertions, execution results, and review time. This is a team pilot; it does not assume that adding retrieved context will improve quality.
+Choose an API with a stable regression baseline. Compare code-only input with input that includes the contract, fixtures and dependencies. Keep the model, task, number of calls and review criteria fixed. Generate in separate sessions and record model and input versions. Run the candidates in the same environment against the same known faults. Record valid obligations, weak assertions, faults detected, run results and total review time. Preserve failed outputs and repeat on another set of API tasks before expanding the approach. More context may or may not help.
 
 ## Summary
 
@@ -74,11 +139,11 @@ A maintainable automated test records its intent, independent expectations, exec
 ## Series Navigation
 
 - Previous: “Can AI Be a Useful Partner in Exploratory Testing?”: https://inaodeng.com/en/blog/ai-testing/ai-testing-2026-evidence-update/04-ai-exploratory-testing/
-- Next: “Can AI Solve Complex E2E Regression Testing in 2026?”: https://inaodeng.com/en/blog/ai-testing/ai-testing-2026-evidence-update/06-complex-e2e-regression/
+- Coming next “Can AI Solve Complex E2E Regression Testing in 2026?”
 
 ## References
 
-The sources reviewed here cover material through November 27, 2026. The assertions and context comparison are editorial recommendations; the pseudocode is not directly executable. Playwright documentation is cited for the relevant tool practices.
+The payment contract, task brief, assertions and comparison pilot are teaching examples. The pseudocode requires project-specific helpers. A test double checks how a test responds to a chosen fault. Integration checks are still needed to examine the actual service. Playwright documentation supports the tool descriptions and practices.
 
 - E07. Playwright, “Playwright Test Agents”: https://playwright.dev/docs/test-agents
 - P02. Playwright, “Best Practices”: https://playwright.dev/docs/best-practices
