@@ -1,8 +1,7 @@
 ---
 title: "Which AI Testing Use Cases Work Today, and Which Still Need Exploration?"
-description: "Choose AI testing pilots by task risk, reversibility, and the cost of independent verification; separate assisted analysis from high-risk autonomous action."
-date: 2026-12-22T09:00:00.000Z
-draft: true
+description: "AI picked 12 of 40 regression tests. Can you skip the rest? Use refund, permission and failure examples to decide what to delegate and how to measure it."
+date: 2026-12-24T09:00:00.000Z
 author: "nao.deng"
 categories: ["AI Testing"]
 tags: ["AI Testing", "Test Strategy"]
@@ -13,11 +12,35 @@ series: ["AI Software Testing in 2026"]
 
 > AI Software Testing in 2026 · Choosing use cases
 
-For the same code change, how much more risk do you take when you let AI skip tests instead of just choosing which ones run first?
+You have 40 regression tests. AI picks 12 for a change. Which control would you give it, “Run these first” or “Skip the other 28”?
 
-QA and engineering leads can use the risk groups below to decide what a tool may do during a pilot and how it fits into an automation strategy.
+If I want early feedback on a build, I’d run the 12 first. Before dropping the other 28, I’d want to know how often those tests caught something the shortlist missed in recent releases.
 
-Choose a task by asking whether it is frequent, whether a mistake can be reversed, and whether an independent source can verify the result. Low-risk tasks with clear checks are usually easier to pilot. Payments, permissions, and production operations need tighter controls.
+To choose a pilot, start with a routine task. Consider how often your team does it, whether you can undo a mistake and who can check the result independently. The examples below come from the same simulated project.
+
+## Where a Pilot Can Pay Off
+
+### Bring a concrete question to a requirements review
+
+Suppose a requirement says “Restore available credit after a successful refund.” Give AI the wording, the credit inquiry API documentation and a redacted bug report. Ask which ambiguities would change acceptance criteria. Should credit return when the order service marks the refund successful or when the payment provider confirms settlement?
+
+Suppose the provider confirms settlement ten minutes later. How much credit can the customer use on a new order in the meantime? Ask the product and payments teams. Their answer tells you which event to wait for and when to check the balance. If AI only says “consider exceptions,” ask what you could do and observe to tell the two rules apart.
+
+Write down the human reviewers’ questions first. After the meeting, remove duplicates and check which additional AI questions changed the acceptance criteria. Count the time spent checking bad suggestions too. Once a recurring question goes into the review template, ask AI to look for changes outside that template.
+
+### Have a coding assistant set up the tricky part of an API test
+
+An order cost ¥100 and a ¥60 refund has settled. The contract allows the full remaining ¥40 and requires rejection of the entire request if it exceeds the balance. Give the assistant the API contract, the project’s data factory and a working test. Ask it to prepare two orders in that state. Refund another ¥40 on one and attempt ¥40.01 on the other.
+
+Check how the assistant set up the orders. If it requested the initial ¥60 refunds without waiting for them to settle, both follow-up requests might succeed. If it reused one order, the additional ¥40 refund would leave nothing to refund. Rejecting ¥40.01 against a zero balance tells you little about how the system handles a request just ¥0.01 over the limit.
+
+In an isolated environment, verify that each order has ¥40 left to refund. On the first order, wait for the additional ¥40 refund to settle, then check that total refunds reach ¥100. On the second, verify that the system rejects the ¥40.01 request because it exceeds the remaining balance. Check that total refunds stay at ¥60 and no new refund is pending. If you check only the total, the test could pass even if the system rejected the request because of a formatting error.
+
+### Decide where to start investigating a failure
+
+Sign-in, checkout and order history all time out in one build. Ask AI to align requests from the last passing run and the failing run by time, flag the earliest difference and cite the log lines. If all three paths start retrying during session setup, rerun sign-in alone with a fresh account on the same build and environment before calling in three teams.
+
+To see how much AI helped, measure the time from the first failure to a reproducible sequence. If the assistant suggests a longer wait and the retry passes, keep the original trace. You still need to find out what happened before the first timeout.
 
 ## Choose Tasks by Risk
 
@@ -29,9 +52,17 @@ Choose a task by asking whether it is frequent, whether a mistake can be reverse
 | Cross-system autonomous execution | Exploration in an isolated environment | Review business state, ledgers, events, and permissions |
 | Production releases, money movement, or permission changes | Restrict automated execution | Require an accountable approver, an audit record, and a rollback plan |
 
-AI can help draft a load model, organize security scan findings, identify candidate page-semantic issues, or list device combinations. These are candidate analyses. Actual load tests with tools such as k6 or JMeter, authorized security checks, keyboard and assistive-technology reviews, and permission or lifecycle behavior on real devices still need appropriate tools and environments.
+AI can draft a load model, group security scan findings, flag possible issues with page semantics and suggest device combinations. You still need to run the load test with k6 or JMeter, verify security findings within the authorized scope, try the page with a keyboard and assistive technology, and check permissions and app switching on real devices.
 
-## Keep Regression Selection in Shadow Mode
+## Where More Exploration Is Needed
+
+**Repairing failed tests.** If “Refund” becomes “Request refund,” an agent can propose a locator change. If it switches to an administrator because a regular user cannot see the button, it has bypassed a permission check. Compare accounts, actions and assertions before and after the repair. Rerun against a known faulty build and check that the same fault still triggers a failure.
+
+**Handling timeouts across systems.** A provider may have accepted a refund before the response timed out. Simulate that lost response in a sandbox and allow the agent only to query the original request ID. Check the amount and status on an existing transaction. If the outcome is unknown, stop for human review. A new ID could cause a duplicate refund. Follow the payment API contract for retry eligibility and idempotency keys.
+
+**Scoring specialist tests.** AI may spot an unnamed button in the markup. Open the modal dialog and check where focus lands, whether Tab and Shift+Tab cycle inside it and where focus returns on dismissal. For performance work, compare the suggested read/write mix with historical traffic before measuring latency under load.
+
+## Get a Shortlist and Keep Running the Full Suite
 
 Regression strategy includes several different tasks:
 
@@ -42,9 +73,23 @@ Regression strategy includes several different tasks:
 
 Let AI recommend a list while the current full or mandatory core regression still runs. Record tests that were not recommended but later found a defect, incorrect recommendations, and human changes. Only consider reducing execution after several iterations show no missed critical obligations. Do not cut core regression first and ask the model to explain the gaps afterward.
 
-Suppose AI selects 12 of 40 regression tests. The full run finds three tests that expose confirmed product failures. The shortlist contains two of those three, so its recall for failure-revealing tests is 2/3. Several tests might expose the same defect. Count distinct defects separately. If the missed test checks refund permissions, keep it mandatory and investigate why the impact analysis missed it.
+### How three failing tests become two defects
 
-## Evaluate a Tool or Procurement POC
+Suppose the full run of 40 produces these three failures, all confirmed as product issues. Save the recommendation before execution and record manual additions separately.
+
+| Test | Selected | Finding | Defect |
+| --- | --- | --- | --- |
+| R07 Order details | Yes | Wrong remaining balance after a partial refund | D1 |
+| R11 Refund list | Yes | Same incorrect balance field | D1 |
+| R29 Support permissions | No | A read-only support agent can submit a refund | D2 |
+
+AI picked two of the three tests that exposed a defect, so recall by test was 2/3. Both caught D1. Recall by distinct defect was only 1/2, and the miss was D2, which let a read-only support agent issue a refund. Record the miss even if a reviewer added R29 back. That way you can tell whether the model improves on the next round.
+
+Why did AI miss R29? Suppose the refund action moved into a shared component. The dependency map listed the order page but left out the support console. Make R29 mandatory and add the missing dependency. On the next change to that component, see whether AI identifies the affected roles on its own. A reminder to check support staff on the original change would give away the answer.
+
+The 12/40 selection rate of 30% says little about elapsed time. Check parallel queues, setup and the slowest job. If the full run uncovers no confirmed defects, record defect recall as N/A. If you ran only a mandatory core suite, limit claims about misses to that suite.
+
+## Replay a Past Change in a Proof of Concept (POC)
 
 Assess each candidate task across four dimensions:
 
@@ -57,15 +102,27 @@ Assess each candidate task across four dimensions:
 
 A POC should cover real but isolated data, approvals across roles, asynchronous state, failure recovery, cost, and exportable execution evidence. A login demo shows that one visible path can run. It does not establish that the team workflow, permissions, or recovery behavior are adequate. If deterministic rules already solve the problem, the model does not need to be in the critical path.
 
-A 2026 model-based testing study compared LLM-generated test paths with GraphWalker’s built-in algorithms across four models of increasing complexity, including web and hardware applications. Its abstract reports potential to shorten test paths and steps. It does not guarantee enterprise deployment results or general testing gains. [E04]
+A 2026 preprint compared paths generated by five language models with those produced by GraphWalker’s built-in algorithms on four models of increasing complexity, two web and two hardware applications. The abstract suggests some paths could take fewer steps. [E04] That finding cannot tell us what skipping R29 would miss or how much a team would save in deployment.
 
-## Try It
+## A Prompt for Regression Analysis
 
-Give AI a change description, a test list, a dependency map, and the tests that must always run. Ask for suggested test IDs, reasons, excluded tests, and unknown impacts. Then compare the recommendation against the complete regression result. The pass condition is that no specified critical obligation was missed, not that the list is shorter.
+Save the raw recommendation before the CI system adds mandatory tests. Review the model’s omissions and the final execution list separately.
+
+```text
+Use read-only access to the diff, dependency map, test catalog and mandatory list.
+For each test ID, give the affected role, rule and supporting file.
+Group tests into run first, not recommended yet (explain why), and unknown.
+Assign each ID to one group. Flag mandatory tests outside the first group. Leave CI unchanged.
+```
+
+Compare human reviewers, existing rules and AI on the same past changes. Use only the information available at the time. Reveal failures and fixes after freezing the lists. Repeat on changes held out during tuning.
+
+- **For ranking**, run all 40 tests under each strategy with the same environment and parallelism. Start at submission and include recommendation time, queues and human review. Compare when each strategy first surfaced a failure later confirmed as a critical defect.
+- **For selection**, give each strategy 12 slots. Compare distinct missed defects and severity against the full run. Separately record the test count and runtime after mandatory additions, model charges and review effort.
 
 ## Summary
 
-Start with frequent, low-risk work whose result can be checked independently. Keep people involved when the result cannot be verified automatically. Before expanding automation around an irreversible action, establish that permissions, recovery, and audit records are adequate.
+I’d run the remaining 28 tests. The first 12 missed the fact that a read-only support agent could issue a refund. If repeated comparisons show that the proposed order catches critical failures sooner, I’d use it. Before dropping any tests, I’d check which defects only the full suite catches on fresh changes.
 
 ## Series Navigation
 
@@ -73,8 +130,6 @@ Start with frequent, low-risk work whose result can be checked independently. Ke
 - Next: “AI Generated 100 Test Cases. How Do You Know They Are Useful?”: https://inaodeng.com/en/blog/ai-testing/ai-testing-2026-evidence-update/03-evaluating-test-cases/
 
 ## References
-
-The sources reviewed here cover material through November 27, 2026. The task groupings, POC checklist, and exercise are editorial recommendations. The model-based testing findings apply to the models and tasks described in the paper.
 
 - E04. Hafize Sanli, Onur Kilincceker, and Cihat Cetinkaya, “An Empirical Evaluation of Using Large Language Models for Automated Model-Based Test Generation,” arXiv preprint, submitted August 27, 2026; abstract describes test-path research on four web and hardware models: https://arxiv.org/abs/2608.27094
 - W3C, “Web Content Accessibility Guidelines (WCAG) 2.2”: https://www.w3.org/TR/WCAG22/
