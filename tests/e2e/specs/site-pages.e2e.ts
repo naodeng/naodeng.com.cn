@@ -12,11 +12,12 @@ const compactPages = [
 ] as const;
 
 for (const locale of ["en", "zh-cn"] as const) {
-  test(`${locale} shared page headings stay inside phone and tablet viewports`, async ({ app, browser, screen }) => {
-    await browser.emulateMedia({ reducedMotion: "reduce" });
-    for (const width of [390, 600]) {
-      await browser.setViewport({ width, height: 900 });
-      for (const path of [...compactPages, "/tags/", "/series/"]) {
+  // 每个页面和屏宽独立计时，避免多次导航累计耗尽单条用例的时间。
+  for (const width of [390, 600]) {
+    for (const path of [...compactPages, "/tags/", "/series/"]) {
+      test(`${locale}${path} heading stays inside the ${width}px viewport`, async ({ app, browser, screen }) => {
+        await browser.emulateMedia({ reducedMotion: "reduce" });
+        await browser.setViewport({ width, height: 900 });
         await app.open(`/${locale}${path}`);
         await expect(screen.getByRole("heading", { level: 1 })).toBeVisible();
         const bounds = await browser.evaluate(() => {
@@ -29,9 +30,9 @@ for (const locale of ["en", "zh-cn"] as const) {
         });
         expect(bounds.page).toBeLessThanOrEqual(bounds.viewport + 1);
         expect(bounds.headingRight ?? 0).toBeLessThanOrEqual(bounds.viewport + 1);
-      }
+      });
     }
-  });
+  }
 
   test(`${locale} resource guide card opens the named article`, async ({ app, browser }) => {
     await app.open(`/${locale}/resources/`);
