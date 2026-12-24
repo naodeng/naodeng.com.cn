@@ -1,8 +1,7 @@
 ---
 title: "AI Generated 100 Test Cases. How Do You Know They Are Useful?"
-description: "Map test cases to confirmed business obligations, separate design, execution, and effective verification coverage, and keep unknown requirements out of the quality claim."
-date: 2026-12-22T09:00:00.000Z
-draft: true
+description: "Review 100 AI-generated coupon tests for duplicates, weak assertions and missing account state. Use known faults to see which tests catch real errors."
+date: 2026-12-24T09:00:00.000Z
 author: "nao.deng"
 categories: ["AI Testing"]
 tags: ["AI Testing", "Test Design", "Quality Engineering"]
@@ -15,23 +14,54 @@ series: ["AI Software Testing in 2026"]
 
 If all 100 tests start with a fresh account, which one could catch a customer using a coupon twice?
 
-When QA engineers, developers, or test architects draft tests with AI, it helps to break each business rule into verifiable requirements. Each is a test obligation.
+I’d hide the title column and sort by account, redemption history, order amount and the field each test actually checks. “First purchase,” “Returning customer” and “Member offer” sound different. All three fixtures might create an account that has never redeemed the coupon.
 
-The number of cases does not tell you whether important rules are checked. Map confirmed business obligations to test design, execution, and independent evidence. Keep unknown requirements separate.
+I’d look for two orders from the same account. The first uses the coupon successfully. The second has a different order ID. What does the test actually check on that second order?
+
+To review this simulated batch, testers, developers and test architects can start by listing what they need to verify for each business rule. Each item is a test obligation. Use the list to decide which cases to merge, which expectations to rewrite and which questions to take back to the product team.
 
 ## Derive Test Obligations from a Business Contract
 
-Suppose the rule is: “Orders of at least $100 receive a $20 discount, and each account may use the coupon once.” Use a fresh account for each threshold check and record amounts in cents.
+Suppose orders of at least ¥100 receive ¥20 off, with one redemption per account per campaign. Use a fresh account for each threshold check and record amounts in fen (100 fen = ¥1). The rule supports the first three rows. The last two need clarification.
 
 | Obligation | Method | Input or state | Independent expectation |
 | --- | --- | --- | --- |
-| Discount threshold | Boundary values | 9,999 / 10,000 / 10,001 cents | No discount / $20 off / $20 off |
+| Discount threshold | Boundary values | 9,999 / 10,000 / 10,001 fen | No discount / ¥20 off / ¥20 off |
 | Discount amount | Equivalence class | Eligible order | Final amount matches the contract |
 | One use per account | State transition | Redeem successfully, then try another eligible order | The second order gets no further discount |
 | Return after cancellation | Decision table | Cancelled, not shipped | Add an expectation only after the rule is confirmed |
-| Concurrent use | Concurrency test | Two simultaneous requests from one account | Assert one success only if the contract says so |
+| Concurrent use | Concurrency test | One account submits two eligible orders at once | At most one receives the discount. Confirm how the other request is handled |
 
-Whether a coupon returns after cancellation, and how concurrent requests are ordered, cannot be inferred from the current implementation or an AI response. Confirm those rules with the product owner before adding them to acceptance criteria.
+Discounting both concurrent orders would violate the account limit. The rule leaves open which order takes priority and whether the other continues at full price or requires confirmation. Ask the product owner about those outcomes and eligibility after refunds or cancellations. You can test the known constraint while those questions are open.
+
+## Review a Few Rows Before Reading All 100
+
+Assume only item prices count, with no shipping, taxes or other offers. Amounts below are in fen. A, B, C and D are independent accounts. Each test must run on its own. Only orders explicitly paired within one scenario share state.
+
+| ID | AI draft | Review decision |
+| --- | --- | --- |
+| T01 | A spends 9,999 on a first order. Check zero discount | Keep the point below the threshold |
+| T02 | B spends 10,000 on a first order. Check request success | Check a 2,000 discount and 8,000 due |
+| T03 | C spends 10,001 on a first order. Check 8,001 due | Keep the point above the threshold |
+| T04 | D spends 10,000 on a first order. Check discount and amount due | Merge if channel, role and assertions match revised T02 |
+| T05 | Place two orders, resetting the account before each | Preserve the first redemption in the setup |
+| T06 | Return the coupon immediately after cancellation | Defer judgment until product confirms conditions and timing |
+
+T02 checks only whether the order request succeeded. It could pass even if the customer paid full price. T04 checks both the discount and the amount due. If you merge them, move those assertions into T02 and note the surviving ID beside T04. If one test uses the app and the other the web, first check whether each client calculates prices separately.
+
+### Make the one-use rule repeatable
+
+Suppose the product owner confirms that an account may hold two coupons for the same campaign. The first successful payment consumes the account’s eligibility. A second order can proceed at full price. Start each T05 run with a fresh account and two valid coupons with different IDs and identical terms.
+
+If you reuse the first coupon, the system may reject it simply because it has already been redeemed. A different, otherwise eligible coupon lets you check whether the system enforces the campaign limit for that account. If the product allows only one coupon per account, check what happens when the customer tries to claim a second one.
+
+1. Apply the first coupon to a 10,000-fen order and complete payment. Check a 2,000-fen discount and 8,000 paid. Record the account, campaign, coupon and order IDs.
+2. Wait for the first redemption to take effect. If it does not appear within the agreed window, record the first-step issue and leave the second redemption undecided.
+3. Keep the account and campaign fixed. Try the second coupon on a new order for 12,000 fen. Assert zero discount and 12,000 due, then check the eligibility decision to confirm that the account limit applied. After payment and synchronization, query by account and campaign and check for exactly one successful redemption.
+
+The second order also needs to reach ¥100. At ¥90, the order would miss the spending threshold, so the test could pass even if someone removed the account limit.
+
+Add a control. Place the same 12,000-fen order with another account that has never used the offer. Expect 10,000 due. If neither account gets a discount, check the campaign dates and fixture validity. A disabled promotion can look exactly like a working account limit if you only inspect the second order.
 
 ## Make Requirement Status Explicit
 
@@ -49,9 +79,35 @@ Record the source version, owner, and scope. The current implementation shows ho
 
 Apply the same status labels to non-functional requirements. Confirm the target scope for performance, privacy and permissions, recovery, accessibility, and compatibility. If a threshold is unknown, keep it open instead of letting AI invent an SLA.
 
+## Account for All 100 Cases
+
+Suppose reviewers assign each draft one immediate action. The counts below illustrate a review, with each row counted once.
+
+| Decision | Cases | Next step |
+| --- | ---: | --- |
+| Accept as written | 32 | Schedule execution and record the build and outcome |
+| Merge into another case | 38 | Preserve the target ID and transfer unique inputs and assertions |
+| Revise and review again | 20 | Fix state, boundary data or business assertions |
+| Await clarification | 10 | Take examples to the rule owner |
+
+First-pass acceptance is 32/100 and the share marked for merging is 38/100. Keep the original decision on T05 when it comes back for review. Record the second decision separately so you can compare initial quality across batches.
+
+A list of 100 cases can hide a rule that nobody tested. Start with the obligations and enter the IDs of all cases that actually check each one. Suppose the original T05 is the only candidate for repeat redemption. It resets the account before each order, so leave that entry blank and ask AI to fill the gap.
+
 ## Separate Design, Execution, and Effective Verification
 
-Design coverage asks whether a test was created for each obligation. Execution coverage asks whether the relevant test actually ran. Effective verification coverage asks whether the result had an independent expectation and sufficient evidence.
+Several of the 100 cases may check the same obligation. To measure coverage, list the confirmed obligations that apply to the change and the conditions each must meet. In a separate example, consider 20 obligations. Even if ten tests cover one of them, count it only once per stage.
+
+For T05, the count depends on how far the test got and what the run recorded.
+
+| Observation | Designed | Exercised | Sufficient evidence |
+| --- | --- | --- | --- |
+| The test resets the account before each order | No | No | No |
+| Design fixed, but sign-in fails before the second attempt | Yes | No | No |
+| Second redemption attempted, only request success logged | Yes | Yes | No |
+| Complete records show a second discount of 2,000 fen | Yes | Yes | Yes, product failed |
+
+Execution counts when the run reaches the behavior under review. Effective verification also requires an independent expectation and enough evidence to judge the result. If an obligation requires several boundary values and one is missing, report partial coverage separately.
 
 <figure>
   <img src="/images/blog/ai-testing-2026-v1/03-coverage-en.svg" alt="In a simulated set of 20 confirmed test obligations, 18 have test designs, 15 were executed, and 12 have effective verification evidence" width="1200" height="630" loading="lazy" decoding="async" />
@@ -62,30 +118,54 @@ With 20 confirmed and applicable obligations as the denominator, the example yie
 
 Assume each executed obligation has a design and each verified obligation has an execution record. Of the 20 obligations, two lack a design, three have a design but no run, and three ran without sufficient evidence. For that last group, check the expected results and run records before generating more cases.
 
-## Make AI Output Reviewable
+## Ask AI to Explain Each Expected Result
 
 Instead of asking for “100 test cases,” ask for a requirement ID, obligation ID, method, preconditions, data, steps, expected result, source of the expectation, and open risks for each candidate. Then check for missing obligations, invented expectations, and redundant steps or data.
 
 “100 tests cover 8 obligations” and “35 tests cover 18 obligations” can illustrate a comparison, but they do not show that fewer tests are always better. Different data may exercise different boundaries, and one obligation may need several tests. Define the denominator for duplicate rate, review acceptance rate, and effective verification coverage. Report N/A when there is no evaluable sample.
 
-A preprint study of implementation-first test generation reported lower fault detection when tests were generated from faulty code than when tests were generated independently (14% versus 25%) in its tasks. This supports keeping specifications and expected results independent, but it does not predict the outcome for every test framework or team. [E05]
+A preprint compared two ways of generating tests. On the programming tasks in the study, the authors reported a fault detection rate of 14% when tests were generated from faulty code and 25% when tests were generated independently. That’s one reason I’d keep a separate record of the business rules and expected results. The figures may differ across frameworks and teams. [E05]
 
-## Try It
+### Check Assertions Against Known Faults
 
-Write an obligation list for a coupon rule, then ask AI to draft candidate tests. For each case, record whether the obligation is confirmed, the expectation has a source, the data reaches the boundary, the test ran, and the result has evidence. Keep unresolved rules open instead of treating an AI assumption as a requirement.
+Suppose a developer implements “at least ¥100” as “over ¥100.” An assistant reading that code might also predict no discount at 10,000 fen. Save the product-approved amount table separately before asking the assistant to read the implementation and write calls. Review expectations against that table.
+
+Change one thing at a time in a local copy. Run the correct build, run the faulty version, restore the original and rerun. These are predicted outcomes to compare with your own records.
+
+| Deliberate fault | Test that should catch it | Expected symptom |
+| --- | --- | --- |
+| Require strictly more than the threshold | T02 | Discount on 10,000 fen drops from 2,000 to 0 |
+| Reduce the discount by 1 fen | T03 | Amount due rises to 8,002 fen |
+| Remove the account limit | T05 | Second order gets another 2,000 fen off |
+
+A sign-in timeout in T05 tells you nothing about repeat redemption. Check the actual and expected values, order ID and failure location. Confirm that the assertion failed on the second order’s discount.
+
+## A Prompt for Reviewing Test Cases
+
+```text
+Use the confirmed rules and versions, open questions and candidate cases.
+Keep original IDs. List observable outcomes by rule, then map cases to them.
+Include unmatched rules. For each case, give setup state, key inputs,
+assertion, expected-result source and one fault it might miss.
+Choose keep, merge, revise or clarify. For merges give the target ID
+and checks to transfer. Mark missing execution records as “not supplied.”
+Never infer a pass from steps. List design gaps and questions for product.
+```
+
+Here’s a sample review of T05 after revision and before its first run.
+
+> T05 · One redemption per account per campaign. Revised and awaiting its first run. The original test reset the account before each order. The revised test uses the same account for both orders, with different order IDs and coupon IDs. Under the confirmed campaign rule, the second order should receive no discount. After the run, check the second order’s price breakdown and the account’s redemption history for this campaign.
 
 ## Summary
 
-A useful test asset identifies the confirmed obligation it checks, the source of its expected result, and the evidence from execution. Test count and code coverage can help, but neither replaces that traceability.
+Pick the rule you would least like to miss. If someone deleted the account limit tomorrow, which test would fail and where? Here it should be the discount assertion on T05’s second order. Case counts and code coverage give context. To check this rule, trace the account, both coupons, both orders and the assertion.
 
 ## Series Navigation
 
 - Previous: “Which AI Testing Use Cases Work Today, and Which Still Need Exploration?”: https://inaodeng.com/en/blog/ai-testing/ai-testing-2026-evidence-update/02-ai-testing-applicability/
-- Next: “Can AI Be a Useful Partner in Exploratory Testing?”: https://inaodeng.com/en/blog/ai-testing/ai-testing-2026-evidence-update/04-ai-exploratory-testing/
+- Coming next “Can AI Be a Useful Partner in Exploratory Testing?”
 
 ## References
-
-The sources reviewed here cover material through November 27, 2026. The coupon rule, obligations, and coverage figures are teaching examples. E05 is a preprint, and its result applies to the generation workflows studied.
 
 - E05. Michael Konstantinou, Florian Tambon, and Mike Papadakis, “On the risk of coding before testing: An empirical study on LLM-based test generation workflow,” arXiv preprint, July 6, 2026; the abstract reports a difference between independent test generation and generating tests after implementation: https://arxiv.org/abs/2607.05139
 - Cucumber: Example Mapping: https://cucumber.io/docs/bdd/example-mapping/
