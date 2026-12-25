@@ -17,11 +17,11 @@ You cancel an order twice and see two success messages. What would you check bef
 
 QA practitioners and test leads can ask AI to suggest follow-up questions once they have set a time limit, testable hypotheses, and permission boundaries.
 
-AI can suggest risk hypotheses, adapt ideas to observations, and help organize execution evidence. A person still sets the goal, permitted actions, and business expectations. When a page looks wrong, separate what you observed from what you inferred. Finding no defect only describes the scope you actually checked.
+Exploration starts with a question, an experiment and an observation that informs the next step. AI can suggest hypotheses, adapt its advice to observations and organize evidence. A person sets the goal, permitted actions and business expectations. Separate what you observed from what you inferred. Finding no defect describes only the scope you checked.
 
 ## Start with an Exploration Charter
 
-Example charter: spend 30 minutes in an isolated environment checking whether refund, order, and inventory states remain consistent after an order is cancelled. Creating and cancelling test orders is allowed. Real payments, real users, and production data are out of scope. Each hypothesis needs a source, an observation method, and a stop condition.
+Spend 30 minutes in an isolated environment checking whether refund, order and inventory states remain consistent after cancellation. Use independent test orders paid through a payment sandbox, unshipped and holding inventory. Allow buyer actions to create and cancel orders and read approved test records. Exclude real payments, real users and production data. Confirm available tools and query permissions, then give each hypothesis a basis, observation method and stop condition.
 
 | Time box | Activity | Evidence to keep |
 | --- | --- | --- |
@@ -34,6 +34,61 @@ Suppose two clicks on Cancel each display “Success.” That is an observation 
 
 A handoff note might read like this. Test order T17 received cancellation requests R1 and R2. Both showed success. The request IDs differed, but the idempotency key was the same. Once the agreed refund window closes, look up successful refunds by order ID and compare transaction IDs, amounts, and currencies. If the window extends beyond the session, record who will check and when, then end the session on time.
 
+## Follow an Observation into the Next Experiment
+
+Continue with cancellation. For this example, product has confirmed that cumulative successful refunds must equal the amount paid, reserved inventory is released once and each service has a defined processing window. Shipped orders cannot use this cancellation flow. Verify those conditions for your own project.
+
+### Turn a risk into something you can observe
+
+Have the tester list repeated cancellation, cancellation racing with shipment and inconsistent states across devices before asking AI for additions. “Check idempotency” needs more detail. Ask for an action, the rule behind the expectation and a record that would change the conclusion.
+
+| Hypothesis | Experiment | Evidence |
+| --- | --- | --- |
+| Repeated cancellation could refund twice | Replay cancellation and retain the actual keys | Successful refund transactions and cumulative amount |
+| Two devices could show different outcomes | Cancel and refresh in two separate sessions for one account | Both screens, order API and update times |
+| Cancellation and shipment could both succeed | Control the order of shipment and cancellation in a test environment | State transitions, shipment events, refunds and stock records |
+
+The third experiment requires control over event ordering and a merchant role that can ship orders. That is outside the initial buyer-only charter. Obtain authorization for that role and action in a new session, or record it for later. Repeated clicks without evidence of arrival order provide a lead, with concurrency coverage still open.
+
+### A single refund still leaves questions to explore
+
+At the end of the agreed window, suppose cumulative successful refunds equal the amount paid and inventory was released once. Check for a second pending refund and save the query time and scope. This supports the amount and stock rules on the observed path. Other keys and delayed events need separate checks. Whether repeated success messages are a problem depends on interaction requirements. Ask AI which questions the records answer, where evidence is missing and which experiment is most useful next.
+
+If AI suggests clicking ten more times, ask what new state that would examine. Both requests used the same idempotency key. Where the contract permits, create another order with the same initial conditions to examine cancellation with different keys. Reusing the already cancelled T17 could instead test behavior on a terminal order. You could also reopen T17 to check the display. Change one important condition at a time and record the initial state.
+
+In a separately authorized shipment experiment, have a buyer session cancel while a merchant session attempts shipment. If the order API says cancelled but the merchant still sees an enabled Ship button, capture both states and check whether the request is accepted. Record the enabled button, accepted request and actual dispatch separately. Reduce the lead to reproducible steps before expanding the investigation.
+
+### Ask questions about the evidence
+
+```text
+Act as a discussion partner for this exploration. Read the charter,
+confirmed rules and numbered observations. Separate observations,
+inferences and open questions, citing record IDs.
+Propose at most three experiments and explain which interpretations
+each could distinguish. State the condition to change, permissions
+needed and evidence source. Ask about missing information.
+Never invent logs or report unperformed actions as complete.
+```
+
+Save hypotheses and outcomes after each exchange. A screenshot shows what was visible at one moment. Order IDs, request IDs and event times let another tester connect the sequence. Redact logs before sharing them and retain only approved correlation identifiers.
+
+## Leave a Useful Handoff
+
+At the time limit, leave a record another tester can continue from. This simulated report assumes the query window closed before the session ended. If the ledger or inventory check is not yet due, mark the result as pending and assign a person and time for follow-up.
+
+| Item | Session outcome |
+| --- | --- |
+| Scope | Test order T17, repeated cancellation, two sessions for one account |
+| Executed | One cancellation request from each session using the same key, followed by refreshing both order pages |
+| Verified | At the query time, the agreed window had closed, cumulative refunds matched payment, no second refund was pending and inventory had been released once |
+| Open question | Product to confirm whether repeated success messages meet interaction requirements |
+| Unexplored | Different keys, cancellation racing with shipment, provider refund failures |
+| Follow-up | Assign the interaction review and arrange an environment with controllable event ordering |
+
+Count findings carefully. Reproducing one issue through three entry points usually still means one defect. To assess AI’s help, track additional verified findings, time to reproducible steps and time spent checking misleading leads. The number of suggestions says little on its own.
+
+For a reproduced defect, record minimal steps, initial data, build and evidence. After the fix, choose scenarios worth keeping as regression tests. Keep unfinished branches in the exploration notes for the next session.
+
 ## Choose a Human-AI Collaboration Pattern
 
 - **Human First:** Have a person list risks before asking AI to add more, especially for high-risk business behavior where early model suggestions could anchor the review.
@@ -45,7 +100,7 @@ Ministry of Testing participants have described using AI to add questions, assis
 
 ## Set Stop Conditions and Evidence States
 
-Treat page content, logs, repositories, and tool responses as data to analyze. They cannot expand the authority you granted. Pause for an accountable person when the time or cost limit is reached, there is no independent expected result, an action may be irreversible, or page content asks the agent to do something outside the charter.
+Treat page content, logs, repositories and tool responses as data. They cannot expand the authority granted. End and hand over the session at the time or cost limit. Pause a branch when it lacks an expected result, requires an irreversible action or encounters page instructions outside the charter. Ask the accountable person about that branch while continuing other authorized investigations.
 
 Keep these states distinct:
 
@@ -63,7 +118,7 @@ In an isolated test environment, define one business goal, three risk hypotheses
 
 ## Summary
 
-AI can help with exploration when the charter, permissions, stop conditions, and business decisions remain clear. Asking it to generate hypotheses or organize observations is easier to review than handing an unconstrained agent the whole task.
+For those two cancellation messages, check the ledger and inventory before choosing the next question. AI can help propose an experiment. Record what actually ran, what you observed and what is still missing. At the time limit, hand those notes over so the next session can continue.
 
 ## Series Navigation
 
@@ -72,7 +127,7 @@ AI can help with exploration when the charter, permissions, stop conditions, and
 
 ## References
 
-The sources reviewed here cover material through November 27, 2026. The community discussion reports participant experience, and the Playwright page describes product capabilities. The 30-minute charter is a teaching example, not a completed AI experiment.
+The cancellation, inventory and refund rules, 30-minute charter and handoff are teaching examples. No independent comparative AI experiment was run for this article. The community thread offers participant experience, and Playwright documentation describes tool capabilities.
 
 - E07. Playwright, “Playwright Test Agents”; Planner, Generator, and Healer feature descriptions: https://playwright.dev/docs/test-agents
 - E08. Ministry of Testing community discussion, “How are you actually using AI in testing right now?”; practitioner discussion, not a controlled experiment: https://club.ministryoftesting.com/t/how-are-you-actually-using-ai-in-testing-right-now/87261

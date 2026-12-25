@@ -36,8 +36,8 @@ const samples: Sample[] = [
   {
     name: "about",
     path: "/zh-cn/about/",
-    targets: [".about-cta", ".stat-tab", ".stack-filter", ".eco-cli", ".eco-link", ".about-section__action"],
-    text: [".about-intro", ".about-section__hint", ".principle-card p", ".eco-desc"],
+    targets: [".pin", ".switches a", ".stack-filter", ".cmd", ".actions a", ".toolbar .all", ".chart button", ".post", ".mail"],
+    text: [".bio p", ".stories time", ".principle-card p", ".work p"],
   },
   {
     name: "wiki-index",
