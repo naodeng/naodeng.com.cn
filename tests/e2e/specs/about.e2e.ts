@@ -5,26 +5,12 @@ const locales = ["zh-cn", "en"] as const;
 
 const copyFor = (locale: (typeof locales)[number]) => locale === "zh-cn"
   ? {
-      role: "软件测试同学 主理人",
-      quote: "质量分析师",
-      h1: "naodeng",
-      sections: ["关于我", "工程信念与写作原则", "技术栈与常用工具", "开源生态精选", "支持我", "联系我"],
-      statArticleHeading: "原创工程笔记与实战复盘",
-      statProjectHeading: "三大开源 QA 生态项目",
-      statColumnHeading: "8 个持续更新的内容栏目",
       emailCopied: "已复制邮箱",
       emailFailed: "复制失败，请手动复制",
       cliCopied: "已复制",
       filterStatus: "显示 1 个技术分类",
     }
   : {
-      role: "Maintainer of Software Testing Students",
-      quote: "Quality Analyst",
-      h1: "Nao Deng",
-      sections: ["About Me", "Engineering beliefs and writing principles", "Tech stack and everyday tools", "Open-source ecosystem", "Support", "Connect"],
-      statArticleHeading: "Original engineering notes and retros",
-      statProjectHeading: "Three open-source QA projects",
-      statColumnHeading: "Eight content pillars",
       emailCopied: "Email copied",
       emailFailed: "Copy failed, copy manually",
       cliCopied: "Copied",
@@ -35,79 +21,63 @@ for (const locale of locales) {
   const copy = copyFor(locale);
   const path = `/${locale}/about/`;
 
-  test(`${locale} about page keeps the dossier, sections, and entry points`, async ({ app, browser, screen }) => {
+  test(`${locale} about shows all sections in reading order`, async ({ app, browser, screen }) => {
     await app.open(path);
-
-    await expect(screen.getByRole("heading", { level: 1, name: copy.h1 })).toBeVisible();
-    await expect(browser.locator(".about-role")).toContainText(copy.role);
-    await expect(browser.locator(".about-quote")).toContainText(copy.quote);
+    await expect(screen.getByRole("heading", { level: 1, name: /naodeng/ })).toBeVisible();
+    await expect(browser.locator(".role")).toContainText(locale === "zh-cn" ? "软件测试同学" : "Software Testing Students");
+    await expect(browser.locator(".stage img")).toBeVisible();
     await expect(browser.locator(".about-actions [data-copy]")).toHaveCount(1);
     await expect(browser.locator(".about-actions a")).toHaveCount(2);
-
-    const sectionTitles = await browser.locator(".about-body .about-section h2").allTextContents();
-    expect(sectionTitles.map((title) => title.trim())).toEqual(copy.sections);
-
+    expect(await browser.evaluate(() => Array.from(document.querySelectorAll(".pane"), section =>
+      section.clientHeight ? section.id : "hidden"
+    ))).toEqual(["projects", "writing", "tools", "principles"]);
     await expect(browser.locator(".principle-card")).toHaveCount(3);
     await expect(browser.locator(".principle-card__label")).toHaveCount(3);
     await expect(browser.locator(".tech-card")).toHaveCount(4);
-    await expect(browser.locator(".eco-card")).toHaveCount(3);
-    await expect(browser.locator(".eco-badge")).toHaveCount(3);
-    await expect(browser.locator(".contact-card")).toHaveCount(2);
-    await expect(browser.locator(".about-prose")).toBeVisible();
+    await expect(browser.locator(".work")).toHaveCount(3);
+    await expect(browser.locator(".work .note")).toHaveCount(3);
+    await expect(browser.locator(".reach a")).toHaveCount(3);
   });
 
-  test(`${locale} about page links keep working destinations and preserved content`, async ({ app, browser }) => {
+  test(`${locale} about desk and navigation jump to the matching content`, async ({ app, browser }) => {
     await app.open(path);
-
-    const actionHrefs = await browser.evaluate(() =>
-      Array.from(document.querySelectorAll(".about-actions a"), (link) => link.getAttribute("href")),
-    );
-    expect(actionHrefs).toEqual([`/${locale}/projects/`, `/${locale}/sponsor/`]);
-
-    const ecoHrefs = await browser.evaluate(() =>
-      Array.from(document.querySelectorAll(".eco-link"), (link) => link.getAttribute("href")),
-    );
-    expect(ecoHrefs).toEqual([`/${locale}/dsh-qa/`, `/${locale}/qaskills/`, `/${locale}/prompts/`]);
-    await expect(browser.locator(".about-section__action")).toHaveAttribute("href", `/${locale}/projects/`);
-
-    const socialHrefs = await browser.evaluate(() =>
-      Array.from(document.querySelectorAll(".about-telemetry__socials a"), (link) => link.getAttribute("href")),
-    );
-    expect(socialHrefs).toEqual(["https://x.com/inaodeng", "https://github.com/naodeng"]);
-
-    // 关于我正文继续保留原始链接与赞助入口。
-    const proseLinks = await browser.evaluate(() =>
-      Array.from(document.querySelectorAll(".about-prose a"), (link) => link.getAttribute("href")),
-    );
-    expect(proseLinks).toContain("https://github.com/naodeng/awesome-qa-skills");
-    expect(proseLinks).toContain("https://github.com/naodeng/dsh-qa");
-    expect(proseLinks).toContain("https://github.com/naodeng/awesome-qa-prompt");
-    await expect(browser.locator(`a[href="https://inaodeng.com/${locale}/sponsor"]`)).toHaveCount(1);
+    for (const [selector, id] of [[".books", "writing"], [".monitor", "projects"], ['.switches a[href="#tools"]', "tools"], ['.switches a[href="#principles"]', "principles"]]) {
+      await browser.locator(selector).click();
+      await expect(browser.locator(`.switches a[href="#${id}"]`)).toHaveAttribute("aria-current", "location");
+      expect(await browser.evaluate(() => location.hash)).toBe("#" + id);
+    }
   });
 
-  test(`${locale} about telemetry switches details and reports real counts`, async ({ app, browser }) => {
+  test(`${locale} about project, article and contact destinations keep their locale`, async ({ app, browser }) => {
     await app.open(path);
+    const hrefs = (selector: string) => browser.evaluate((css) =>
+      Array.from(document.querySelectorAll(css), link => link.getAttribute("href")), selector);
+    expect(await hrefs(".actions a")).toEqual(["qaskills", "dsh-qa", "prompts"].map(dir => `/${locale}/${dir}/`));
+    expect(await hrefs(".work .source")).toEqual(["awesome-qa-skills", "dsh-qa", "awesome-qa-prompt"].map(repo => "https://github.com/naodeng/" + repo));
+    expect(await hrefs(".toolbar .all")).toEqual([`/${locale}/projects/`]);
+    expect(await hrefs(".about-actions a")).toEqual(["https://github.com/naodeng", "https://x.com/inaodeng"]);
+    expect(await hrefs(".reach a")).toEqual(["mailto:dengnao@gmail.com", "https://x.com/inaodeng", `/${locale}/sponsor/`]);
+    expect(await hrefs(".mug")).toEqual([`/${locale}/sponsor/`]);
+    for (const link of await hrefs(".note,.post,.recent a")) expect(link).toMatch(new RegExp(`^/${locale}/blog/`));
+  });
 
-    const values = await browser.locator(".stat-tab__value").allTextContents();
-    const numbers = values.map((value) => Number(value.trim()));
-    expect(numbers).toHaveLength(3);
-    expect(numbers[0]).toBeGreaterThan(0);
-    expect(numbers[1]).toBe(3);
-    expect(numbers[2]).toBe(8);
-    await expect(browser.locator('[data-stat-value="articles"]')).toHaveAttribute("aria-pressed", "true");
-    await expect(browser.locator("[data-stat-heading]")).toHaveText(copy.statArticleHeading);
-
-    await browser.locator('[data-stat-value="projects"]').click();
-    await expect(browser.locator('[data-stat-value="projects"]')).toHaveAttribute("aria-pressed", "true");
-    await expect(browser.locator('[data-stat-value="articles"]')).toHaveAttribute("aria-pressed", "false");
-    await expect(browser.locator("[data-stat-heading]")).toHaveText(copy.statProjectHeading);
-    await expect(browser.locator("[data-stat-summary]")).toContainText("dsh-qa");
-
-    const columns = browser.locator('[data-stat-value="columns"]');
-    await columns.focus();
-    await columns.press("Enter");
-    await expect(columns).toHaveAttribute("aria-pressed", "true");
-    await expect(browser.locator("[data-stat-heading]")).toHaveText(copy.statColumnHeading);
+  test(`${locale} about writing archive counts published articles and supports keyboard selection`, async ({ app, browser }) => {
+    await app.open(path);
+    const years = await browser.evaluate(() => Array.from(document.querySelectorAll("[data-year]"), button => ({
+      year: button.getAttribute("data-year"), count: Number(button.querySelector("b")?.textContent),
+    })));
+    expect(years.length).toBeGreaterThan(1);
+    const total = years.reduce((sum, entry) => sum + entry.count, 0);
+    await expect(browser.locator("#writing .all")).toContainText(String(total));
+    for (const { year, count } of years) {
+      const button = browser.locator(`[data-year="${year}"]`);
+      await button.focus();
+      await button.press("Enter");
+      await expect(button).toHaveAttribute("aria-pressed", "true");
+      await expect(browser.locator(".chart [aria-pressed=true]")).toHaveCount(1);
+      await expect(browser.locator(".stories > div:not([hidden])")).toHaveCount(1);
+      await expect(browser.locator(`#year-${year} time[datetime^="${year}-"]`)).toHaveCount(Math.min(count, 4));
+    }
   });
 
   test(`${locale} about tech filters narrow the stack and restore it`, async ({ app, browser }) => {
@@ -155,14 +125,17 @@ for (const locale of locales) {
     let copied = await browser.evaluate(() => (window as unknown as { __copiedText?: string }).__copiedText ?? "");
     expect(copied).toBe("dengnao@gmail.com");
 
-    const cli = browser.locator(".eco-cli").first();
+    const cli = browser.locator('[data-copy="npx dsh-qa init"]');
     await expect(cli).toHaveAccessibleName(
       locale === "zh-cn" ? "复制命令 npx dsh-qa init" : "Copy command npx dsh-qa init",
     );
     await cli.click();
-    await expect(cli).toHaveText(copy.cliCopied);
+    await expect(browser.locator('[data-copy="npx dsh-qa init"] [data-copy-label]')).toHaveText(copy.cliCopied);
     copied = await browser.evaluate(() => (window as unknown as { __copiedText?: string }).__copiedText ?? "");
     expect(copied).toBe("npx dsh-qa init");
+    await browser.locator('[data-copy^="npx skills"]').click();
+    expect(await browser.evaluate(() => (window as unknown as { __copiedText?: string }).__copiedText))
+      .toBe("npx skills add naodeng/awesome-qa-skills");
   });
 
   test(`${locale} about copy buttons fail safely when the clipboard is blocked`, async ({ app, browser }) => {
@@ -179,32 +152,41 @@ for (const locale of locales) {
     await email.click();
     await expect(browser.locator(".about-actions [data-copy-label]")).toHaveText(copy.emailFailed);
     await expect(browser.locator("[data-copy-status]")).toHaveText(copy.emailFailed);
+    await browser.locator('[data-copy="npx dsh-qa init"]').click();
+    await expect(browser.locator("[data-copy-status]")).toHaveText(locale === "zh-cn" ? "复制失败" : "Copy failed");
   });
 
   test(`${locale} about page grids adapt without horizontal overflow`, async ({ app, browser }) => {
     await app.open(path);
     for (const [width, expected] of [
-      [390, { hero: 1, principles: 1, tech: 1, eco: 1, contact: 1 }],
-      [768, { hero: 1, principles: 3, tech: 2, eco: 2, contact: 2 }],
-      [1024, { hero: 12, principles: 3, tech: 2, eco: 3, contact: 2 }],
-      [1440, { hero: 12, principles: 3, tech: 2, eco: 3, contact: 2 }],
-      [2048, { hero: 12, principles: 3, tech: 2, eco: 3, contact: 2 }],
+      [320, { hero: 1, principles: 1, tech: 1, eco: 1, journal: 1 }],
+      [390, { hero: 1, principles: 1, tech: 1, eco: 1, journal: 1 }],
+      [768, { hero: 2, principles: 3, tech: 2, eco: 1, journal: 1 }],
+      [1024, { hero: 2, principles: 3, tech: 2, eco: 3, journal: 2 }],
+      [1440, { hero: 2, principles: 3, tech: 2, eco: 3, journal: 2 }],
+      [2048, { hero: 2, principles: 3, tech: 2, eco: 3, journal: 2 }],
+      [2560, { hero: 3, principles: 3, tech: 2, eco: 3, journal: 2 }],
+      [3840, { hero: 3, principles: 3, tech: 2, eco: 3, journal: 2 }],
     ] as const) {
       await browser.setViewport({ width, height: 900 });
       const layout = await browser.evaluate(() => {
         const columns = (selector: string) =>
           getComputedStyle(document.querySelector(selector)!).gridTemplateColumns.split(" ").length;
         return {
-          hero: columns(".about-hero__grid"),
+          hero: columns(".intro"),
           principles: columns(".principles-grid"),
           tech: columns(".tech-grid"),
-          eco: columns(".eco-grid"),
-          contact: columns(".contact-grid"),
+          eco: columns(".works"),
+          journal: columns(".journal"),
+          clipped: Array.from(document.querySelectorAll(".bio, .pane, .reach, .work, .switches, .chart, .stack-filters"))
+            .filter(el => el.scrollWidth > el.clientWidth + 1)
+            .map(el => el.className),
           pageWidth: document.documentElement.scrollWidth,
           viewportWidth: document.documentElement.clientWidth,
         };
       });
-      const { pageWidth, viewportWidth, ...counts } = layout;
+      const { pageWidth, viewportWidth, clipped, ...counts } = layout;
+      expect(clipped).toEqual([]);
       expect(counts).toEqual(expected);
       expect(pageWidth).toBeLessThanOrEqual(viewportWidth + 1);
     }
@@ -217,7 +199,7 @@ for (const locale of locales) {
         getComputedStyle(document.querySelector(selector)!).backgroundColor;
       return {
         theme: document.documentElement.dataset.theme,
-        hero: backgroundColor(".about-hero"),
+        hero: backgroundColor(".portfolio"),
         card: backgroundColor(".principle-card"),
         cardBorder: getComputedStyle(document.querySelector(".principle-card")!).borderTopColor,
         activeFilter: backgroundColor('[data-stack-filter="all"]'),
@@ -228,10 +210,10 @@ for (const locale of locales) {
     const light = await readSurfaces();
     expect(light).toMatchObject({
       theme: "light",
-      hero: "rgb(250, 249, 246)",
+      hero: "rgb(249, 250, 246)",
       card: "rgb(255, 255, 255)",
       cardBorder: "rgb(223, 228, 225)",
-      activeFilter: "rgb(23, 107, 117)",
+      activeFilter: "rgb(217, 244, 233)",
       backdrop: "none",
     });
 
@@ -241,16 +223,16 @@ for (const locale of locales) {
     const dark = await readSurfaces();
     expect(dark).toMatchObject({
       theme: "dark",
-      hero: "rgb(19, 25, 28)",
+      hero: "rgb(13, 30, 33)",
       card: "rgb(26, 34, 38)",
       cardBorder: "rgb(52, 66, 71)",
-      activeFilter: "rgb(18, 204, 216)",
+      activeFilter: "rgb(28, 66, 61)",
     });
 
     await browser.emulateMedia({ reducedMotion: "reduce" });
     await app.open(path);
     const motion = await browser.evaluate(() => ({
-      guide: getComputedStyle(document.querySelector(".about-eyebrow__rule")!).animationName,
+      guide: getComputedStyle(document.querySelector(".pin")!).animationName,
       filter: getComputedStyle(document.querySelector(".stack-filter")!).transitionDuration,
     }));
     expect(motion.guide).toBe("none");
