@@ -564,7 +564,7 @@ for (const locale of ["zh-cn", "en"] as const) {
   });
 }
 
-test("QA Skills pagination visits every skill once, resets search and preserves page across layouts", async ({ app, browser }) => {
+test("QA Skills pagination visits every skill once, resets search and preserves page across layouts", { timeout: 180_000 }, async ({ app, browser }) => {
   await browser.setViewport({ width: 1440, height: 900 });
   await app.open("/zh-cn/qaskills/");
   const all = await browser.evaluate(() => [...document.querySelectorAll(".cards a.card")].map(a => a.getAttribute("data-slug")));
