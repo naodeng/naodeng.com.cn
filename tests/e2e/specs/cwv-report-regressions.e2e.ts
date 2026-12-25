@@ -129,12 +129,12 @@ for (const locale of ["en", "zh-cn"] as const) {
 
   test(`${locale}: about support link reaches the localized sponsor page`, async ({ app, browser }) => {
     await app.open(`/${locale}/about/`);
-    await expect(browser.locator('a[href="https://inaodeng.com/sponsor"]')).toHaveCount(0);
-    const sponsorLink = browser.locator(`a[href="https://inaodeng.com/${locale}/sponsor"]`);
-    await expect(sponsorLink).toHaveCount(1);
-    const sponsorHref = await sponsorLink.getAttribute("href");
-    expect(sponsorHref).toBe(`https://inaodeng.com/${locale}/sponsor`);
-    await app.open(new URL(sponsorHref!).pathname);
+    await expect(browser.locator('a[href="https://inaodeng.com/sponsor"], a[href="/sponsor"], a[href="/sponsor/"]')).toHaveCount(0);
+    const sponsorLinks = browser.locator(`main a[href="/${locale}/sponsor/"]`);
+    await expect(sponsorLinks.first()).toBeVisible();
+    const sponsorHref = await sponsorLinks.first().getAttribute("href");
+    expect(sponsorHref).toBe(`/${locale}/sponsor/`);
+    await app.open(sponsorHref!);
     await expect(browser).toHaveURL(new RegExp(`/${locale}/sponsor/?$`));
     await expect(browser.locator("main h1")).toBeVisible();
   });
