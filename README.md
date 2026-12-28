@@ -30,7 +30,11 @@ The three SVG layers in `src/components/home/HomeStack.astro` respond to hover a
 
 The [skill directory](https://inaodeng.com/en/qaskills/) searches bilingual names, task aliases and descriptions locally. Maintain shortcuts, specialist summaries and related keywords in `src/data/qaSkillTaskPaths.ts`. Pages show 12 skills by default, with options for 24 or 48. URLs preserve filters, view, page and page size. Saved and recently opened skills stay in the current browser.
 
+技能目录支持在桌面侧栏或移动端底部面板预览输入、输出和使用建议。首次预览时按当前语言加载与详情页同源的 `/{lang}/qaskills/preview.json`，预览与卡片共用收藏状态。
+
 详情页在桌面侧栏和移动端抽屉中提供安装命令、调用示例与文档预览。目录和详情页通过 `src/components/qaskills/storage.ts` 共用浏览器内的收藏记录。
+
+The Skills directory lets users compare inputs, outputs and usage guidance in a side panel or mobile sheet. The first preview loads the localized `/{lang}/qaskills/preview.json` generated from the same data as the detail pages. Preview and card favorites share one browser-local state.
 
 Skill details show installation instructions, invocation examples and document previews in a desktop sidebar or mobile drawer. The directory and detail pages share browser-local favorites through `src/components/qaskills/storage.ts`.
 
