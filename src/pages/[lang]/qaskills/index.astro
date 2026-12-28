@@ -43,7 +43,8 @@ const showEvalsFilter = shouldShowEvalsFilter(allSkills);
 
 const text = lang === "zh-cn" ? {
   title: "软件测试技能库",
-  description: "浏览面向软件测试的 QA Skills，按测试类型、工作流和生命周期阶段筛选，并查看各技能适用的任务、输入输出与使用步骤，找到适合当前工作的指南。",
+  seoTitle: "QA Skills 软件测试技能库 | 测试用例、接口测试与自动化测试",
+  description: `软件测试技能库收录 ${totalCount} 个 QA Skills，覆盖需求分析、测试用例编写、API 测试和自动化测试。按任务或测试阶段查找 Skill，预览输入与输出，查看安装命令和调用示例。`,
   searchLabel: "搜索 Skills",
   searchHint: "搜索技能或任务，例如「写用例」",
   filterTitle: "筛选目录",
@@ -65,13 +66,14 @@ const text = lang === "zh-cn" ? {
   lifecycleTitle: "软件测试生命周期路径",
   lifecycleIntro: "按生命周期阶段查看会用到的 Skills，点击进入详情。",
   quickSteps: [
-    { title: "选择技能", desc: "用搜索或分类找到当前任务最匹配的 Skill。" },
+    { title: "选择技能", desc: "在软件测试技能库中按任务搜索 QA Skill，例如编写测试用例或分析需求。" },
     { title: "准备输入", desc: "补齐范围、环境、时间与期望输出格式。" },
     { title: "安装调用", desc: "打开详情页，一键安装后按示例触发。" },
   ],
 } : {
   title: "QA Skill Library",
-  description: "Explore QA skills for software testing, browse by type or workflow, filter by lifecycle stage, and open practical usage guides.",
+  seoTitle: "QA Skills Library for Software Testing | Test Cases, APIs & Automation",
+  description: `Explore ${totalCount} QA Skills for software testing. Find a Skill for test cases, API testing or automation, preview inputs and outputs, and see how to install and use it.`,
   searchLabel: "Search Skills",
   searchHint: "Search skills or tasks…",
   filterTitle: "Filter directory",
@@ -93,7 +95,7 @@ const text = lang === "zh-cn" ? {
   lifecycleTitle: "Software Testing Lifecycle Path",
   lifecycleIntro: "Browse skills by lifecycle stage. Click any skill to open its detail page.",
   quickSteps: [
-    { title: "Pick a skill", desc: "Search or browse to match your QA task." },
+    { title: "Pick a skill", desc: "Search the QA Skill Library by task, such as writing test cases or analyzing requirements." },
     { title: "Prepare input", desc: "Provide scope, environment, timeline, and output format." },
     { title: "Install & run", desc: "Open the detail page, install, then trigger with the example." },
   ],
@@ -101,24 +103,25 @@ const text = lang === "zh-cn" ? {
 
 const siteOrigin = Astro.site?.toString().replace(/\/$/, "") || "https://inaodeng.com";
 const pageUrl = `${siteOrigin}${getRelativeLocaleUrl(lang, "/qaskills/")}`;
-const pageKeywords =
-  lang === "zh-cn"
-    ? "软件测试技能库,QA Skills,测试提示词,测试工作流,自动化测试,AI测试,质量保障"
-    : "QA skill library,software testing skills,test workflows,testing prompts,automation testing,AI testing,quality assurance";
+const pageKeywords = t("QA Skills,软件测试技能库,测试技能,AI 测试", "QA Skills,software testing skill library,AI testing");
 const collectionSchema = {
   "@context": "https://schema.org",
   "@type": "CollectionPage",
-  name: text.title,
+  "@id": pageUrl + "#webpage",
+  name: text.seoTitle,
+  alternateName: text.title,
   description: text.description,
   url: pageUrl,
-  inLanguage: lang === "zh-cn" ? "zh-CN" : "en",
+  inLanguage: zh ? "zh-CN" : "en-US",
+  mainEntity: { "@id": pageUrl + "#skills" },
 };
 const itemListSchema = {
   "@context": "https://schema.org",
   "@type": "ItemList",
+  "@id": pageUrl + "#skills",
   name: text.title,
   numberOfItems: totalCount,
-  itemListElement: allSkills.slice(0, 20).map((skill, index) => ({
+  itemListElement: allSkills.slice(0, SKILL_PAGE_SIZES[0]).map((skill, index) => ({
     "@type": "ListItem",
     position: index + 1,
     name: directoryTitle(skill),
@@ -128,7 +131,7 @@ const itemListSchema = {
 
 const breadcrumbs = [
   { name: lang === "zh-cn" ? "首页" : "Home", url: getRelativeLocaleUrl(lang, "/") },
-  { name: text.title, url: getRelativeLocaleUrl(lang, "/qaskills") },
+  { name: text.title, url: getRelativeLocaleUrl(lang, "/qaskills/") },
 ];
 
 const displayCatalogTitle = (title: string) => title.replace(/\s+—\s+/g, " / ");
@@ -177,7 +180,8 @@ const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
 ---
 
 <Base
-  title={text.title}
+  title={text.seoTitle}
+  titleMode="absolute"
   description={text.description}
   keywords={pageKeywords}
   breadcrumbs={breadcrumbs}
@@ -198,17 +202,17 @@ const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
         )}
       </small>
     </div>
-    <div class="search row">
+    <div class="search row" data-nosnippet>
       <Icon name="search" />
       <input id="qaskills-search" type="search" aria-label={text.searchLabel} placeholder={text.searchHint} autocomplete="off" aria-keyshortcuts="/" />
       <kbd>/</kbd>
       <button id="qaskills-clear" hidden>{t("重置","Reset")}</button>
     </div>
-    <div class="rail shortcuts" data-qaskills-default-only id="recommended-skills">
+    <div data-nosnippet class="rail shortcuts" data-qaskills-default-only id="recommended-skills">
       <small>{t("快捷查找","Try")}</small>
       {tasks.slice(0,6).map(task => <button data-recommended-skill={task.slug}>{task.label[lang]}</button>)}
     </div>
-    <div class="rail tabs">
+    <div class="rail tabs" data-nosnippet>
       <button data-view="all" aria-pressed="true"><Icon name="all" />{t("全部技能","All skills")}</button>
       <button data-view="tasks"><Icon name="tasks" />{t("按任务","Tasks")}</button>
       <button data-view="stages"><Icon name="stages" />{t("按阶段","Stages")}</button>
@@ -322,7 +326,7 @@ const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
           </div>
         </dialog>
         <div class="results-column">
-          <div class="toolbar" tabindex="-1">
+          <div data-nosnippet class="toolbar" tabindex="-1">
             <b id="qaskills-results" aria-live="polite" data-label={t("个技能","skills")} data-singular={t("个技能","skill")}>{totalCount} {text.skillCountLabel}</b>
             <div class="jump" hidden>
               <button id="jump-prev" aria-label={t("上一页","Previous")}><Icon name="left" /></button>

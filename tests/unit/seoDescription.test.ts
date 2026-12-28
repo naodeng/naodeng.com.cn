@@ -110,3 +110,35 @@ describe("meta description builder", () => {
     expect(getBlogSeriesDisplayName("Unknown Series", "en")).toBe("Unknown Series");
   });
 });
+
+describe("QA Skill search summaries", () => {
+  it("names the skill in both languages without appending internal checklist text", () => {
+    const zh = buildQASkillMetaDescription({ name: "接口测试", description: "接口定义 → 回归脚本", lang: "zh-cn" });
+    expect(zh).toContain("接口测试 QA Skill 使用指南。接口定义 → 回归脚本。");
+    expect(zh).toContain("安装命令");
+    const en = buildQASkillMetaDescription({ name: "API Testing", description: "Verify endpoints..", lang: "en" });
+    expect(en).toContain("API Testing QA Skill guide. Verify endpoints. See how");
+    const full = "Analyze the test results to identify missing coverage, risks and evidence gaps.";
+    expect(buildQASkillMetaDescription({ name: "Coverage", description: full, lang: "en" }))
+      .toBe(`Coverage QA Skill guide. ${full}`);
+  });
+
+  it("retains supplied context without doubling punctuation", () => {
+    const options = { description: "Check APIs", lang: "en" as const, input: "Spec." };
+    expect(buildQASkillMetaDescription(options)).toBe("Check APIs. Input: Spec.");
+    expect(buildQASkillMetaDescription({ ...options, output: "Report." })).toBe("Check APIs. Output: Report.");
+    expect(buildQASkillMetaDescription({ lang: "zh-cn", description: "检查接口。。", input: "文档。" }))
+      .toBe("检查接口。输入：文档。");
+  });
+});
+
+it("turns task introductions into natural localized QA Skill summaries", () => {
+  const en = { name: "API Testing", lang: "en" as const };
+  for (const description of ["You need to test APIs.", "Use this Skill when you need to test APIs.", "Use it to test APIs."]) {
+    expect(buildQASkillMetaDescription({ ...en, description })).toMatch(/^Use the API Testing QA Skill to test APIs\./);
+  }
+  expect(buildQASkillMetaDescription({ ...en, description: "Use this Skill when the work needs API tests." }))
+    .toMatch(/^Use the API Testing QA Skill for API tests\./);
+  expect(buildQASkillMetaDescription({ name: "接口测试", lang: "zh-cn", description: "需要验证接口契约。" }))
+    .toContain("接口测试 QA Skill 可用于验证接口契约。");
+});
