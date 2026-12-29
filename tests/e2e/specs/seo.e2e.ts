@@ -147,3 +147,59 @@ test.describe("SEO metadata and crawl surfaces", () => {
     expect(schemas.some((schema) => schema["@type"] === "WebSite")).toBe(true);
   });
 });
+
+for (const locale of locales) {
+  test(`${locale} QA Skill Library connects the first page to localized skill guides`, async ({ app, browser }) => {
+    const path = `/${locale}/qaskills/`;
+    const library = `https://inaodeng.com${path}`;
+    const readSchemas = async () => (await browser.locator('script[type="application/ld+json"]').allTextContents())
+      .map(json => JSON.parse(json));
+    await app.open(path);
+    expect(await browser.title()).toContain(locale === "zh-cn" ? "QA Skills 软件测试技能库" : "QA Skills Library");
+    const schemas = await readSchemas();
+    const collection = schemas.find(schema => schema["@type"] === "CollectionPage");
+    const list = schemas.find(schema => schema["@type"] === "ItemList");
+    expect(collection.mainEntity["@id"]).toBe(list["@id"]);
+    expect(collection.name).toBe(await browser.title());
+    expect(collection.image).toBe(library + "og/library.jpg");
+    await expect(browser.locator('meta[property="og:image"]')).toHaveAttribute("content", collection.image);
+    expect(list.numberOfItems).toBe(await browser.locator("a.card[data-slug]").count());
+    expect(collection.description).toContain(String(list.numberOfItems));
+    const visible = await browser.evaluate(() => Array.from(
+      document.querySelectorAll<HTMLAnchorElement>(".cards li:not([hidden]) a.card"), a => a.pathname,
+    ));
+    expect(list.itemListElement.map((item: {url: string}) => new URL(item.url).pathname)).toEqual(visible);
+
+    const guidePath = path + "requirements-analysis/";
+    await app.open(guidePath);
+    const title = await browser.title();
+    expect(title).toContain(locale === "zh-cn" ? "需求分析 QA Skill" : "Requirements Analysis QA Skill");
+    await expect(browser.locator('meta[property="og:type"]')).toHaveAttribute("content", "article");
+    await expect(browser.locator('meta[property="og:title"]')).toHaveAttribute("content", title);
+    const article = (await readSchemas()).find(schema => schema["@type"] === "TechArticle");
+    expect(article.headline).toBe(title);
+    expect(article.dateModified).toBeUndefined();
+    expect(article.image).toBe(library + "og/requirements-analysis.jpg");
+    await expect(browser.locator('meta[property="og:image"]')).toHaveAttribute("content", article.image);
+    expect(article.description).toContain("PRD");
+    expect(article.about.identifier).toBe("requirements-analysis");
+    expect(article.isPartOf["@id"]).toBe(collection["@id"]);
+    expect(article.isPartOf.url).toBe(library);
+    await expect(browser.locator("[data-back]")).toHaveAttribute("href", path);
+  });
+}
+
+for (const locale of locales) {
+  test(`${locale} stage guides link the directory to localized, indexable test tasks`, async ({ app, browser }) => {
+    const library = `/${locale}/qaskills/`;
+    await app.open(library);
+    await expect(browser.locator(".stage-guides a")).toHaveCount(6);
+    await browser.locator('.stage-guides a[href$="/api-automation/"]').click();
+    await expect(browser.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://inaodeng.com${library}stages/api-automation/`);
+    await expect(browser.locator("article.stage li a").first()).toHaveAttribute("href", library + "api-testing/");
+    await browser.locator('article.stage a[href*="?stage="]').click();
+    await expect(browser.locator('[data-lifecycle-filter="api-automation"]')).toHaveAttribute("aria-pressed", "true");
+    await expect(browser.locator('a.card[data-slug="api-testing"]')).toBeVisible();
+    await expect(browser.locator('a.card[data-slug="test-case-writing"]')).toBeHidden();
+  });
+}

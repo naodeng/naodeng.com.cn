@@ -1,3 +1,4 @@
+import { isGenericIntro } from "./qaSkillLibrary";
 import type { Lang } from "@/i18n";
 import type { QASkill } from "@/utils/qaskills";
 
@@ -496,22 +497,20 @@ export function buildGenericQASkillDetailData({
   summary,
   relatedSlugs,
 }: GenericDetailOptions): QASkillDetailData {
-  const whenToUse = markdownBullets(skill.sections.whenToUse);
+  // 第一条已清理为 summary.whenToUse，保留其余适用场景。
+  const whenToUse = markdownBullets(skill.sections.whenToUse).slice(1).filter((item) => !isGenericIntro(item));
   const workflow = markdownBullets(skill.sections.workflow);
   const constraints = markdownBullets(skill.sections.coreConstraints);
   const progressiveDisclosure = markdownBullets(skill.sections.progressiveDisclosure);
-  const checklist = markdownBullets(skill.sections.checklist);
+  const checklist = markdownBullets(skill.sections.checklist).filter((item) =>
+    !/最低清单|主提示词|输出包含可验证|minimum checklist|main prompt|output includes verifiable/i.test(item)
+  );
   const pitfalls = markdownBullets(skill.sections.pitfalls);
-  const sourceWhenToUse = uniqueItems(whenToUse, 6);
+  const sourceWhenToUse = uniqueItems([summary.whenToUse, ...whenToUse], 6);
   const sourcePitfalls = uniqueItems(pitfalls, 5);
   const sourceInputs = uniqueItems(progressiveDisclosure, 8);
-  const sourceOutputs = uniqueItems(checklist.length ? checklist : workflow, 18);
+  const sourceOutputs = uniqueItems(checklist, 18);
   const sourceWorkflow = uniqueItems(workflow.length ? workflow : constraints, 10);
-  const summaryLooksProcedural = /(?:阅读并遵循|产出前必须|需要套用|需要框架规范|需要格式转换|用户只要最短上手|read and follow|before producing|when .* requested|for .* notes|for format conversion|shortest quick-start)/i.test(summary.input);
-  const minimumInput = summaryLooksProcedural
-    ? lang === "zh-cn" ? "当前任务范围、目标和待处理对象。" : "The current task scope, objective, and subject under review."
-    : summary.input;
-
   const categoryMeta = {
     type: {
       domain: { "zh-cn": "软件测试", en: "Software testing" },
@@ -536,8 +535,8 @@ export function buildGenericQASkillDetailData({
     optional: Localized<string[]>;
   } = {
     minimum: {
-      "zh-cn": [minimumInput],
-      en: [minimumInput],
+      "zh-cn": [summary.input],
+      en: [summary.input],
     },
     recommended: {
       "zh-cn": ["项目目标", "测试范围", "约束条件"],
@@ -566,13 +565,10 @@ export function buildGenericQASkillDetailData({
       en: skill.hasEvals ? "Stable" : "No evals yet",
     },
     problemValue: {
-      "zh-cn": "它把当前 Skill 的方法整理成可以直接执行、评审和复用的质量输入。",
-      en: "It turns this Skill's method into a quality input that can be executed, reviewed, and reused.",
+      "zh-cn": `准备${summary.input}，明确需要交付的${summary.output}。`,
+      en: `Use ${summary.input} to prepare ${summary.output}.`,
     },
-    outputSummary: {
-      "zh-cn": "输出会围绕该 Skill 的方法形成可执行结果，并明确事实、假设、风险和下一步。",
-      en: "The output follows this Skill's method and makes facts, assumptions, risks, and next steps explicit.",
-    },
+    outputSummary: { "zh-cn": summary.output, en: summary.output },
     notRecommendedLabel: {
       "zh-cn": "常见误区",
       en: "Common pitfalls",
@@ -582,7 +578,7 @@ export function buildGenericQASkillDetailData({
       "zh-cn": ["当前任务需要按该 Skill 的方法处理。"],
       en: ["The current task needs this Skill's method."],
     }),
-    whenToUse: genericLocalized(lang, sourceWhenToUse.length ? sourceWhenToUse : [summary.whenToUse], {
+    whenToUse: genericLocalized(lang, sourceWhenToUse, {
       "zh-cn": ["需要按该 Skill 的方法处理当前质量任务时使用。"],
       en: ["Use this Skill when its method fits the current quality task."],
     }),
@@ -595,10 +591,7 @@ export function buildGenericQASkillDetailData({
       recommended: genericLocalized(lang, recommendedInputs.length ? recommendedInputs : genericInputs.recommended[lang], genericInputs.recommended),
       optional: genericLocalized(lang, optionalInputs.length ? optionalInputs : genericInputs.optional[lang], genericInputs.optional),
     },
-    outputSections: genericLocalized(lang, sourceOutputs.length ? sourceOutputs : [summary.output], {
-      "zh-cn": ["可执行结果", "关键风险与信息缺口", "建议下一步"],
-      en: ["Actionable result", "Key risks and information gaps", "Recommended next steps"],
-    }),
+    outputSections: { "zh-cn": sourceOutputs, en: sourceOutputs },
     outputPreview: [],
     example: null,
     howItWorks: genericLocalized(lang, sourceWorkflow, {

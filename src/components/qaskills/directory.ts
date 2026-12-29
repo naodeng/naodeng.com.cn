@@ -1,4 +1,5 @@
 import { syncDirectoryUrl, focusDirectoryResults } from "@/utils/directoryNavigation";
+import { setupPreview } from "./preview";
 import { readSet, persist } from "./storage";
 import { DIRECTORY_TASKS } from "@/data/qaSkillTaskPaths";
 import {
@@ -23,6 +24,13 @@ const nextPage = find<HTMLButtonElement>("#next-page");
 let page = 1;
 const drawer = find<HTMLDialogElement>("#filter-drawer");
 const filters = find("aside");
+const peek = find<HTMLDialogElement>("#peek");
+const notice = find(".notice");
+const openPreview = setupPreview(peek, notice.dataset.saved!);
+const rail = find("#recommended-skills");
+const shortcuts = buttons("[data-recommended-skill]");
+const jumpPrev = find<HTMLButtonElement>("#jump-prev");
+const jumpNext = find<HTMLButtonElement>("#jump-next");
 const facets = buttons(
   "[data-filter],[data-secondary-filter],[data-lifecycle-filter],[data-evals-toggle]",
 );
@@ -54,7 +62,9 @@ const entries = Array.from(
       title: title!,
       index,
       item,
-      star: item.querySelector("button")!,
+      link,
+      star: item.querySelector<HTMLButtonElement>(".star")!,
+      preview: item.querySelector<HTMLButtonElement>(".preview")!,
       category,
       group: secondaryCategory,
       stages: lifecycleStages?.split(" ") ?? [],
@@ -141,8 +151,9 @@ function render(requestedPage = 1, replace = false) {
   page = current;
   size.value = String(limit);
   pagination.hidden = pages === 1;
-  previous.disabled = page === 1;
-  nextPage.disabled = page === pages;
+  find(".jump").hidden = pagination.hidden;
+  jumpPrev.disabled = previous.disabled = page === 1;
+  jumpNext.disabled = nextPage.disabled = page === pages;
   find("#page-indicator").textContent = page + " / " + pages;
   const links = find("#page-numbers");
   links.replaceChildren();
@@ -160,7 +171,6 @@ function render(requestedPage = 1, replace = false) {
     const selected = saved.has(entry.slug);
     if (entry.star.getAttribute("aria-pressed") === String(selected)) continue;
     pressed(entry.star, selected);
-    entry.star.textContent = selected ? "★" : "☆";
     entry.star.setAttribute(
       "aria-label",
       (selected ? root.dataset.unsave : root.dataset.save) + " " + entry.title,
@@ -246,7 +256,10 @@ function render(requestedPage = 1, replace = false) {
   find("#lifecycle-path").hidden = view !== "stages";
   const filtered = !!(search.value || active.childElementCount || task);
   find("#qaskills-clear").hidden = !filtered;
-  find("#recommended-skills").hidden = filtered || view !== "all";
+  const shortcut = shortcuts.find(b => b.textContent!.trim() === search.value);
+  shortcuts.forEach(b => pressed(b, b === shortcut));
+  rail.hidden = view !== "all" || (!!search.value && !shortcut);
+  find("#open-filters").classList.toggle("has-filter", !!active.childElementCount);
   find("#qaskills-empty").hidden = !!matched.length;
   const expand = find("#expand-search");
   expand.hidden =
@@ -258,7 +271,7 @@ function render(requestedPage = 1, replace = false) {
     !find("#no-saved").hidden || !find("#no-recent").hidden;
   cards.classList.toggle("list", list);
   pressed(find("#list-toggle"), list);
-  find("#list-toggle span").textContent = list ? "grid_view" : "view_list";
+  pressed(find("#grid-toggle"), !list);
 
   const state = {
     page: page > 1 ? String(page) : "",
@@ -289,7 +302,10 @@ function changeView(next: string, selectedStage = "") {
   render();
 }
 tabs.forEach(
-  (button) => (button.onclick = () => changeView(button.dataset.view!)),
+  (button) => (button.onclick = () => {
+    changeView(button.dataset.view!);
+    button.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }),
 );
 tasks.forEach(
   (button) =>
@@ -300,7 +316,7 @@ tasks.forEach(
       render();
     }),
 );
-buttons("[data-recommended-skill]").forEach(
+shortcuts.forEach(
   (button) =>
     (button.onclick = () => {
       search.value = button.textContent!.trim();
@@ -329,11 +345,19 @@ facets.forEach(
       render();
     }),
 );
-for (const { star, slug } of entries) {
+let noticeTimer: number;
+for (const { star, slug, preview, link } of entries) {
+  preview.onclick = () => openPreview(preview, link, star);
   star.onclick = () => {
     if (!saved.delete(slug)) saved.add(slug);
     persist("qa.saved", saved);
     render(page, true);
+    if (peek.open) return;
+    if (star.closest("li")!.hidden) find(".toolbar").focus({ preventScroll: true });
+    notice.textContent = saved.has(slug) ? notice.dataset.saved! : notice.dataset.removed!;
+    notice.classList.add("show");
+    window.clearTimeout(noticeTimer);
+    noticeTimer = window.setTimeout(() => notice.classList.remove("show"), 1500);
   };
 }
 root.addEventListener("click", (event) => {
@@ -353,8 +377,12 @@ find("#expand-search").onclick = () => {
   search.focus();
 };
 find("#browse-tasks").onclick = () => changeView("tasks");
+find("#grid-toggle").onclick = () => {
+  list = false;
+  render(page);
+};
 find("#list-toggle").onclick = () => {
-  list = !list;
+  list = true;
   render(page);
 };
 find("#qaskills-clear").onclick = () => {
@@ -365,8 +393,8 @@ function turnPage(target: number) {
   render(target);
   focusDirectoryResults(find(".toolbar"));
 }
-previous.onclick = () => turnPage(page - 1);
-nextPage.onclick = () => turnPage(page + 1);
+jumpPrev.onclick = previous.onclick = () => turnPage(page - 1);
+jumpNext.onclick = nextPage.onclick = () => turnPage(page + 1);
 size.onchange = sort.onchange = () => render();
 search.oninput = () => {
   task = "";
@@ -378,6 +406,7 @@ search.oninput = () => {
 };
 document.addEventListener("keydown", (event) => {
   if (
+    peek.open ||
     drawer.open ||
     event.isComposing ||
     event.ctrlKey ||
@@ -433,6 +462,24 @@ find("#clear-recent").onclick = () => {
   render(1, true);
 };
 find("#browse-all").onclick = () => changeView("all");
+// 搜索栏直接跟随目录吸顶，背景只覆盖标题、搜索和当前可见的快捷入口。
+const heading = find(".heading");
+const bar = find(".search");
+const resize = new ResizeObserver(() => {
+  const style = getComputedStyle(bar);
+  const height = heading.offsetHeight + parseFloat(style.marginTop) + bar.offsetHeight +
+    (rail.hidden ? 0 : parseFloat(style.marginBottom) + rail.offsetHeight);
+  root.style.setProperty("--hero", height + 12 + "px");
+});
+[heading, bar, rail].forEach(element => resize.observe(element));
+function scrollState() {
+  root.classList.toggle("raised", window.scrollY > heading.offsetHeight + 24);
+}
+document.getElementById("scroll-to-top")?.addEventListener("click", () => {
+  search.focus({ preventScroll: true });
+});
+window.addEventListener("scroll", scrollState, { passive: true });
+scrollState();
 restore();
 window.addEventListener("popstate", restore);
 window.addEventListener("pageshow", (event) => {

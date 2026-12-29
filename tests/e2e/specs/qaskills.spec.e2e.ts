@@ -439,6 +439,7 @@ for (const locale of ["zh-cn", "en"] as const) {
     await browser.locator('[data-lifecycle-filter="api-automation"]').click();
     await browser.locator("#show-results").click();
     await expect(browser.locator("#filter-drawer")).toBeHidden();
+    await expect(browser.locator("#recommended-skills")).toBeVisible();
     await expect(browser.locator('.cards li:not([hidden])')).toHaveCount(2);
     await browser.locator("#qaskills-active-filters button").click();
     await expect(star).toBeVisible();
@@ -792,3 +793,126 @@ for (const [directory,next,results,clear] of [
     await expect(browser.locator(directory === "prompts" ? "#pd-empty" : "#no-recent")).toContainText(/appear/);
   });
 }
+
+for (const locale of ["zh-cn", "en"]) {
+  test(`${locale} directory previews skills without losing the current page or favorites`, async ({ app, browser }) => {
+    await browser.setViewport({width: 1440, height: 900});
+    await app.open(`/${locale}/qaskills/`);
+    const preview = browser.locator('[data-skill-item="requirements-analysis"] .preview');
+    await expect(browser.locator("#jump-prev")).toHaveAttribute("disabled", "");
+    await browser.locator("#jump-next").click();
+    await expect(browser.locator("#qaskills-results")).toContainText("13–24");
+    await browser.locator("#list-toggle").click();
+    await expect(browser.locator("#list-toggle")).toHaveAttribute("aria-pressed","true");
+    await browser.locator("#jump-prev").click();
+    await browser.locator("#grid-toggle").click();
+    await expect(browser.locator("#grid-toggle")).toHaveAttribute("aria-pressed","true");
+    await expect(browser.locator(".cards.list")).toHaveCount(0);
+    await preview.click();
+    await expect(browser.locator("#peek .peek-details")).toBeVisible();
+    await expect(browser.locator("#peek-title")).toContainText(locale === "en" ? "Requirements Analysis" : "需求分析");
+    await expect(browser.locator("#peek .peek-input")).toContainText(/\S/);
+    await expect(browser.locator("#peek .peek-output")).toContainText(/\S/);
+    await expect(browser.locator("#peek .decision-card--yes li").first()).toBeVisible();
+    await expect(browser.locator("#peek .peek-actions a")).toHaveAttribute("href",`/${locale}/qaskills/requirements-analysis/`);
+    await browser.locator("#peek .keep").click();
+    await expect(browser.locator("#peek .keep")).toHaveAttribute("aria-pressed","true");
+    await browser.keyboard.press("Escape");
+    await expect(preview).toBeFocused();
+    await expect(browser.locator("#saved-count")).toContainText("1");
+    await browser.locator('[data-view="saved"]').click();
+    await preview.click();
+    await browser.locator("#peek .keep").click();
+    await browser.locator("#peek .dismiss").click();
+    await expect(browser.locator("#no-saved")).toBeVisible();
+    await expect(browser.locator(".toolbar")).toBeFocused();
+  });
+
+  test(`${locale} mobile preview stays on screen and opens the matching guide`, async ({ app, browser }) => {
+    await browser.setViewport({width:390,height:844});
+    await app.open(`/${locale}/qaskills/`);
+    const shortcut = browser.locator('[data-recommended-skill="api-testing"]');
+    await shortcut.click();
+    await expect(shortcut).toHaveAttribute("aria-pressed","true");
+    await browser.locator('[data-skill-item="api-testing"] .preview').click();
+    await expect(browser.locator("#peek .peek-details")).toBeVisible();
+    const geometry = await browser.evaluate(async () => {
+      const dialog = document.querySelector("#peek")!;
+      await Promise.all(dialog.getAnimations().map(animation => animation.finished));
+      const panel = dialog.getBoundingClientRect();
+      const action = document.querySelector("#peek .peek-actions a")!.getBoundingClientRect();
+      return {top:panel.top, overflow:Math.max(panel.right-innerWidth,action.bottom-innerHeight)};
+    });
+    expect(geometry.top).toBeGreaterThan(0);
+    expect(geometry.overflow).toBeLessThanOrEqual(1);
+    await browser.locator("#peek .peek-actions a").click();
+    await expect(browser).toHaveURL(new RegExp(`/${locale}/qaskills/api-testing/$`));
+    await app.open(`/${locale}/qaskills/?view=recent`);
+    await expect(browser.locator(".cards li:not([hidden]) a")).toHaveAttribute("data-slug","api-testing");
+  });
+}
+
+test("directory preview failure keeps the guide available and retries on reopen", async ({ app, browser }) => {
+  let requests = 0;
+  await browser.route(/qaskills\/preview\.json/, route => ++requests === 1 ? route.abort() : route.continue());
+  await app.open("/en/qaskills/");
+  expect(requests).toBe(0);
+  const button = browser.locator(".cards li:not([hidden]) .preview").first();
+  await button.click();
+  await expect(browser.locator(".peek-error")).toBeVisible();
+  await expect(browser.locator(".peek-actions a")).toHaveAttribute("href","/en/qaskills/test-case-writing/");
+  await browser.locator("#peek .dismiss").click();
+  await button.click();
+  await expect(browser.locator(".peek-details")).toBeVisible();
+  await browser.keyboard.press("Escape");
+  await browser.locator(".cards li:not([hidden]) .preview").nth(1).click();
+  await expect(browser.locator("#peek-title")).toContainText("Requirements Analysis");
+  await expect(browser.locator(".peek-details")).toBeVisible();
+  expect(requests).toBe(2);
+});
+
+test("Skills on small phones keeps full-width cards and all toolbar controls usable", async ({ app, browser }) => {
+  for (const lang of ["en", "zh-cn"]) {
+    await browser.setViewport({ width: 320, height: 800 });
+    await app.open(`/${lang}/qaskills/`);
+    for (const width of [320, 375, 390]) {
+      await browser.setViewport({ width, height: 800 });
+      const metrics = await browser.evaluate(() => {
+        const rect = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+        const filter = rect("#open-filters");
+        const sort = rect("#sort");
+        const switcher = rect(".switcher");
+        const label = document.createRange();
+        label.selectNodeContents(document.querySelector("#qaskills-results")!);
+        return {
+          gap: rect(".directory-layout").width - rect(".cards li:not([hidden])").width,
+          overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          toolbar: filter.height >= 44 && filter.right <= sort.left && sort.right <= switcher.left,
+          sortWidth: sort.width,
+          labelGap: rect(".page-size").left - label.getBoundingClientRect().right,
+        };
+      });
+      expect(metrics.gap).toBeLessThanOrEqual(1);
+      expect(metrics.overflow).toBeLessThanOrEqual(1);
+      expect(metrics.toolbar).toBe(true);
+      expect(metrics.sortWidth).toBeGreaterThanOrEqual(84);
+      expect(metrics.labelGap).toBeGreaterThan(0);
+    }
+  }
+});
+
+test("Skills keeps search accessible on scroll and returns focus with the site control", async ({ app, browser }) => {
+  await browser.setViewport({ width: 1440, height: 800 });
+  await app.open("/en/qaskills/");
+  await browser.evaluate(() => window.scrollTo({ top: 650, behavior: "instant" }));
+  await expect(browser.locator(".qaskills-page.raised .search")).toBeVisible();
+  const top = browser.locator("#scroll-to-top.visible");
+  await expect(top).toBeVisible();
+  await top.click();
+  await expect(browser.locator("#qaskills-search")).toBeFocused();
+  await expect(browser.locator(".qaskills-page.raised")).toHaveCount(0);
+  await browser.locator(".cards li:not([hidden]) .star").first().click();
+  await expect(browser.locator(".notice.show")).toContainText("Saved");
+  await browser.locator(".cards li:not([hidden]) .star").first().click();
+  await expect(browser.locator(".notice.show")).toContainText("Removed from saved");
+});

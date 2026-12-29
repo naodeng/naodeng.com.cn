@@ -1,4 +1,6 @@
 ---
+import Icon from "@/components/qaskills/DirectoryIcon.astro";
+import "@/styles/qaskills-directory.css";
 import Base from "@/layouts/Base.astro";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { getQASkills, getQASkillAvatarSrc, getQASkillsGrouped, resolveLifecyclePath } from "@/utils/qaskills";
@@ -41,7 +43,8 @@ const showEvalsFilter = shouldShowEvalsFilter(allSkills);
 
 const text = lang === "zh-cn" ? {
   title: "软件测试技能库",
-  description: "浏览面向软件测试的 QA Skills，按测试类型、工作流和生命周期阶段筛选，并查看各技能适用的任务、输入输出与使用步骤，找到适合当前工作的指南。",
+  seoTitle: "QA Skills 软件测试技能库 | 测试用例、接口测试与自动化测试",
+  description: `软件测试技能库收录 ${totalCount} 个 QA Skills，覆盖需求分析、测试用例编写、API 测试和自动化测试。按任务或测试阶段查找 Skill，预览输入与输出，查看安装命令和调用示例。`,
   searchLabel: "搜索 Skills",
   searchHint: "搜索技能或任务，例如「写用例」",
   filterTitle: "筛选目录",
@@ -63,13 +66,14 @@ const text = lang === "zh-cn" ? {
   lifecycleTitle: "软件测试生命周期路径",
   lifecycleIntro: "按生命周期阶段查看会用到的 Skills，点击进入详情。",
   quickSteps: [
-    { title: "选择技能", desc: "用搜索或分类找到当前任务最匹配的 Skill。" },
+    { title: "选择技能", desc: "在软件测试技能库中按任务搜索 QA Skill，例如编写测试用例或分析需求。" },
     { title: "准备输入", desc: "补齐范围、环境、时间与期望输出格式。" },
     { title: "安装调用", desc: "打开详情页，一键安装后按示例触发。" },
   ],
 } : {
   title: "QA Skill Library",
-  description: "Explore QA skills for software testing, browse by type or workflow, filter by lifecycle stage, and open practical usage guides.",
+  seoTitle: "QA Skills Library for Software Testing | Test Cases, APIs & Automation",
+  description: `Explore ${totalCount} QA Skills for software testing. Find a Skill for test cases, API testing or automation, preview inputs and outputs, and see how to install and use it.`,
   searchLabel: "Search Skills",
   searchHint: "Search skills or tasks…",
   filterTitle: "Filter directory",
@@ -91,7 +95,7 @@ const text = lang === "zh-cn" ? {
   lifecycleTitle: "Software Testing Lifecycle Path",
   lifecycleIntro: "Browse skills by lifecycle stage. Click any skill to open its detail page.",
   quickSteps: [
-    { title: "Pick a skill", desc: "Search or browse to match your QA task." },
+    { title: "Pick a skill", desc: "Search the QA Skill Library by task, such as writing test cases or analyzing requirements." },
     { title: "Prepare input", desc: "Provide scope, environment, timeline, and output format." },
     { title: "Install & run", desc: "Open the detail page, install, then trigger with the example." },
   ],
@@ -99,24 +103,27 @@ const text = lang === "zh-cn" ? {
 
 const siteOrigin = Astro.site?.toString().replace(/\/$/, "") || "https://inaodeng.com";
 const pageUrl = `${siteOrigin}${getRelativeLocaleUrl(lang, "/qaskills/")}`;
-const pageKeywords =
-  lang === "zh-cn"
-    ? "软件测试技能库,QA Skills,测试提示词,测试工作流,自动化测试,AI测试,质量保障"
-    : "QA skill library,software testing skills,test workflows,testing prompts,automation testing,AI testing,quality assurance";
+const pageKeywords = t("QA Skills,软件测试技能库,测试技能,AI 测试", "QA Skills,software testing skill library,AI testing");
+const image = pageUrl + "og/library.jpg";
 const collectionSchema = {
   "@context": "https://schema.org",
   "@type": "CollectionPage",
-  name: text.title,
+  "@id": pageUrl + "#webpage",
+  name: text.seoTitle,
+  alternateName: text.title,
   description: text.description,
   url: pageUrl,
-  inLanguage: lang === "zh-cn" ? "zh-CN" : "en",
+  image,
+  inLanguage: zh ? "zh-CN" : "en-US",
+  mainEntity: { "@id": pageUrl + "#skills" },
 };
 const itemListSchema = {
   "@context": "https://schema.org",
   "@type": "ItemList",
+  "@id": pageUrl + "#skills",
   name: text.title,
   numberOfItems: totalCount,
-  itemListElement: allSkills.slice(0, 20).map((skill, index) => ({
+  itemListElement: allSkills.slice(0, SKILL_PAGE_SIZES[0]).map((skill, index) => ({
     "@type": "ListItem",
     position: index + 1,
     name: directoryTitle(skill),
@@ -126,7 +133,7 @@ const itemListSchema = {
 
 const breadcrumbs = [
   { name: lang === "zh-cn" ? "首页" : "Home", url: getRelativeLocaleUrl(lang, "/") },
-  { name: text.title, url: getRelativeLocaleUrl(lang, "/qaskills") },
+  { name: text.title, url: getRelativeLocaleUrl(lang, "/qaskills/") },
 ];
 
 const displayCatalogTitle = (title: string) => title.replace(/\s+—\s+/g, " / ");
@@ -142,7 +149,7 @@ const categoryOptions = [
   { key: "type", label: text.filterType, count: allSkills.filter((skill) => catalogCategoryOf(skill) === "type").length },
   { key: "workflow", label: text.filterWorkflow, count: allSkills.filter((skill) => catalogCategoryOf(skill) === "workflow").length },
   { key: "plus", label: text.filterPlus, count: allSkills.filter((skill) => catalogCategoryOf(skill) === "plus").length },
-];
+] as const;
 
 const secondaryKeys = new Map<string, string>();
 for (const group of grouped.catalogGroups) {
@@ -175,7 +182,10 @@ const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
 ---
 
 <Base
-  title={text.title}
+  title={text.seoTitle}
+  titleMode="absolute"
+  image={image}
+  imageAlt={text.seoTitle}
   description={text.description}
   keywords={pageKeywords}
   breadcrumbs={breadcrumbs}
@@ -183,6 +193,7 @@ const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
 >
   <div class="qaskills-page" data-qaskills-directory data-save={t("收藏","Save")} data-unsave={t("取消收藏","Unsave")}>
 
+    <div class="wash" aria-hidden="true"><div class="art"></div></div>
     <div class="heading row">
       <h1>{text.title}</h1>
       <small class="catalog-meta">
@@ -194,25 +205,27 @@ const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
           </span>
         )}
       </small>
-      <a class="help" href="#quickstart">{text.quickStart}</a>
-      <a href="https://github.com/naodeng/awesome-qa-skills" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
     </div>
-    <div class="search row">
-      <span class="material-icons-sharp" aria-hidden="true">search</span>
+    <div class="search row" data-nosnippet>
+      <Icon name="search" />
       <input id="qaskills-search" type="search" aria-label={text.searchLabel} placeholder={text.searchHint} autocomplete="off" aria-keyshortcuts="/" />
       <kbd>/</kbd>
       <button id="qaskills-clear" hidden>{t("重置","Reset")}</button>
     </div>
-    <div class="rail shortcuts" data-qaskills-default-only id="recommended-skills">
+    <div data-nosnippet class="rail shortcuts" data-qaskills-default-only id="recommended-skills">
       <small>{t("快捷查找","Try")}</small>
       {tasks.slice(0,6).map(task => <button data-recommended-skill={task.slug}>{task.label[lang]}</button>)}
     </div>
-    <div class="rail tabs">
-      <button data-view="all" aria-pressed="true">{t("全部技能","All skills")}</button>
-      <button data-view="tasks">{t("按任务","Tasks")}</button>
-      <button data-view="stages">{t("按阶段","Stages")}</button>
-      <button data-view="saved">☆ {t("收藏","Saved")} <span id="saved-count">0</span></button>
-      <button data-view="recent">{t("最近浏览","Recent")}</button>
+    <div class="rail tabs" data-nosnippet>
+      <button data-view="all" aria-pressed="true"><Icon name="all" />{t("全部技能","All skills")}</button>
+      <button data-view="tasks"><Icon name="tasks" />{t("按任务","Tasks")}</button>
+      <button data-view="stages"><Icon name="stages" />{t("按阶段","Stages")}</button>
+      <button data-view="saved"><Icon name="saved" />{t("收藏","Saved")} <span id="saved-count">0</span></button>
+      <button data-view="recent"><Icon name="recent" />{t("最近浏览","Recent")}</button>
+      <div class="use-links">
+        <a class="help" href="#quickstart"><Icon name="help" />{text.quickStart}</a>
+        <a href="https://github.com/naodeng/awesome-qa-skills" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      </div>
     </div>
     <section id="task-guide" hidden>
       <h2>{t("你想完成什么测试任务？","What are you working on?")}</h2>
@@ -260,7 +273,7 @@ const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
               <div class="filter-options" role="group" aria-label={text.categories}>
                 {categoryOptions.map((option) => (
                   <button type="button" class:list={["filter-option", option.key === "all" && "is-active"]} data-filter={option.key} aria-pressed={option.key === "all" ? "true" : "false"}>
-                    <span>{option.label}</span><span>{option.count}</span>
+                    <span><Icon name={option.key} />{option.label}</span><span>{option.count}</span>
                   </button>
                 ))}
                 {showEvalsFilter && (
@@ -317,19 +330,26 @@ const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
           </div>
         </dialog>
         <div class="results-column">
-          <div class="row toolbar" tabindex="-1">
+          <div data-nosnippet class="toolbar" tabindex="-1">
             <b id="qaskills-results" aria-live="polite" data-label={t("个技能","skills")} data-singular={t("个技能","skill")}>{totalCount} {text.skillCountLabel}</b>
+            <div class="jump" hidden>
+              <button id="jump-prev" aria-label={t("上一页","Previous")}><Icon name="left" /></button>
+              <button id="jump-next" aria-label={t("下一页","Next")}><Icon name="right" /></button>
+            </div>
             <label class="page-size">{t("每页","Per page")}
               <select id="page-size">
                 {SKILL_PAGE_SIZES.map(size => <option value={size}>{size}</option>)}
               </select>
             </label>
-            <button id="open-filters" aria-haspopup="dialog">{t("筛选","Filters")}</button>
+            <button id="open-filters" aria-haspopup="dialog"><Icon name="filter" />{t("筛选","Filters")}</button>
             <select id="sort" aria-label={t("排序","Sort")}>
               <option value="rank" data-default={t("推荐排序","Top picks")} data-recent={t("最近浏览","Latest")}>{t("推荐排序","Top picks")}</option>
               <option value="name">{t("名称排序","By name")}</option>
             </select>
-            <button id="list-toggle" aria-label={t("紧凑列表","Compact list")} aria-pressed="false"><span class="material-icons-sharp" aria-hidden="true">view_list</span></button>
+            <div class="switcher" role="group" aria-label={t("显示方式","Layout")}>
+              <button id="grid-toggle" aria-label={t("卡片视图","Grid")} aria-pressed="true"><Icon name="all" /></button>
+              <button id="list-toggle" aria-label={t("紧凑列表","Compact list")} aria-pressed="false"><Icon name="list" /></button>
+            </div>
           </div>
           <div id="qaskills-active-filters" class="rail" aria-label={text.activeFilters} data-remove-label={text.removeFilter}></div>
           <button id="clear-recent" hidden>{t("清空浏览记录","Clear recent history")}</button>
@@ -365,7 +385,8 @@ const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
                     <span>{t("使用指南","Guide")} ↗</span>
                   </div>
                 </a>
-                <button class="star" aria-label={t("收藏","Save")+" "+title} aria-pressed="false">☆</button>
+                <button class="star" aria-label={t("收藏","Save")+" "+title} aria-pressed="false"><Icon name="saved" /></button>
+                <button class="preview" aria-label={t("快速预览","Quick preview")+" · "+title} title={t("快速预览","Quick preview")} aria-haspopup="dialog"><Icon name="eye" /></button>
               </li>;
             })}
           </ul>
@@ -378,9 +399,41 @@ const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
         </div>
       </div>
     </section>
+    <div class="notice" role="status" data-saved={t("已收藏","Saved")} data-removed={t("已取消收藏","Removed from saved")}></div>
+    <dialog id="peek" aria-labelledby="peek-title" data-src={`/${lang}/qaskills/preview.json`}>
+      <div class="peek-head">
+        <strong><Icon name="eye" />{t("快速预览","Quick preview")}</strong>
+        <button class="dismiss" aria-label={t("关闭","Close")}><Icon name="close" /></button>
+      </div>
+      <div class="peek-main">
+        <div class="identity row">
+          <img alt="" width="49" height="49" hidden />
+          <div><h3 id="peek-title"></h3><small></small></div>
+        </div>
+        <p class="peek-intro"></p>
+        <p class="peek-loading" role="status">{t("加载中…","Loading…")}</p>
+        <p class="peek-error" role="alert" hidden>{t("预览加载失败，请打开使用指南。","Preview unavailable. Open the guide for details.")}</p>
+        <div class="peek-details" hidden>
+          <section class="overview">
+            <div><b>{t("输入","Input")}</b><p class="peek-input"></p></div>
+            <div><b>{t("输出","Output")}</b><p class="peek-output"></p></div>
+          </section>
+          <section class="decision-card--yes"><b>{t("推荐使用","Use this Skill")}</b><ul></ul></section>
+          <section class="decision-card--no"><b></b><ul></ul></section>
+        </div>
+      </div>
+      <div class="peek-actions">
+        <button class="keep" aria-pressed="false"><Icon name="saved" /><span></span></button>
+        <a>{t("使用指南","Guide")}<Icon name="arrow" /></a>
+      </div>
+    </dialog>
     <section id="quickstart" class="section usage-note" >
       <div>
         <h2>{text.quickStart}</h2>
+        <p>{t("QA Skill 把测试任务的输入、执行步骤和交付要求整理成 AI 助手可复用的技能。按测试阶段选择起点，或先预览示例输入和预期输出。", "A QA Skill gives an AI assistant reusable instructions for a testing task. Choose a testing stage or preview the inputs and expected results before installing.")}</p>
+        <nav class="stage-guides" aria-label={text.lifecycleTitle}>
+          {lifecycleStages.map(stage => <a href={getRelativeLocaleUrl(lang, `/qaskills/stages/${stage.key}/`)}>{stage.title}</a>)}
+        </nav>
       </div>
       <ol>
         {text.quickSteps.map((step, index) => (
@@ -396,18 +449,8 @@ const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
   import "@/components/qaskills/directory";
 </script>
 <style>
-  :global(.l-main:has([data-qaskills-directory])) {
-    margin-block-start: clamp(16px, 1.5vw, 24px);
-  }
   .material-icons-sharp {
     font-size: 20px;
-  }
-  .search .material-icons-sharp {
-    flex: none;
-  }
-  #list-toggle {
-    min-width: 44px;
-    justify-content: center;
   }
   .toolbar {
     scroll-margin-top: calc(var(--header-height) + 76px);
@@ -469,10 +512,7 @@ const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
     opacity: 0.54;
     cursor: default;
   }
-  button[aria-pressed="true"],
-  .shortcuts button:hover,
   aside button:hover:not(:disabled),
-  #open-filters,
   #expand-search,
   #browse-tasks {
     background: var(--pale);
@@ -485,11 +525,6 @@ const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
   ul {
     margin: 0;
     padding: 0;
-  }
-  h1 {
-    font-size: clamp(23px, 2.3vw, 31px);
-    letter-spacing: -0.025em;
-    line-height: 1.4;
   }
   h2 {
     font-size: 19px;
@@ -507,7 +542,6 @@ const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
   .sync-date {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
     white-space: nowrap;
   }
   .catalog-meta strong {
@@ -518,45 +552,14 @@ const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
     background: var(--pale);
   }
   .sync-date {
-    gap: 5px;
-    font-size: 13px;
     font-variant-numeric: tabular-nums;
   }
   .sync-date .material-icons-sharp {
-    font-size: 16px;
     color: var(--accent);
   }
-  .heading small,
-  #qaskills-results,
-  .meta span:first-child {
-    margin-inline-end: auto;
-  }
-  small,
-  p,
-  aside,
-  .rail,
-  select,
-  .heading a {
-    color: var(--muted);
-    font-size: 14px;
-  }
-  .search {
-    position: sticky;
-    top: calc(var(--header-height) + 6px);
-    z-index: 4;
-    border: 1px solid color-mix(in srgb, var(--accent) 60%, var(--color-border));
-    background: var(--color-surface);
-    border-radius: 14px;
-    min-height: 56px;
-    padding: 0 16px;
-    box-shadow: 0 4px 16px #1949500a;
-    margin: 15px 0 6px;
-    color: var(--accent);
-  }
-  .search:focus-within {
-    box-shadow: 0 0 0 3px var(--pale);
-    border-color: var(--accent);
-  }
+  .meta span:first-child { margin-inline-end: auto; }
+  small, p, aside, .rail, select { color: var(--muted); font-size: 14px; }
+  .search { position: sticky; top: calc(var(--header-height) + 6px); z-index: 4; color: var(--accent); }
   input {
     flex: 1;
     min-width: 0;
@@ -587,27 +590,6 @@ const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
     gap: 6px;
     scrollbar-width: none;
   }
-  .tabs {
-    border-bottom: var(--line);
-    margin: 8px 0 18px;
-    gap: 18px;
-  }
-  .tabs button {
-    font-size: 15px;
-    padding: 10px 3px;
-    border-radius: 0;
-    border-bottom: 3px solid transparent;
-  }
-  .tabs button[aria-pressed="true"] {
-    background: none;
-    border-color: var(--accent);
-    font-weight: 650;
-  }
-  .directory-layout {
-    display: grid;
-    grid-template-columns: 206px minmax(0, 1fr);
-    gap: 32px;
-  }
   aside button,
   summary,
   form {
@@ -616,17 +598,7 @@ const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
     text-align: start;
     min-height: 44px;
   }
-  aside button {
-    padding: 6px 9px;
-  }
-  .filter-group-label {
-    font-weight: 650;
-    color: var(--color-main);
-    margin: 14px 8px 6px;
-  }
-  .filter-group:first-child .filter-group-label {
-    margin-top: 4px;
-  }
+  .filter-group-label { color: var(--color-main); }
   .more-filter-details {
     border-top: var(--line);
     margin-top: 12px;
@@ -639,14 +611,6 @@ const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
   }
   details[open] > summary .material-icons-sharp {
     transform: rotate(180deg);
-  }
-  #open-filters {
-    display: none;
-  }
-  #list-toggle {
-    display: flex;
-    align-items: center;
-    color: var(--accent);
   }
   #qaskills-active-filters :global(button) {
     min-height: 44px;
@@ -712,148 +676,21 @@ const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
       font-size: 14px;
     }
   }
-  @media (max-width: 640px) {
-    .heading {
-      flex-wrap: wrap;
-    }
-    .heading h1 {
-      margin-inline-end: auto;
-    }
-    .heading .catalog-meta {
-      order: 1;
-      flex-basis: 100%;
-    }
-    .row.toolbar {
-      display: grid;
-      grid-template-columns: 1fr auto 44px;
-      gap: 4px 8px;
-    }
-    #qaskills-results {
-      grid-column: 1;
-    }
-    .page-size {
-      grid-column: 2 / -1;
-      justify-self: end;
-      font-size: 13px;
-    }
-    #open-filters {
-      justify-self: start;
-    }
-    #list-toggle {
-      justify-self: end;
-    }
-    #sort {
-      grid-column: 2;
-    }
-  }
   .cards {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
-    margin-top: 12px;
-    list-style: none;
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    list-style:none;
   }
-  .cards li {
-    position: relative;
-    border: var(--line);
-    border-radius: 16px;
-    display: flex;
-    background: var(--color-surface);
-    scroll-margin-top: calc(var(--header-height) + 72px);
-  }
-  .cards li:hover,
-  .cards li:focus-within {
-    border-color: var(--accent);
-    box-shadow: 0 6px 18px #174a500b;
-  }
-  .card {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    width: 100%;
-    padding: 18px;
-    overflow-wrap: anywhere;
-    border-radius: inherit;
-  }
-  .identity {
-    padding-inline-end: 28px;
-  }
-  img {
-    border-radius: 12px;
-    background: var(--pale);
-    width: 46px;
-    height: 46px;
-    flex: none;
-  }
-  h3 {
-    font-size: 17px;
-    line-height: 1.35;
-  }
-  .card small {
-    display: block;
-    font-size: 12px;
-  }
-  .star {
-    position: absolute;
-    right: 6px;
-    top: 14px;
-    font-size: 23px;
-    width: 44px;
-    height: 44px;
-    color: var(--accent);
-    padding: 0;
-  }
-  .star[aria-pressed="true"] {
-    background: none;
-  }
-  .card p {
-    margin: 15px 0 18px;
-    flex: 1;
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  .meta {
-    border-top: var(--line);
-    padding-top: 12px;
-    color: var(--accent);
-    font-size: 13px;
-  }
-  .meta span:first-child {
-    padding: 3px 8px;
-    border-radius: 6px;
-    background: var(--pale);
-    font-size: 12px;
-  }
-  .cards.list {
-    grid-template-columns: 1fr;
-    gap: 6px;
-  }
-  .list .card {
-    display: grid;
-    grid-template-columns: 36% 1fr auto;
-    gap: 18px;
-    align-items: center;
-    padding: 12px 52px 12px 16px;
-  }
-  .list .identity {
-    padding: 0;
-  }
-  .list p {
-    margin: 0;
-    -webkit-line-clamp: 2;
-  }
-  .list .meta {
-    border: 0;
-    padding: 0;
-  }
-  .list .meta span + span {
-    display: none;
-  }
-  #task-guide,
-  .lifecycle-path,
-  #qaskills-empty,
+  .cards li { position:relative; display:flex; background:var(--color-surface); scroll-margin-top:calc(var(--header-height) + 76px); }
+  .card { display:flex; flex-direction:column; min-width:0; width:100%; overflow-wrap:anywhere; border-radius:inherit; }
+  .identity img { background:var(--pale); flex:none; }
+  .card p { flex:1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden; }
+  .meta { color:var(--accent); }
+  .cards.list { grid-template-columns:1fr; }
+  .list p { -webkit-line-clamp:2; }
+  .list .meta span + span { display:none; }
+  .stage-guides { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-block: 12px 20px; }
+  .stage-guides a { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
   .usage-note {
     padding: 20px;
     background: var(--pale);
@@ -861,7 +698,6 @@ const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
     margin: 16px 0;
     scroll-margin-top: calc(var(--header-height) + 72px);
   }
-  #task-guide button,
   #expand-search,
   #browse-tasks {
     background: var(--color-surface);
@@ -918,7 +754,7 @@ const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
   .usage-note li {
     display: flex;
   }
-  dialog {
+  #filter-drawer {
     position: fixed;
     inset: auto 0 0;
     margin: auto;
@@ -931,9 +767,6 @@ const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
     border: var(--line);
     border-radius: 18px 18px 0 0;
     overscroll-behavior: contain;
-  }
-  dialog::backdrop {
-    background: #08191f66;
   }
   form,
   .drawer-actions {
@@ -967,7 +800,6 @@ const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
       max-inline-size: var(--site-shell-max);
     }
     .qaskills-page { max-inline-size: none; }
-    .directory-layout { grid-template-columns: 240px minmax(0, 1fr); }
   }
   @media (min-width: 1920px) {
     .cards:not(.list) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -979,101 +811,15 @@ const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
     .cards {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .directory-layout {
-      gap: 20px;
-    }
-    .list .meta {
-      display: none;
-    }
-    .list .card {
-      grid-template-columns: 46% 1fr;
-    }
   }
   @media (max-width: 800px) {
-    .directory-layout {
-      display: block;
-    }
-    #filter-home,
-    kbd {
-      display: none;
-    }
-    #open-filters {
-      display: block;
-    }
-    .search {
-      min-height: 48px;
-      padding: 0 10px;
-      margin: 12px 0 6px;
-    }
-    .tabs {
-      margin: 4px 0 12px;
-      gap: 12px;
-    }
-    .directory-layout :is(button,select,summary), .rail button, #qaskills-clear {
-      min-width: 44px;
-      min-height: 44px;
-    }
-    .rail button {
-      font-size: 14px;
-      min-height: 44px;
-    }
-    .row {
-      gap: 6px;
-    }
-    .toolbar {
-      font-size: 14px;
-    }
-    .toolbar button,
-    select {
-      min-height: 44px;
-      font-size: 13px;
-      padding-inline: 7px;
-    }
-    .heading a { display: inline-flex; align-items: center; min-height: 44px; }
-    .heading a,
-    .heading small {
-      font-size: 13px;
-    }
-    .lifecycle-track,
-    .usage-note ol {
-      grid-template-columns: 1fr;
-    }
-    #task-guide,
-    .lifecycle-path {
-      padding: 14px;
-    }
+    #filter-home, kbd {display:none}
+    .rail button, #qaskills-clear, .directory-layout :is(button,select,summary) {min-width:44px;min-height:44px}
+    .rail button { font-size:14px; }
+    .drawer-actions { gap:6px; }
+    .lifecycle-track, .usage-note ol {grid-template-columns:1fr}
   }
-  @media (max-width: 560px) {
-    .cards {
-      grid-template-columns: 1fr;
-      gap: 10px;
-    }
-    .card {
-      padding: 16px;
-    }
-    .list .card {
-      display: block;
-      padding: 12px 50px 12px 14px;
-    }
-    .list p {
-      margin-top: 6px;
-    }
-  }
-  @media (max-width: 370px) {
-    .heading h1 { flex-basis: 100%; }
-    .catalog-meta {
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .sync-date {
-      font-size: 12px;
-      gap: 3px;
-    }
-    .row.toolbar {
-      grid-template-columns: 1fr minmax(0, 42%) 44px;
-    }
-    #sort {
-      width: 100%;
-    }
+  @media (max-width:560px) {
+    .cards {grid-template-columns:1fr}
   }
 </style>

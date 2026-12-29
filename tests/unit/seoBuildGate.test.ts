@@ -211,3 +211,18 @@ describe("SEO checks the rendered pages", () => {
     if (expectedStatus === 1) expect(result.stderr).toMatch(/canonical/i);
   });
 });
+
+it("rejects QA Skill checklist snippets, repeated titles and missing share images", () => {
+  const fixture = createBuildFixture();
+  fixture.write("en/qaskills/skill-evaluation/index.html",
+    fixture.page("/en/qaskills/skill-evaluation/", "", "Skill Evaluation QA Skill Guide"));
+  fixture.write("zh-cn/qaskills/skill-evaluation/index.html",
+    fixture.page("/zh-cn/qaskills/skill-evaluation/", "", "QA Skill 评测")
+      .replace('name="description" content="', 'name="description" content="已覆盖最低清单'));
+  const result = runGate(fixture.root);
+  expect(result.status).toBe(1);
+  for (const locale of ["zh-cn", "en"]) {
+    expect(result.stderr).toContain(`invalid QA Skill title or description: /${locale}/qaskills/skill-evaluation`);
+    expect(result.stderr).toContain(`missing or inconsistent QA Skill share image: /${locale}/qaskills/skill-evaluation`);
+  }
+});

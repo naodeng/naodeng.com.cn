@@ -1,0 +1,24 @@
+---
+const icons = {
+ all:"M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
+ tasks:"M8 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3 M8 3h8v4H8z M8 14l3 3 5-6",
+ stages:"M12 3l10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5",
+ saved:"M12 2.5l3.05 6.1 6.75.99-4.9 4.78 1.16 6.73L12 17.92 5.94 21.1 7.1 14.37 2.2 9.59l6.75-.99z",
+ recent:"M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v5l3 2",
+ type:"M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10",
+ workflow:"M3 3h7v7H3zM14 14h7v7h-7zM10 6h5q3 0 3 3v5M6 10v5q0 3 3 3h5",
+ plus:"M10 4l2.5 7L20 14l-7.5 2.5L10 23l-2.5-6.5L1 14l6.5-3zM19 1v6m-3-3h6",
+ list:"M8 5h13M8 12h13M8 19h13M3 5h.6M3 12h.6M3 19h.6",
+ eye:"M2 12q10-15 20 0-10 15-20 0z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0",
+ filter:"M3 7h4m5 0h9M3 17h9m5 0h4M12 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M17 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0",
+ close:"M6 6l12 12M18 6 6 18",
+ arrow:"M4 12h16m-6-6 6 6-6 6",left:"M14 6l-6 6 6 6",right:"M10 6l6 6-6 6",
+ help:"M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1zM12 6v14",
+ search:"M17.5 10.5a7 7 0 1 1-14 0 7 7 0 1 1 14 0M16 16l5 5"
+};
+interface Props { name: keyof typeof icons }
+const { name } = Astro.props;
+---
+<svg aria-hidden="true" class="ic" viewBox="0 0 24 24">
+  <path d={icons[name]} />
+</svg>
