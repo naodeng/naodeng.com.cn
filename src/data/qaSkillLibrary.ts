@@ -1,3 +1,4 @@
+import { getSkillDeliverables } from "./qaSkillDeliverables";
 import type { Lang } from "@/i18n";
 import type { QASkill } from "@/utils/qaskills";
 
@@ -46,7 +47,7 @@ const QA_SKILL_PAGE_DESCRIPTION_OVERRIDES: Record<Lang, Record<string, string>> 
     "manual-testing": "手动/探索性测试 QA Skill 根据业务场景和质量风险安排人工验证，整理测试数据、操作步骤、预期结果与证据要求。查看如何安装技能并准备手工测试任务。",
     "mobile-testing": "移动端测试 QA Skill 根据应用场景、设备和系统版本设计测试范围，覆盖兼容性、网络变化与应用中断恢复。查看安装命令、输入要求和移动端测试使用方法。",
     "security-testing": "安全测试 QA Skill 根据应用范围、权限边界和风险设计安全检查，整理授权范围内需要验证的场景、预期行为与证据。查看技能安装命令和使用方法。",
-    "skill-change-verification": "Skill 变更验证 QA Skill 根据修改范围选择必要的检查，区分已经验证、未运行与受阻的项目，并说明现有证据能支持哪些结论。查看安装与调用方式。",
+    "skill-change-verification": "QA Skill 变更验证根据修改范围选择必要的检查，区分已经验证、未运行与受阻的项目，并说明现有证据能支持哪些结论。查看安装与调用方式。",
     "skill-prose-trim": "过程性文案清理 QA Skill 用于检查技能说明中依赖历史版本、审查过程或未提交设计的表述，保留可独立理解的操作要求。查看安装与调用方法。",
     "visual-regression-testing": "视觉回归测试 QA Skill 根据页面范围、基线截图、视口、浏览器、字体和测试数据整理截图对比候选，标明阈值依据、证据缺口与人工复核边界；它不代替实际截图执行。",
     "functional-testing": "功能测试 QA Skill 根据业务流程、用户界面、数据和集成需求设计可执行的测试计划或用例，按风险确定覆盖优先级，并明确事实、假设和待补充信息。",
@@ -66,7 +67,7 @@ const QA_SKILL_PAGE_DESCRIPTION_OVERRIDES: Record<Lang, Record<string, string>> 
     "manual-testing": "Use the Manual/Exploratory Testing QA Skill to plan hands-on checks with test data, steps, expected results and evidence based on product risks and user scenarios.",
     "mobile-testing": "Use the Mobile Testing QA Skill to plan coverage across devices and OS versions, including network changes, interruptions and compatibility checks.",
     "security-testing": "Use the Security Testing QA Skill to plan authorized checks for application risks and access boundaries, with expected behavior and evidence requirements.",
-    "skill-change-verification": "Use the Skill Change Verification QA Skill to choose checks for a change, distinguish verified behavior from untested claims and document evidence gaps.",
+    "skill-change-verification": "Use the QA Skill Change Verification to choose checks for a change, distinguish verified behavior from untested claims and document evidence gaps.",
     "skill-prose-trim": "Use the Process Prose Trimming QA Skill to remove obsolete review notes and version references while preserving instructions that make sense on their own.",
     "visual-regression-testing": "The visual regression testing QA Skill defines evidence-bounded screenshot comparison candidates from page scope, baselines, viewports, browsers, fonts, and test data; it records threshold sources and gaps without claiming tests were run.",
     "functional-testing": "The functional testing QA Skill turns business flows, UI, data, and integration needs into executable test plans or cases, prioritizes coverage by risk, and separates confirmed facts from assumptions and missing context.",
@@ -84,14 +85,28 @@ export function getQASkillCardIntro(
   skill: Pick<QASkill, "slug" | "intro"> & { chineseName?: string | null; title?: string | null },
   lang: Lang,
 ): string {
-  const generic = /(?:真实项目里处理|real project.*related task)/i.test(skill.intro);
-  if (!generic) return skill.intro;
-  const boundedFallback = INTRO_FALLBACKS[lang][skill.slug as RecommendedSlug];
-  if (boundedFallback) return boundedFallback;
-  const displayName = lang === "zh-cn" ? skill.chineseName || skill.title || skill.slug : skill.title || skill.slug;
-  return lang === "zh-cn"
-    ? `围绕「${displayName}」处理当前质量任务。`
-    : `Use ${displayName} for the current quality task.`;
+  if (lang === "zh-cn" && skill.slug === "skill-evaluation") {
+    return "为技能设计贴近真实任务的评测用例，检查何时应触发、何时不应触发，以及新版本是否出现退化。";
+  }
+  const intro = cleanIntro(skill.intro);
+  if (intro && !isGenericIntro(intro)) return intro;
+  const fallback = INTRO_FALLBACKS[lang][skill.slug as RecommendedSlug];
+  if (fallback) return fallback;
+  const { input, output } = getSkillDeliverables(skill.slug, lang);
+  return lang === "zh-cn" ? `根据${input}，整理${output}。` : `Use ${input} to prepare ${output}.`;
+}
+
+function cleanIntro(value: string) {
+  return value.replace(/\*\*|`/g, "").trim()
+    .replace(/时使用。/, "。")
+    .replace(/ BR-## 条目/g, "业务规则")
+    .replace(/BR-## entries/gi, "business rules")
+    .replace(/([\u4e00-\u9fff]) +(?=[\u4e00-\u9fff])/g, "$1")
+    .replace(/^When you need to /i, "Use this Skill to ");
+}
+
+export function isGenericIntro(value: string) {
+  return /^When you need |候选。|真实项目里处理|直接用于执行、评审|相关任务|real project context|related tasks?|related work|directly for execution|triggers include/i.test(value);
 }
 
 export type QASkillCardSummary = {
@@ -99,93 +114,6 @@ export type QASkillCardSummary = {
   input: string;
   output: string;
   humanReview: string;
-};
-
-type SummaryFallback = Partial<QASkillCardSummary>;
-
-/**
- * 结构化章节提取不出有效内容时，按 slug 维护的双语兜底。
- * 工具类 skill 只有「何时使用」与「常见误区」，缺少执行流程与交付自检，
- * 其输入/输出线索统一在此显式维护，保证目录摘要完整覆盖。
- */
-const UI_TOOL_NAMES = {
-  "ui-test-cypress": "Cypress",
-  "ui-test-playwright": "Playwright",
-  "ui-test-puppeteer": "Puppeteer",
-  "ui-test-selenium": "Selenium",
-  "ui-test-testcafe": "TestCafe",
-  "ui-test-webdriverio": "WebdriverIO",
-} as const;
-
-function buildToolSummaryFallbacks(lang: Lang): Record<string, SummaryFallback> {
-  const zh = lang === "zh-cn";
-  const entries: Record<string, SummaryFallback> = {
-    "api-test-postman": {
-      input: zh ? "接口清单、Postman 环境与测试范围。" : "API endpoints, Postman environment, and test scope.",
-      output: zh
-        ? "Postman collections、环境配置与回归脚本方案。"
-        : "Postman collections, environment setup, and regression script plan.",
-    },
-    "performance-test-jmeter": {
-      input: zh ? "压测目标、性能指标与测试范围。" : "Load targets, performance metrics, and test scope.",
-      output: zh
-        ? "JMeter 测试计划、线程模型与结果分析要点。"
-        : "JMeter test plan, thread model, and result analysis points.",
-    },
-  };
-  for (const [slug, tool] of Object.entries(UI_TOOL_NAMES)) {
-    entries[slug] = {
-      input: zh ? "被测页面、目标浏览器与测试范围。" : "Pages under test, target browsers, and test scope.",
-      output: zh
-        ? `${tool} 用例结构、定位策略与执行配置方案。`
-        : `${tool} case structure, locator strategy, and run configuration plan.`,
-    };
-  }
-  return entries;
-}
-
-const SUMMARY_FALLBACKS: Record<Lang, Partial<Record<string, SummaryFallback>>> = {
-  "zh-cn": buildToolSummaryFallbacks("zh-cn"),
-  en: buildToolSummaryFallbacks("en"),
-};
-
-const GENERIC_SUMMARY_FALLBACKS: Record<Lang, QASkillCardSummary> = {
-  "zh-cn": {
-    whenToUse: "需要按该 Skill 的方法处理当前质量任务时使用。",
-    input: "当前任务范围、已有上下文、约束条件与可用证据。",
-    output: "可执行的结果，并明确事实、假设、风险和下一步。",
-    humanReview: "人工确认范围、证据边界和关键结论后再采用。",
-  },
-  en: {
-    whenToUse: "Use this Skill when its method fits the current quality task.",
-    input: "The current scope, available context, constraints, and evidence.",
-    output: "An actionable result that distinguishes facts, assumptions, risks, and next steps.",
-    humanReview: "Confirm scope, evidence boundaries, and key conclusions before adoption.",
-  },
-};
-
-/** 通用句检测：像“处理相关任务”这种没有信息量的句子不能作为卡片摘要。 */
-const GENERIC_WHEN: Record<Lang, RegExp> = {
-  "zh-cn": /处理.*相关任务|相关任务/,
-  en: /real project context|related tasks?|related work/i,
-};
-
-/** 工作流里更像“输入/准备”的线索词。 */
-const INPUT_HINTS: Record<Lang, RegExp> = {
-  "zh-cn": /补充|输入|上下文|范围|请求|需求|环境|信息不全|提供|阅读|读|先/,
-  en: /provide|input|context|scope|request|requirement|environment|details|incomplete|gather|collect|read/i,
-};
-
-/** 自检列表里描述交付物/覆盖内容的线索词。 */
-const OUTPUT_HINTS: Record<Lang, RegExp> = {
-  "zh-cn": /最低覆盖|输出|交付|产物|报告|用例|清单|评审|总结|结构/,
-  en: /coverage|output|deliver|artifact|report|cases?|checklist|review|summary|structure/i,
-};
-
-/** 引用主提示词的自检句不能当作输出描述。 */
-const SELF_REF: Record<Lang, RegExp> = {
-  "zh-cn": /主提示词/,
-  en: /main prompt/i,
 };
 
 function bulletList(sectionBody: string): string[] {
@@ -202,48 +130,16 @@ function bulletList(sectionBody: string): string[] {
     .filter(Boolean);
 }
 
-function pickWhenToUse(skill: Pick<QASkill, "sections">, lang: Lang): string {
-  const bullets = bulletList(skill.sections.whenToUse);
-  return bullets.find((b) => !GENERIC_WHEN[lang].test(b)) ?? "";
-}
-
-function pickInput(skill: Pick<QASkill, "sections">, lang: Lang): string {
-  const bullets = bulletList(skill.sections.workflow);
-  return bullets.find((b) => INPUT_HINTS[lang].test(b)) ?? bullets[0] ?? "";
-}
-
-function pickOutput(skill: Pick<QASkill, "sections">, lang: Lang): string {
-  const bullets = bulletList(skill.sections.checklist);
-  return (
-    bullets.find((b) => OUTPUT_HINTS[lang].test(b) && !SELF_REF[lang].test(b)) ??
-    bullets.find((b) => !SELF_REF[lang].test(b)) ??
-    ""
-  );
-}
-
-function pickHumanReview(skill: Pick<QASkill, "sections">): string {
-  return (
-    bulletList(skill.sections.coreConstraints)[0] ??
-    bulletList(skill.sections.pitfalls)[0] ??
-    ""
-  );
-}
-
-/**
- * 目录卡的完整摘要：适用场景、输入、输出、人工复核，
- * 只从结构化章节（whenToUse / workflow / checklist / coreConstraints / pitfalls）提取，
- * 不解析自由文案 intro；提取不到时用 SUMMARY_FALLBACKS 兜底。
- */
+/** 摘要只从使用场景、任务交付物和约束中取值，不把自检步骤当成产物。 */
 export function getQASkillCardSummary(
-  skill: Pick<QASkill, "slug" | "sections">,
+  skill: Pick<QASkill, "slug" | "sections" | "intro">,
   lang: Lang,
 ): QASkillCardSummary {
-  const fallback = SUMMARY_FALLBACKS[lang][skill.slug] ?? {};
-  const generic = GENERIC_SUMMARY_FALLBACKS[lang];
   return {
-    whenToUse: pickWhenToUse(skill, lang) || fallback.whenToUse || generic.whenToUse,
-    input: pickInput(skill, lang) || fallback.input || generic.input,
-    output: pickOutput(skill, lang) || fallback.output || generic.output,
-    humanReview: pickHumanReview(skill) || fallback.humanReview || generic.humanReview,
+    whenToUse: getQASkillCardIntro(skill, lang),
+    ...getSkillDeliverables(skill.slug, lang),
+    humanReview: bulletList(skill.sections.coreConstraints)[0] ||
+      bulletList(skill.sections.pitfalls)[0] ||
+      (lang === "zh-cn" ? "人工确认范围、证据边界和关键结论后再采用。" : "Confirm scope, evidence boundaries and key conclusions."),
   };
 }

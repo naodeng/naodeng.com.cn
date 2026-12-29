@@ -81,20 +81,36 @@ export function buildContentMetaDescription({ description, content, minLength = 
   return result;
 }
 
+/** 名称本身含 Skill 时只补 QA，避免标题重复。 */
+export function qaSkillName(name) {
+  if (name === "Testing Skill Discovery") return "QA Skill Discovery";
+  return /^Skill\b/.test(name) ? `QA ${name}` : `${name} QA Skill`;
+}
+
 /**
  * 只采用面向读者的任务说明，避免把内部自检条目或提示词指令当成摘要。
  * @param {{name?: string, description: string, input?: string, output?: string, lang: "en" | "zh-cn"}} options
  */
 export function buildQASkillMetaDescription({ name, description, input, output, lang }) {
   const zh = lang === "zh-cn";
-  const intro = description.trim().replace(/([。.!?])\1+$/, "$1");
+  const intro = description.trim().replace(/\*\*|`/g, "").replace(/^需要(.+?)时使用。/, "需要$1。").replace(/([。.!?])\1+$/, "$1");
+  if (name && input && output) {
+    const subject = qaSkillName(name);
+    if (!zh) return `Use the ${subject} to turn ${input} into ${output}.`;
+    const scenario = intro.split("。")[0];
+    const useful = scenario.length >= 14 && scenario.length <= 80 &&
+      !/候选$|开展有证据的|直接用于|任务范围|主提示词|当前质量任务|相关任务/.test(scenario) &&
+      !scenario.includes(output);
+    const context = useful ? `${scenario}。` : "";
+    return `${subject}${subject.endsWith("Skill") ? " " : ""}使用指南。${context}输入${input}，获取${output}。`.replace(/(输入|获取)(?=[a-zA-Z])/g, "$1 ");
+  }
   let lead = intro;
   if (name && zh) {
     lead = /^需要(判断|验证|分析|检查|识别|设计|评估|从|围绕)/.test(intro)
       ? `${name} QA Skill 可用于${intro.slice(2)}`
       : `${name} QA Skill 使用指南。${intro}`;
   } else if (name) {
-    const action = /^(?:You need to |Use (?:it|this skill) to |Use this skill when you need to )/i;
+    const action = /^(?:When you need to |You need to |Use (?:it|this skill) to |Use this skill when you need to )/i;
     const purpose = /^Use this skill when (?:you need |the work needs )/i;
     if (action.test(intro)) {
       lead = intro.replace(action, `Use the ${name} QA Skill to `);
@@ -115,6 +131,6 @@ export function buildQASkillMetaDescription({ name, description, input, output, 
     return zh ? `${summary}${label}：${value}。` : `${summary} ${label}: ${value}.`;
   }
   return zh
-    ? `${summary}查看安装命令和调用示例，了解需要准备的输入、预期输出及适用场景。`
+    ? `${summary}查看安装命令与调用示例。`
     : `${summary} See how to install and use the Skill, what to provide and what to expect.`;
 }

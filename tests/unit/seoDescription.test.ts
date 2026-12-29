@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildMetaDescription, buildQASkillMetaDescription } from "../../src/utils/seoDescription.mjs";
+import { buildMetaDescription, buildQASkillMetaDescription, qaSkillName } from "../../src/utils/seoDescription.mjs";
 import { buildBlogArchiveDescription, getBlogSeriesDisplayName } from "../../src/utils/blogArchiveDescription.mjs";
 
 describe("meta description builder", () => {
@@ -141,4 +141,18 @@ it("turns task introductions into natural localized QA Skill summaries", () => {
     .toMatch(/^Use the API Testing QA Skill for API tests\./);
   expect(buildQASkillMetaDescription({ name: "接口测试", lang: "zh-cn", description: "需要验证接口契约。" }))
     .toContain("接口测试 QA Skill 可用于验证接口契约。");
+});
+
+it("uses task deliverables instead of boilerplate or Markdown in guide snippets", () => {
+  const zh = { name: "Skill 评测", lang: "zh-cn" as const, input: "技能规范", output: "评测结果" };
+  expect(qaSkillName("Testing Skill Discovery")).toBe("QA Skill Discovery");
+  expect(qaSkillName("Skill Evaluation")).toBe("QA Skill Evaluation");
+  expect(qaSkillName("API Testing")).toBe("API Testing QA Skill");
+  expect(buildQASkillMetaDescription({ ...zh, description: "当前质量任务" }))
+    .toBe("QA Skill 评测使用指南。输入技能规范，获取评测结果。");
+  expect(buildQASkillMetaDescription({ ...zh, description: "需要评估**候选版本**的任务执行准确性时使用。" }))
+    .toBe("QA Skill 评测使用指南。需要评估候选版本的任务执行准确性。输入技能规范，获取评测结果。");
+  expect(buildQASkillMetaDescription({ name: "Skill Evaluation", lang: "en", description: "When you need to evaluate",
+    input: "test cases", output: "evaluation results" }))
+    .toBe("Use the QA Skill Evaluation to turn test cases into evaluation results.");
 });

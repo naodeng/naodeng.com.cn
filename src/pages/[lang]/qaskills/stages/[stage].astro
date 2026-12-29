@@ -1,0 +1,89 @@
+---
+import Base from "@/layouts/Base.astro";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import { getQASkills, resolveLifecyclePath } from "@/utils/qaskills";
+import { getSkillDeliverables } from "@/data/qaSkillDeliverables";
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const lang of ["zh-cn", "en"] as const) {
+    for (const stage of resolveLifecyclePath(await getQASkills(lang), lang)) {
+      paths.push({ params: { lang, stage: stage.key }, props: { stage, lang } });
+    }
+  }
+  return paths;
+}
+
+const { stage, lang } = Astro.props;
+const zh = lang === "zh-cn";
+const guides: Record<string, [string, string]> = {
+  "requirements-strategy": [
+    "先从 PRD 或用户故事中找出业务规则、边界和待澄清项，再根据风险安排测试范围、优先级和验收条件。涉及多个模块时，可用增强版梳理依赖。",
+    "Start with a PRD or user story. Identify rules, boundaries and open questions, then translate the risks into test priorities and acceptance criteria.",
+  ],
+  "case-design-review": [
+    "先将业务规则转为有前置条件和预期结果的用例，再独立评审异常路径与覆盖缺口。需要追溯到每条需求时，选用增强版核对覆盖矩阵。",
+    "Write cases with preconditions and expected results, then review exception paths and coverage gaps. Use the Plus guides to trace cases back to requirements.",
+  ],
+  "functional-compatibility": [
+    "先按业务流程验证核心功能，再用探索性测试寻找流程以外的异常。涉及移动端时，补充设备差异、弱网、系统中断和恢复场景。",
+    "Check core business flows first, then explore exceptions beyond the scripted path. For mobile releases, add device variations and interruption recovery.",
+  ],
+  "api-automation": [
+    "先从接口文档识别请求约束、鉴权和错误响应，再选择稳定且需要反复验证的场景纳入自动化。保留可定位失败原因的断言和运行证据。",
+    "Check request contracts, authorization and error responses. Automate stable, repeatable scenarios and keep assertions that explain why a run failed.",
+  ],
+  "quality-specialties": [
+    "根据上线风险选择专项测试。流量变化先核对性能目标，权限变更先确认授权范围，交互改版则补充键盘、焦点与读屏测试。",
+    "Choose by risk. Check performance targets for traffic changes, access boundaries for permission changes and keyboard navigation for redesigned screens.",
+  ],
+  "defect-reporting": [
+    "先记录复现步骤和实际结果，再把缺陷证据汇总到测试报告。涉及代码变更时补充审查意见，使用 AI 辅助分析时标出需要人工确认的结论。",
+    "Capture reproduction steps and actual results before summarizing defects in a test report. Review code changes and flag AI findings that need human confirmation.",
+  ],
+};
+const title = `${stage.title} | QA Skills ${zh ? "软件测试技能库" : "Library"}`;
+const description = guides[stage.key][zh ? 0 : 1];
+const library = getRelativeLocaleUrl(lang, "/qaskills/");
+const image = new URL(library + "og/stage-" + stage.key + ".jpg", Astro.site).href;
+const items = stage.nodes.map(node => ({
+  ...node, ...getSkillDeliverables(node.slug, lang), href: library + node.slug + "/",
+}));
+const schema = {
+  "@context": "https://schema.org", "@type": "CollectionPage",
+  name: title, description, url: new URL(Astro.url.pathname, Astro.site).href, image, inLanguage: zh ? "zh-CN" : "en-US",
+  mainEntity: {
+    "@type": "ItemList", numberOfItems: items.length,
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem", position: index + 1, name: item.label, url: new URL(item.href, Astro.site).href,
+    })),
+  },
+};
+---
+<Base title={title} titleMode="absolute" description={description} descriptionMaxLength={null}
+  image={image} imageAlt={title} extraStructuredData={[schema]}
+  breadcrumbs={[
+    { name: zh ? "首页" : "Home", url: getRelativeLocaleUrl(lang, "/") },
+    { name: zh ? "软件测试技能库" : "QA Skills Library", url: library },
+    { name: stage.title, url: Astro.url.pathname },
+  ]}>
+  <article class="stage">
+    <a href={library}>← {zh ? "软件测试技能库" : "QA Skills Library"}</a>
+    <h1>{stage.title}</h1>
+    <p>{description}</p>
+    <ul role="list">
+      {items.map(item => <li><a href={item.href}><strong>{item.label} ↗</strong><span>{item.input} → {item.output}</span></a></li>)}
+    </ul>
+    <a href={library + "?stage=" + stage.key}>{zh ? "在技能库中筛选此阶段" : "Filter the library by this stage"} →</a>
+  </article>
+</Base>
+<style>
+  .stage { max-width: 48rem; margin: 3rem auto; line-height: 1.75; overflow-wrap: anywhere; }
+  h1 { font-size: clamp(1.9rem, 4vw, 2.8rem); line-height: 1.2; margin-block: 1.2rem; }
+  ul { padding: 0; margin: 1.5rem 0; list-style: none; }
+  li { border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent); }
+  li a { display: block; padding-block: 1rem; }
+  a { color: var(--color-theme); }
+  a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  span { display: block; color: var(--color-main); }
+</style>

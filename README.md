@@ -32,9 +32,13 @@ The [skill directory](https://inaodeng.com/en/qaskills/) searches bilingual name
 
 技能目录支持在桌面侧栏或移动端底部面板预览输入、输出和使用建议。首次预览时按当前语言加载与详情页同源的 `/{lang}/qaskills/preview.json`，预览与卡片共用收藏状态。
 
+新增 Skill 时，在 `src/data/qaSkillDeliverables.ts` 同步维护中英文输入和交付物，供快速预览、详情摘要和阶段指南共用。阶段指南沿用 `LIFECYCLE_PATH_STAGES` 的顺序。构建时用 Noto Sans SC、fontkit 和 sharp 为每页生成 1200×630 的分享图，无需浏览器加载字体。
+
 详情页在桌面侧栏和移动端抽屉中提供安装命令、调用示例与文档预览。目录和详情页通过 `src/components/qaskills/storage.ts` 共用浏览器内的收藏记录。
 
 The Skills directory lets users compare inputs, outputs and usage guidance in a side panel or mobile sheet. The first preview loads the localized `/{lang}/qaskills/preview.json` generated from the same data as the detail pages. Preview and card favorites share one browser-local state.
+
+When adding a Skill, maintain both languages in `src/data/qaSkillDeliverables.ts` for previews, guide summaries and stage pages. Stage guides follow `LIFECYCLE_PATH_STAGES`. Noto Sans SC, fontkit and sharp render 1200×630 share images at build time without loading the font in the browser.
 
 Skill details show installation instructions, invocation examples and document previews in a desktop sidebar or mobile drawer. The directory and detail pages share browser-local favorites through `src/components/qaskills/storage.ts`.
 

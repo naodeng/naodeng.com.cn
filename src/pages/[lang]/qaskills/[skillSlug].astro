@@ -4,9 +4,9 @@ import { type Lang } from "@/i18n";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { getQASkillAvatarSrc, getQASkills } from "@/utils/qaskills";
 import { getRelatedQASkills } from "@/utils/qaskillsRelated";
-import { buildQASkillMetaDescription } from "@/utils/seoDescription.mjs";
+import { buildQASkillMetaDescription, qaSkillName } from "@/utils/seoDescription.mjs";
 import { getQASkillCardIntro, getQASkillCardSummary, getQASkillPageDescription } from "@/data/qaSkillLibrary";
-import { directoryTitle, QA_SKILL_TASK_PATHS, SPECIALIST_SUMMARIES } from "@/data/qaSkillTaskPaths";
+import { directoryTitle, QA_SKILL_TASK_PATHS } from "@/data/qaSkillTaskPaths";
 import { buildGenericQASkillDetailData, getQASkillDetailData } from "@/data/qaSkillDetail";
 import ArticleShare from "@/components/ArticleShare.astro";
 import Giscus from "@/components/Giscus.astro";
@@ -37,7 +37,6 @@ const alternate = (await getQASkills(zh ? "en" : "zh-cn")).find(item => item.slu
 const secondaryName = alternate && directoryTitle(alternate);
 const category = skill.category === "plus" || skill.slug.endsWith("-plus") ? "Plus"
   : skill.category === "workflow" ? t("工作流", "Workflow") : "QA Skill";
-const localizedIntro = getQASkillCardIntro(skill, lang);
 
 const text = lang === "zh-cn" ? {
   home: "首页", list: "软件测试技能库", consoleName: "Skill 详情", skillDetail: "技能详情",
@@ -88,18 +87,8 @@ const text = lang === "zh-cn" ? {
 };
 
 const summary = getQASkillCardSummary(skill, lang);
-const isGenericLocalizedIntro = /(?:围绕「.*」处理当前质量任务|Use .+ for the current quality task)/i.test(localizedIntro);
-const hasLocalizedIntro = localizedIntro.trim() !== skill.description.trim()
-  && !/triggers include/i.test(localizedIntro)
-  && !isGenericLocalizedIntro;
-const localizedDescription = (hasLocalizedIntro
-  ? localizedIntro
-  : `${displayName}: ${summary.whenToUse || skill.title || skill.description}`
-).trim();
+const heroIntro = summary.whenToUse;
 const editorialDescription = getQASkillPageDescription(skill.slug, lang);
-const heroIntro = /当前质量任务|直接用于执行、评审或跟进|current quality task|in a real project context/i.test(localizedDescription)
-  ? editorialDescription || summary.whenToUse || localizedDescription
-  : localizedDescription;
 const configuredDetail = getQASkillDetailData(skill.slug);
 const genericDetail = buildGenericQASkillDetailData({
     skill,
@@ -160,10 +149,13 @@ const siteOrigin = Astro.site?.toString().replace(/\/$/, "") || "https://inaoden
 const canonicalUrl = `${siteOrigin}${getRelativeLocaleUrl(lang, `/qaskills/${skill.slug}/`)}`;
 const pageLocale = (lang === "zh-cn" ? "zh-cn" : "en") as "en" | "zh-cn";
 const libraryUrl = siteOrigin + getRelativeLocaleUrl(lang, "/qaskills/");
-const pageTitle = zh ? `${displayName} QA Skill | 软件测试技能库` : `${displayName} QA Skill Guide`;
+const pageTitle = qaSkillName(displayName) + (zh ? " | 软件测试技能库" : " Guide");
+const image = `${libraryUrl}og/${skill.slug}.jpg`;
 const pageDescription = editorialDescription ?? buildQASkillMetaDescription({
   name: displayName,
-  description: SPECIALIST_SUMMARIES[skill.slug]?.[pageLocale] ?? heroIntro,
+  description: heroIntro,
+  input: summary.input,
+  output: summary.output,
   lang: pageLocale,
 });
 const pageKeywords = [displayName, secondaryName, "QA Skill", detail.domain, text.list].filter(Boolean).join(", ");
@@ -175,7 +167,7 @@ const skillSchema = {
   description: pageDescription,
   url: canonicalUrl,
   inLanguage: zh ? "zh-CN" : "en-US",
-  dateModified: skill.updatedAt || undefined,
+  image,
   author: { "@type": "Person", name: skill.author || "naodeng" },
   publisher: { "@type": "Organization", name: "naodeng", url: siteOrigin },
   mainEntityOfPage: canonicalUrl,
@@ -204,6 +196,8 @@ const closeLabel = t("关闭", "Close");
 <Base
   title={pageTitle}
   titleMode="absolute"
+  image={image}
+  imageAlt={pageTitle}
   type="article"
   articleAuthor={skill.author || "naodeng"}
   description={pageDescription}
@@ -315,7 +309,8 @@ const closeLabel = t("关闭", "Close");
           <section class="console-panel" id="section-output">
             <div class="console-panel-head"><h2>{text.output}</h2></div>
             <p class="output-summary">{detail.outputSummary}</p>
-            <div class="output-list">
+            {outputHighlights.length > 0 && <div class="output-list">
+              {!configuredDetail && <h3>{t("交付前复核", "Checks before delivery")}</h3>}
               <ol class="output-sections">
                 {outputHighlights.map((item, index) => <li><b>{String(index + 1).padStart(2, "0")}</b><span>{item}</span></li>)}
               </ol>
@@ -327,7 +322,7 @@ const closeLabel = t("关闭", "Close");
                   </ol>
                 </details>
               )}
-            </div>
+            </div>}
             <p class="output-hint">{text.outputHint}</p>
           </section>
           {detail.example && (

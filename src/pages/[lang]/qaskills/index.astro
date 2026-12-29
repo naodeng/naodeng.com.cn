@@ -104,6 +104,7 @@ const text = lang === "zh-cn" ? {
 const siteOrigin = Astro.site?.toString().replace(/\/$/, "") || "https://inaodeng.com";
 const pageUrl = `${siteOrigin}${getRelativeLocaleUrl(lang, "/qaskills/")}`;
 const pageKeywords = t("QA Skills,软件测试技能库,测试技能,AI 测试", "QA Skills,software testing skill library,AI testing");
+const image = pageUrl + "og/library.jpg";
 const collectionSchema = {
   "@context": "https://schema.org",
   "@type": "CollectionPage",
@@ -112,6 +113,7 @@ const collectionSchema = {
   alternateName: text.title,
   description: text.description,
   url: pageUrl,
+  image,
   inLanguage: zh ? "zh-CN" : "en-US",
   mainEntity: { "@id": pageUrl + "#skills" },
 };
@@ -182,6 +184,8 @@ const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
 <Base
   title={text.seoTitle}
   titleMode="absolute"
+  image={image}
+  imageAlt={text.seoTitle}
   description={text.description}
   keywords={pageKeywords}
   breadcrumbs={breadcrumbs}
@@ -426,6 +430,10 @@ const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
     <section id="quickstart" class="section usage-note" >
       <div>
         <h2>{text.quickStart}</h2>
+        <p>{t("QA Skill 把测试任务的输入、执行步骤和交付要求整理成 AI 助手可复用的技能。按测试阶段选择起点，或先预览示例输入和预期输出。", "A QA Skill gives an AI assistant reusable instructions for a testing task. Choose a testing stage or preview the inputs and expected results before installing.")}</p>
+        <nav class="stage-guides" aria-label={text.lifecycleTitle}>
+          {lifecycleStages.map(stage => <a href={getRelativeLocaleUrl(lang, `/qaskills/stages/${stage.key}/`)}>{stage.title}</a>)}
+        </nav>
       </div>
       <ol>
         {text.quickSteps.map((step, index) => (
@@ -681,6 +689,8 @@ const secondaryFilterGroups = grouped.catalogGroups.map((catalogGroup) => ({
   .cards.list { grid-template-columns:1fr; }
   .list p { -webkit-line-clamp:2; }
   .list .meta span + span { display:none; }
+  .stage-guides { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-block: 12px 20px; }
+  .stage-guides a { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
   .usage-note {
     padding: 20px;
     background: var(--pale);

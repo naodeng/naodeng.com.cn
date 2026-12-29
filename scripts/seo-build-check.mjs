@@ -249,6 +249,22 @@ for (const file of walkHtmlFiles(DIST)) {
   }
   if (description.length < META_DESCRIPTION_REVIEW_LENGTH) shortMetaDescriptions.push(relative);
 
+  const skillRoute = relative.match(/^\/(zh-cn|en)\/qaskills(?:\/(stages\/)?([^/]+))?$/);
+  if (skillRoute) {
+    const [, locale, stage, slug] = skillRoute;
+    const title = html.match(/<title>(.*?)<\/title>/)?.[1] || "";
+    const image = html.match(/<meta property="og:image" content="([^"]+)"/)?.[1];
+    const expected = `/${locale}/qaskills/og/${stage ? "stage-" : ""}${slug || "library"}.jpg`;
+    if (!image?.endsWith(expected) || !fs.existsSync(path.join(DIST, expected)) ||
+        !html.includes(`name="twitter:image" content="${image}"`)) {
+      failures.push(`missing or inconsistent QA Skill share image: ${relative}`);
+    }
+    if (!title.includes("QA Skill") || /Skill\b.*\bQA Skill/i.test(title) ||
+        /\*\*|`|BR-##|时使用。|最低清单|主提示词|当前质量任务|triggers include|minimum checklist|current quality task|QA Skill guide\. When you need/i.test(description)) {
+      failures.push(`invalid QA Skill title or description: ${relative}`);
+    }
+  }
+
   const normalizedDescription = description.replace(/\s+/g, " ").toLowerCase();
   const previousOwner = metaDescriptionOwners.get(normalizedDescription);
   if (previousOwner) failures.push(`duplicate meta description: ${previousOwner} and ${relative}`);
