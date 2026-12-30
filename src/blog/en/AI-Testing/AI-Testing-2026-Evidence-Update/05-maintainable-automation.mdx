@@ -14,13 +14,15 @@ series: ["AI Software Testing in 2026"]
 
 Your payment test passes. Would it still pass if the test service charged one cent too much?
 
-When reviewing an AI-generated unit, API, or end-to-end test, agree on the fault it should catch. After a refactor, use that same fault to check whether the test still protects the intended behavior.
+When I review an AI-generated test, I ask which fault it should catch. After refactoring it, I’d try the same fault again to see whether it still checks the intended behavior.
 
-Test generation depends on context and verification. If the model sees only the code under test, it may not know the API contract, fixtures, or business boundaries. Providing those materials is a useful pilot variable, but any benefit needs to be measured on your own tasks.
+AI writes quickly, but the information it sees also matters. With only the code under test, it may miss the API contract, existing fixtures or business boundaries. Try adding those materials and compare the results on your own tasks.
 
 ## Give the Model Relevant Project Context
 
-Before generating tests, inspect the repository conventions, existing fixtures, API contracts, dependencies, and isolation strategy. For a legacy project, also confirm the run command, data setup, and a stable regression baseline. Do not send production data, secret configuration, or unauthorized code to an external service.
+Before generating code, read the repository’s test conventions, fixtures, API contracts and dependencies. Check how tests isolate their data. On a legacy project, also verify the run command, data setup and regression baseline.
+
+Keep production data, secrets and unauthorized code out of external services.
 
 Assume the contract requires retries with the same order and payment parameters, within the key’s validity period, to return the original payment ID. Posting is synchronous. Use a fresh order and identical valid parameters. Express amounts in minor currency units and derive the expected amount and currency from the agreed line items. Adapt the helpers and fields to the project and connect this pseudocode to its failure cleanup.
 
@@ -43,7 +45,7 @@ This pseudocode assumes synchronous posting. For an asynchronous service, wait f
 
 ## Give AI a Usable Task Brief
 
-Start with one existing test, the relevant interface and the rules to verify. For a payment idempotency test, the brief could contain these materials.
+Give the assistant an existing test, the relevant interface and the rules to verify. For payment idempotency, the brief could include these materials.
 
 | Material | What it establishes |
 | --- | --- |
@@ -54,7 +56,9 @@ Start with one existing test, the relevant interface and the rules to verify. Fo
 | Run instructions | Targeted command, environment and permitted sandbox |
 | Change scope | Edit designated tests and ask about conflicting expectations |
 
-Check that the materials match the current version. An old API example can lead to a plausible request with obsolete fields. Ask the assistant to identify files and helpers it plans to reuse, plus unresolved questions, before writing code.
+Check the versions too. An obsolete API example can still produce a plausible request with the wrong fields.
+
+Before writing code, ask the assistant which files and helpers it will reuse and what it is unsure about. You could use this prompt.
 
 ```text
 Read the payment contract and sample test. Identify fixtures and helpers to reuse.
@@ -68,9 +72,13 @@ items. Never infer a pass from the code.
 
 ## Keep the Intent in the Assertions
 
-Under this contract, a retry must return the same valid payment ID without another charge. Two empty IDs being equal establish little. Matching IDs with two charges still indicate a defect. Match the returned ID to an actual ledger entry for this test order.
+In this example, the retry must return the same valid payment ID without another charge.
 
-Check amount and currency together. The same integer in different currencies has different business meaning. Use the agreed line items to fix the expectation without reading it back from the response or ledger. A helper that calls the production calculator under test could copy the same fault into the expectation.
+Two empty IDs could compare equal. Matching IDs could also come with two charges. Look up the returned ID in the ledger and check that it belongs to the order created for this test.
+
+Check currency along with the amount. Equal integers in different currencies mean different things. Set the expectation from the agreed order breakdown, without deriving it from the response or ledger.
+
+Read the helpers too. If one uses the calculator under test to compute the expectation, the same fault could affect both values.
 
 ### Make Every Test Independently Repeatable
 
@@ -98,13 +106,17 @@ Supply the failed assertion, actual value, shortest trace, environment version a
 | Many checks time out near the end | Look for independent scenarios chained in one test | Raise the entire timeout without evidence |
 | Failure occurs only in parallel | Inspect shared accounts, orders, keys and global mocks | Make everything serial without investigating shared state |
 
-Suppose one test visits nine pages at two viewport widths, checking headings and width in each of the 18 combinations. Register a separate test for each combination, retain the assertions and include the route and dimensions in its name. Initialize browser conditions in each test. The final page gets its own time budget and the report identifies the failing combination. Measure overall runtime too, since independent setup has a cost.
+A test visiting nine pages at two widths puts 18 independent combinations into one time budget.
+
+Register a separate test for each page and width, retain the assertions and name each test with its route and dimensions. Set browser conditions within each test. The last page then has its own budget and the report points to the specific combination.
+
+Independent setup has a cost, so measure overall runtime as well.
 
 Read a repair diff before rerunning the original failing path. If money or permission assertions change, check them against a known faulty version as well. Preserve the first failure when a retry passes until its cause is understood.
 
 ## Turn Candidate Scripts into Maintained Assets
 
-Review generated code with a consistent set of checks:
+Running the code is part of the review. Check these questions as well.
 
 | Check | What to look for |
 | --- | --- |
@@ -123,7 +135,11 @@ In an isolated check, first confirm that the test passes with the correct amount
 
 ## Build a Feedback Loop
 
-Check the environment, data, test code and product behavior after a failure. Mark unresolved cases for investigation without forcing AI to choose a root cause. Supply the original evidence and explanations already ruled out, then ask for a testable next step. Review repair proposals. Removing an assertion, relaxing an expectation or changing business code each needs its own justification. Compare generation quality, review effort, rework and fault detection on fixed tasks when upgrading a model.
+A failure could come from the environment, data, test code or product behavior. Leave it under investigation until the evidence is clear. AI does not need to pick a root cause immediately.
+
+Give it the original evidence and explanations already ruled out, then ask for a testable next step. Review each proposed repair. Removing assertions, relaxing expectations and changing business code all need justification.
+
+Compare model upgrades on fixed tasks, recording generation quality, review effort, rework and fault detection.
 
 Playwright’s best practices cover reliable locators, assertions around user-visible behavior, and diagnosable results. Playwright Test Agents also provide planning, test generation, and repair tools. Those capabilities still need to be accepted against the team’s own business contracts. [E07] [P02]
 
@@ -133,7 +149,11 @@ Choose an API with a stable regression baseline. Compare code-only input with in
 
 ## Summary
 
-A maintainable automated test records its intent, independent expectations, execution evidence, and applicable boundaries. AI can draft code. The team still decides which behavior matters, how to detect a false pass, and when the test asset needs to be checked again.
+For a test to remain useful, the next person needs to understand its purpose, where expectations come from, what has run and which boundaries remain unchecked.
+
+AI can draft the code. The team still needs to decide which behaviors deserve regression checks, what could cause a false pass and when to review the test again.
+
+When the payment test passes next time, ask where it would fail if the amount were wrong by one cent.
 
 ## Series Navigation
 
