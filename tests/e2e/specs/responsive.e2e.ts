@@ -158,7 +158,7 @@ for (const route of ["prompts", "qaskills"]) {
     await browser.setViewport(mobile);
     await app.open(`/en/${route}/`);
     const small = await browser.evaluate(() => [...document.querySelectorAll(
-      ".pd-shortcuts button,.pd-tools button,.pd-tools select,.prompt-star,.pd-tabs button,.pd-pagination button,.qaskills-page .rail button,.qaskills-page .toolbar :is(button,select),.qaskills-page .star"
+      ".pd-shortcuts button,.pd-tools button,.pd-tools select,.prompt-star,.pd-tabs button,.pd-pagination :is(button,a),.qaskills-page .rail button,.qaskills-page .toolbar :is(button,select),.qaskills-page .star"
     )].filter(el => {
       const rect = el.getBoundingClientRect();
       return rect.width && (rect.width < 44 || rect.height < 44);

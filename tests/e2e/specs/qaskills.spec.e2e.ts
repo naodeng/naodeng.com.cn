@@ -769,19 +769,25 @@ for (const locale of ["zh-cn", "en"] as const) {
   });
 }
 
-for (const [directory,next,results,clear] of [
-  ["qaskills","#next-page","#qaskills-results","#clear-recent"],
-  ["prompts","#pd-pagination button:last-child","#pd-count","#pd-clear-recent"],
-]) {
+for (const [directory, next, results, clear, secondPage] of [
+  ["qaskills", "#next-page", "#qaskills-results", "#clear-recent", "qaskills/?utm=a&utm=b&page=2"],
+  ["prompts", "#pd-pagination a:last-child", "#pd-count", "#pd-clear-recent", "prompts/page/2/?utm=a&utm=b#pd-results"],
+] as const) {
   test(`${directory} directory preserves language links, history and recent sorting`, async ({ app, browser }) => {
     await app.open(`/en/${directory}/?utm=a&utm=b`);
+    const origin = new URL(await browser.url()).origin;
+    if (directory === "prompts") {
+      await expect(browser.locator(next)).toHaveAttribute("href", `/en/${secondPage}`);
+    }
     await browser.locator(next).click();
     await expect(browser.locator(results)).toContainText("13–24");
-    await expect(browser.locator('[data-locale-option][data-lang="zh-cn"]').first()).toHaveAttribute("href",/utm=a&utm=b&page=2/);
+    await expect(browser).toHaveURL(`${origin}/en/${secondPage}`);
+    await expect(browser.locator('[data-locale-option][data-lang="zh-cn"]').first()).toHaveAttribute("href", `${origin}/zh-cn/${secondPage}`);
     await browser.evaluate(() => history.back());
     await expect(browser.locator(results)).toContainText("1–12");
     await browser.evaluate(() => history.forward());
     await expect(browser.locator(results)).toContainText("13–24");
+    await expect(browser).toHaveURL(`${origin}/en/${secondPage}`);
     await browser.evaluate(key => localStorage.setItem(key,JSON.stringify(["api-testing","requirements-analysis"])), directory === "prompts" ? "prompts.recent" : "qa.recent");
     await app.open(`/en/${directory}/?view=recent`);
     const links = browser.locator(directory === "prompts" ? "#pd-cards a" : ".cards li:not([hidden]) a");
