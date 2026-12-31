@@ -463,7 +463,7 @@ test("directory shortcuts support keyboard navigation and returning from detail"
   await expect(search).toBeFocused();
   await api.click();
   await expect(browser).toHaveURL(/qaskills\/api-testing\/$/);
-  await browser.evaluate(() => history.back());
+  await browser.back();
   await expect(search).toHaveValue("接口测试");
   await expect(api).toBeVisible();
   await browser.locator("#qaskills-clear").click();
@@ -624,7 +624,7 @@ test("QA Skills mobile pagination restores page, range and location after a deta
   const scroll = await browser.evaluate(() => scrollY);
   await link.click();
   await expect(browser.locator(".skill-console")).toBeVisible();
-  await browser.evaluate(() => history.back());
+  await browser.back();
   await expect(indicator).toContainText("3 /");
   await expect(link).toHaveAttribute("data-slug",slug!);
   await expect.poll(() => browser.evaluate((offset) => Math.abs(scrollY - offset), scroll)).toBeLessThan(10);
@@ -783,9 +783,10 @@ for (const [directory, next, results, clear, secondPage] of [
     await expect(browser.locator(results)).toContainText("13–24");
     await expect(browser).toHaveURL(`${origin}/en/${secondPage}`);
     await expect(browser.locator('[data-locale-option][data-lang="zh-cn"]').first()).toHaveAttribute("href", `${origin}/zh-cn/${secondPage}`);
-    await browser.evaluate(() => history.back());
+    await browser.back();
+    await expect(browser).toHaveURL(`${origin}/en/${directory}/?utm=a&utm=b`);
     await expect(browser.locator(results)).toContainText("1–12");
-    await browser.evaluate(() => history.forward());
+    await browser.forward();
     await expect(browser.locator(results)).toContainText("13–24");
     await expect(browser).toHaveURL(`${origin}/en/${secondPage}`);
     await browser.evaluate(key => localStorage.setItem(key,JSON.stringify(["api-testing","requirements-analysis"])), directory === "prompts" ? "prompts.recent" : "qa.recent");
@@ -917,8 +918,30 @@ test("Skills keeps search accessible on scroll and returns focus with the site c
   await top.click();
   await expect(browser.locator("#qaskills-search")).toBeFocused();
   await expect(browser.locator(".qaskills-page.raised")).toHaveCount(0);
-  await browser.locator(".cards li:not([hidden]) .star").first().click();
-  await expect(browser.locator(".notice.show")).toContainText("Saved");
-  await browser.locator(".cards li:not([hidden]) .star").first().click();
-  await expect(browser.locator(".notice.show")).toContainText("Removed from saved");
+  await expect.poll(() => browser.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test("Skills shows the save and removal notices when toggling a favorite", async ({ app, browser }) => {
+  await app.open("/en/qaskills/");
+  const star = browser.locator(".cards li:not([hidden]) .star").first();
+  await expect(star).toHaveAttribute("aria-pressed", "false");
+
+  // 通知仅展示 1.5 秒。点击前记录展示期间的文案，避免 CI 在提示消失后才开始读取。
+  await browser.evaluate(() => {
+    const notice = document.querySelector('.notice[role="status"]')!;
+    const messages: string[] = [];
+    (window as Window & { __savedNotices?: string[] }).__savedNotices = messages;
+    new MutationObserver(() => {
+      if (notice.classList.contains("show")) messages.push(notice.textContent!.trim());
+    }).observe(notice, { childList: true, attributes: true, attributeFilter: ["class"] });
+  });
+  const messages = () => browser.evaluate(() =>
+    (window as Window & { __savedNotices?: string[] }).__savedNotices ?? [],
+  );
+  await star.click();
+  await expect(star).toHaveAttribute("aria-pressed", "true");
+  expect(await messages()).toEqual(["Saved"]);
+  await star.click();
+  await expect(star).toHaveAttribute("aria-pressed", "false");
+  expect(await messages()).toEqual(["Saved", "Removed from saved"]);
 });
