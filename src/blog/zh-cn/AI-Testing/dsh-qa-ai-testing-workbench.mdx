@@ -1,6 +1,6 @@
 ---
-title: "质量工作台 dsh-qa：把 AI 测试工作台装进 DeepSeek Harness"
-description: "dsh-qa 是 DeepSeek Harness 的本地软件测试工作台插件：待办、日历、看板、门禁与 AI 协作同屏呈现，每个测试项目绑定独立 DSH 会话，零 npm 依赖，数据完全本机。"
+title: "dsh-qa 怎么安装？DeepSeek Harness 插件与独立工作台"
+description: "要用项目会话，可以装 DeepSeek Harness Web 插件。只想体验看板，运行 qabench 即可。用一条退款需求检查任务记录、状态和审批。"
 date: 2026-08-19T00:00:00.000Z
 author: "nao.deng"
 cover: "./dsh-qa-ai-testing-workbench-cover.png"
@@ -8,9 +8,36 @@ tags: ["AI 测试"]
 categories: ["AI","测试工具"]
 series: ["AI 辅助测试"]
 
+updated: 2026-12-30T07:27:00.000Z
 ---
 
-# 质量工作台 dsh-qa：把 AI 测试工作台装进 DeepSeek Harness
+# dsh-qa 怎么安装？DeepSeek Harness 插件与独立工作台
+
+想让 AI 在项目会话里登记需求、调用测试技能，选 DeepSeek Harness Web 插件。想先了解看板和审批记录长什么样，独立运行就够了。
+
+## 安装 dsh-qa 并核对第一条需求
+
+**Web 插件**。在终端执行下面两条命令。如果 Web 服务已经在运行，安装后重启它。打开侧边栏的“质量工作台”，选择内置的 `qa` 预设。
+
+```bash
+npx --yes @deepseek-ai/dsh plugin --profile web add dsh-qa
+npx --yes @deepseek-ai/dsh web
+```
+
+**独立模式**。准备好 Node.js 18 或更高版本，执行下面两条命令。这个模式可以查看和维护项目记录，但没有 DSH 会话、技能和斜杠命令。
+
+```bash
+npm install -g dsh-qa
+qabench
+```
+
+打开示例项目，登记一条“未发货订单取消后 5 分钟内全额退款”的需求。插件模式可以让项目会话代为登记，独立模式手动添加。回到看板找到这张卡，打开详情核对金额规则和时限。把卡片移到测试中，再检查项目记录有没有同步更新。若项目设置了待审批的门禁，移动卡片也不能替代审批。
+
+dsh-qa 安装与版本说明: https://github.com/naodeng/dsh-qa
+
+桌面预览版插件安装步骤: https://inaodeng.com/zh-cn/blog/ai-testing/deepseek-harness-desktop-dsh-qa/
+
+## 工作台和 DeepSeek Harness 如何配合
 
 在进入 dsh-qa 之前，先说明它所依托的平台。[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)，通常简称 `dsh`，是 DeepSeek AI 开源的 agent harness，核心架构是插件化——**Everything is a Plugin**。它提供本地 Web UI，让插件复用宿主的智能体能力，底层使用 Cordis 作为可组合运行时。
 
@@ -93,7 +120,9 @@ dsh-qa 不维护第二套 API Key 或模型配置：
 
 浏览器端也保持得很小：前端使用原生 JavaScript，不需要构建步骤；服务端使用 Node 原生 HTTP 和 SSE；DSH 集成通过同源路由挂载。它更像宿主里的一个工作区，而不是又造一套应用平台。
 
-## 安装与快速开始
+## 早期版本的安装方式（2026 年 8 月）
+
+以下步骤保留给使用旧版本的读者。新版已内置 `qa` 预设，可直接使用文首命令。
 
 ```bash
 # 作为 DSH 插件安装（推荐）
@@ -121,13 +150,13 @@ npm start        # → http://127.0.0.1:8899
 
 ## 配套生态
 
-- [awesome-qa-skills](https://github.com/naodeng/awesome-qa-skills)：92 个中英测试技能，一键安装到 DSH 技能目录
+- [awesome-qa-skills](https://github.com/naodeng/awesome-qa-skills)：原文发布时有 92 个中英测试技能，一键安装到 DSH 技能目录
 - [awesome-qa-prompt](https://github.com/naodeng/awesome-qa-prompt)：多角色 QA 工作流
 - 界面支持中英文一键切换、四套 QA 主题、可调工作区布局，以及复用 DSH Remote 的手机端配对
 
 配套仓库各自负责不同事情：`awesome-qa-skills` 提供可安装的任务型技能，`awesome-qa-prompt` 提供角色与工作流提示词，dsh-qa 负责项目状态、材料记录、看板、门禁和本地档案。技能可以更新，工作台不需要跟着重写。
 
-## 数据完全本机
+## 哪些数据留在本机
 
 插件模式数据存放在 `~/.dsh/dsh-qa/`，独立模式存放在项目内 `data/`。  
 零 npm 依赖、无构建步骤，工作台与 DSH 都只监听 `127.0.0.1`。  
@@ -145,7 +174,7 @@ npm start        # → http://127.0.0.1:8899
 如果你已经在用 DeepSeek Harness，装一个 dsh-qa 只需要一行命令。  
 项目地址：https://github.com/naodeng/dsh-qa
 
-最快的验证路径是：安装插件，安装 `qa` preset，打开示例项目，让项目会话登记一条需求，再检查看板卡片、材料流和门禁状态。这个小闭环比继续读功能清单更能说明工作台是否适合你的团队。
+最快的验证路径是：安装插件，选择 `qa` preset，打开示例项目，让项目会话登记一条需求，再检查看板卡片、材料流和门禁状态。这个小闭环比继续读功能清单更能说明工作台是否适合你的团队。
 
 如果想继续看每条记录如何流转，可以阅读[《从需求分析到发布归档：一个测试项目如何用 dsh-qa 走完全流程》](/zh-cn/blog/ai-testing/dsh-qa-test-project-full-lifecycle/)。
 

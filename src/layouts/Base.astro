@@ -6,7 +6,6 @@ import ScrollToTop from "@/components/ScrollToTop.astro";
 import SearchModal from "@/components/SearchModal.astro";
 import LocaleHtmlHead from "@/components/i18n/LocaleHtmlHead.astro";
 import { SITE_TITLE, SITE_DESCRIPTION, SITE_KEYWORDS, X_ACCOUNT } from "@/consts";
-import { getRelativeLocaleUrl } from "astro:i18n";
 import { useTranslations, LOCALES, getLocalePaths, DEFAULT_LOCALE, type Lang } from "@/i18n";
 import { buildPageTitle, type PageTitleMode } from "@/utils/pageTitle";
 import { buildMetaDescription } from "@/utils/seoDescription.mjs";
@@ -222,7 +221,7 @@ const counterscaleDebug = import.meta.env.DEV || import.meta.env.PUBLIC_COUNTERS
       ))
     }
     <link rel="alternate" hreflang="x-default" href={defaultLocaleUrl} />
-    <link rel="alternate" type="application/rss+xml" title={`RSS - ${t(SITE_TITLE)}`} href={`${siteOrigin}${getRelativeLocaleUrl(locale, "/rss.xml")}`} />
+    <link rel="alternate" type="application/rss+xml" title={`RSS - ${t(SITE_TITLE)}`} href={`${siteOrigin}/${locale}/rss.xml`} />
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" sizes="192x192" href="/android-chrome-192x192.png" />

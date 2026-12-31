@@ -36,7 +36,7 @@ const socialLinks = [
   { name: "Weibo", label: locale === "zh-cn" ? "微博" : "Weibo", url: "https://weibo.com/u/1651778270", icon: "weibo" },
   { name: "Ko-fi", label: "Ko-fi", url: "https://ko-fi.com/naodeng", icon: "kofi" },
   { name: "Email", label: locale === "zh-cn" ? "邮箱" : "Email", url: "mailto:dengnao@gmail.com", icon: "email" },
-  { name: "RSS", label: rssLabel, url: getRelativeLocaleUrl(locale, "/rss.xml"), icon: "rss" },
+  { name: "RSS", label: rssLabel, url: `/${locale}/rss.xml`, icon: "rss" },
 ];
 
 const t = {

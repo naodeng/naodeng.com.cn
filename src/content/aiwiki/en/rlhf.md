@@ -1,9 +1,10 @@
 ---
 title: "Reinforcement Learning from Human Feedback"
+seoTitle: "What Is RLHF? Human Feedback and Reward Models Explained"
 titleZh: "人类反馈强化学习"
 slug: "rlhf"
 lang: "en"
-summary: "RLHF turns human preference signals into training feedback, often using preference comparisons, a reward model, and policy optimization."
+summary: "Follow a preference between two refund answers through reward modeling and policy optimization. See why a preferred response still needs a factual check."
 topic: "ai-foundations"
 aliases:
   - "RLHF"
@@ -27,7 +28,9 @@ lastReviewedAt: "2026-10-12"
 
 ## Overview
 
-Annotators compare two answers to the same question and select the one they prefer. A training process uses those comparisons to make similar responses more likely.
+A customer asks when a refund will arrive. Answer A promises tomorrow. Answer B says the payment method and refund status are missing. A reviewer who picks B under the support policy has supplied one preference comparison.
+
+In a common RLHF pipeline, a team trains a reward model on many such comparisons and uses the reward signal to adjust the response policy. Reviewers who favor confident promises can reward overconfidence. Score clarity separately from factual support. Does the order record actually justify the date the answer gives?
 
 ## Core Definition
 

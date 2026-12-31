@@ -1,6 +1,6 @@
 ---
-title: "dsh-qa: An AI Testing Workbench Inside DeepSeek Harness"
-description: "dsh-qa is a local testing workbench plugin for DeepSeek Harness: dashboard, calendar, kanban, gates, and AI collaboration on one screen, with a DSH session per project."
+title: "Install dsh-qa as a DeepSeek Harness Plugin or Standalone"
+description: "Choose the Web plugin for DSH sessions or run qabench to explore the board. Follow a refund requirement from its project record to a pending approval."
 date: 2026-08-19T00:00:00.000Z
 author: "nao.deng"
 cover: "./dsh-qa-ai-testing-workbench-cover.png"
@@ -8,9 +8,36 @@ tags: ["AI in Testing"]
 categories: ["AI","QA Tools"]
 series: ["AI Testing"]
 
+updated: 2026-12-30T07:27:00.000Z
 ---
 
-# dsh-qa: An AI Testing Workbench Inside DeepSeek Harness
+# Install dsh-qa as a DeepSeek Harness Plugin or Standalone
+
+Use the DeepSeek Harness Web plugin if you want a project session to record requirements and run testing skills. To try the board and inspect approvals, start with the standalone workbench.
+
+## Install dsh-qa and check your first requirement
+
+**Web plugin**. Run these commands in a terminal. If the Web server is already running, restart it after installation. Open QA Workbench in the sidebar and select the built-in `qa` preset.
+
+```bash
+npx --yes @deepseek-ai/dsh plugin --profile web add dsh-qa
+npx --yes @deepseek-ai/dsh web
+```
+
+**Standalone mode**. With Node.js 18 or later, run the commands below. You can manage project records here. DSH sessions, skills and slash commands require the plugin.
+
+```bash
+npm install -g dsh-qa
+qabench
+```
+
+Open a sample project and add a requirement: “Refund the full amount within five minutes of cancelling an unshipped order.” Ask the project session to record it or enter it by hand in standalone mode. Find the card, open its details and check the amount rule and deadline. Move the card into testing and check that the project record follows. If an approval is pending, moving the card should leave that decision to the reviewer.
+
+dsh-qa installation and release notes: https://github.com/naodeng/dsh-qa
+
+Desktop preview setup: https://inaodeng.com/en/blog/ai-testing/deepseek-harness-desktop-dsh-qa/
+
+## How the workbench fits into DeepSeek Harness
 
 Before getting into dsh-qa, it helps to understand the host it extends. [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) — usually shortened to `dsh` — is an open-source agent harness from DeepSeek AI built around a plugin architecture: **everything is a plugin**. It runs a local Web UI, gives plugins access to the host's agent capabilities, and uses Cordis as the underlying composability layer.
 
@@ -93,7 +120,9 @@ dsh-qa does not maintain a second set of API keys or model configs:
 
 The browser side is intentionally small as well: the workbench frontend is vanilla JavaScript with no build step, the server uses Node's native HTTP and SSE support, and the DSH integration is mounted through a same-origin route. That keeps the plugin runtime close to the host instead of creating another application platform inside DSH.
 
-## Installation & quick start
+## Earlier installation steps (August 2026)
+
+These instructions are for readers reproducing the original setup. The newer plugin includes the `qa` preset. Use the commands at the top for a fresh install.
 
 ```bash
 # Install as a DSH plugin (recommended)
@@ -121,13 +150,13 @@ The sample data is worth opening before connecting a real project. It shows the 
 
 ## Ecosystem
 
-- [awesome-qa-skills](https://github.com/naodeng/awesome-qa-skills): 92 Chinese + English testing skills, installable into the DSH skills directory with one command
+- [awesome-qa-skills](https://github.com/naodeng/awesome-qa-skills): 92 bilingual testing skills at the time of writing, installable into the DSH skills directory with one command
 - [awesome-qa-prompt](https://github.com/naodeng/awesome-qa-prompt): multi-role QA workflows
 - The UI supports one-click zh/en switching, four QA themes, adjustable workspace layouts, and DSH Remote pairing for mobile access
 
 The companion repositories have different jobs. `awesome-qa-skills` provides installable task-oriented skills; `awesome-qa-prompt` provides reusable role and workflow prompts; dsh-qa provides the project state, material records, board, gates, and local archive that those capabilities can update. Keeping those layers separate makes it possible to change a skill without rewriting the workbench.
 
-## All data stays local
+## What stays on your machine?
 
 Plugin mode stores data in `~/.dsh/dsh-qa/`; standalone mode keeps it in the project's `data/` folder.  
 Zero npm dependencies, no build step, and both the workbench and DSH listen only on `127.0.0.1`.  
@@ -145,7 +174,7 @@ That local boundary still needs to be understood correctly: when a model provide
 If you already run DeepSeek Harness, installing dsh-qa takes one command.  
 Repository: https://github.com/naodeng/dsh-qa
 
-The shortest evaluation path is: install the plugin, install the `qa` preset, open the seeded project, and ask the project session to register one requirement. Then inspect the resulting board card, material entry, and gate state. That small loop tells you more about the workbench than another feature list.
+The shortest evaluation path is: install the plugin, select the `qa` preset, open the seeded project, and ask the project session to register one requirement. Then inspect the resulting board card, material entry, and gate state. That small loop tells you more about the workbench than another feature list.
 
 For the record-by-record walkthrough, continue with [From Requirements to Release: Running a Full Test Project with dsh-qa](/en/blog/ai-testing/dsh-qa-test-project-full-lifecycle/).
 

@@ -1,13 +1,26 @@
 ---
-title: "API Pagination Testing Skill: Catch gaps, duplicates, and unstable ordering across changing data"
-description: "API Pagination Testing field guide: validate page size, cursors, ordering, duplicates, gaps, mutations, and end-of-list behavior."
+title: "API Pagination Test Cases for Duplicates and Missing Records"
+description: "Insert a record between requests to see how offset and snapshot pagination differ. Test ordering, cursor handling, missing IDs and the final page with an audit log."
 date: 2026-10-19T11:00:00.000Z
 author: "nao.deng"
 tags: ["AI Testing", "QA Skills", "API Pagination Testing"]
 categories: ["AI Testing","QA Skills"]
 series: ["Awesome QA Skills Field Guides"]
+updated: 2026-12-30T07:27:00.000Z
 ---
-Pagination bugs rarely announce themselves on page one. They appear when a record is inserted between two requests and the consumer quietly skips an audit event.
+
+Page one returns 105 and 104. Someone inserts record 106. Page two returns 104 again. Should the test fail?
+
+Start with five IDs, 105 down to 101, sorted in descending order. Fetch two at a time. Insert 106 only after reading the first page.
+
+| Contract | Page two | What to check |
+| --- | --- | --- |
+| Live list, offset 2 | 104, 103 | The server skips 106 and 105. The duplicate follows from applying the offset to the new list. |
+| Cursor bound to the initial snapshot | 103, 102 | The next page should contain only 101 and signal the end. Record 106 falls outside the snapshot. |
+
+Reset the fixture and delete 105 instead of inserting 106. The live list now skips 104 and 103. Page two starts at 102, so the reader misses 103 entirely. Check what the API promises before writing an assertion. A cursor alone gives no snapshot guarantee.
+
+API Pagination Testing Skill: https://inaodeng.com/en/qaskills/api-pagination-testing/
 
 ## Why this Skill is needed
 

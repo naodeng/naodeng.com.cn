@@ -104,7 +104,7 @@ const headings = renderedHeadings.length > 0 ? renderedHeadings : parseHeadings(
 const { prev, next } = getAdjacentArticles(allEntries, locale, testType, framework, slugParam);
 
 // SEO
-const pageTitle = `${entry.data.title} - ${frameworkConfig.name}`;
+const pageTitle = entry.data.seoTitle ?? `${entry.data.title} - ${frameworkConfig.name}`;
 const sourceDescription = String(entry.data.description || entry.data.title).trim();
 const metaDescriptionKey = (value: string) => value.length > 155
   ? value.slice(0, 152).trimEnd()

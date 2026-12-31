@@ -1,6 +1,7 @@
 ---
+seoTitle: "Playwright 自动等待到哪一步？用定位器和断言验证保存结果"
 title: "Playwright：定位器、断言与自动等待"
-description: "使用面向用户的定位器和 Web-first 断言，编写稳定的 Playwright 测试。"
+description: "用 getByRole 找到保存按钮，区分 click 的可操作性检查和自动重试断言。用可见状态与 Saved 文本判断保存是否完成。再刷新页面确认新名字是否保存。"
 testType: ui-testing
 framework: playwright
 language: JavaScript/TypeScript
@@ -9,17 +10,18 @@ difficulty: intermediate
 duration: 45
 order: 2
 officialDocs: https://playwright.dev/docs/locators
+updated: 2026-12-30T07:27:00.000Z
 ---
 
-## 概念与目标
+## 点击完成后，还要等什么？
 
-Playwright Test：集成测试运行器、Web-first 断言、隔离浏览器上下文、并行执行和丰富诊断能力的端到端框架。它用一套 API 支持 Chromium、Firefox 与 WebKit，适合既要快速本地反馈又要保留 CI 证据的现代 Web 流程。 本文把这些能力落到“语义定位器与 Web-first 断言”这个可执行任务上。把只走通 happy path 的示例变成明确契约。目标不是把脚本写得更长，而是让输入、同步和通过标准清晰可见。参数化会变化的值，断言用户真正依赖的响应或 UI 状态，并提供能让评审者定位契约断点的失败信息。请从已授权、可恢复的目标开始，例如本地测试应用或预发布环境；在运行前记录目标版本、测试数据来源和结果负责人。这样可以避免把“工具运行成功”误读成“允许发布”。
+`click()` 会等按钮可见、稳定、可用且能接收点击。服务器可能还没处理完保存请求，脚本就已经执行到下一行了。
 
-通过标准必须可观察：响应符合约定、用户可见状态出现，或受控负载运行满足预先商定的目标。开始编写前，先用一句话写清目标，例如：“在支持的浏览器和测试账号下，保存资料后必须出现确认提示。”它比“脚本没有报错”更可靠，因为它直接指向真实用户或服务消费者需要的结果。
+在可重置的测试账号里改一次显示名。确认页面起初没有残留的 Saved 提示，再点击 Save。用 `getByRole('status')` 定位状态区，分别断言它可见、内容变为 Saved。即使请求慢了半秒，断言也会在超时前重试。若要验证持久化，再刷新页面核对新名字。
 
-### 先定义信号，再选择实现方式
+Playwright Test 可以在 Chromium、Firefox 和 WebKit 中隔离运行这些检查。记录版本和数据来源，失败时用 trace 核对按钮状态和请求时间。
 
-选择一个主信号和一个诊断信号。主信号是决定成败的状态码、用户提示、分位延迟或事务结果；诊断信号是解释失败的报告、trace、截图、JTL、浏览器日志或服务指标。环境变量和测试数据不应写死在源码中。这样同一篇教程既能在本地复现，也能迁入 CI，而不必提交凭据或误把生产系统当作测试目标。
+[用 Playwright MCP 排查保存失败](/zh-cn/guild/ui-testing/playwright/mcp-agent-browser-automation/)
 
 ## 实施步骤
 
@@ -44,6 +46,7 @@ test('a member saves profile details', async ({ page }) => {
   await page.goto('/settings');
   await page.getByLabel('Display name').fill('Nao');
   await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('status')).toBeVisible();
   await expect(page.getByRole('status')).toHaveText('Saved');
   await expect(page).toHaveURL(/settings/);
 });

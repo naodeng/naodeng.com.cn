@@ -29,6 +29,23 @@ function isHtmlMarker(node, marker) {
   return node?.type === "html" && String(node.value ?? "").includes(marker);
 }
 
+// GFM 会把紧接站内明文网址的中文标点和说明一起识别为链接。
+function splitBlogAutolinks(node) {
+  if (!node.children) return;
+  for (const [index, child] of node.children.entries()) {
+    if (child.type !== "link") {
+      splitBlogAutolinks(child);
+      continue;
+    }
+    const [label] = child.children;
+    if (child.children.length !== 1 || label.type !== "text" || label.value !== child.url) continue;
+    const match = child.url.match(/^(https:\/\/inaodeng\.com\/(?:zh-cn|en)\/[^?#]*?\/)([；。].*)$/u);
+    if (!match) continue;
+    child.url = label.value = match[1];
+    node.children.splice(index + 1, 0, { type: "text", value: match[2] });
+  }
+}
+
 function removeGeneratedToc(tree) {
   const children = Array.isArray(tree.children) ? tree.children : [];
   const start = children.findIndex((node) => isHtmlMarker(node, "TOC START"));
@@ -79,6 +96,7 @@ export default function markdownPresentationRemark() {
     }
 
     if (hasSourcePath(path, "blog")) {
+      splitBlogAutolinks(tree);
       removeTitleHeading(tree, file, true);
     }
 

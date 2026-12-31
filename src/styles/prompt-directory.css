@@ -70,7 +70,8 @@
 .pd-list .prompt-card-foot { border: 0; padding: 0; }
 .pd-list .prompt-purpose { margin: 0 !important; }
 .pd-pagination { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 20px; border-top: var(--pd-line); padding-top: 16px; }
-.pd-pagination button { border: var(--pd-line); min-inline-size: 36px; }
+.pd-pagination :is(a,button) { border: var(--pd-line); min-inline-size: 36px; text-align: center; }
+.pd-pagination a { padding: 7px 10px; border-radius: 8px; color: inherit; }
 .pd-pagination button[aria-current=page] { background: var(--pd-pale); color: var(--pd-accent); }
 .pd-pagination button:disabled { opacity: .45; cursor: default; }
 .pd-selected, .pd-task-options { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
@@ -129,7 +130,7 @@
   .pd-tools label { grid-column: 3 / -1; justify-self: end; white-space: nowrap; }
   .pd-search kbd { display: none; }
 
-  .pd-pagination button[data-page]:not(:first-child):not(:last-child):not([aria-current]), .pd-pagination span { display: none; }
+  .pd-pagination :is(a,button):not(:first-child):not(:last-child):not([aria-current]), .pd-pagination span { display: none; }
   .pd-tabs { gap: 13px; font-size: 14px; }
   .prompt-card { padding: 15px; }
 }

@@ -100,3 +100,17 @@ describe("markdown presentation helpers", () => {
     expect(tree.children[0].children[0].children[0].depth).toBe(2);
   });
 });
+
+it("keeps Chinese commentary outside blog autolinks without changing the visible text", () => {
+  const base = "https://inaodeng.com/zh-cn/qaskills/retry-testing/";
+  const link = (url: string, label = url) => ({type: "link", url, children: [{type: "text", value: label}]});
+  const unchanged = [link(base), link(base + "；说明", "测试"), link("https://example.org/。"),
+    link(base + "?q=。"), { type: "inlineCode", value: base + "。全文" }];
+  const paragraph = {type: "paragraph", children: [link(base + "；检查重试。"), link(base + "。"), ...unchanged]};
+  const tree = {type: "root", children: [paragraph]};
+  const transform = markdownPresentationRemark();
+  transform(tree, {path: "src/blog/zh-cn/test.mdx"});
+  transform(tree, {path: "src/blog/zh-cn/test.mdx"});
+  expect(paragraph.children).toEqual([link(base), {type: "text", value: "；检查重试。"},
+    link(base), {type: "text", value: "。"}, ...unchanged]);
+});

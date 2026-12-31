@@ -1,20 +1,30 @@
 ---
-title: "Awesome QA Skills: Using AI to Make Testing Work Better"
-description: "Awesome QA Skills is a practical QA skill library for AI tools. It captures testing knowledge into reusable skills so teams can deliver faster and more consistently."
+title: "Awesome QA Skills: Write and Review Test Cases With an AI Agent"
+description: "Follow one order from cancellation to refund. Give an AI agent the rules, draft three test cases and use a second Skill to catch a weak assertion."
 date: 2026-03-27T00:00:00.000Z
 author: "nao.deng"
 tags: ["AI in Testing"]
 categories: ["AI","QA Skills"]
 series: ["AI Testing"]
 
+updated: 2026-12-30T07:27:00.000Z
 ---
 
-# QA Skills: Turning Testing Experience into Team Capacity
+# Awesome QA Skills: Write and Review Test Cases With an AI Agent
 
-Most QA teams hit the same wall: too much work, too little time, and output quality that depends too much on who is doing the task.
+“Click Cancel and check the success message.” This test can pass even if the customer never gets a refund.
 
-`QA Skills` addresses that directly.  
-It packages common QA work into reusable skill modules, so AI assistants can produce more consistent and practical outputs in real delivery workflows.
+Suppose the customer paid CNY 80. Orders can be cancelled before shipment. After shipment, cancellation must be rejected. A successful cancellation requires a full refund within five minutes, and a retry with the same idempotency key must never refund twice.
+
+Give `test-case-writing` those rules and ask for separate cases covering cancellation, retries and shipped orders. Ask where and when to check each result.
+
+Now give `test-case-reviewer` the original one-line test and the same rules. Would it catch a refund of CNY 8? The message would still say “Success.” The revised test needs to look up the order in the refund ledger and check the amount, count and deadline.
+
+Both Skills are part of Awesome QA Skills. These pages include prompts and sample results you can adapt.
+
+Write the cases: https://inaodeng.com/en/qaskills/test-case-writing/
+
+Review the cases: https://inaodeng.com/en/qaskills/test-case-reviewer/
 
 ## Two entry points, two clear jobs
 

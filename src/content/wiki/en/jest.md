@@ -1,6 +1,7 @@
 ---
 title: "Jest"
-description: "Jest is a JavaScript unit testing framework by Meta. It's primarily used for writing unit tests to assess individual code segments."
+seoTitle: "How to Install Jest and Run Your First JavaScript Test"
+description: "Install Jest with npm, run a JavaScript unit test and make it fail on purpose. See how to tell whether Jest found your file and ran the assertion."
 section: "J"
 related:
   - "test-automation"
@@ -41,7 +42,26 @@ order: 0
       - [How can you use 'beforeEach' and 'afterEach' in Jest?](#how-can-you-use-beforeeach-and-aftereach-in-jest)
 <!-- TOC END -->
 
-Jest is a JavaScript unit testing framework by Meta. It's primarily used for writing unit tests to assess individual code segments.
+Jest is a JavaScript testing framework. To try it in an empty directory, install Node.js and npm, then run:
+
+```bash
+npm init -y
+npm install --save-dev jest
+```
+
+Create `sum.test.js`. Keeping the function and the test in one file lets you skip module configuration for now.
+
+```js
+const sum = (a, b) => a + b;
+
+test('adds a negative number', () => {
+  expect(sum(5, -2)).toBe(3);
+});
+```
+
+Run `npx jest sum.test.js`. You should see one passing test. Change `toBe(3)` to `toBe(4)` and run it again. A failure showing 4 expected and 3 received tells you Jest found the file and ran the assertion. Restore 3 and check that the test passes again. In an existing project, skip initialization and use the repository’s test command.
+
+[Jest getting started guide](https://jestjs.io/docs/getting-started)
 
 Related Terms:
 

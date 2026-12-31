@@ -1,6 +1,7 @@
 ---
 title: "Fault Injection Testing"
-description: "Introducing faults deliberately to test the system's robustness."
+seoTitle: "Fault Injection Testing: A Payment Timeout and Retry Example"
+description: "Simulate a lost response after a payment succeeds. Check for duplicate charges, verify recovery and decide when to stop the fault injection test."
 section: "F"
 related:
   - "failover-testing"
@@ -38,7 +39,9 @@ order: 0
       - [How to ensure the effectiveness of Fault Injection Testing?](#how-to-ensure-the-effectiveness-of-fault-injection-testing)
 <!-- TOC END -->
 
-Introducing faults deliberately to test the system's robustness.
+Fault injection testing introduces a controlled failure to see how a system handles it and recovers. A request that never reached the payment service and a charge whose response got lost can look identical to the caller.
+
+In an isolated test, have a payment stub record a successful charge and drop the response. Retry with the same idempotency key under the agreed policy. Compare the transaction log with the order state. If the contract allows one charge, stop as soon as you see a second successful charge. Save the request and transaction IDs, remove the fault and verify the normal path with a fresh order.
 
 Related Terms:
 

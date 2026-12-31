@@ -1,9 +1,10 @@
 ---
 title: "Metamorphic Testing for AI Systems"
+seoTitle: "Metamorphic Testing for AI: Input Changes and Test Oracles"
 titleZh: "AI 系统蜕变测试"
 slug: "metamorphic-testing-ai"
 lang: "en"
-summary: "Metamorphic testing checks expected relationships between outputs when controlled inputs change, even without one correct answer."
+summary: "Reorder invoice rows and compare model outputs. See when a metamorphic relation holds, when it breaks and how two identical totals can both be wrong."
 topic: "ai-safety-quality"
 aliases:
   - "Metamorphic testing"
@@ -27,7 +28,11 @@ lastReviewedAt: "2026-10-12"
 
 ## Overview
 
-A classifier should usually keep its result when irrelevant whitespace is added. A table extractor should return the same total if rows are reordered. These checks can reveal instability without requiring a single gold answer.
+Ask a model for the total on a single-currency invoice. Reverse the line items, keeping amounts, tax rates and quantities intact, and ask again. If order has no effect on the rules, the two totals should match to the cent. For a classifier, a similar test might add irrelevant whitespace and compare labels.
+
+Now ask for the amount on the first line. Reversing the rows changes that question. Even when the totals match, both answers could omit tax. Keep an invoice with a known total as a separate check.
+
+[Design source and follow-up cases with the metamorphic testing Skill](/en/qaskills/metamorphic-testing/)
 
 ## Core Definition
 

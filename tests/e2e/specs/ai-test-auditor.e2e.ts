@@ -33,6 +33,12 @@ for (const locale of ["en", "zh-cn"] as const) {
     await expect(browser.locator("[data-auditor-release-history]")).toBeVisible();
     await expect(browser.locator(".ecosystem-links a")).toHaveCount(4);
     await expect(browser.locator(".license-note a")).toBeVisible();
+    const tag = nearest("AI 测试", "AI Testing");
+    const articles = browser.locator('.ecosystem-links a[href*="/tags/"]');
+    await expect(articles).toHaveCount(1);
+    expect(decodeURIComponent((await articles.getAttribute("href"))!)).toBe(`/${locale}/tags/${tag}/`);
+    await articles.click();
+    await expect(browser.locator("main h1")).toContainText(tag);
   });
 
   test(`${locale} AI Test Auditor filters the benchmark findings and updates its status`, async ({ app, browser }) => {

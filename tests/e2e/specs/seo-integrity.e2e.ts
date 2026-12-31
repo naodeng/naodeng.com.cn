@@ -8,6 +8,7 @@ const pages = [
   "AIWiki/",
   "AIWiki/ai-agent/",
   "prompts/",
+  "prompts/page/2/",
   "prompts/requirements-analysis/",
   "prompts/workflows/daily/",
   "qaskills/",

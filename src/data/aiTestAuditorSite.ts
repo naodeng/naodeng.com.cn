@@ -173,7 +173,7 @@ export const AI_TEST_AUDITOR_SITE: Record<Lang, AuditorSiteCopy> = {
     ],
     ecosystemLinks: [
       { label: "ai-test-auditor on GitHub", href: "https://github.com/naodeng/ai-test-auditor", external: true },
-      { label: "AI Testing articles", href: "/en/blog/ai-testing/" },
+      { label: "AI Testing articles", href: "/en/tags/AI%20Testing/" },
       { label: "QA Skills", href: "/en/qaskills/" },
       { label: "QA Prompts", href: "/en/prompts/" },
     ],
@@ -283,7 +283,7 @@ export const AI_TEST_AUDITOR_SITE: Record<Lang, AuditorSiteCopy> = {
     ],
     ecosystemLinks: [
       { label: "ai-test-auditor GitHub 仓库", href: "https://github.com/naodeng/ai-test-auditor", external: true },
-      { label: "AI 测试文章", href: "/zh-cn/blog/ai-testing/" },
+      { label: "AI 测试文章", href: "/zh-cn/tags/AI%20测试/" },
       { label: "QA Skills", href: "/zh-cn/qaskills/" },
       { label: "QA Prompts", href: "/zh-cn/prompts/" },
     ],

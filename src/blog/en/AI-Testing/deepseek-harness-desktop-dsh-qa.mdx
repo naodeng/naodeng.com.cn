@@ -1,24 +1,27 @@
 ---
-title: "DeepSeek Harness Official Desktop Preview Is Available — dsh-qa Now Supports It"
-description: "The official DeepSeek Harness Desktop Preview is now available for Windows and macOS, and dsh-qa supports it through the official Plugin entry point as a local QA Workbench."
+title: "DeepSeek Harness Desktop for Mac and Windows: Set Up dsh-qa"
+description: "Check Apple Silicon, Intel Mac and Windows x64 compatibility for the September preview, then install dsh-qa from the desktop Plugins menu."
 date: 2026-09-26T09:00:00.000Z
 author: "nao.deng"
 tags: ["AI in Testing", "DeepSeek Harness", "dsh-qa"]
 categories: ["AI Testing"]
 series: ["dsh-qa"]
+updated: 2026-12-30T07:27:00.000Z
 ---
 
-# DeepSeek Harness Official Desktop Preview Is Available — dsh-qa Now Supports It
+# DeepSeek Harness Desktop for Mac and Windows: Set Up dsh-qa
 
-DeepSeek Harness finally has an official desktop client.
+On an Intel Mac and only seeing `mac-arm64.dmg`? Open About This Mac from the Apple menu. Check whether it lists an Apple chip or an Intel processor before picking a download.
 
-The official DeepSeek Harness repository recently introduced its Desktop application, and preview builds are now available for Windows and macOS.
+This walkthrough covers DeepSeek Harness Desktop 0.1.7-rc.1 from September 2026. The Mac installer listed here targets Apple Silicon. The Windows build targets x64. These downloads do not include an Intel Mac build. Check the release notes for the version you plan to install.
 
-At the same time, dsh-qa has completed compatibility support for the official DeepSeek Harness Desktop.
+Once signed in, open Plugins, choose Add Plugin and add dsh-qa by GitHub URL. You can also try the workbench through the Web UI or in standalone mode.
 
-Previously, a typical workflow involved starting the Harness Web UI from the CLI and then opening dsh-qa.
+DeepSeek Harness releases: https://github.com/deepseek-ai/deepseek-harness/releases
 
-Now there is a more direct path:
+dsh-qa installation instructions: https://github.com/naodeng/dsh-qa
+
+Web plugin and standalone setup: https://inaodeng.com/en/blog/ai-testing/dsh-qa-ai-testing-workbench/
 
 | 1. Install | 2. Sign in | 3. Install the Plugin | 4. Open the Workbench | 5. Start work |
 | --- | --- | --- | --- | --- |
@@ -28,7 +31,7 @@ For QA engineers who want to use DeepSeek Harness without starting from the CLI 
 
 There is one important qualification:
 
-> **DeepSeek Harness Desktop is currently a Preview / RC release, not a stable production release.**
+> **DeepSeek Harness Desktop 0.1.7-rc.1 was a Preview / RC release, not a stable production release.**
 
 For now, it is better suited for evaluation, compatibility testing, and feedback than for immediately migrating every stable workflow.
 
@@ -36,7 +39,7 @@ For now, it is better suited for evaluation, compatibility testing, and feedback
 
 DeepSeek Harness Desktop is not a separate reimplementation of Harness.
 
-The current official implementation adds an Electron Desktop Shell around the existing dsh Web application.
+This preview adds an Electron Desktop Shell around the existing dsh Web application.
 
 When Desktop starts, it launches the Harness Host locally and loads the Harness application inside the desktop client.
 
@@ -58,7 +61,7 @@ The existing Harness capabilities remain at the core:
 
 Desktop mainly provides a native desktop entry point and desktop-specific integration.
 
-The current implementation includes:
+This build included:
 
 - Native Windows and macOS clients
 - Local Host startup
@@ -112,11 +115,11 @@ For a tool that can access local projects and execution environments, I prefer t
 
 That is also why dsh-qa prioritized compatibility with the official DeepSeek Harness Desktop.
 
-## Desktop Is Still a Preview
+## Desktop Preview Limitations
 
 Being official does not mean that the current release is already stable.
 
-DeepSeek Harness Desktop is still a Preview / RC release.
+DeepSeek Harness Desktop 0.1.7-rc.1 was a Preview / RC release.
 
 At this stage, it is better suited for:
 
@@ -154,9 +157,9 @@ Try it first, then decide whether to move over gradually.
 
 ## Official Downloads
 
-The official downloads currently include Windows x64 and macOS Apple Silicon / arm64 builds.
+The downloads for this preview included Windows x64 and macOS Apple Silicon / arm64 builds.
 
-The current preview version is **DeepSeek Harness 0.1.7-rc.1**.
+This walkthrough uses **DeepSeek Harness 0.1.7-rc.1**.
 
 ### Windows x64
 
@@ -178,7 +181,7 @@ dsh-qa is a local QA Workbench built on top of DeepSeek Harness.
 
 Repository: [https://github.com/naodeng/dsh-qa](https://github.com/naodeng/dsh-qa).
 
-The current dsh-qa version is **v0.6.3**, compatibility-validated against **DeepSeek Harness dsh-v0.1.7-rc.1**.
+I used dsh-qa **v0.6.3**, compatibility-validated against **DeepSeek Harness dsh-v0.1.7-rc.1**.
 
 The relationship can be summarized as:
 

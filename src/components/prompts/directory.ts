@@ -1,4 +1,4 @@
-import { promptCardHtml, indexPrompt, promptRanker, promptLabels, escapePromptHtml, type PromptDirectoryEntry } from "@/utils/promptDirectory";
+import { promptPaginationHtml, promptPagePath, promptCardHtml, indexPrompt, promptRanker, promptLabels, escapePromptHtml, type PromptDirectoryEntry } from "@/utils/promptDirectory";
 import { syncDirectoryUrl, focusDirectoryResults } from "@/utils/directoryNavigation";
 import { skillPage } from "@/utils/qaskillsFilter";
 import { readSet, persist } from "@/components/qaskills/storage";
@@ -46,16 +46,21 @@ if (root) {
     size.value = ["12","24","48"].includes(p.get("size") || "") ? p.get("size")! : "12";
     sort.value = p.get("sort") === "name" ? "name" : "rank";
     cards.classList.toggle("pd-list", p.get("layout") === "list");
-    page = Number(p.get("page") || 1);
+    page = Number(p.get("page") || location.pathname.match(/\/page\/(\d+)\/?$/)?.[1] || 1);
   }
 
   function writeUrl(replace: boolean) {
+    const legacy = /\/prompts\/all\/?$/.test(location.pathname);
+    const useLinks = !legacy && !search.value.trim() && !area && !task && !variant && !platform && !level &&
+      view === "all" && size.value === "12" && sort.value === "rank";
     syncDirectoryUrl({
       q: search.value.trim(), area, task, variant, platform, level,
       view: view === "all" ? "" : view, size: size.value === "12" ? "" : size.value,
       sort: sort.value === "rank" ? "" : sort.value,
-      layout: cards.classList.contains("pd-list") ? "list" : "", page: page === 1 ? "" : String(page),
-    }, replace, view !== "flows" && location.hash === "#workflows-heading" ? "" : location.hash);
+      layout: cards.classList.contains("pd-list") ? "list" : "", page: useLinks || page === 1 ? "" : String(page),
+    }, replace, view !== "flows" && location.hash === "#workflows-heading" ? "" : location.hash,
+      legacy ? undefined : promptPagePath(lang, useLinks ? page : 1));
+    return useLinks;
   }
 
   function facet(key: string, value: string, label: string, selected: boolean, count?: number) {
@@ -131,12 +136,8 @@ if (root) {
       (chips.length ? `<button type="button" data-remove="all">${t("清除全部","Clear all")}</button>` : "");
     const nav = find("#pd-pagination");
     nav.hidden = pagination.pages <= 1;
-    const button = (n: number, label: string, disabled: boolean, current = false) =>
-      `<button type="button" data-page="${n}" ${disabled ? "disabled" : ""} ${current ? 'aria-current="page"' : ""}>${label}</button>`;
-    nav.innerHTML = button(page - 1,t("上一页","Previous"),page === 1) +
-      pagination.numbers.map((n,i) => (i && n > pagination.numbers[i-1]+1 ? "<span>…</span>" : "") + button(n,String(n),false,n === page)).join("") +
-      button(page + 1,t("下一页","Next"),page === pagination.pages);
-    writeUrl(replace);
+    const useLinks = writeUrl(replace);
+    nav.innerHTML = promptPaginationHtml(pagination, lang, useLinks, location.search + "#pd-results");
   }
 
   function clearFilters() {
@@ -230,4 +231,5 @@ if (root) {
   window.addEventListener("popstate", () => { readUrl(); render(false, true); });
   window.addEventListener("pageshow", e => { if (e.persisted) { saved = readSet("prompts.saved", available); recent = readSet("prompts.recent", available); readUrl(); render(false, true); } });
   readUrl(); render(false, true);
+  if (location.hash === "#pd-results") focusDirectoryResults(find(".pd-toolbar"));
 }

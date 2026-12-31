@@ -1,0 +1,17 @@
+---
+import { getCollection } from "astro:content";
+import { buildPromptRegistry } from "@/data/promptRegistry";
+import { PROMPT_PAGE_SIZE } from "@/utils/promptDirectory";
+import PromptLibrary from "@/components/prompts/PromptLibrary.astro";
+
+export async function getStaticPaths() {
+  const source = await getCollection("prompts");
+  return (["en", "zh-cn"] as const).flatMap(lang => {
+    const count = buildPromptRegistry(source, lang).length;
+    return Array.from({ length: Math.ceil(count / PROMPT_PAGE_SIZE) - 1 }, (_, i) => ({
+      params: { lang, page: String(i + 2) },
+    }));
+  });
+}
+---
+<PromptLibrary lang={Astro.params.lang} pageNumber={Number(Astro.params.page)} />

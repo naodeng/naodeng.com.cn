@@ -1,6 +1,7 @@
 ---
 title: "Edge Testing"
-description: "Edge testing checks system behavior at operating limits, like maximum user load, to uncover issues that ordinary conditions may hide."
+seoTitle: "Edge Testing in Software: A File Upload Boundary Example"
+description: "Test just below, at and above a file size limit. Compare boundary values, unusual edge cases and edge coverage in a state diagram."
 section: "E"
 related:
   - "boundary-testing"
@@ -36,7 +37,9 @@ order: 0
       - [What are some best practices for effective edge testing?](#what-are-some-best-practices-for-effective-edge-testing)
 <!-- TOC END -->
 
-Edge testing checks system behavior near operating limits, such as maximum user load. It helps expose failures that routine testing may miss.
+Edge testing checks how a system behaves near its operating limits. Suppose an upload accepts files up to and including 1,024 bytes. Try three files of the same format at 1,023, 1,024 and 1,025 bytes. The first two should download intact. The third should be rejected without leaving a partial file in storage.
+
+That’s [boundary testing](/en/wiki/boundary-testing/). Losing the connection just before the last byte arrives is a different edge case. Edge coverage in a state diagram measures which transitions a test traverses, regardless of file size.
 
 Related Terms:
 

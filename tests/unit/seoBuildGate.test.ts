@@ -60,10 +60,10 @@ function createBuildFixture() {
   const enIndexLinks = `${enIndexUrl}|${zhIndexUrl}|x-default:${enIndexUrl}`;
   const zhIndexLinks = `${enIndexUrl}|${zhIndexUrl}|x-default:${enIndexUrl}`;
   const homeLinks = "https://inaodeng.com/en/|https://inaodeng.com/zh-cn/|x-default:https://inaodeng.com/en/";
-  write("en/index.html", page("/en/", homeLinks));
-  write("zh-cn/index.html", page("/zh-cn/", homeLinks));
+  write("en/index.html", page("/en/", homeLinks).replace("</main>", '<a href="wiki/?ref=home#terms">Wiki</a></main>'));
+  write("zh-cn/index.html", page("/zh-cn/", homeLinks).replace("</main>", '<a href="/zh-cn/wiki">百科</a></main>'));
   write("en/wiki/index.html", page("/en/wiki/", enIndexLinks, "QA Wiki"));
-  write("zh-cn/wiki/index.html", page("/zh-cn/wiki/", zhIndexLinks, "测试百科"));
+  write("zh-cn/wiki/index.html", page("/zh-cn/wiki/", zhIndexLinks, "测试百科").replace("</main>", '<a href="a-b-testing/">A/B 测试</a></main>'));
   write("en/wiki/a-b-testing/index.html", page("/en/wiki/a-b-testing/", enWikiLinks, "A/B Testing"));
   write("zh-cn/wiki/a-b-testing/index.html", page("/zh-cn/wiki/a-b-testing/", zhWikiLinks, "A/B 测试"));
   write("index.html", '<html><head><meta name="robots" content="noindex, follow"></head><body></body></html>');
@@ -166,6 +166,39 @@ describe("SEO checks the rendered pages", () => {
     expect(result.stderr).toMatch(/noindex root language entry/i);
   });
 
+  it("rejects product links to directories that have no page", () => {
+    const fixture = createBuildFixture();
+    fixture.write("en/index.html", fixture.read("en/index.html").replace("</body>",
+      '<footer><a href="/en/blog/ai-testing/">AI Testing articles</a></footer></body>'));
+    const result = runGate(fixture.root);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain("internal page was not built: /en/ -> https://inaodeng.com/en/blog/ai-testing/");
+  });
+
+  it("does not count alternate languages, noindex routes, scripts or fallback markup as navigation", () => {
+    const fixture = createBuildFixture();
+    const anchor = '<a href="/en/wiki/a-b-testing/">Term</a>';
+    fixture.write("en/wiki/index.html", fixture.read("en/wiki/index.html").replace(/<main>.*<\/main>/,
+      `<main><noscript>${anchor}</noscript><template>${anchor}</template><script>'${anchor}'</script><!--${anchor}--><a href="/en/private/">All</a></main>`));
+    for (const file of ["en/private/index.html", "zh-cn/index.html"]) {
+      fixture.write(file, fixture.read(file).replace("</body>", anchor + "</body>"));
+    }
+    const result = runGate(fixture.root);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain("unreachable from https://inaodeng.com/en/: /en/wiki/a-b-testing/");
+  });
+
+  it("distinguishes invalid links from external URLs, fragments and downloads", () => {
+    const fixture = createBuildFixture();
+    const home = fixture.read("en/index.html");
+    fixture.write("en/index.html", home + '<a href="#top">Top</a><a href="https://example.org/">Site</a><a href="/en/rss.xml">RSS</a>');
+    expect(runGate(fixture.root).status).toBe(0);
+    fixture.write("en/index.html", home + '<a href="https://[">Invalid</a><a href="/en/%xx/">Invalid</a>');
+    const result = runGate(fixture.root);
+    expect(result.stderr).toContain("invalid link:");
+    expect(result.stderr).toContain("invalid internal path:");
+  });
+
   it("rejects whitespace-only image alt text on indexable pages", () => {
     const fixture = createBuildFixture();
     fixture.write("en/index.html", fixture.read("en/index.html").replace("</main>", '<img src="/screen.png" alt="   "></main>'));
@@ -204,6 +237,7 @@ describe("SEO checks the rendered pages", () => {
   ])("keeps encoded slashes distinct from route separators: %s", (file, expectedStatus) => {
     const fixture = createBuildFixture();
     const url = "https://inaodeng.com/en/tags/api%2Fui/";
+    fixture.write("en/index.html", fixture.read("en/index.html").replace("</main>", `<a href="${url}">API UI</a></main>`));
     fixture.write(file, fixture.page("/en/tags/api%2Fui/", `<link rel="alternate" hreflang="en-US" href="${url}">`));
     fixture.write("sitemap-0.xml", fixture.read("sitemap-0.xml").replace("</urlset>", `<url><loc>${url}</loc><xhtml:link rel="alternate" hreflang="en-US" href="${url}"/></url></urlset>`));
     const result = runGate(fixture.root);

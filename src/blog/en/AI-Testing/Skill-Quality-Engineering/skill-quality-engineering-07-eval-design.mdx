@@ -1,16 +1,24 @@
 ---
-title: "Designing Skill Evals: From Success Criteria to Evidence"
-description: "Turn Skill success criteria into executable Eval Cases, choose a suitable judge, and preserve run metadata, traces, artifacts, and limitations."
+title: "AI Skill Evaluation: Turn Success Criteria Into Test Cases"
+description: "Design an eval for a coupon threshold. Check boundary amounts and expected outcomes in code, then review how the Skill handles an unstated shipping rule."
 date: 2026-10-11T09:00:00.000Z
 author: "nao.deng"
 tags: ["AI Testing", "Agent Skills", "Skill Quality Engineering"]
 categories: ["AI Testing", "Quality Engineering"]
 series: ["Skill Quality Engineering"]
+updated: 2026-12-30T07:27:00.000Z
 ---
 
-“This Skill should help me test better.” That is direction, not an Eval.
+“A coupon applies to orders of CNY 100 or more.” Give that requirement to `functional-testing`. It might write a dozen tests and skip exactly CNY 100. A grader that counts cases would reward the omission.
 
-To make it executable, keep asking: what is a representative task, what behavior must occur, which output can be checked programmatically, and when is a judge necessary? Without those details, an Eval becomes another polished piece of documentation.
+Before running the eval, write down two criteria. Assume amounts have two decimal places and no other coupon restrictions apply.
+
+- **Boundary values.** Require a qualifying amount and an eligibility flag for each case. Check the pairs in code. CNY 99.99 fails, while 100.00 and 100.01 qualify. An answer that lists all three numbers but reverses a flag should fail.
+- **Missing rule.** The goods cost CNY 95 and shipping costs CNY 5. Does shipping count? Have a reviewer check whether the answer flags that question or quietly turns a guess into a product rule.
+
+Record the results separately. Even a perfect boundary check can leave the team with a shipping assertion it cannot use.
+
+Benchmark the same task with and without the Skill: https://inaodeng.com/en/blog/ai-testing/skill-quality-engineering/skill-quality-engineering-08-benchmarking/
 
 ## Start with success criteria, then make them observable
 
