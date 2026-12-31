@@ -103,6 +103,50 @@ test.describe("SEO metadata and crawl surfaces", () => {
     }
   });
 
+  test("reviewed tag aliases resolve to canonical archives in both languages", async ({ app, browser, screen }) => {
+    const cases = [
+      { oldPath: "/en/tags/Automation%20Testing/", canonical: "/en/tags/Test%20Automation/", title: "#Test Automation" },
+      { oldPath: "/en/tags/Testing%20Strategy/", canonical: "/en/tags/Test%20Strategy/", title: "#Test Strategy" },
+      { oldPath: "/zh-cn/tags/AI%E6%B5%8B%E8%AF%95/", canonical: "/zh-cn/tags/AI%20%E6%B5%8B%E8%AF%95/", title: "#AI 测试" },
+      { oldPath: "/zh-cn/tags/探索式测试/", canonical: "/zh-cn/tags/%E6%8E%A2%E7%B4%A2%E6%80%A7%E6%B5%8B%E8%AF%95/", title: "#探索性测试" },
+    ];
+
+    for (const { oldPath, canonical, title } of cases) {
+      await app.open(oldPath);
+      await expect(browser).toHaveURL(new RegExp(`${canonical}$`));
+      await expect(screen.getByRole("heading", { level: 1 })).toHaveText(title);
+      await expect(browser.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://inaodeng.com${canonical}`);
+    }
+  });
+
+  test("standalone tag topics stay indexable while duplicate Skill archives are noindex", async ({ app, browser }) => {
+    await app.open("/en/tags/API%20Contract%20Testing/");
+    await expect(browser.locator('meta[name="robots"]')).toHaveAttribute("content", /^noindex, follow$/i);
+    await expect(browser.locator("link[hreflang]")).toHaveCount(0);
+    await expect(browser.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://inaodeng.com/en/tags/API%20Contract%20Testing/");
+    await app.open("/zh-cn/tags/API%20%E5%A5%91%E7%BA%A6%E6%B5%8B%E8%AF%95/");
+    await expect(browser.locator('meta[name="robots"]')).toHaveAttribute("content", /^noindex, follow$/i);
+    await expect(browser.locator("link[hreflang]")).toHaveCount(0);
+
+    await app.open("/en/tags/LLM%20Testing/");
+    await expect(browser.locator('meta[name="robots"]')).toHaveAttribute("content", /^index, follow$/i);
+    await expect(browser.locator('link[rel="alternate"][hreflang="zh-CN"]')).toHaveAttribute("href", "https://inaodeng.com/zh-cn/tags/LLM%20%E6%B5%8B%E8%AF%95/");
+  });
+
+  for (const [lang, tag] of [
+    ["en", "API Pagination Testing"], ["zh-cn", "API 分页测试"],
+    ["en", "Requirement Consistency Analysis"], ["zh-cn", "需求一致性分析"],
+    ["en", "Risk-Based Testing"], ["zh-cn", "基于风险的测试"],
+    ["en", "Metamorphic Testing"], ["zh-cn", "蜕变测试设计"],
+  ]) {
+    test(`${lang} retains the indexable tag archive for ${tag}`, async ({ app, browser }) => {
+      const path = `/${lang}/tags/${encodeURIComponent(tag)}/`;
+      await app.open(path);
+      await expect(browser.locator('meta[name="robots"]')).toHaveAttribute("content", /^index, follow$/i);
+      await expect(browser.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://inaodeng.com${path}`);
+    });
+  }
+
   test("localhost does not load Counterscale and its production host allowlist remains explicit", async ({ app, browser }) => {
     await app.open("/zh-cn/");
 

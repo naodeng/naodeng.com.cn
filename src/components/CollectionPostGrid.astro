@@ -2,6 +2,7 @@
 import type { CollectionEntry } from "astro:content";
 import type { Lang } from "@/i18n";
 import { blogReadingTime } from "@/utils/readingTime";
+import { blogTagSlug, normalizeBlogTag } from "@/utils/blogTags";
 
 interface Props {
   posts: CollectionEntry<"blog">[];
@@ -13,9 +14,6 @@ interface Props {
 
 const { posts, locale, showAllTags = false, activeTag, variant = "grid" } = Astro.props;
 
-function tagToSlug(tag: string) {
-  return tag.includes("/") || tag.includes(" ") ? encodeURIComponent(tag) : tag;
-}
 ---
 
 <div class:list={["post-grid", variant === "list" && "post-grid--list"]}>
@@ -27,7 +25,8 @@ function tagToSlug(tag: string) {
         locale === "zh-cn" ? "zh-CN" : "en-US",
         { year: "numeric", month: "short", day: "numeric" }
       );
-      const visibleTags = showAllTags ? post.data.tags : post.data.tags?.slice(0, 3);
+      const normalizedTags = [...new Set((post.data.tags ?? []).map((tag) => normalizeBlogTag(locale, tag)))];
+      const visibleTags = showAllTags ? normalizedTags : normalizedTags.slice(0, 3);
       const readMinutes = blogReadingTime(post.body);
 
       return (
@@ -45,7 +44,7 @@ function tagToSlug(tag: string) {
               {variant === "list" && <span class="post-reading-time">{readMinutes} {locale === "zh-cn" ? "分钟阅读" : "min read"}</span>}
               {visibleTags && <div class="post-tags">
               {visibleTags.map((tag) => (
-                <a href={`/${locale}/tags/${tagToSlug(tag)}/`} class={`tag-link ${activeTag === tag ? "active" : ""}`}>
+                <a href={`/${locale}/tags/${blogTagSlug(locale, tag)}/`} class={`tag-link ${activeTag === tag ? "active" : ""}`}>
                   #{tag}
                 </a>
               ))}

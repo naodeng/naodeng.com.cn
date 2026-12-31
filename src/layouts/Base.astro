@@ -71,6 +71,7 @@ const {
 const locale = Astro.currentLocale as Lang;
 const localeTitle = buildPageTitle(title, t(SITE_TITLE), titleMode);
 const descriptionPath = Astro.url.pathname.toLowerCase();
+const showLanguageLinks = !(descriptionPath.includes("/tags/") && /\bnoindex\b/i.test(robots));
 const pageNumber = descriptionPath.match(/\/page\/(\d+)\/?$/)?.[1];
 const pageContext = [
   title?.trim(),
@@ -212,7 +213,7 @@ const counterscaleDebug = import.meta.env.DEV || import.meta.env.PUBLIC_COUNTERS
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="generator" content={Astro.generator} />
     {
-      localePaths.filter(path => path.isEquivalent).map((props) => (
+      showLanguageLinks && localePaths.filter(path => path.isEquivalent).map((props) => (
         <link
           rel="alternate"
           hreflang={LOCALES[props.lang].lang || props.lang}
@@ -220,7 +221,7 @@ const counterscaleDebug = import.meta.env.DEV || import.meta.env.PUBLIC_COUNTERS
         />
       ))
     }
-    <link rel="alternate" hreflang="x-default" href={defaultLocaleUrl} />
+    {showLanguageLinks && <link rel="alternate" hreflang="x-default" href={defaultLocaleUrl} />}
     <link rel="alternate" type="application/rss+xml" title={`RSS - ${t(SITE_TITLE)}`} href={`${siteOrigin}/${locale}/rss.xml`} />
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
