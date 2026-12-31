@@ -1,6 +1,7 @@
 ---
-title: "Postman 接口自动化测试教程：进阶用法 - 数据驱动"
-description: "这篇博文深入研究 Postman 接口自动化测试的高级技巧，专注于数据文件驱动和环境变量数据驱动。学习如何通过外部数据文件和灵活的环境变量，优雅地进行测试数据的驱动，提高测试覆盖率。博文将为您展示如何以更智能的方式管理和利用数据，使测试用例更具可扩展性和灵活性。"
+seoTitle: "Postman 数据驱动测试：用 JSON 跑两轮请求并校验返回值"
+title: "Postman 数据驱动测试"
+description: "在 Collection Runner 导入 JSON，用 pm.iterationData.get 读取每轮数据。分清环境变量和数据文件的用途，再用 Newman 执行。"
 testType: api-testing
 framework: postman
 language: JavaScript
@@ -11,23 +12,31 @@ order: 3
 githubDemo: https://github.com/Automation-Test-Starter/Postman-API-Test-Starter
 officialDocs: https://learning.postman.com/
 date: 2023-11-24T11:37:00.000Z
+updated: 2026-12-30T07:27:00.000Z
 ---
 
-## 进阶用法
+## 用两行数据验证同一个请求
 
-以下会介绍 Postman 和 Newman 的一些进阶用法，包括数据文件驱动和环境变量数据驱动。
+准备一个测试服务，确保 `/posts/1` 和 `/posts/2` 分别返回数字 ID 1 和 2。把服务地址存为环境变量 `baseUrl`，在集合里保存请求 `GET {{baseUrl}}/posts/{{postId}}`。
 
-### 数据驱动
+将第一段保存为 `posts.json`，第二段放到请求的 Post-response 脚本里。
 
-在 API 自动化测试的过程中。使用数据驱动是一种常规测试方法，其中测试用例的输入数据和预期输出数据都被存储在数据文件中，测试框架根据这些数据文件执行多次测试，以验证 API 的各个方面。
+```json
+[{"postId": 1}, {"postId": 2}]
+```
 
-测试数据可以很容易地修改，而不需要修改测试用例代码。
+```javascript
+pm.test("Post ID matches this iteration", () => {
+  pm.response.to.have.status(200);
+  pm.expect(pm.response.json().id).to.eql(pm.iterationData.get("postId"));
+});
+```
 
-数据驱动测试可以帮助你有效地覆盖多种情况，确保 API 在各种输入数据下都能正常运行。
+打开 Collection Runner，选择环境和数据文件，预览两行数据，设置两次迭代。即使两次都返回 200，只要第二次仍拿到第一条记录，断言就会失败。若改用 CSV，请先核对 ID 是数字还是字符串。
 
-可参考 demo：[https://github.com/Automation-Test-Starter/Postman-Newman-demo](https://github.com/Automation-Test-Starter/Postman-Newman-demo)
+[Postman 与 Newman 示例项目](https://github.com/Automation-Test-Starter/Postman-Newman-demo)
 
-在 Postman 中进行数据驱动测试，特别是使用 JSON 数据作为测试数据，可以通过环境变量和数据文件配合 Postman 提供的测试脚本来实现，以下会分别以简单的示例来介绍环境变量和数据文件的使用。
+### 环境变量和数据文件怎么配合
 
 #### 使用环境变量
 

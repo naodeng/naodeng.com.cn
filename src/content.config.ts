@@ -25,6 +25,7 @@ const wikiSchema = () =>
   z.object({
     /** 页面标题，用于 SEO 与侧栏 */
     title: z.string().optional(),
+    seoTitle: z.string().trim().min(1).optional(),
     /** 页面描述，用于 SEO */
     description: z.string().optional(),
     /** 侧栏分组首字母（A–Z/#） */
@@ -55,6 +56,7 @@ const aiwiki = defineCollection({
   schema: () =>
     z.object({
       title: z.string().optional(),
+      seoTitle: z.string().trim().min(1).optional(),
       titleEn: z.string().optional(),
       titleZh: z.string().optional(),
       slug: z.string().optional(),
@@ -102,6 +104,7 @@ const guild = defineCollection({
     z.object({
       /** 文章标题 */
       title: z.string(),
+      seoTitle: z.string().trim().min(1).optional(),
       /** 文章描述 */
       description: z.string(),
       /** 测试类型：api-testing, ui-testing, performance-testing */

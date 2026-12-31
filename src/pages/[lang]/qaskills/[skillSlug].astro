@@ -7,7 +7,7 @@ import { getRelatedQASkills } from "@/utils/qaskillsRelated";
 import { buildQASkillMetaDescription, qaSkillName } from "@/utils/seoDescription.mjs";
 import { getQASkillCardIntro, getQASkillCardSummary, getQASkillPageDescription } from "@/data/qaSkillLibrary";
 import { directoryTitle, QA_SKILL_TASK_PATHS } from "@/data/qaSkillTaskPaths";
-import { buildGenericQASkillDetailData, getQASkillDetailData } from "@/data/qaSkillDetail";
+import { QA_SKILL_PRACTICE, buildGenericQASkillDetailData, getQASkillDetailData } from "@/data/qaSkillDetail";
 import ArticleShare from "@/components/ArticleShare.astro";
 import Giscus from "@/components/Giscus.astro";
 import DetailPageActions from "@/components/DetailPageActions.astro";
@@ -106,7 +106,7 @@ const detail = {
   input: { minimum: local(detailSource.input.minimum), recommended: local(detailSource.input.recommended), optional: local(detailSource.input.optional) },
   outputSections: local(detailSource.outputSections),
   outputPreview: detailSource.outputPreview.map((row) => ({ priority: row.priority, finding: local(row.finding), evidence: local(row.evidence), impact: local(row.impact), action: local(row.action) })),
-  example: detailSource.example ? { before: local(detailSource.example.before), run: local(detailSource.example.run), after: local(detailSource.example.after), full: local(detailSource.example.full) } : null,
+  example: detailSource.example ? { before: local(detailSource.example.before), run: local(detailSource.example.run), after: local(detailSource.example.after) } : null,
   howItWorks: local(detailSource.howItWorks), workflow: detailSource.workflow, relations: detailSource.relations, similarNotes: detailSource.similarNotes,
 };
 const problemItems = detail.problem.filter((item) => item.trim() !== heroIntro.trim());
@@ -149,7 +149,8 @@ const siteOrigin = Astro.site?.toString().replace(/\/$/, "") || "https://inaoden
 const canonicalUrl = `${siteOrigin}${getRelativeLocaleUrl(lang, `/qaskills/${skill.slug}/`)}`;
 const pageLocale = (lang === "zh-cn" ? "zh-cn" : "en") as "en" | "zh-cn";
 const libraryUrl = siteOrigin + getRelativeLocaleUrl(lang, "/qaskills/");
-const pageTitle = qaSkillName(displayName) + (zh ? " | 软件测试技能库" : " Guide");
+const practice = QA_SKILL_PRACTICE[skill.slug];
+const pageTitle = practice?.title[lang] ?? qaSkillName(displayName) + (zh ? " | 软件测试技能库" : " Guide");
 const image = `${libraryUrl}og/${skill.slug}.jpg`;
 const pageDescription = editorialDescription ?? buildQASkillMetaDescription({
   name: displayName,
@@ -343,6 +344,7 @@ const closeLabel = t("关闭", "Close");
                 <div class="example-step">
                   <b>{text.after}</b>
                   <ul>{detail.example.after.map(item => <li><strong>{item.label}</strong><span>{item.value}</span></li>)}</ul>
+                  {practice && <p><a href={getRelativeLocaleUrl(lang, practice.next.path)}>{local(practice.next.label)}</a></p>}
                 </div>
               </div>
             </section>

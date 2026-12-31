@@ -12,6 +12,7 @@ import type { Lang } from "@/i18n";
 import { wikiIdToSlug, getTitleZhFromBody, getTitleZh, slugToTitleEn } from "@/data/wiki";
 import { aiwikiIdToSlug, aiwikiIdToLang, getAiWikiDisplayTitle } from "@/data/aiwiki";
 import { filterPublishedBlogPosts } from "@/utils/blogPublication";
+import { blogTagSlug, normalizeBlogTag } from "@/utils/blogTags";
 import { blogReadingTime } from "@/utils/readingTime";
 import { serializeJsonLd } from "@/utils/seoHtml.mjs";
 import { buildContentMetaDescription } from "@/utils/seoDescription.mjs";
@@ -48,15 +49,13 @@ const title = post.data.title;
 const rawBody = typeof post.body === "string" ? post.body : "";
 const description = buildContentMetaDescription({ description: post.data.description, content: rawBody });
 const articleCategory = post.data.categories?.[0];
+const normalizedTags = [...new Set((post.data.tags ?? []).map(tag => normalizeBlogTag(locale, tag)))];
 const categoryTag = articleCategory
-  ? post.data.tags?.find((tag) => tag.toLowerCase() === articleCategory.toLowerCase())
+  ? normalizedTags.find(tag => tag.toLowerCase() === normalizeBlogTag(locale, articleCategory).toLowerCase())
   : undefined;
-const tagUrl = (tag: string) => {
-  const tagSegment = tag.includes("/") || tag.includes(" ") ? encodeURIComponent(tag) : tag;
-  return `/${lang}/tags/${tagSegment}/`;
-};
+const tagUrl = (tag: string) => `/${locale}/tags/${blogTagSlug(locale, tag)}/`;
 const categoryTagUrl = categoryTag ? tagUrl(categoryTag) : undefined;
-const articleTags = (post.data.tags ?? []).filter((tag) => tag !== categoryTag);
+const articleTags = normalizedTags.filter(tag => tag !== categoryTag);
 const visibleArticleTags = articleTags.slice(0, articleCategory ? 2 : 3);
 const authorName = post.data.author || "Nao Deng";
 const datePublished = post.data.date.toISOString();
@@ -97,7 +96,7 @@ const breadcrumbs = [
 const allPosts = filterPublishedBlogPosts(await getCollection("blog"));
 const totalArticles = allPosts.length;
 const allCategories = new Set(allPosts.flatMap((p) => p.data.categories ?? []));
-const allTags = new Set(allPosts.flatMap((p) => p.data.tags ?? []));
+const allTags = new Set(allPosts.flatMap(p => (p.data.tags ?? []).map(tag => normalizeBlogTag(p.id.split("/")[0] as Lang, tag))));
 const totalChars = allPosts.reduce((sum, p) => sum + (typeof p.body === "string" ? p.body.length : 0), 0);
 const authorSlogan = typeof SITE_SLOGAN === "string" ? SITE_SLOGAN : (SITE_SLOGAN[locale] ?? (locale === "zh-cn" ? "质量分析师，而非质量保证师。" : "Quality Analyst, Not Quality Assurance."));
 const statsLabels = locale === "zh-cn"

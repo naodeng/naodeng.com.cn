@@ -1,0 +1,151 @@
+---
+import { getCollection } from "astro:content";
+import Base from "@/layouts/Base.astro";
+import PromptDirectory from "@/components/prompts/PromptDirectory.astro";
+import AIOutputNotice from "@/components/prompts/AIOutputNotice.astro";
+import { useTranslations, type Lang } from "@/i18n";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import {
+  PROMPTS_PAGE_DESCRIPTION,
+  PROMPTS_PAGE_TITLE,
+  PROMPTS_QUICKSTART_TITLE,
+} from "@/consts";
+import { PROMPT_QUICK_STEPS } from "@/data/promptLibrary";
+import { buildPromptRegistry } from "@/data/promptRegistry";
+import { comparePrompts, promptPagePath, PROMPT_PAGE_SIZE } from "@/utils/promptDirectory";
+import { skillPage } from "@/utils/qaskillsFilter";
+
+interface Props { lang: Lang; pageNumber?: number }
+const { lang, pageNumber = 1 } = Astro.props;
+const t = useTranslations(lang);
+const allPrompts = await getCollection("prompts");
+const registry = buildPromptRegistry(allPrompts, lang).sort(comparePrompts);
+const { page, pages, start, end } = skillPage(registry.length, pageNumber, PROMPT_PAGE_SIZE);
+const items = registry.slice(start, end);
+const pageLabel = lang === "zh-cn" ? `第 ${page} 页` : `Page ${page}`;
+const title = page === 1 ? t(PROMPTS_PAGE_TITLE) : `${t(PROMPTS_PAGE_TITLE)} · ${pageLabel}`;
+const description = page === 1 ? t(PROMPTS_PAGE_DESCRIPTION) : lang === "zh-cn"
+  ? `软件测试提示词库第 ${page} 页，展示第 ${start + 1}–${end} 个提示词，包含${items[0].title}等。查看所需输入、预期输出及使用步骤，按测试任务选择模板。`
+  : `QA Prompt Library, page ${page}. Browse prompts ${start + 1}–${end}, including ${items[0].title}. Check the inputs, expected outputs and steps for each task.`;
+const promptUrl = (slug: string) => getRelativeLocaleUrl(lang, `/prompts/${slug}/`);
+const breadcrumbs = [
+  { name: lang === "zh-cn" ? "首页" : "Home", url: getRelativeLocaleUrl(lang, "/") },
+  { name: t(PROMPTS_PAGE_TITLE), url: getRelativeLocaleUrl(lang, "/prompts/") },
+];
+
+if (page > 1) breadcrumbs.push({ name: pageLabel, url: promptPagePath(lang, page) });
+const siteOrigin = Astro.site?.toString().replace(/\/$/, "") || "https://inaodeng.com";
+const itemListSchema = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  name: title,
+  description,
+  url: siteOrigin + promptPagePath(lang, page),
+  inLanguage: lang === "zh-cn" ? "zh-CN" : "en",
+  numberOfItems: items.length,
+  itemListElement: items.map((entry, index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    name: entry.title,
+    url: `${siteOrigin}${promptUrl(entry.slug)}`,
+  })),
+};
+
+const copy = lang === "zh-cn"
+  ? {
+      quickIntro: "从输入材料开始，逐步得到可评审的测试分析或设计结果。",
+      vsTitle: "选择适合当前工作的工具",
+      vsIntro: "提示词适合一次任务的分析与设计；技能适合带有固定流程、工具调用或仓库约束的重复工作。",
+      promptColumn: "提示词",
+      skillColumn: "技能",
+      promptRow: "复制到 AI 对话中，围绕一项任务产出结构化结果。",
+      skillRow: "安装到支持的智能体环境中，按约定流程处理更完整的工作。",
+      promptFit: "需求分析、测试设计、评审和风险梳理",
+      skillFit: "需要脚本、工具、文件操作或多步执行的工作",
+    }
+  : {
+      quickIntro: "Start from source material and move toward a reviewable testing analysis or design result.",
+      vsTitle: "Choose the right tool for the work",
+      vsIntro: "A Prompt fits one analysis or design task. A Skill fits repeatable work with a fixed process, tool calls, or repository constraints.",
+      promptColumn: "Prompt",
+      skillColumn: "Skill",
+      promptRow: "Copy it into an AI conversation and produce a structured result for one task.",
+      skillRow: "Install it into a supported Agent environment and follow a fuller working process.",
+      promptFit: "Requirements analysis, test design, review, and risk mapping",
+      skillFit: "Work that needs scripts, tools, file operations, or multiple steps",
+    };
+
+---
+
+<Base
+  {title}
+  {description}
+  prevUrl={page > 1 ? siteOrigin + promptPagePath(lang, page - 1) : undefined}
+  nextUrl={page < pages ? siteOrigin + promptPagePath(lang, page + 1) : undefined}
+  keywords={lang === "zh-cn"
+    ? "QA提示词, AI测试提示词, 软件测试提示词, 需求分析, 测试用例, 接口测试, 性能测试"
+    : "QA prompt, AI testing prompt, software testing prompt, requirements analysis, test cases, API testing, performance testing"}
+  extraStructuredData={[itemListSchema]}
+  breadcrumbs={breadcrumbs}
+>
+  <div class="prompt-home">
+    <PromptDirectory {lang} {page} {registry} />
+    <section id="quickstart" class="prompt-section quick-section" aria-labelledby="quickstart-heading">
+      <div class="prompt-section-heading compact-heading">
+        <div>
+          <h2 id="quickstart-heading">{t(PROMPTS_QUICKSTART_TITLE)}</h2>
+        </div>
+        <p>{copy.quickIntro}</p>
+      </div>
+      <ol class="prompt-steps">
+        {PROMPT_QUICK_STEPS[lang].map((step, index) => (
+          <li data-prompt-quick-step>
+            <span class="prompt-step-number">{index + 1}</span>
+            <div><h3>{step.title}</h3><p>{step.description}</p></div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <details class="prompt-section comparison-section">
+      <summary>{copy.vsTitle}</summary>
+      <div class="prompt-section-heading compact-heading">
+        <p>{copy.vsIntro}</p>
+      </div>
+      <div class="prompt-comparison" role="table" aria-label={copy.vsTitle}>
+        <div class="prompt-comparison-row prompt-comparison-head" role="row">
+          <span role="columnheader">{copy.promptColumn}</span><span role="columnheader">{copy.skillColumn}</span>
+        </div>
+        <div class="prompt-comparison-row" role="row">
+          <span role="cell">{copy.promptRow}</span><span role="cell">{copy.skillRow}</span>
+        </div>
+        <div class="prompt-comparison-row" role="row">
+          <span role="cell">{copy.promptFit}</span><span role="cell">{copy.skillFit}</span>
+        </div>
+      </div>
+    </details>
+    <details class="prompt-section">
+      <summary>{lang === "zh-cn" ? "使用 AI 输出时的注意事项" : "Reviewing AI output"}</summary>
+      <AIOutputNotice lang={lang} />
+    </details>
+  </div>
+</Base>
+
+<style>
+  .prompt-home { padding-bottom: 4rem; }
+  .prompt-section { margin-top: 1.5rem; scroll-margin-top: calc(var(--header-height) + 76px); }
+  summary { cursor: pointer; font-weight: 600; min-height: 44px; }
+  .prompt-section-heading { margin-bottom: 1rem; }
+  .prompt-section-heading h2 { font-size: 1.4rem; }
+  .prompt-section-heading p, .prompt-steps p { color: var(--color-text-secondary); }
+  .prompt-steps { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; list-style: none; padding: 0; }
+  .prompt-steps li, .prompt-comparison { border: 1px solid var(--color-border); background: var(--color-surface); border-radius: 14px; padding: 16px; }
+  .prompt-steps li { display: flex; gap: 12px; }
+  .prompt-step-number { color: var(--color-theme); background: var(--color-theme-soft); border-radius: 8px; padding: 3px 8px; }
+  .prompt-steps h3 { font-size: 1rem; }
+  .prompt-comparison-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 8px 0; }
+  .prompt-comparison-head { font-weight: 700; color: var(--color-theme); }
+  @media(max-width: 800px) {
+    .prompt-steps { grid-template-columns: 1fr; }
+  }
+</style>

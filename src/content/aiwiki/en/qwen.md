@@ -1,9 +1,10 @@
 ---
 title: "Qwen (Tongyi Qianwen)"
+seoTitle: "What Is Qwen? Model Versions and a Coding Test Example"
 titleZh: "Qwen（通义千问）"
 slug: "qwen"
 lang: "en"
-summary: "Alibaba’s family of AI models and services. Supported inputs, weight access, and terms vary by release."
+summary: "Compare Qwen models on the same coding task. Record the model ID and deployment, then check input support, weight availability and terms for that release."
 topic: "ai-vibe-coding"
 aliases:
   - "Tongyi Qianwen"
@@ -29,7 +30,9 @@ lastReviewedAt: "2026-10-12"
 
 ## Overview
 
-A team can compare Qwen models on a fixed set of code explanations and tests. It should also check whether the selected release can run in the intended environment.
+“Tested with Qwen” gives the next engineer little to reproduce. Record the full model ID, version, date and deployment. For a hosted model, include the endpoint and parameters. For local inference, record the weights and quantization settings.
+
+To compare two models on code review, give both the rule “free shipping on orders of at least 100” and the condition `amount > 100`. Check whether each answer identifies the error at exactly 100 and supplies a failing test. This tells you how the models did on that particular task.
 
 ## Core Definition
 

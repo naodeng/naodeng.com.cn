@@ -1,6 +1,7 @@
 ---
+seoTitle: "Playwright MCP: Turn a Browser Investigation Into a Test"
 title: "Playwright MCP: Agent-Assisted Browser Exploration"
-description: "Connect an MCP client to Playwright, investigate a controlled browser session, and turn evidence into durable Playwright Test coverage."
+description: "Reproduce a failed save with an AI agent. Compare accessibility snapshots, the PATCH response and visible status before writing a Playwright regression test."
 testType: ui-testing
 framework: playwright
 language: JavaScript/TypeScript
@@ -9,7 +10,14 @@ difficulty: advanced
 duration: 55
 order: 4
 officialDocs: https://playwright.dev/docs/getting-started-mcp
+updated: 2026-12-30T07:27:00.000Z
 ---
+
+## Give the agent a task you can verify
+
+> Stay on the local test account’s settings page. Record the original display name, change it to Nao MCP and click Save once. Capture the PATCH /api/profile status code and the status text. On failure, stop and preserve the evidence. Do not retry.
+
+If the API returns 200 but Saved never appears, compare accessibility snapshots before and after the click. Check whether the status region is missing, unchanged or hidden. Restore the account with a fixture, then turn the observations into [locators and assertions](/en/guild/ui-testing/playwright/locators-and-auto-waiting/).
 
 ## Concept and goal
 
@@ -91,8 +99,9 @@ test('a member can save a display name', async ({ page }) => {
 
   await new AccountSettingsPage(page).saveDisplayName('Nao MCP');
 
+  await expect(page.getByRole('status')).toBeVisible();
   await expect(page.getByRole('status')).toHaveText('Saved');
-  await expect(await saveResponse).toBeOK();
+  expect((await saveResponse).ok()).toBe(true);
 });
 ```
 

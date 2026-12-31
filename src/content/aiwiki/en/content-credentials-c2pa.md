@@ -1,9 +1,10 @@
 ---
 title: "Content Credentials (C2PA)"
+seoTitle: "What Are C2PA Content Credentials? How to Check an Image"
 titleZh: "内容来源凭证（C2PA）"
 slug: "content-credentials-c2pa"
 lang: "en"
-summary: "C2PA uses verifiable manifests to record media provenance and edit history; a valid signature does not prove depicted events are true."
+summary: "Compare an image and a cropped copy. Learn what a valid C2PA signature tells you and how a missing credential differs from a failed check."
 topic: "multimodal-ai"
 aliases:
   - "Content Credentials"
@@ -27,7 +28,11 @@ lastReviewedAt: "2026-10-12"
 
 ## Overview
 
-An image editor can record that a file was cropped or generatively edited. A viewer can inspect that record instead of guessing from the image's appearance.
+Start with a photo that has Content Credentials. Crop it and export a copy. Compare the validation result, signer and edit history for both files. An editor that records the crop may add a new signed claim to the copy.
+
+A valid signature lets you check the signer’s claims. You still need separate evidence for the location or date in a caption. If validation fails, look at which check failed. If the tool finds no credential at all, the export may have stripped metadata. That alone tells you little about whether the photo is genuine.
+
+[C2PA FAQ](https://c2pa.org/faqs/)
 
 ## Core Definition
 

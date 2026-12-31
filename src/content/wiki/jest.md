@@ -1,6 +1,7 @@
 ---
 title: "Jest ｜ Jest"
-description: "Jest 是由 Facebook 开发的 JavaScript 测试框架，旨在确保任何 JavaScript 代码库的正确性。"
+seoTitle: "Jest 安装教程：用 npm 跑通第一个 JavaScript 测试"
+description: "在空目录里用 npm 安装 Jest，写一个 JavaScript 单元测试并运行。改错一次预期值，确认断言确实会失败，再按项目需要选择配置。"
 section: "J"
 related:
   - test-automation
@@ -42,7 +43,26 @@ order: 0
       - [如何在 Jest 中使用 'beforeEach' 和 'afterEach'？](#如何在-jest-中使用-beforeeach-和-aftereach)
 <!-- TOC END -->
 
-笑话是一个 JavaScript 单元测试 Meta 框架。它主要用于编写单元测试来评估各个代码段。
+Jest 是 JavaScript 测试框架。想先跑通一个单元测试？装好 Node.js 和 npm，打开一个空目录，执行：
+
+```bash
+npm init -y
+npm install --save-dev jest
+```
+
+新建 `sum.test.js`，把函数和测试放在同一个文件里，先省掉模块配置：
+
+```js
+const sum = (a, b) => a + b;
+
+test('adds a negative number', () => {
+  expect(sum(5, -2)).toBe(3);
+});
+```
+
+运行 `npx jest sum.test.js`，应看到一条测试通过。把 `toBe(3)` 改成 `toBe(4)` 再跑一次。看到预期为 4、实际为 3，就知道 Jest 找到了文件，也执行了这条断言。改回 3，确认测试恢复通过。已有项目可以跳过初始化，沿用仓库的测试命令。
+
+[Jest 官方入门指南](https://jestjs.io/docs/getting-started)
 
 相关术语
 

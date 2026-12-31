@@ -30,3 +30,15 @@ it("focuses the results toolbar without a second scroll", () => {
   expect(toolbar.focus).toHaveBeenCalledWith({ preventScroll: true });
   expect(toolbar.scrollIntoView).toHaveBeenCalledWith({ block: "start", behavior: "instant" });
 });
+
+it("keeps the locale path in step with static pagination", () => {
+  const url = new URL("https://example.org/en/prompts/?page=2&utm=test");
+  const link = Object.assign(new URL("https://example.org/zh-cn/prompts/"), { dataset: { lang: "zh-cn" } });
+  const history = { state: {}, replaceState: vi.fn() };
+  vi.stubGlobal("location", url);
+  vi.stubGlobal("history", history);
+  vi.stubGlobal("document", { querySelectorAll: () => [link] });
+  syncDirectoryUrl({ page: "" }, true, "", "/en/prompts/page/2/");
+  expect(history.replaceState.mock.calls[0][2].href).toBe("https://example.org/en/prompts/page/2/?utm=test");
+  expect(link.href).toBe("https://example.org/zh-cn/prompts/page/2/?utm=test");
+});

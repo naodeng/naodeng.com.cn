@@ -7,6 +7,7 @@ const posts = [
     id: `${lang}/AI-Testing/post-${index}`,
     data: { tags: ["LLM", lang === "en" ? "AI Testing" : "AI 测试"], series: [lang === "en" ? "Field Guides" : "实践指南"] },
   }))),
+  { id: "zh-cn/AI-Testing/legacy-ai-tag", data: { tags: ["AI测试"] } },
   { id: "en/Performance-Testing/gatling-tool-tutorial1", data: {} },
   { id: "zh-cn/Performance-Testing/gatling-tool-intro1", data: {} },
 ];
@@ -51,9 +52,47 @@ describe("published blog language destinations", () => {
     expect(resolve("/en/tags/LLM/page/3/", "zh-cn")).toEqual({ path: "/zh-cn/tags/LLM/", isEquivalent: false });
   });
 
-  it("does not link a translated tag name to a legacy route that redirects back", () => {
-    expect(resolve("/en/tags/AI%20Testing/page/2/", "zh-cn")).toEqual({ path: "/zh-cn/tags/", isEquivalent: false });
-    expect(resolve("/zh-cn/tags/AI%20%E6%B5%8B%E8%AF%95/", "en")?.path).toBe("/en/tags/");
+  it("links translated tag names to their paired localized archive and checks pagination there", () => {
+    expect(resolve("/en/tags/AI%20Testing/page/2/", "zh-cn")).toEqual({
+      path: "/zh-cn/tags/AI%20%E6%B5%8B%E8%AF%95/page/2/",
+      isEquivalent: true,
+    });
+    expect(resolve("/en/tags/AI%20Testing/page/3/", "zh-cn")).toEqual({
+      path: "/zh-cn/tags/AI%20%E6%B5%8B%E8%AF%95/",
+      isEquivalent: false,
+    });
+    expect(resolve("/zh-cn/tags/AI%E6%B5%8B%E8%AF%95/", "en")).toEqual({
+      path: "/en/tags/AI%20Testing/",
+      isEquivalent: true,
+    });
+  });
+
+  it("keeps translated tag links out when aligned posts give the tag conflicting translations", () => {
+    const ambiguous = createBlogLocaleResolver([
+      { id: "en/AI-Testing/topic-one", data: { tags: ["AI Testing"] } },
+      { id: "zh-cn/AI-Testing/topic-one", data: { tags: ["AI 测试"] } },
+      { id: "en/AI-Testing/topic-two", data: { tags: ["AI Testing"] } },
+      { id: "zh-cn/AI-Testing/topic-two", data: { tags: ["AI 软件测试"] } },
+    ], 2);
+    expect(ambiguous("/en/tags/AI%20Testing/", "zh-cn")).toEqual({ path: "/zh-cn/tags/", isEquivalent: false });
+  });
+
+  it("does not link a same-name tag to the wrong translated archive", () => {
+    const conflictingSameName = createBlogLocaleResolver([
+      { id: "en/AI-Testing/topic-one", data: { tags: ["AI Coding"] } },
+      { id: "zh-cn/AI-Testing/topic-one", data: { tags: ["AI 编码"] } },
+      { id: "en/AI-Testing/topic-two", data: { tags: ["AI Coding"] } },
+      { id: "zh-cn/AI-Testing/topic-two", data: { tags: ["AI Coding"] } },
+    ], 2);
+
+    expect(conflictingSameName("/zh-cn/tags/AI%20Coding/", "en")).toEqual({
+      path: "/en/tags/",
+      isEquivalent: false,
+    });
+    expect(conflictingSameName("/en/tags/AI%20Coding/", "zh-cn")).toEqual({
+      path: "/zh-cn/tags/AI%20%E7%BC%96%E7%A0%81/",
+      isEquivalent: true,
+    });
   });
 
   it("uses the destination's series index when the series name differs by language", () => {

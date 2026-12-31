@@ -1,6 +1,7 @@
 ---
+seoTitle: "Playwright MCP 实战：让 AI 排查保存失败，再写成回归测试"
 title: "Playwright MCP：用 AI Agent 探索浏览器并沉淀测试"
-description: "将 MCP 客户端连接到 Playwright，在受控浏览器会话中收集证据，并沉淀为可维护的 Playwright Test 用例。"
+description: "用受控账号复现保存失败，核对无障碍快照、PATCH 响应和页面提示。将探索记录转成能重复运行的 Playwright Test。"
 testType: ui-testing
 framework: playwright
 language: JavaScript/TypeScript
@@ -9,7 +10,14 @@ difficulty: advanced
 duration: 55
 order: 4
 officialDocs: https://playwright.dev/docs/getting-started-mcp
+updated: 2026-12-30T07:27:00.000Z
 ---
+
+## 给 Agent 一条能复查的任务
+
+> 只操作本地测试账号的设置页。记录原显示名，把它改为 Nao MCP，点一次 Save。记录 PATCH /api/profile 的状态码和状态区文本。若失败就停下，保留证据，不要反复提交。
+
+如果接口返回 200，页面却没出现 Saved，先对照操作前后的无障碍快照。状态区不存在、文本没变、提示被隐藏，是三种不同的排查方向。用测试夹具恢复账号后，再把观察到的行为写成[定位器和断言](/zh-cn/guild/ui-testing/playwright/locators-and-auto-waiting/)。
 
 ## 概念与目标
 
@@ -90,8 +98,9 @@ test('会员可以保存显示名称', async ({ page }) => {
 
   await new AccountSettingsPage(page).saveDisplayName('Nao MCP');
 
+  await expect(page.getByRole('status')).toBeVisible();
   await expect(page.getByRole('status')).toHaveText('Saved');
-  await expect(await saveResponse).toBeOK();
+  expect((await saveResponse).ok()).toBe(true);
 });
 ```
 

@@ -18,12 +18,36 @@ for (const locale of ["en", "zh-cn"] as const) {
     await expect(browser).toHaveURL(/area=api-integration/);
     await expect(browser.locator("#pd-cards .prompt-item").first()).toHaveAttribute("data-area", "api-integration");
     await browser.locator('#pd-selected [data-remove="all"]').click();
-    await browser.locator('#pd-pagination button').last().click();
-    await expect(browser).toHaveURL(/page=2/);
+    await browser.locator('#pd-pagination a').last().click();
+    await expect(browser).toHaveURL(new RegExp(`/${locale}/prompts/page/2/#pd-results$`));
+    await expect(browser.locator("#pd-count")).toContainText("13–24");
     await browser.locator("#pd-size").selectOption({ value: "24" });
     await expect(browser.locator("#pd-cards .prompt-item")).toHaveCount(24);
     await browser.locator("#pd-list").click();
     await expect(browser.locator("#pd-cards.pd-list")).toBeVisible();
+  });
+
+  test(`${locale} static prompt pagination survives reload, locale switch and filtering`, async ({ app, browser }) => {
+    const other = locale === "en" ? "zh-cn" : "en";
+    const pathname = `/${locale}/prompts/page/2/`;
+    await app.open(pathname);
+    await expect(browser.locator("#pd-count")).toContainText("13–24");
+    await expect(browser.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://inaodeng.com" + pathname);
+    await expect(browser.locator("#pd-pagination a").first()).toHaveAttribute("href", `/${locale}/prompts/#pd-results`);
+    const origin = new URL(await browser.url()).origin;
+    const switcher = browser.locator(`[data-locale-option][data-lang="${other}"]`).first();
+    await expect(switcher).toHaveAttribute("href", `${origin}/${other}/prompts/page/2/`);
+    const first = await browser.locator("#pd-cards a[data-open]").first().getAttribute("data-open");
+    await app.open(`/${locale}/prompts/?page=2`);
+    await expect(browser).toHaveURL(new RegExp(pathname + "$"));
+    await expect(browser.locator("#pd-cards a[data-open]").first()).toHaveAttribute("data-open", first!);
+    await browser.locator("#pd-size").selectOption({ value: "24" });
+    await browser.locator("#pd-pagination button[data-page]").last().click();
+    await expect(browser.locator("#pd-count")).toContainText("25–48");
+    await expect(browser).toHaveURL(/prompts\/\?size=24&page=2$/);
+    await expect(switcher).toHaveAttribute("href", `${origin}/${other}/prompts/?size=24&page=2`);
+    await app.open(`/${locale}/prompts/?size=24&page=2`);
+    await expect(browser.locator("#pd-count")).toContainText("25–48");
   });
 
   test(`${locale} prompt saves and recent visits persist`, async ({ app, browser }) => {
@@ -197,7 +221,7 @@ for (const locale of ["en","zh-cn"]) {
       expect(layout.columns).toBe(columns);
       expect(layout.overflow).toBeLessThanOrEqual(1);
     }
-    await browser.locator("#pd-pagination button").last().click();
+    await browser.locator("#pd-pagination a").last().click();
     await expect(browser.locator(".pd-toolbar")).toBeFocused();
     expect(await browser.evaluate(() => document.querySelector(".pd-toolbar")!.getBoundingClientRect().top -
       document.querySelector(".pd-search")!.getBoundingClientRect().bottom)).toBeGreaterThanOrEqual(0);

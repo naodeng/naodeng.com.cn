@@ -44,9 +44,9 @@ Skill details show installation instructions, invocation examples and document p
 
 ### QA Prompts
 
-[提示词目录](https://inaodeng.com/zh-cn/prompts/)支持按任务和领域搜索筛选，默认每页展示 12 个提示词。目录组件位于 `src/components/prompts/PromptDirectory.astro`，搜索和展示逻辑位于 `src/utils/promptDirectory.ts`。收藏和最近浏览保存在本机浏览器。
+[提示词目录](https://inaodeng.com/zh-cn/prompts/)支持按任务和领域搜索筛选，默认每页展示 12 个提示词。首页和后续静态分页共用 `src/components/prompts/PromptLibrary.astro`，从第 2 页起使用 `/[lang]/prompts/page/[page]/`。搜索和筛选结果通过查询参数分享。目录组件位于 `src/components/prompts/PromptDirectory.astro`，搜索和展示逻辑位于 `src/utils/promptDirectory.ts`。收藏和最近浏览保存在本机浏览器。
 
-The [prompt directory](https://inaodeng.com/en/prompts/) supports task and area filters, with 12 prompts per page by default. The directory component lives in `src/components/prompts/PromptDirectory.astro` and its search and card logic in `src/utils/promptDirectory.ts`. Saved prompts and recent visits stay in the current browser. The sync script records the last successful sync date in `src/data/promptSync.json`. The legacy `/prompts/all/` route keeps filtered links and a full no-script list available.
+The [prompt directory](https://inaodeng.com/en/prompts/) supports task and area filters, with 12 prompts per page by default. The first page and subsequent pages share `src/components/prompts/PromptLibrary.astro`. Static links start at `/[lang]/prompts/page/2/`, while search and filter links use query parameters. The directory component lives in `src/components/prompts/PromptDirectory.astro` and its search and card logic in `src/utils/promptDirectory.ts`. Saved prompts and recent visits stay in the current browser. The sync script records the last successful sync date in `src/data/promptSync.json`. The legacy `/prompts/all/` route keeps filtered links and a full no-script list available.
 
 Both directories use `src/utils/directoryNavigation.ts` to preserve filters across language switches and browser history, and to keep results visible below the sticky search bar after pagination.
 

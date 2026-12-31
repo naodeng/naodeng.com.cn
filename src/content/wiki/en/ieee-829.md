@@ -1,6 +1,7 @@
 ---
 title: "IEEE 829"
-description: "IEEE 829 is a standard for Software Test Documentation, dictating the structure for documents throughout the testing life cycle."
+seoTitle: "IEEE 829 Test Documentation: Plans, Cases, Logs and Reports"
+description: "Follow a refund risk from an IEEE 829 test plan to a case, execution log and summary report. Check which edition your project requires."
 section: "I"
 related:
   - "manual-testing"
@@ -38,7 +39,11 @@ order: 0
       - [How can the effectiveness of the IEEE 829 standard be evaluated in a software testing project?](#how-can-the-effectiveness-of-the-ieee-829-standard-be-evaluated-in-a-software-testing-project)
 <!-- TOC END -->
 
-IEEE 829 is a standard for Software Test Documentation, dictating the structure for documents throughout the testing life cycle.
+IEEE 829 is a software test documentation standard. If you inherit a project that uses its templates, pick one requirement and see whether you can trace it from the test plan to an execution record.
+
+For example, the plan identifies duplicate refunds as a risk. Case R-07 submits a refund twice for the same payment and expects one successful refund. The log records the build, both requests and the refund transaction ID. If the ledger is unavailable, the summary report should flag the risk as unverified.
+
+This example illustrates traceability. Check the standard and edition named in your contract. For new work, see [ISO/IEC/IEEE 29119-3:2021 on test documentation](https://www.iso.org/standard/79429.html).
 
 Related Terms:
 

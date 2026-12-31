@@ -1,6 +1,7 @@
 ---
 title: "State Transition Testing"
-description: "State Transition testing is a black-box testing method that observes system behavior for consecutive input conditions, using both positive and negative inputs."
+seoTitle: "State Transition Testing: Order Example and Test Cases"
+description: "Build a state transition table for order cancellation. Cover allowed, repeated and invalid events, then check inventory as well as the final state."
 section: "S"
 related:
   - "test-case"
@@ -37,7 +38,15 @@ order: 0
       - [What tools are commonly used in State Transition Testing?](#what-tools-are-commonly-used-in-state-transition-testing)
 <!-- TOC END -->
 
-State Transition testing is a black-box testing method that observes system behavior for consecutive input conditions, using both positive and negative inputs.
+State transition testing asks how the starting state changes the outcome of an event. Suppose only unpaid orders can be cancelled, and repeating a cancellation must never release stock twice.
+
+| Starting state | Event | Expected state | Additional check |
+| --- | --- | --- | --- |
+| Awaiting payment | Cancel | Cancelled | Release reserved stock once |
+| Cancelled | Cancel again | Cancelled | No further stock increase |
+| Shipped | Cancel | Shipped | Reject the request and leave stock unchanged |
+
+Run the first two rows in sequence on one order. Use a separate shipped order for the third. A state-only assertion would miss a stock count that increased twice while the screen kept showing “Cancelled.”
 
 ## Questions about State Transition Testing?
 

@@ -1,6 +1,7 @@
 ---
+seoTitle: "Playwright Auto-Waiting: What Does click() Wait For?"
 title: "Playwright Locators, Assertions, and Auto-waiting"
-description: "Write resilient Playwright tests with user-facing locators and web-first assertions."
+description: "Use getByRole to locate a Save button. Learn what click() checks, when to wait for a visible status and how retrying assertions catch a missing confirmation."
 testType: ui-testing
 framework: playwright
 language: JavaScript/TypeScript
@@ -9,17 +10,18 @@ difficulty: intermediate
 duration: 45
 order: 2
 officialDocs: https://playwright.dev/docs/locators
+updated: 2026-12-30T07:27:00.000Z
 ---
 
-## Concept and goal
+## What happens after the click?
 
-Playwright Test is an end-to-end framework that bundles a runner, web-first assertions, isolated browser contexts, parallel execution, and rich diagnostics. It supports Chromium, Firefox, and WebKit with one API, making it suitable for modern web flows that need fast local feedback and CI evidence. This guide turns that capability into a semantic locator with a web-first assertion. Turn a happy-path example into an explicit contract. The goal is not to make the script longer; it is to make inputs, synchronization, and pass criteria visible. Parameterize values that vary, assert the response or UI state a user depends on, and give a failure message that tells a reviewer where the contract broke. Start from an authorized, disposable target such as a staging environment or a local test application. Record the target version, test data source, and owner of the result before running anything. That context prevents a technically successful run from being misread as release approval.
+`click()` waits for the button to be visible, stable, enabled and able to receive the click. Your next line of code can run while the server is still processing the save.
 
-The pass condition is deliberately observable: a response meets its contract, a user-visible state appears, or a bounded load run stays within the agreed objective. Write the objective in one sentence before editing the test. For example: “the saved-profile flow returns a visible confirmation under the supported browser and test account.” It is stronger than “the script completed,” because it states what a real user or service consumer needs.
+Change the display name on a disposable test account. Start without a stale Saved message, then click Save. Locate the status region with `getByRole('status')` and assert both visibility and the text Saved. The assertions retry until they pass or time out. To check persistence, reload and verify the new name.
 
-### Decide the signal before the mechanics
+Playwright Test can isolate these checks across Chromium, Firefox and WebKit. Record the build and data source. Use the trace to compare button state with request timing.
 
-Choose one primary signal and one diagnostic signal. The primary signal is the status code, user-visible message, percentile, or transaction result that decides pass or fail. The diagnostic signal is the report, trace, screenshot, JTL, browser log, or server metric used to explain a failure. Keep environment variables and test data outside the source file. This makes the same tutorial runnable locally and in CI without committing credentials or accidentally targeting production.
+[Investigate a failed save with Playwright MCP](/en/guild/ui-testing/playwright/mcp-agent-browser-automation/)
 
 ## Implementation steps
 
@@ -44,6 +46,7 @@ test('a member saves profile details', async ({ page }) => {
   await page.goto('/settings');
   await page.getByLabel('Display name').fill('Nao');
   await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('status')).toBeVisible();
   await expect(page.getByRole('status')).toHaveText('Saved');
   await expect(page).toHaveURL(/settings/);
 });

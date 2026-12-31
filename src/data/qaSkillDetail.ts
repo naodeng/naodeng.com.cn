@@ -16,7 +16,7 @@ export type DetailExample = {
   before: Localized<string>;
   run: Localized<string>;
   after: Localized<Array<{ label: string; value: string }>>;
-  full: Localized<string>;
+  full?: Localized<string>;
 };
 
 export type QASkillDetailData = {
@@ -343,6 +343,112 @@ export function getQASkillDetailData(slug: string): QASkillDetailData | null {
   return QA_SKILL_DETAIL_DATA[slug] ?? null;
 }
 
+// 站内示例独立于上游同步的 Skill 原文，便于读者直接复制场景和要求。
+type Practice = {
+  title: Localized<string>;
+  input: QASkillDetailData["input"];
+  example: DetailExample;
+  next: { path: string; label: Localized<string> };
+};
+
+const cancellation = {
+  "zh-cn": "一笔实付 80 元的订单，发货前允许取消，发货后拒绝取消。取消成功后 5 分钟内须全额退款。同一幂等键重试不能重复退款。",
+  en: "A customer paid CNY 80. Cancellation is allowed before shipment and rejected after shipment. A full refund is due within five minutes of cancellation. Retrying with the same idempotency key must never trigger a second refund.",
+};
+
+export const QA_SKILL_PRACTICE: Partial<Record<string, Practice>> = {
+  "test-case-writing": {
+    title: { "zh-cn": "测试用例编写 QA Skill：用订单取消示例写出可执行的用例", en: "Test Case Writing QA Skill: Order Cancellation Example" },
+    input: {
+      minimum: { "zh-cn": ["业务规则、订单初始状态、可观察的结果"], en: ["Business rules, initial order state and observable outcomes"] },
+      recommended: { "zh-cn": ["退款时限、幂等键约定、查账方式"], en: ["Refund deadline, idempotency rules and ledger access"] },
+      optional: { "zh-cn": ["历史重复退款记录（脱敏）"], en: ["Redacted examples of duplicate refunds"] },
+    },
+    example: {
+      before: cancellation,
+      run: {
+        "zh-cn": "@skill test-case-writing\n\n为取消订单写三条用例。每条列出前置条件、操作、检查时间和预期结果。说明还缺哪些规则。",
+        en: "@skill test-case-writing\n\nWrite three cancellation cases. Give the setup, action, observation time and expected result for each. Flag missing rules.",
+      },
+      after: {
+        "zh-cn": [
+          { label: "正常取消", value: "取消已付款、未发货的订单。确认订单已取消，5 分钟内查到一笔成功退款，金额 80 元。" },
+          { label: "请求重试", value: "另取一笔未发货订单，用同一幂等键连续提交两次取消。到首次取消成功后第 5 分钟，核对仅有一笔 80 元成功退款，且没有第二笔待处理退款。" },
+          { label: "已经发货", value: "取消已发货的订单。请求应被拒绝，订单仍为已发货，不产生退款。若发货和取消同时发生，需确认以哪个事件为准。" },
+        ],
+        en: [
+          { label: "Cancel", value: "Cancel a paid, unshipped order. Verify the cancelled state and one successful CNY 80 refund within five minutes." },
+          { label: "Retry", value: "On another unshipped order, submit cancellation twice with the same key. Five minutes after the first success, check for exactly one successful CNY 80 refund and no second pending refund." },
+          { label: "Already shipped", value: "Try cancelling a shipped order. Expect rejection, no state change and no refund. Ask which event takes precedence if shipping and cancellation race." },
+        ],
+      },
+    },
+    next: { path: "/qaskills/test-case-reviewer/", label: { "zh-cn": "拿这笔订单评审一条容易误判的用例", en: "Review a weak test case for the same order" } },
+  },
+  "test-case-reviewer": {
+    title: { "zh-cn": "测试用例评审 QA Skill：如何发现退款用例中的漏测项", en: "Test Case Review QA Skill: Catch Missing Refund Checks" },
+    input: {
+      minimum: { "zh-cn": ["待评审用例和对应的验收规则"], en: ["The draft case and its acceptance criteria"] },
+      recommended: { "zh-cn": ["可查询的订单状态、退款流水和异步处理时限"], en: ["Available order states, refund records and processing deadlines"] },
+      optional: { "zh-cn": ["其他用例已覆盖的场景"], en: ["Scenarios covered elsewhere in the suite"] },
+    },
+    example: {
+      before: {
+        "zh-cn": cancellation["zh-cn"] + " 待评审用例 TC-01 只写了「点击取消，检查成功提示」。",
+        en: cancellation.en + " Draft TC-01 says, “Click Cancel and check the success message.”",
+      },
+      run: {
+        "zh-cn": "@skill test-case-reviewer\n\n指出 TC-01 在什么情况下会误通过。按风险排序，给出可直接替换的断言和需要单独补的场景。",
+        en: "@skill test-case-reviewer\n\nExplain how TC-01 could pass despite a defect. Rank findings by risk, rewrite the assertions and list cases to add separately.",
+      },
+      after: {
+        "zh-cn": [
+          { label: "高风险", value: "页面提示成功时，退款可能还在排队。即使最后只退了 8 元，原用例也会通过。" },
+          { label: "改写 TC-01", value: "选已付款且未发货的订单。取消后核对订单状态，按订单号查退款流水，5 分钟内应恰有一笔成功退款，金额为 80 元。" },
+          { label: "另补两条", value: "同一幂等键重试后检查有无重复或待处理的第二笔退款。已发货订单则检查拒绝原因、状态不变且没有退款。" },
+        ],
+        en: [
+          { label: "High risk", value: "The UI can show success while the refund is queued. TC-01 would pass even if the customer eventually received only CNY 8." },
+          { label: "Rewrite TC-01", value: "Cancel a paid, unshipped order. Verify its cancelled state and look up refunds by order ID. Expect exactly one successful refund of CNY 80 within five minutes." },
+          { label: "Add two cases", value: "Retry with the same key and check for a second pending or completed refund. For a shipped order, check the rejection reason, unchanged state and absence of refunds." },
+        ],
+      },
+    },
+    next: { path: "/qaskills/test-case-writing/", label: { "zh-cn": "查看三条完整的订单取消用例", en: "See all three cancellation cases" } },
+  },
+  "metamorphic-testing": {
+    title: { "zh-cn": "变形测试 QA Skill：用发票明细设计变形关系", en: "Metamorphic Testing QA Skill: An Invoice Example" },
+    input: {
+      minimum: { "zh-cn": ["一组原始输入、允许的变换、预期保持的关系"], en: ["Source input, permitted transformation and expected relation"] },
+      recommended: { "zh-cn": ["金额单位、舍入和折扣规则"], en: ["Currency units, rounding and discount rules"] },
+      optional: { "zh-cn": ["可能打破关系的反例"], en: ["A counterexample that could invalidate the relation"] },
+    },
+    example: {
+      before: {
+        "zh-cn": "发票有两行，金额分别为 1200 分和 800 分。税率固定，无按行序计算的优惠。我们想检查调整行序会不会改变应付总额。",
+        en: "An invoice has two lines worth 1,200 and 800 cents. The tax rate is fixed and no discount depends on line order. We want to check whether reordering changes the amount due.",
+      },
+      run: {
+        "zh-cn": "@skill metamorphic-testing\n\n给出原始用例、变换后的用例和比较规则。举例说明关系何时不成立，以及通过后仍可能漏掉什么错误。",
+        en: "@skill metamorphic-testing\n\nGive the source case, follow-up case and comparison rule. Show when the relation breaks and what a passing result can miss.",
+      },
+      after: {
+        "zh-cn": [
+          { label: "输入变换", value: "先传 [1200, 800]，再传 [800, 1200]。保留每一行的商品、数量、税率和其他属性。" },
+          { label: "预期关系", value: "两次应付总额按分比较应完全相同。若两次都漏算了税，关系仍成立，需另用已知税额的样例核对。" },
+          { label: "反例", value: "如果只有首行商品打八折，调换顺序就会改变折扣金额。这时不能再要求总额相等。" },
+        ],
+        en: [
+          { label: "Transform", value: "Run [1200, 800], then [800, 1200]. Keep the item, quantity, tax rate and other attributes attached to each line." },
+          { label: "Compare", value: "The two amounts due must match exactly in cents. Both runs could omit tax and still agree. Check tax separately with a known answer." },
+          { label: "Counterexample", value: "If only the first item gets 20% off, reordering changes the discount. Equal totals are no longer a valid expectation." },
+        ],
+      },
+    },
+    next: { path: "/AIWiki/metamorphic-testing-ai/", label: { "zh-cn": "看看变形关系如何用于 AI 测试", en: "Explore metamorphic relations in AI testing" } },
+  },
+};
+
 type GenericDetailOptions = {
   skill: Pick<QASkill, "category" | "description" | "hasEvals" | "sections" | "slug" | "title">;
   lang: Lang;
@@ -529,6 +635,7 @@ export function buildGenericQASkillDetailData({
     },
   }[skill.category];
 
+  const practice = QA_SKILL_PRACTICE[skill.slug];
   const genericInputs: {
     minimum: Localized<string[]>;
     recommended: Localized<string[]>;
@@ -586,14 +693,14 @@ export function buildGenericQASkillDetailData({
       "zh-cn": ["范围和上下文不清楚时，不要假装结果已经完整可用。"],
       en: ["Do not treat the result as complete when scope and context are unclear."],
     }),
-    input: {
+    input: practice?.input ?? {
       minimum: genericLocalized(lang, genericInputs.minimum[lang], genericInputs.minimum),
       recommended: genericLocalized(lang, recommendedInputs.length ? recommendedInputs : genericInputs.recommended[lang], genericInputs.recommended),
       optional: genericLocalized(lang, optionalInputs.length ? optionalInputs : genericInputs.optional[lang], genericInputs.optional),
     },
     outputSections: { "zh-cn": sourceOutputs, en: sourceOutputs },
     outputPreview: [],
-    example: null,
+    example: practice?.example ?? null,
     howItWorks: genericLocalized(lang, sourceWorkflow, {
       "zh-cn": ["读取当前上下文", "按 Skill 方法处理", "标明假设、风险和下一步"],
       en: ["Read the current context", "Apply the Skill's method", "Mark assumptions, risks, and next steps"],

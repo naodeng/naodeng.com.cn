@@ -1,6 +1,7 @@
 ---
-title: "Postman API Automation Testing Tutorial Advance Usage Data Driven"
-description: "This blog post dives into advanced techniques for Postman API automation testing, focusing on data file driving and environment variable data driving. Learn how to elegantly perform test data driving and improve test coverage with external data files and flexible environment variables. The blog post will show you how to manage and utilize data in a smarter way to make test cases more scalable and flexible."
+seoTitle: "Postman Data-Driven Testing With JSON and Collection Runner"
+title: "Data-Driven Testing in Postman"
+description: "Run a request twice with a JSON data file. Read each row with pm.iterationData.get, assert the returned ID and reuse the collection in Newman."
 testType: api-testing
 framework: postman
 language: JavaScript
@@ -11,21 +12,31 @@ order: 3
 githubDemo: https://github.com/Automation-Test-Starter/Postman-API-Test-Starter
 officialDocs: https://learning.postman.com/
 date: 2023-11-24T11:37:00.000Z
+updated: 2026-12-30T07:27:00.000Z
 ---
 
-## Advanced Usage
+## Check one request against two rows
 
-This section explores some advanced features of Postman and Newman, including data-driven testing and environment variable data-driven testing.
+Use a test service where `/posts/1` and `/posts/2` return numeric IDs 1 and 2. Store the service URL in the environment as `baseUrl`. Save `GET {{baseUrl}}/posts/{{postId}}` in a collection.
 
-### Data-Driven Testing
+Save the first block as `posts.json`. Paste the second into the request’s Post-response script.
 
-In the process of API automation testing, data-driven testing is a common approach where the input and expected output data of test cases are stored in data files. The testing framework executes multiple tests based on these data files to validate various aspects of the API.
+```json
+[{"postId": 1}, {"postId": 2}]
+```
 
-Data-driven testing allows for easy modification of test data without altering the test case code, providing flexibility in testing scenarios and ensuring the API functions correctly under various input data.
+```javascript
+pm.test("Post ID matches this iteration", () => {
+  pm.response.to.have.status(200);
+  pm.expect(pm.response.json().id).to.eql(pm.iterationData.get("postId"));
+});
+```
 
-Refer to the demo: [Postman-Newman-demo](https://github.com/Automation-Test-Starter/Postman-Newman-demo)
+Select the environment and file in Collection Runner, preview the two rows and run two iterations. If the second request returns the first post again, the assertion fails even with two 200 responses. When switching to CSV, check whether the IDs are strings or numbers.
 
-For data-driven testing in Postman, especially using JSON data as test data, it can be achieved by combining environment variables and data files with the testing scripts provided by Postman. The usage of environment variables and data files is illustrated with simple examples.
+[Postman and Newman demo project](https://github.com/Automation-Test-Starter/Postman-Newman-demo)
+
+### How environments and data files work together
 
 #### Using Environment Variables
 
@@ -250,4 +261,3 @@ npm run data-driven-test
 
 - [Postman Official Documentation: https://learning.postman.com/docs/getting-started/introduction/](https://learning.postman.com/docs/getting-started/introduction/)
 - [Newman Official Documentation: https://learning.postman.com/docs/running-collections/using-newman-cli/command-line-integration-with-newman/](https://learning.postman.com/docs/running-collections/using-newman-cli/command-line-integration-with-newman/)
-

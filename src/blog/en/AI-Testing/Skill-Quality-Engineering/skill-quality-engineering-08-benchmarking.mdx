@@ -1,16 +1,26 @@
 ---
-title: "Skill Benchmarking: Is the Skill Actually Better Than the Baseline?"
-description: "Use a controlled with-Skill versus without-Skill comparison to determine whether an Agent Skill creates real uplift instead of treating one PASS as effectiveness evidence."
+title: "AI Skill Benchmarking: Compare Runs With and Without a Skill"
+description: "Compare two answers to the same coupon task. Hold the model and grading rules fixed, isolate sessions and separate a boundary improvement from a shared error."
 date: 2026-10-12T09:00:00.000Z
 author: "nao.deng"
 tags: ["AI Testing", "Agent Skills", "Skill Quality Engineering"]
 categories: ["AI Testing", "Quality Engineering"]
 series: ["Skill Quality Engineering"]
+updated: 2026-12-30T07:27:00.000Z
 ---
 
-A Skill completing a task does not prove that it created additional value.
+Ask the same model twice to design tests for a coupon that applies at CNY 100 or more. Start each run in a clean session. Fix the model version, tools, settings and prompt. Change only whether `functional-testing` is enabled.
 
-A model may already produce a plausible test plan without the Skill. If we run only the with-Skill variant and see a complete answer, it is easy to write “the Skill made it better.” A benchmark separates the two questions: could the model do it already, or did the Skill make it better?
+Decide up front that both checks must pass. The table uses invented answers to illustrate scoring. It contains no measured benchmark results.
+
+| Check | Without the Skill | With the Skill |
+| --- | --- | --- |
+| Reject 99.99, accept 100.00 and 100.01 | Skips exactly 100.00 | Gets all three pairs right |
+| Flag whether CNY 5 shipping counts on CNY 95 of goods | Assumes the coupon applies | Makes the same assumption |
+
+The answer with the Skill covers the exact threshold. Both answers invent a shipping rule, so both fail overall. To find out whether the boundary improvement holds up, repeat the comparison across tasks and keep each pair of outputs.
+
+How to write these two success criteria: https://inaodeng.com/en/blog/ai-testing/skill-quality-engineering/skill-quality-engineering-07-eval-design/
 
 ## Eval PASS is not Added Value
 

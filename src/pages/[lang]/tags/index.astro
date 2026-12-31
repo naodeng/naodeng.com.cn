@@ -5,6 +5,7 @@ import { getCollection } from "astro:content";
 import PageHeadline from "@/components/PageHeadline.astro";
 import { NAV_HOME, NAV_TAGS, TAGS_INDEX_DESCRIPTION } from "@/consts";
 import { filterPublishedBlogPosts } from "@/utils/blogPublication";
+import { blogTagSlug, groupBlogPostsByTag } from "@/utils/blogTags";
 
 const locale = Astro.currentLocale as Lang;
 const t = useTranslations(locale);
@@ -12,16 +13,9 @@ const t = useTranslations(locale);
 const allPosts = filterPublishedBlogPosts(await getCollection("blog"))
   .filter((post) => post.id.split("/")[0] === locale);
 
-const tagCounts = allPosts
-  .flatMap((post) => post.data.tags || [])
-  .reduce((acc, tag) => {
-    acc[tag] = (acc[tag] || 0) + 1;
-    return acc;
-  }, {} as Record<string, number>);
-
-const tagsList = Object.entries(tagCounts)
-  .sort(([, a], [, b]) => b - a)
-  .map(([tag, count]) => ({ tag, count }));
+const tagsList = groupBlogPostsByTag(allPosts, locale)
+  .map(({ tag, posts }) => ({ tag, count: posts.length }))
+  .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, locale));
 
 const title = t(NAV_TAGS);
 const description = t(TAGS_INDEX_DESCRIPTION);
@@ -30,10 +24,6 @@ const breadcrumbs = [
   { name: homeName, url: `/${locale}/` },
   { name: title, url: `/${locale}/tags/` },
 ];
-
-function tagToSlug(tag: string) {
-  return tag.includes("/") || tag.includes(" ") ? encodeURIComponent(tag) : tag;
-}
 
 export const getStaticPaths = () =>
   Object.keys(LOCALES).map((lang) => ({ params: { lang } }));
@@ -50,7 +40,7 @@ export const getStaticPaths = () =>
     {tagsList.length > 0 ? (
       <div class="tags-cloud">
         {tagsList.map(({ tag, count }) => (
-          <a href={`/${locale}/tags/${tagToSlug(tag)}/`} class="tag-pill">
+          <a href={`/${locale}/tags/${blogTagSlug(locale, tag)}/`} class="tag-pill">
             <span class="tag-hash">#</span>{tag}
             <span class="tag-count">{count}</span>
           </a>

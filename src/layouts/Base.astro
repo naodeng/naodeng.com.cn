@@ -6,7 +6,6 @@ import ScrollToTop from "@/components/ScrollToTop.astro";
 import SearchModal from "@/components/SearchModal.astro";
 import LocaleHtmlHead from "@/components/i18n/LocaleHtmlHead.astro";
 import { SITE_TITLE, SITE_DESCRIPTION, SITE_KEYWORDS, X_ACCOUNT } from "@/consts";
-import { getRelativeLocaleUrl } from "astro:i18n";
 import { useTranslations, LOCALES, getLocalePaths, DEFAULT_LOCALE, type Lang } from "@/i18n";
 import { buildPageTitle, type PageTitleMode } from "@/utils/pageTitle";
 import { buildMetaDescription } from "@/utils/seoDescription.mjs";
@@ -72,6 +71,7 @@ const {
 const locale = Astro.currentLocale as Lang;
 const localeTitle = buildPageTitle(title, t(SITE_TITLE), titleMode);
 const descriptionPath = Astro.url.pathname.toLowerCase();
+const showLanguageLinks = !(descriptionPath.includes("/tags/") && /\bnoindex\b/i.test(robots));
 const pageNumber = descriptionPath.match(/\/page\/(\d+)\/?$/)?.[1];
 const pageContext = [
   title?.trim(),
@@ -213,7 +213,7 @@ const counterscaleDebug = import.meta.env.DEV || import.meta.env.PUBLIC_COUNTERS
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="generator" content={Astro.generator} />
     {
-      localePaths.filter(path => path.isEquivalent).map((props) => (
+      showLanguageLinks && localePaths.filter(path => path.isEquivalent).map((props) => (
         <link
           rel="alternate"
           hreflang={LOCALES[props.lang].lang || props.lang}
@@ -221,8 +221,8 @@ const counterscaleDebug = import.meta.env.DEV || import.meta.env.PUBLIC_COUNTERS
         />
       ))
     }
-    <link rel="alternate" hreflang="x-default" href={defaultLocaleUrl} />
-    <link rel="alternate" type="application/rss+xml" title={`RSS - ${t(SITE_TITLE)}`} href={`${siteOrigin}${getRelativeLocaleUrl(locale, "/rss.xml")}`} />
+    {showLanguageLinks && <link rel="alternate" hreflang="x-default" href={defaultLocaleUrl} />}
+    <link rel="alternate" type="application/rss+xml" title={`RSS - ${t(SITE_TITLE)}`} href={`${siteOrigin}/${locale}/rss.xml`} />
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" sizes="192x192" href="/android-chrome-192x192.png" />

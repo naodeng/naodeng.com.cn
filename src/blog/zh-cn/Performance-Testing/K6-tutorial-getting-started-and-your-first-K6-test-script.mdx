@@ -1,13 +1,36 @@
 ---
-title: "K6 性能测试教程：入门介绍，环境搭建和编写第一个 K6 测试脚本"
-description: "在 macOS、Windows 或 Docker 中安装 k6，编写并运行第一个 JavaScript 性能测试脚本，再读懂测试摘要输出。"
+title: "k6 性能测试入门：安装、运行第一个脚本和读懂 p95"
+description: "先用一个请求检查本地服务，再运行 10 个虚拟用户的脚本。学会区分请求量、失败率和 p95 耗时，设置失败阈值。把地址换成返回 404 的路径，验证失败时的退出状态。"
 date: 2024-01-09T09:22:00.000Z
 author: "nao.deng"
 tags: ["K6","性能测试"]
 categories: ["性能测试","K6"]
 series: ["K6 性能测试教程"]
 
+updated: 2026-12-30T07:27:00.000Z
 ---
+
+## 先跑一个请求
+
+已装好 k6 的话，把下面的脚本存为 `smoke.js`。先启动自己的测试服务，把命令中的地址换成一个应返回 200 的接口。还没装的读者可以先看下方的安装步骤。
+
+```javascript
+import http from 'k6/http';
+import { check } from 'k6';
+
+export const options = { thresholds: { checks: ['rate==1'] } };
+
+export default function () {
+  const res = http.get(__ENV.BASE_URL);
+  check(res, { 'status is 200': r => r.status === 200 });
+}
+```
+
+```bash
+k6 run -e BASE_URL=http://127.0.0.1:8080/ smoke.js
+```
+
+默认只跑一个虚拟用户、一次迭代。`check` 记录状态码是否符合预期，`rate==1` 要求所有检查通过。试着换成一个确定返回 404 的路径，这次 k6 应以非零状态退出。确认能识别失败，再换回正确地址，运行后面的 10 用户脚本。
 
 ## 什么是 K6
 
@@ -66,6 +89,7 @@ k6 也可以通过 Docker 安装：
 
 ```bash
 docker pull grafana/k6
+docker run --rm grafana/k6 version
 ```
 
 ### 其他系统安装
@@ -74,7 +98,7 @@ K6 除了支持上述系统外，还支持 Linux（Debian/Ubuntu/Fedora/CentOS�
 
 ### 确认 K6 安装成功
 
-安装完成后，可以通过以下命令确认 k6 是否安装成功：
+如果直接安装在本机，运行下面的命令检查版本。只拉取 Docker 镜像时，使用上面的容器命令：
 
 ```bash
 k6 version
@@ -111,7 +135,7 @@ touch demo.js
 
 #### 编辑测试脚本
 
-如果是通过 `k6 new` 命令创建的测试脚本文件，会自动生成一个简单的测试脚本，如下所示：
+`k6 new` 生成的模板随版本而异。把 demo.js 的内容替换成下面的示例，让请求地址从环境变量读取。
 
 ```javascript
 import http from 'k6/http';
@@ -172,7 +196,7 @@ export const options = {
 // about authoring k6 scripts.
 //
 export default function() {
-  http.get('https://test.k6.io');
+  http.get(__ENV.BASE_URL);
   sleep(1);
 }
 ```
@@ -184,7 +208,7 @@ export default function() {
 在 `demo.js` 文件所在目录下，运行以下命令：
 
 ```bash
-k6 run demo.js
+k6 run -e BASE_URL=http://127.0.0.1:8080/ demo.js
 ```
 
 #### 查看测试结果
@@ -195,9 +219,12 @@ k6 run demo.js
 
 包含以下信息：
 
-- **execution:** 执行信息，包括开始时间、结束时间、持续时间、VU 数量、迭代次数等。
-- **scenarios:** 场景信息，包括场景名称、VU 数量、迭代次数、持续时间、平均响应时间、吞吐量等。
-- **http_reqs:** HTTP 请求信息，包括请求名称、请求数量、失败数量、平均响应时间、吞吐量等。
+- **execution / scenarios** 显示执行方式和计划负载。10 个虚拟用户不等于每秒 10 个请求。
+- **http_reqs** 统计 HTTP 请求总数和平均每秒请求数。
+- **http_req_failed** 给出按响应判定规则统计的失败比例。返回 200 却拿到错误数据，还得另写业务检查。
+- **http_req_duration** 记录发送、等待和接收响应的总耗时。若 p(95) 是 320 ms，约 95% 的请求用时不超过 320 ms。是否合格取决于预先约定的阈值。
+
+k6 指标说明: https://grafana.com/docs/k6/latest/using-k6/metrics/reference/
 
 #### 解析 demo 测试脚本
 
@@ -213,7 +240,7 @@ k6 run demo.js
 
 - `export default function() { ... }`：定义测试脚本的逻辑，包括发送 HTTP 请求、执行等待等。
 
-- `http.get('https://test.k6.io');`：发送一个 GET 请求到 `https://test.k6.io`。
+- `http.get(__ENV.BASE_URL);`：向 `BASE_URL` 指定的测试服务发送 GET 请求。
 
 - `sleep(1);`：执行等待 1 秒。
 

@@ -36,6 +36,35 @@ export function promptLabels(zh: boolean): Record<string, string> {
 
 export const featuredPrompts = ["requirements-analysis", "test-strategy", "test-case-writing", "api-testing", "ui-test-playwright", "release-readiness-review"];
 
+export const PROMPT_PAGE_SIZE = 12;
+
+export function promptPagePath(lang: string, page: number) {
+  return page === 1 ? `/${lang}/prompts/` : `/${lang}/prompts/page/${page}/`;
+}
+
+// 服务端卡片和 ItemList 使用同一推荐顺序。
+type PromptOrder = Pick<PromptRegistryEntry, "id" | "order">;
+export function comparePrompts(a: PromptOrder, b: PromptOrder) {
+  const priority = (id: string) => featuredPrompts.includes(id) ? featuredPrompts.indexOf(id) : 1000;
+  return priority(a.id) - priority(b.id) || a.order - b.order || a.id.localeCompare(b.id);
+}
+
+// 默认目录使用可直接访问的地址，筛选后的页码只操作当前结果集。
+export function promptPaginationHtml(
+  { page, pages, numbers }: { page: number; pages: number; numbers: number[] },
+  lang: string, useLinks: boolean, suffix = "",
+) {
+  const control = (n: number, label: string) => {
+    if (n < 1 || n > pages) return `<button type="button" disabled>${label}</button>`;
+    if (n === page) return `<button type="button" aria-current="page">${label}</button>`;
+    if (useLinks) return `<a href="${escapePromptHtml(promptPagePath(lang, n) + suffix)}">${label}</a>`;
+    return `<button type="button" data-page="${n}">${label}</button>`;
+  };
+  return control(page - 1, lang === "zh-cn" ? "上一页" : "Previous") +
+    numbers.map((n, i) => (i && n > numbers[i - 1] + 1 ? "<span>…</span>" : "") + control(n, String(n))).join("") +
+    control(page + 1, lang === "zh-cn" ? "下一页" : "Next");
+}
+
 export function promptDisplayTitle(title: string) {
   return title.replace(/\s+Prompt$/i, "").replace(/\s*提示词$/, "");
 }

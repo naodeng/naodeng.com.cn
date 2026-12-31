@@ -32,18 +32,52 @@ function languageMatches(actual, requested) {
   return a === b || ((!a.includes("-") || !b.includes("-")) && a.split("-")[0] === b.split("-")[0]);
 }
 
-function linksToNoindexRoot(html, pageUrl, origin) {
-  for (const match of html.matchAll(/<a\b[^>]*>/gi)) {
+// 只跟随普通页面链接。脚本、模板和无脚本回退不能替代可见的目录导航。
+function internalPages(html, pageUrl, origin, failures) {
+  const links = new Set();
+  const markup = html.replace(/<!--[\s\S]*?-->|<(script|style|template|noscript)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, "");
+  for (const match of markup.matchAll(/<a\b[^>]*>/gi)) {
     const href = readHtmlAttributes(match[0]).href;
-    if (!href) continue;
+    if (!href || href.startsWith("#")) continue;
+    let target;
     try {
-      const target = new URL(decodeHtmlEntities(href), pageUrl);
-      if (target.origin === origin && target.pathname === "/") return true;
+      target = new URL(href, pageUrl);
     } catch {
-      // Invalid or non-URL anchor values are handled by other checks.
+      failures.push(`invalid link: ${pageUrl} -> ${href}`);
+      continue;
+    }
+    if (target.origin !== origin || /\/[^/]+\.[^/]+$/.test(target.pathname)) continue;
+    const key = normalizedUrl(origin + target.pathname.replace(/\/?$/, "/"));
+    if (key) links.add(key);
+    else failures.push(`invalid internal path: ${pageUrl} -> ${href}`);
+  }
+  return links;
+}
+
+// 从各语言首页独立遍历，语言切换和 noindex 中转页不能掩盖本站导航缺口。
+function checkNavigation(pages, origin, failures) {
+  for (const page of pages.values()) {
+    if (page.noindex) continue;
+    for (const target of page.links) {
+      if (!pages.has(target)) failures.push(`internal page was not built: ${page.relative} -> ${target}`);
     }
   }
-  return false;
+  for (const lang of ["en", "zh-cn"]) {
+    const home = `${origin}/${lang}/`;
+    const reached = new Set([home]);
+    for (const url of reached) {
+      const page = pages.get(url);
+      if (!page || page.noindex) continue;
+      for (const target of page.links) {
+        if (target.startsWith(home)) reached.add(target);
+      }
+    }
+    for (const page of pages.values()) {
+      if (!page.noindex && page.url.startsWith(home) && !reached.has(page.url)) {
+        failures.push(`unreachable from ${home}: ${page.relative}`);
+      }
+    }
+  }
 }
 
 function hasWhitespaceOnlyImageAlt(html) {
@@ -72,7 +106,8 @@ export function checkSeoIntegrity(distDir, origin = "https://inaodeng.com") {
     if (hasWhitespaceOnlyImageAlt(html)) {
       failures.push(`whitespace-only image alt text: ${relative}`);
     }
-    if (rootIsNoindex && linksToNoindexRoot(html, url, origin)) {
+    page.links = internalPages(html, url, origin, failures);
+    if (rootIsNoindex && page.links.has(origin + "/")) {
       failures.push(`indexable page links to noindex root language entry: ${relative}`);
     }
     if (page.canonicalUrls.length !== 1 || normalizedUrl(page.canonicalUrls[0]) !== url) {
@@ -115,6 +150,8 @@ export function checkSeoIntegrity(distDir, origin = "https://inaodeng.com") {
       }
     }
   }
+
+  checkNavigation(pages, origin, failures);
 
   function checkTarget(source, link, label) {
     const target = pages.get(normalizedUrl(link.url));

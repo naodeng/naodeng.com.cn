@@ -1,22 +1,27 @@
 ---
-title: "DeepSeek Harness 官方桌面端预览版上线，dsh-qa 已完成适配"
-description: "DeepSeek Harness 官方桌面端预览版现已提供 Windows 和 macOS 下载，dsh-qa 也已完成适配，可以直接通过官方桌面端的插件入口安装并使用本地质量工作台（QA Workbench）。"
+title: "DeepSeek Harness Desktop 怎么安装？Mac 芯片选择和 dsh-qa 配置"
+description: "对照 Windows x64 和 macOS arm64 安装包，确认 Intel Mac 的限制，再按桌面预览版的插件入口安装 dsh-qa，打开质量工作台。"
 date: 2026-09-26T09:00:00.000Z
 author: "nao.deng"
 tags: ["AI 测试", "DeepSeek Harness", "dsh-qa"]
 categories: ["AI 测试"]
 series: ["dsh-qa"]
+updated: 2026-12-30T07:27:00.000Z
 ---
 
-# DeepSeek Harness 官方桌面端预览版上线，dsh-qa 已完成适配
+# DeepSeek Harness Desktop 怎么安装？Mac 芯片选择和 dsh-qa 配置
 
-DeepSeek Harness 终于有官方桌面端了。
+如果你拿着一台 Intel Mac，在下载列表里只看到 `mac-arm64.dmg`，先别装。打开苹果菜单里的“关于本机”，看看显示的是 Apple 芯片还是 Intel 处理器。
 
-最近，DeepSeek Harness 官方仓库加入了桌面应用，并提供了 Windows 和 macOS 桌面预览版下载。
+本文记录的是 2026 年 9 月的 DeepSeek Harness Desktop 0.1.7-rc.1。下文列出的 Mac 安装包适用于 Apple Silicon，Windows 安装包适用于 x64。这份清单里没有 Intel Mac 安装包。换了版本，请重新核对官方发布页的系统和架构。
 
-与此同时，dsh-qa 也已经完成了对 DeepSeek Harness 官方桌面端的适配。
+装好后登录，打开 Plugins，选择 Add Plugin，再用 GitHub URL 添加 dsh-qa。想先看看工作台，也可以从 Web 版或独立模式开始。
 
-这意味着，以前需要通过命令行启动 Harness 网页界面，再进入 dsh-qa 的使用方式，现在多了一个更直接的入口：
+DeepSeek Harness 发布记录: https://github.com/deepseek-ai/deepseek-harness/releases
+
+dsh-qa 安装说明: https://github.com/naodeng/dsh-qa
+
+Web 版与独立模式的区别: https://inaodeng.com/zh-cn/blog/ai-testing/dsh-qa-ai-testing-workbench/
 
 | 1. 安装 | 2. 登录 | 3. 安装插件 | 4. 打开工作台 | 5. 开始工作 |
 | --- | --- | --- | --- | --- |
@@ -26,7 +31,7 @@ DeepSeek Harness 终于有官方桌面端了。
 
 不过先说明一个前提：
 
-> **目前 DeepSeek Harness Desktop 仍然属于预览版 / 候选版本（Preview / RC）阶段，并不是正式稳定版本。**
+> **当时 DeepSeek Harness Desktop 仍然属于预览版 / 候选版本（Preview / RC）阶段，并不是正式稳定版本。**
 
 所以现阶段更适合体验、验证和反馈，不建议立刻把已有的稳定工作流全部迁移过去。
 
@@ -34,7 +39,7 @@ DeepSeek Harness 终于有官方桌面端了。
 
 DeepSeek Harness Desktop 并不是重新实现了一套 Harness。
 
-从官方目前的实现来看，它是在现有 dsh 网页应用之外增加的一层 Electron 桌面外壳（Desktop Shell）。
+从官方当时的实现来看，它是在现有 dsh 网页应用之外增加的一层 Electron 桌面外壳（Desktop Shell）。
 
 桌面端启动后，会在本地启动 Harness 宿主（Host），再将 Harness 应用加载到桌面客户端中。
 
@@ -56,7 +61,7 @@ Harness 原来的核心能力仍然保留，包括：
 
 桌面端主要解决的是 Harness 的桌面使用入口和原生桌面体验。
 
-目前官方实现中已经包含不少桌面端能力，例如：
+当时官方实现中已经包含不少桌面端能力，例如：
 
 - Windows / macOS 原生客户端
 - 本地宿主（Host）启动
@@ -119,15 +124,15 @@ Harness 原来的核心能力仍然保留，包括：
 
 这也是为什么 dsh-qa 这次优先完成了对官方桌面端的兼容适配。
 
-## DeepSeek Harness Desktop 目前仍是预览版
+## DeepSeek Harness Desktop 预览版有哪些限制
 
 虽然是官方客户端，但这里还有一个非常重要的前提：
 
-> **官方并不等于当前已经是稳定版本。**
+> **这次发布的 0.1.7-rc.1 是候选版本。**
 
-目前提供下载的 DeepSeek Harness Desktop 仍然属于预览版 / 候选版本（Preview / RC）阶段。
+当时提供下载的 DeepSeek Harness Desktop 仍然属于预览版 / 候选版本（Preview / RC）阶段。
 
-当前更适合：
+该版本更适合：
 
 - 提前体验 DeepSeek Harness 官方桌面端
 - 验证桌面端插件
@@ -157,15 +162,15 @@ Harness 原来的核心能力仍然保留，包括：
 | 重要项目 | 保留 Web / CLI |
 | 第三方桌面端 | 根据源码、权限和维护情况单独评估 |
 
-如果已经有一套稳定运行的 DeepSeek Harness 网页端 / 命令行（Web / CLI）工作流，目前没有必要为了桌面预览版立即全部迁移。
+如果已经有一套稳定运行的 DeepSeek Harness 网页端 / 命令行（Web / CLI）工作流，可以先保留它，单独试用桌面版。
 
 先体验，再决定是否逐步切换，会更加稳妥。
 
 ## DeepSeek Harness Desktop 官方下载
 
-目前官方已经提供 Windows x64 和 macOS Apple Silicon / arm64 版本。
+当时官方已经提供 Windows x64 和 macOS Apple Silicon / arm64 版本。
 
-当前预览版本为 **DeepSeek Harness 0.1.7-rc.1**。
+本文记录的预览版本为 **DeepSeek Harness 0.1.7-rc.1**。
 
 ### Windows x64
 
@@ -177,7 +182,7 @@ Harness 原来的核心能力仍然保留，包括：
 
 桌面端官方实现文档：[https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/desktop/README.zh.md](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/desktop/README.zh.md)
 
-由于目前还是预览版 / 候选版本，后续版本和安装包地址可能发生变化，建议同时关注 DeepSeek Harness 官方仓库的最新更新。
+由于当时还是预览版 / 候选版本，后续版本和安装包地址可能发生变化，建议同时关注 DeepSeek Harness 官方仓库的最新更新。
 
 ## dsh-qa 已适配 DeepSeek Harness Desktop
 
@@ -187,7 +192,7 @@ dsh-qa 是一个运行在 DeepSeek Harness 中的本地 QA 质量工作台（QA 
 
 项目地址：[https://github.com/naodeng/dsh-qa](https://github.com/naodeng/dsh-qa)。
 
-当前 dsh-qa 版本为 **v0.6.3**，已经针对 **DeepSeek Harness dsh-v0.1.7-rc.1** 完成宿主兼容性验证（Host）。
+当时使用的 dsh-qa 版本为 **v0.6.3**，已经针对 **DeepSeek Harness dsh-v0.1.7-rc.1** 完成宿主兼容性验证（Host）。
 
 所以现在整个关系可以概括为：
 
@@ -249,7 +254,7 @@ dsh-qa 的定位并没有因为桌面端出现而发生变化。
 
 > **一个建立在 DeepSeek Harness 上的本地 QA 质量工作台（QA Workbench）。**
 
-目前已经覆盖：
+当时已经覆盖：
 
 - 测试项目与迭代管理
 - 需求管理
@@ -270,7 +275,7 @@ dsh-qa 的定位并没有因为桌面端出现而发生变化。
 - 质量门禁
 - 发布与交付判断
 
-当前 dsh-qa 正在逐步形成一条完整的质量链路：
+当时 dsh-qa 正在逐步形成一条完整的质量链路：
 
 | 需求与规划 | 执行与取证 | 分析与决策 |
 | --- | --- | --- |
