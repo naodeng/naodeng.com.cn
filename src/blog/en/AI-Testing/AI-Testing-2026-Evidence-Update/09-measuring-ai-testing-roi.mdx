@@ -13,19 +13,15 @@ series: ["AI Software Testing in 2026"]
 
 > AI Software Testing in 2026 · Return on investment
 
-## Article Positioning
+Writing a test design takes 75 minutes. With a prompt, you have a draft in five. Where did the other 70 minutes go?
 
-This article is for QA and engineering leaders evaluating AI tools, testing workflows, or a team pilot. The goal is to compare the cost of tasks that meet the same quality bar, rather than looking only at generation speed or model calls.
+Suppose the reviewer spots a subtle change. The draft limits each refund to the amount paid. The requirement limits the sum of all refunds. Someone has to find the discrepancy, add refund history to the fixtures, recheck the boundary, and review the revision. By the time engineering can use the design, you may be just five minutes ahead.
 
-## Overview
-
-AI may shorten the time to a first draft and add time for context preparation, human review, rework, and maintenance. Before claiming a productivity gain, define what is being compared, the quality criteria, full cost, and observation period.
-
-## Count the Whole Workflow
+## Start the Clock at Intake and Stop at Approval
 
 Track at least context preparation, generation, human review, rework, test execution, maintenance, governance, and model fees. Separate hands-on human time from end-to-end waiting time. For parallel work, avoid counting the same minutes twice.
 
-The table below is a teaching simulation that assumes all three approaches meet the same acceptance bar:
+In this simulation, every design must catch excessive cumulative refunds, allow an exact refund of the balance, and check the ledger. The table counts hands-on minutes through design approval. Generation includes operating the tool and checking its draft. Idle waiting goes in a separate column in the time log.
 
 | Method | Preparation | Design or generation | Review | Rework | Total minutes |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -40,13 +36,28 @@ In this simulation, the general prompt uses 4.2% less time than the manual basel
   <figcaption>Simulated figures to illustrate full-cost accounting; they do not represent measured team benefits.</figcaption>
 </figure>
 
-Define the metrics separately:
+A 20-minute review with an author and a reviewer costs 40 person-minutes and adds 20 minutes to elapsed time. If the author checks the ledger during a three-minute model call, count that work once. Keep three measures separate.
 
 - Time saved = (baseline hands-on time − AI workflow hands-on time) ÷ baseline hands-on time.
 - Full-cost savings = (baseline full cost − AI workflow full cost) ÷ baseline full cost.
 - ROI = (incremental benefits − new investment) ÷ new investment.
 
 When new investment is zero, report ROI as N/A. If labor savings are already counted as an incremental benefit, do not count them again elsewhere. Allocate shared platform, subscription, and governance costs using a rule agreed in advance.
+
+## What Is a 54.2% Cut in Design Time Worth?
+
+Extend the simulation to 20 comparable designs approved in one month. Value labor at 120 yuan per hour. Execution and routine maintenance cost 800 yuan in either case. The Skill adds 600 yuan in model and platform charges and 400 yuan in Skill upkeep and governance. Neither charge appears in the design hours.
+
+| Monthly cost in yuan | Manual | With a Skill |
+| --- | ---: | ---: |
+| Design labor | 20 × 120 minutes × 2 = 4,800 | 20 × 55 minutes × 2 = 2,200 |
+| Execution and routine maintenance | 800 | 800 |
+| Additional investment | 0 | 1,000 |
+| Total | 5,600 | 4,000 |
+
+The freed time is worth 2,600 yuan at that rate. Subtract the new investment and the net benefit is 1,600. Full-cost savings come to `1,600 ÷ 5,600 ≈ 28.6%`. If all the time goes to work of equal value, the estimated return on that investment is `1,600 ÷ 1,000 = 160%`. Each percentage uses a different denominator.
+
+Payroll hasn’t changed. Where did the time go? If only half of it turns into useful output, the benefit falls to 1,300 yuan. That leaves 300 after costs, or a 30% ROI. Until I know how the team used the time, I’d report 1,300 person-minutes freed and leave cash savings unspecified.
 
 ## Separate Usage, Activity, Productivity, and Outcomes
 
@@ -71,13 +82,11 @@ Record model and platform costs, rework, incorrect expectations, missed obligati
 
 A November 2026 GV-SE paper compared five software-engineering workflows. In its setting, a multi-channel verification workflow used about 6.05 times as many tokens as direct generation and had about 3.88 times the model-inference latency, while the difference in independently evaluated primary functional correctness was not statistically significant. The study covered 20 programming tasks and three local code models. Feedback type and the allowed number of repair steps changed together, so the result cannot be attributed to verification alone. It is not an economic ROI study of QA teams. [E15]
 
-## Try It
+## Revisit the Numbers Next Month
 
-Compare one set of manual tasks with AI-assisted tasks using the same acceptance criteria. Record raw time, cost, quality outcomes, and failures. If quality is not equivalent, adjust the workflow or task groups before comparing productivity. Do not call a method more productive only because it generates a draft faster.
+Give each task a row. Record its ID, difficulty, method, participants, hands-on minutes by stage, waiting time, direct charges, and acceptance result. Keep failed attempts in total cost. Divide the cost of the whole batch by the number of accepted designs and report attempts and acceptances alongside the average.
 
-## Summary
-
-Useful ROI requires a same-quality comparison, full costs, and a clear calculation method. Model generation time is only one part of testing work; verification, maintenance, and risk also belong in the decision.
+Set a follow-up date. A month later, use the same IDs to log time spent on rule changes, false alarms, and script maintenance. If drafts arrive faster but the review queue keeps growing, read a few returned drafts. If three in a row omit refund history, try an example with prior transactions in the input template before switching models.
 
 ## Series Navigation
 
