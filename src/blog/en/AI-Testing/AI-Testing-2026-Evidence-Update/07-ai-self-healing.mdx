@@ -1,25 +1,39 @@
 ---
-title: "AI Self-Healing Tests: Lower Maintenance Without Hiding Real Defects"
+title: "AI Self-Healing Tests: Lower Maintenance Without Hiding Real Bugs"
 description: "Evaluate self-healing with test intent, repair diffs, known-defect versions, and an effective repair rate instead of measuring only whether a test turns green."
-date: 2026-12-29T09:00:00.000Z
-draft: true
+date: 2027-01-03T09:00:00.000Z
 author: "nao.deng"
 categories: ["AI Testing"]
 tags: ["AI Testing", "Test Maintenance", "Quality Engineering"]
 series: ["AI Software Testing in 2026"]
 ---
 
-# AI Self-Healing Tests: Lower Maintenance Without Hiding Real Defects
+# AI Self-Healing Tests: Lower Maintenance Without Hiding Real Bugs
 
 > AI Software Testing in 2026 · Test maintenance
 
-## Article Positioning
+Yesterday the button said “Confirm payment.” Today it says “Pay now.” The test can’t find it. An agent suggests a one-line fix, and the test passes.
 
-This article is for QA and automation engineers using auto-repair, self-healing, or test-maintenance agents. The goal is to restore valid verification, not to turn a failing test green as quickly as possible.
+There are two unpaid orders on the page, both for 80 yuan. Which one did it pay?
 
-## Overview
+## A One-Line Fix Can Change the Order Under Test
 
-A locator change may be a UI adjustment, or it may signal that the user journey or business meaning has changed. AI can propose a repair diff, but the team still needs to compare it with test intent and rerun it against both a correct version and a version with a known defect.
+Suppose the product team confirmed the rename and the button stayed inside its order card. Here, `targetOrder` identifies the card by its unique order ID. The examples omit setup and cleanup.
+
+~~~diff
+- await targetOrder.getByRole('button', { name: 'Confirm payment', exact: true }).click();
++ await page.getByRole('button', { name: 'Pay now', exact: true }).first().click();
+~~~
+
+The fix also dropped the scope. You won’t notice while the target order happens to come first. Keep the card and change only the approved label.
+
+~~~ts
+await targetOrder.getByRole('button', { name: 'Pay now', exact: true }).click();
+~~~
+
+Put the other order first and rerun. Look up the original order ID and check that it’s `PAID` while the other order remains `PENDING`. Both versions could pass if all you check is a shared success message.
+
+What was the test protecting? If an accessibility requirement says a screen reader must announce “Confirm payment,” review the rename with the product and accessibility owners. The locator failure may have caught exactly what you care about.
 
 ## Classify the Failure First
 
@@ -39,7 +53,11 @@ An Applause functional testing report includes a CTO warning that an automation 
 
 Keep the original diff for every proposed repair. Check changes to data, mocks, steps, assertions, timeouts, and retries against the confirmed contract. Run the test against both the correct version and a version with the target defect. A repair has support only when the test still catches the defect and legitimate changes still pass.
 
-The following 100-attempt example is a teaching simulation, not an experiment. The first two rows are mutually exclusive outcomes. The last two break down the 90 surface passes by verification quality; they are not additional attempts:
+Use the renamed UI on both builds. In the faulty build alone, have the service credit the payment to the other order. A failure to find a button on the old UI tells you nothing about the test’s ability to catch a misapplied payment. Check the card in the trace, then the order ID and state in the failing assertion.
+
+## How Many of Those 90 Passing Repairs Would You Merge?
+
+Here are 100 simulated repair attempts. The first two rows account for all 100. The remaining rows break down the 90 that turned green.
 
 | Level | Outcome | Attempts | Share of all attempts |
 | --- | --- | ---: | ---: |
@@ -50,6 +68,8 @@ The following 100-attempt example is a teaching simulation, not an experiment. T
 
 Reporting only that 90 tests were restored to green would count 25 incorrect repairs as successes. Use all attempted repairs as the denominator for effective repair rate. Track skips and unknowns separately; they are not effective repairs.
 
+A reviewer might ask a different question. Of the passing patches in my queue, how many would I send back? The denominator is now 90, giving `25 ÷ 90 ≈ 27.8%`. Track minutes spent reviewing and returning patches, too. Reading traces can easily take longer than a manual rename.
+
 ## Review a Self-Healing Proposal
 
 1. Save the failure log, screenshot, trace, and application version.
@@ -59,18 +79,16 @@ Reporting only that 90 tests were restored to green would count 25 incorrect rep
 5. Execute against the correct version and the known-defect version.
 6. Have an accountable person review high-risk expectation changes and record the decision.
 
-## Try It
+## A Brief for the Maintenance Agent
 
-Ask a maintenance agent to analyze a locator change, but allow it to submit only a candidate diff. Check whether the new element has the same meaning, confirm that key assertions have not weakened, and run the test against a known-defect version. Stop when a product issue is suspected, the contract is unclear, or the budget is exhausted; preserve the diagnostic record.
+> Submit a candidate diff only. Include the order IDs before and after the change, the card containing the button, the approved rename, and run records for both builds. Identify the assertion that catches a misapplied payment. Leave expectations, retries, and skip settings alone. Stop and save diagnostics if you suspect a product defect, lack a confirmed contract, or run out of budget.
 
-## Summary
-
-Self-healing is effective only when the repaired test can still detect its target defect. Preserving intent, evidence, and human approval gives a more useful maintenance measure than counting tests that returned to green.
+With a few minutes to review the patch, I’d open the faulty build’s failure first. “Button not found” leaves me guessing. “Order B expected PENDING, received PAID” tells me the test reached the behavior I wanted it to check.
 
 ## Series Navigation
 
-- Previous: “Can AI Solve Complex E2E Regression Testing in 2026?”: https://inaodeng.com/en/blog/ai-testing/ai-testing-2026-evidence-update/06-complex-e2e-regression/
-- Next: “AI-Generated Tests All Pass. Is the Quality Evidence Trustworthy?”: https://inaodeng.com/en/blog/ai-testing/ai-testing-2026-evidence-update/08-test-oracle-evidence/
+- Previous: “AI Can Generate Automated Tests. Why Is Complex E2E Regression Still Hard?”: https://inaodeng.com/en/blog/ai-testing/ai-testing-2026-evidence-update/06-complex-e2e-regression/
+- Coming next “AI-Generated Tests All Pass. Is the Quality Evidence Trustworthy?”
 
 ## References
 

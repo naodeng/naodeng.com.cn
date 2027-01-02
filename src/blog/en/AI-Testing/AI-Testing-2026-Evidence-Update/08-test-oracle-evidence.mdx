@@ -1,7 +1,7 @@
 ---
 title: "AI-Generated Tests All Pass. Is the Quality Evidence Trustworthy?"
 description: "Use independent test oracles, known-defect versions, and clear result states to catch false passes caused by shared assumptions between a model and its implementation."
-date: 2026-12-30T09:00:00.000Z
+date: 2027-01-05T09:00:00.000Z
 draft: true
 author: "nao.deng"
 categories: ["AI Testing"]
@@ -13,17 +13,30 @@ series: ["AI Software Testing in 2026"]
 
 > AI Software Testing in 2026 · Test evidence
 
-## Article Positioning
+A customer paid 80 yuan and has already received a 50-yuan refund. They ask for another 40. The API approves it. The AI-generated test passes.
 
-This article is for QA, developers, and quality leaders reviewing AI-generated assertions, coverage, or CI results. A test oracle is the basis for deciding whether actual behavior matches an expectation. Without an independent expectation, a green result may only show that the implementation and the test agree with each other.
+Look at the assertion. The service compares 40 with 80, and the test repeats that calculation. Both leave out the 50 already refunded.
 
-## Overview
+A test oracle gives you a basis for deciding whether the result is right. Here it’s the agreed rule that total refunds cannot exceed the amount paid. The current implementation alone won’t tell you which term is missing.
 
-If a test and implementation are generated from the same faulty code or assumption, they may accept the same incorrect behavior. When reviewing a test, ask where the expectation came from, whether a known-defect version makes it fail, and what “pass,” “fail,” “error,” and “skip” each mean.
+## What Changes When You Go One Cent Over?
 
-## Start with a Refund Rule
+Assume amounts have two decimal places, valid refunds post synchronously, and there are no fees, pending refunds, or concurrent requests. Give each row a fresh order with 50 yuan already refunded.
 
-Suppose an order was paid for at $80 and $50 has already been refunded. Total refunds must not exceed the amount paid. A new request to refund $40 should be rejected, and the ledger should still show $50 refunded. If the implementation compares only the current refund with the original payment, it may incorrectly accept the request. The test expectation should come from the confirmed cumulative limit, not from copying the current implementation.
+| Request (yuan) | Expected response | Total refunded (yuan) | Bug this can expose |
+| --- | --- | --- | --- |
+| 29.99 | Accept | 79.99 | Rejecting a request below the limit |
+| 30.00 | Accept | 80.00 | Using a strict inequality at the limit |
+| 30.01 | Reject | 50.00 | Allowing a one-cent overrun |
+| 40.00 | Reject | 50.00 | Comparing only the new request with the original payment |
+
+A service that rejects every refund passes the 40-yuan case. That’s why I’d review 30 and 30.01 together. The test has to show which payment should go through as well as which one should stop.
+
+After a rejection, check posted refunds by order ID and confirm there’s no new successful entry for the request ID. A rejection audit record is fine. For asynchronous settlement, establish the deadline and completion signal first. An immediate read of 50 might just mean the next entry hasn’t posted yet.
+
+## Run the Same Test Against Two Builds
+
+Keep one implementation that checks the cumulative amount. Have the other ignore previous refunds. Read the failure reason. Acceptance of 30.01 exposes the target bug. An expired test account can also turn the run red without telling you anything about refunds.
 
 | Product version | Test result | What it means for the test asset |
 | --- | --- | --- |
@@ -31,7 +44,7 @@ Suppose an order was paid for at $80 and $50 has already been refunded. Total re
 | Version with the target defect | Fails and identifies the target behavior | Effective defect detection |
 | Version with the target defect | Pass | False pass |
 | Correct version | Fails | False failure or environment issue; investigate |
-| Unknown version | Error or skipped | Not evaluated; cannot count as a pass |
+| Any version | Error or skipped | Not evaluated; cannot count as a pass |
 
 Historical defect replay, property-based testing, metamorphic testing, differential testing, and mutation testing provide different kinds of evidence. Matching results from two implementations does not prove that both are correct. A mutation score is not real-world defect coverage.
 
@@ -46,11 +59,17 @@ Historical defect replay, property-based testing, metamorphic testing, different
 | Differential testing | Compare independent implementations | Could they share the same error? |
 | Expert judgment | Complex promotion or regulatory rule | Record the rationale and uncertainty |
 
+For example, refund 10 yuan, wait for it to post, then refund 20. On a matching order, refund 30 at once. Both totals should reach 80, with different counts of successful entries. Check for per-transaction fees, limits on the number of refunds, and minimum amounts before relying on that comparison.
+
 ## Keep Verification Debt Visible
 
 Required checks that are delayed or weakened, or evidence that has become invalid, leave unresolved verification gaps. Track each gap once by obligation ID, risk, missing evidence, owner, and closure condition. Checks that are not yet due under the plan, and items formally removed from scope, are not automatically debt. Accepting a risk does not close the gap; removing it from scope requires an approval and rationale.
 
 A working ledger can track its balance with `D(t) = D(t-1) + N + I - R - X`: `N` is a new gap, `I` is an item reopened after evidence expires or becomes invalid, `R` is a closure supported by sufficient evidence, and `X` is an approved removal from scope. This is an accounting suggestion, not an industry standard, and a weighted total cannot replace a separate decision on critical risks.
+
+Take `REF-03`, the rule that excess refunds must never post. It was closed yesterday. Today the ledger renamed a field and the test can no longer read the amount. Reopen the original item, assign someone to check the new field, and replay the excess refund. Ten CI runs with the same error still add just one gap.
+
+## Would a Different Model Catch the Mistake?
 
 An empirical Elixir study used five models to generate 459 implementations and 2,709 test suites, then manually analyzed 9,417 test failures. It found no difference between tests generated by the same model and tests generated by a different model. Of 247 implementations flagged as faulty, 99 were flagged only by human-written tests. These results apply to the study’s Elixir tasks; they do not generalize to every language or business system. [E06]
 
@@ -58,7 +77,7 @@ Another preprint studied statement coverage, branch coverage, and mutation testi
 
 An ISSTA 2026 paper examined how buggy code can mislead LLM-generated unit tests and proposed generating from specification text instead of giving the model the code under test. The study supports using independent specifications, but those specifications still need to be checked against business evidence. [P01]
 
-## Judge Evidence, Not Just a Green Result
+## Read the Specification and Implementation Separately
 
 Give AI an implementation with a boundary defect and a confirmed specification. Ask it to state separately what the implementation does and what the specification requires. Then run the test and check whether the defective version fails. At minimum, keep:
 
@@ -70,17 +89,11 @@ Give AI an implementation with a boundary defect and a confirmed specification. 
 
 A test asset can be accepted for finding a real defect while the product release remains blocked. Keep test-asset acceptance separate from the product release decision.
 
-## Try It
-
-Create a correct refund implementation and one with a cumulative-limit defect. Write independent expectations before asking AI to generate candidate tests. Check that the defective version fails, the ledger side effect is correct, and unresolved rules remain open questions.
-
-## Summary
-
-Pass rates, coverage, and agreement between models do not prove that a test is effective. Trustworthy evidence needs an independent expectation, real execution, and negative validation that exposes the target defect.
+Write the four expected outcomes on your review sheet before asking AI for cases. Withhold the implementation until the model has listed its boundaries. Then show it the code and ask which row would produce a different outcome. Run that row and keep the ledger entry with the result. Does a pending refund reduce the available amount? The original rule doesn’t say. Leave that question with the business owner.
 
 ## Series Navigation
 
-- Previous: “AI Self-Healing Tests: Lower Maintenance Without Hiding Real Defects”: https://inaodeng.com/en/blog/ai-testing/ai-testing-2026-evidence-update/07-ai-self-healing/
+- Previous: “AI Self-Healing Tests: Lower Maintenance Without Hiding Real Bugs”: https://inaodeng.com/en/blog/ai-testing/ai-testing-2026-evidence-update/07-ai-self-healing/
 - Next: “Does AI Really Improve Testing Productivity? Measure the Full Cost”: https://inaodeng.com/en/blog/ai-testing/ai-testing-2026-evidence-update/09-measuring-ai-testing-roi/
 
 ## References
